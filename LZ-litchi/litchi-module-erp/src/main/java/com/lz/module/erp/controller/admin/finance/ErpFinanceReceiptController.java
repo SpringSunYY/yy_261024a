@@ -2,6 +2,8 @@ package com.lz.module.erp.controller.admin.finance;
 
 import cn.hutool.core.collection.CollUtil;
 import com.lz.framework.apilog.core.annotation.ApiAccessLog;
+import com.lz.framework.common.biz.crm.customer.CrmCustomerCommonApi;
+import com.lz.framework.common.biz.crm.customer.dto.CrmCustomerCommonVO;
 import com.lz.framework.common.pojo.CommonResult;
 import com.lz.framework.common.pojo.PageParam;
 import com.lz.framework.common.pojo.PageResult;
@@ -15,10 +17,9 @@ import com.lz.module.erp.controller.admin.finance.vo.receipt.ErpFinanceReceiptSa
 import com.lz.module.erp.dal.dataobject.finance.ErpAccountDO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptDO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptItemDO;
-import com.lz.module.erp.dal.dataobject.sale.ErpCustomerDO;
+import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptItemDO;
 import com.lz.module.erp.service.finance.ErpAccountService;
 import com.lz.module.erp.service.finance.ErpFinanceReceiptService;
-import com.lz.module.erp.service.sale.ErpCustomerService;
 import com.lz.module.system.api.user.AdminUserApi;
 import com.lz.module.system.api.user.dto.AdminUserRespDTO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -49,7 +50,7 @@ public class ErpFinanceReceiptController {
     @Resource
     private ErpFinanceReceiptService financeReceiptService;
     @Resource
-    private ErpCustomerService customerService;
+    private CrmCustomerCommonApi crmCustomerApi;
     @Resource
     private ErpAccountService accountService;
 
@@ -132,7 +133,7 @@ public class ErpFinanceReceiptController {
                 convertSet(pageResult.getList(), ErpFinanceReceiptDO::getId));
         Map<Long, List<ErpFinanceReceiptItemDO>> financeReceiptItemMap = convertMultiMap(receiptItemList, ErpFinanceReceiptItemDO::getReceiptId);
         // 1.2 客户信息
-        Map<Long, ErpCustomerDO> customerMap = customerService.getCustomerMap(
+        Map<Long, CrmCustomerCommonVO> customerMap = crmCustomerApi.getCustomerMap(
                 convertSet(pageResult.getList(), ErpFinanceReceiptDO::getCustomerId));
         // 1.3 结算账户信息
         Map<Long, ErpAccountDO> accountMap = accountService.getAccountMap(

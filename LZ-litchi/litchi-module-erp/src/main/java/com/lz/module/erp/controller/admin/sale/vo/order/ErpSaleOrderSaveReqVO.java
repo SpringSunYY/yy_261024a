@@ -15,6 +15,11 @@ public class ErpSaleOrderSaveReqVO {
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "17386")
     private Long id;
 
+    /**
+     * CRM 合同编号
+     */
+    private Long crmContractId;
+
     @Schema(description = "客户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1724")
     @I18nNotNull(i18nKey = "erp.saleOrder.back.customerId.notNull", message = "客户编号不能为空")
     private Long customerId;
@@ -49,6 +54,12 @@ public class ErpSaleOrderSaveReqVO {
 
         @Schema(description = "订单项编号", example = "11756")
         private Long id;
+
+        /**
+         * CRM 合同编号
+         */
+        @Schema(description = "CRM 合同编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "4271")
+        private Long crmContractId;
 
         @Schema(description = "产品编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "3113")
         @I18nNotNull(i18nKey = "erp.saleOrderItem.back.productId.notNull", message = "产品编号不能为空")

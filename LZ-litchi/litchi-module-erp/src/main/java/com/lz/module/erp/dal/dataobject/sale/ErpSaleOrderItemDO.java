@@ -1,10 +1,10 @@
 package com.lz.module.erp.dal.dataobject.sale;
 
-import com.lz.framework.mybatis.core.dataobject.BaseDO;
-import com.lz.module.erp.dal.dataobject.product.ErpProductDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.lz.framework.mybatis.core.dataobject.BaseDO;
+import com.lz.module.erp.dal.dataobject.product.ErpProductDO;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -30,20 +30,25 @@ public class ErpSaleOrderItemDO extends BaseDO {
     @TableId
     private Long id;
     /**
+     * CRM 合同编号
+     * 关联 {@link com.lz.framework.common.biz.crm.contract.dto.CrmContractSaveCommonVO#getId()}
+     */
+    private Long crmContractId;
+    /**
      * 销售订单编号
-     *
+     * <p>
      * 关联 {@link ErpSaleOrderDO#getId()}
      */
     private Long orderId;
     /**
      * 产品编号
-     *
+     * <p>
      * 关联 {@link ErpProductDO#getId()}
      */
     private Long productId;
     /**
      * 产品单位单位
-     *
+     * <p>
      * 冗余 {@link ErpProductDO#getUnitId()}
      */
     private Long productUnitId;
@@ -58,7 +63,7 @@ public class ErpSaleOrderItemDO extends BaseDO {
     private BigDecimal count;
     /**
      * 总价，单位：元
-     *
+     * <p>
      * totalPrice = productPrice * count
      */
     private BigDecimal totalPrice;
@@ -68,7 +73,7 @@ public class ErpSaleOrderItemDO extends BaseDO {
     private BigDecimal taxPercent;
     /**
      * 税额，单位：元
-     *
+     * <p>
      * taxPrice = totalPrice * taxPercent
      */
     private BigDecimal taxPrice;

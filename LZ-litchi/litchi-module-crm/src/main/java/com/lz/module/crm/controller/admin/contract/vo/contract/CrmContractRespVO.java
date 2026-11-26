@@ -41,6 +41,30 @@ public class CrmContractRespVO {
     @ExcelI18n(i18nKey = "crm.contract.field.customerName")
     private String customerName;
 
+    /**
+     * ERP 销售订单
+     */
+    @ExcelProperty("ERP 销售订单")
+    @ExcelI18n(i18nKey = "crm.contract.field.erpSaleOrderId")
+    private Long erpSaleOrderId;
+
+    // ========== ERP 销售订单相关 ==========
+
+    @Schema(description = "销售员编号", example = "1888")
+    private Long saleUserId;
+
+    @Schema(description = "结算账户编号", example = "31189")
+    private Long accountId;
+
+    @Schema(description = "定金金额，单位：元", example = "7127")
+    private BigDecimal depositPrice;
+
+    @Schema(description = "附件地址", example = "https://www.iocoder.cn")
+    private String fileUrl;
+
+    @Schema(description = "ERP 销售订单号", example = "SO202611260001")
+    private String erpSaleOrderNo;
+
     @Schema(description = "商机编号", example = "10864")
     @ExcelProperty("商机编号")
     @ExcelI18n(i18nKey = "crm.contract.field.businessId")
@@ -155,6 +179,11 @@ public class CrmContractRespVO {
     @Schema(description = "产品列表")
     private List<Product> products;
 
+    /**
+     * 产品列表
+     *
+     * <p>使用 ERP 产品（erp_product），并共用 ERP 销售订单项（erp_sale_order_items）。
+     */
     @Schema(description = "产品列表")
     @Data
     @NoArgsConstructor
@@ -168,22 +197,40 @@ public class CrmContractRespVO {
         private Long productId;
         @Schema(description = "产品名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "李四")
         private String productName;
-        @Schema(description = "产品条码", requiredMode = Schema.RequiredMode.REQUIRED, example = "20529")
-        private String productNo;
-        @Schema(description = "产品单位", requiredMode = Schema.RequiredMode.REQUIRED, example = "李四")
-        private Integer productUnit;
+        @Schema(description = "产品条码", requiredMode = Schema.RequiredMode.REQUIRED, example = "A9985")
+        private String productBarCode;
+        @Schema(description = "产品单位编号", example = "3113")
+        private Long productUnitId;
+        @Schema(description = "产品单位名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "盒")
+        private String productUnitName;
 
         @Schema(description = "产品单价", requiredMode = Schema.RequiredMode.REQUIRED, example = "123.00")
         private BigDecimal productPrice;
-
-        @Schema(description = "合同价格", requiredMode = Schema.RequiredMode.REQUIRED, example = "123.00")
-        private BigDecimal contractPrice;
 
         @Schema(description = "产品数量", requiredMode = Schema.RequiredMode.REQUIRED, example = "8911")
         private BigDecimal count;
 
         @Schema(description = "总计价格", requiredMode = Schema.RequiredMode.REQUIRED, example = "123.00")
         private BigDecimal totalPrice;
+
+        @Schema(description = "税率，百分比", example = "13.00")
+        private BigDecimal taxPercent;
+
+        @Schema(description = "税额，单位：元", example = "15.99")
+        private BigDecimal taxPrice;
+
+        @Schema(description = "备注", example = "随便")
+        private String remark;
+
+        // ========== 销售出库 ==========
+
+        @Schema(description = "销售出库数量", example = "0.00")
+        private BigDecimal outCount;
+
+        // ========== 销售退货（入库）） ==========
+
+        @Schema(description = "销售退货数量", example = "0.00")
+        private BigDecimal returnCount;
 
     }
 

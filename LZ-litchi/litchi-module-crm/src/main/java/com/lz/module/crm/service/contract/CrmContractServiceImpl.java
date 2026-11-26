@@ -4,6 +4,11 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjUtil;
+import com.lz.framework.common.biz.erp.product.ErpProductCommonApi;
+import com.lz.framework.common.biz.erp.product.dto.ErpProductCommonVO;
+import com.lz.framework.common.biz.erp.sale.ErpSaleOrderCommonApi;
+import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderCommonVO;
+import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderSaveCommonDTO;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.common.util.number.MoneyUtils;
 import com.lz.framework.common.util.object.BeanUtils;
@@ -15,9 +20,7 @@ import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractSaveRe
 import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractTransferReqVO;
 import com.lz.module.crm.dal.dataobject.contract.CrmContractConfigDO;
 import com.lz.module.crm.dal.dataobject.contract.CrmContractDO;
-import com.lz.module.crm.dal.dataobject.contract.CrmContractProductDO;
 import com.lz.module.crm.dal.mysql.contract.CrmContractMapper;
-import com.lz.module.crm.dal.mysql.contract.CrmContractProductMapper;
 import com.lz.module.crm.dal.redis.no.CrmNoRedisDAO;
 import com.lz.module.crm.enums.common.CrmAuditStatusEnum;
 import com.lz.module.crm.enums.common.CrmBizTypeEnum;
@@ -46,6 +49,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -70,8 +74,6 @@ public class CrmContractServiceImpl implements CrmContractService {
 
     @Resource
     private CrmContractMapper contractMapper;
-    @Resource
-    private CrmContractProductMapper contractProductMapper;
 
     @Resource
     private CrmNoRedisDAO noRedisDAO;
@@ -95,16 +97,26 @@ public class CrmContractServiceImpl implements CrmContractService {
     private AdminUserApi adminUserApi;
     @Resource
     private BpmProcessInstanceApi bpmProcessInstanceApi;
+    /**
+     * ERP 产品 API：合同的产品使用 ERP 产品
+     */
+    @Resource
+    private ErpProductCommonApi erpProductApi;
+    /**
+     * ERP 销售订单 API：合同与销售订单一体化，共用 ERP 销售订单项
+     */
+    @Resource
+    private ErpSaleOrderCommonApi erpSaleOrderApi;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     @LogRecord(type = CRM_CONTRACT_TYPE, subType = CRM_CONTRACT_CREATE_SUB_TYPE, bizNo = "{{#contract.id}}",
             success = CRM_CONTRACT_CREATE_SUCCESS)
     public Long createContract(CrmContractSaveReqVO createReqVO, Long userId) {
-        // 1.1 校验产品项的有效性
-        List<CrmContractProductDO> contractProducts = validateContractProducts(createReqVO.getProducts());
-        // 1.2 校验关联字段
+        // 1.1 校验关联字段
         validateRelationDataExists(createReqVO);
+        // 1.2 校验产品项的有效性
+        validateContractProducts(createReqVO.getProducts());
         // 1.3 生成序号
         String no = noRedisDAO.generate(CrmNoRedisDAO.CONTRACT_NO_PREFIX);
         if (contractMapper.selectByNo(no) != null) {
@@ -113,13 +125,15 @@ public class CrmContractServiceImpl implements CrmContractService {
 
         // 2.1 插入合同
         CrmContractDO contract = BeanUtils.toBean(createReqVO, CrmContractDO.class).setNo(no);
-        calculateTotalPrice(contract, contractProducts);
         contractMapper.insert(contract);
-        // 2.2 插入合同关联商品
-        if (CollUtil.isNotEmpty(contractProducts)) {
-            contractProducts.forEach(item -> item.setContractId(contract.getId()));
-            contractProductMapper.insertBatch(contractProducts);
-        }
+        // 2.2 创建关联的 ERP 销售订单（同时创建其订单项），并回写销售订单编号
+        Long saleOrderId = createOrUpdateSaleOrder(createReqVO, contract.getId(), null);
+        contractMapper.updateById(new CrmContractDO().setId(contract.getId()).setErpSaleOrderId(saleOrderId));
+        contract.setErpSaleOrderId(saleOrderId);
+        // 2.3 计算合同金额
+        calculateTotalPrice(contract, createReqVO.getProducts());
+        contractMapper.updateById(new CrmContractDO().setId(contract.getId())
+                .setTotalProductPrice(contract.getTotalProductPrice()).setTotalPrice(contract.getTotalPrice()));
 
         // 3. 创建数据权限
         crmPermissionService.createPermission(new CrmPermissionCreateReqBO().setUserId(contract.getOwnerUserId())
@@ -147,36 +161,83 @@ public class CrmContractServiceImpl implements CrmContractService {
             throw exception(CONTRACT_UPDATE_FAIL_NOT_DRAFT);
         }
         // 1.3 校验产品项的有效性
-        List<CrmContractProductDO> contractProducts = validateContractProducts(updateReqVO.getProducts());
+        validateContractProducts(updateReqVO.getProducts());
         // 1.4 校验关联字段
         validateRelationDataExists(updateReqVO);
 
-        // 2.1 更新合同
+        // 2.1 更新关联的 ERP 销售订单（同时更新其订单项）
+        createOrUpdateSaleOrder(updateReqVO, contract.getId(), contract.getErpSaleOrderId());
+        // 2.2 更新合同
         CrmContractDO updateObj = BeanUtils.toBean(updateReqVO, CrmContractDO.class);
-        calculateTotalPrice(updateObj, contractProducts);
+        calculateTotalPrice(updateObj, updateReqVO.getProducts());
         contractMapper.updateById(updateObj);
-        // 2.2 更新合同关联商品
-        updateContractProduct(updateReqVO.getId(), contractProducts);
 
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(contract, CrmContractSaveReqVO.class));
         LogRecordContext.putVariable("contractName", contract.getName());
     }
 
-    private void updateContractProduct(Long id, List<CrmContractProductDO> newList) {
-        List<CrmContractProductDO> oldList = contractProductMapper.selectListByContractId(id);
-        List<List<CrmContractProductDO>> diffList = diffList(oldList, newList, // id 不同，就认为是不同的记录
-                (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));
-        if (CollUtil.isNotEmpty(diffList.get(0))) {
-            diffList.get(0).forEach(o -> o.setContractId(id));
-            contractProductMapper.insertBatch(diffList.get(0));
+    /**
+     * 创建或更新关联的 ERP 销售订单
+     *
+     * <p>合同与销售订单为「同时创建、同时修改」的一体化数据：
+     * <ul>
+     *     <li>创建场景：不存在销售订单编号时，创建销售订单；</li>
+     *     <li>更新场景：已存在销售订单编号时，更新销售订单。</li>
+     * </ul>
+     * 销售订单项（erp_sale_order_items）通过 crm_contract_id 与合同关联，合同与订单项共用。
+     *
+     * @param reqVO            请求信息
+     * @param crmContractId   CRM 合同编号
+     * @param erpSaleOrderId  ERP 销售订单编号，为空表示需要新建
+     * @return ERP 销售订单编号
+     */
+    private Long createOrUpdateSaleOrder(CrmContractSaveReqVO reqVO, Long crmContractId, Long erpSaleOrderId) {
+        ErpSaleOrderSaveCommonDTO saleOrderDTO = buildSaleOrderDTO(reqVO, crmContractId);
+        if (erpSaleOrderId != null) {
+            // 1. 更新场景
+            saleOrderDTO.setId(erpSaleOrderId);
+            erpSaleOrderApi.updateSaleOrder(saleOrderDTO);
+            return erpSaleOrderId;
         }
-        if (CollUtil.isNotEmpty(diffList.get(1))) {
-            contractProductMapper.updateBatch(diffList.get(1));
+        // 2. 创建场景
+        return erpSaleOrderApi.createSaleOrder(saleOrderDTO);
+    }
+
+    /**
+     * 构建 ERP 销售订单保存 DTO
+     *
+     * @param reqVO          合同请求信息
+     * @param crmContractId  CRM 合同编号
+     * @return ERP 销售订单保存 DTO
+     */
+    private ErpSaleOrderSaveCommonDTO buildSaleOrderDTO(CrmContractSaveReqVO reqVO, Long crmContractId) {
+        ErpSaleOrderSaveCommonDTO saleOrderDTO = new ErpSaleOrderSaveCommonDTO();
+        saleOrderDTO.setCrmContractId(crmContractId);
+        saleOrderDTO.setCustomerId(reqVO.getCustomerId());
+        saleOrderDTO.setOrderTime(reqVO.getOrderDate());
+        saleOrderDTO.setSaleUserId(reqVO.getSaleUserId());
+        saleOrderDTO.setAccountId(reqVO.getAccountId());
+        saleOrderDTO.setDiscountPercent(reqVO.getDiscountPercent());
+        saleOrderDTO.setDepositPrice(reqVO.getDepositPrice());
+        saleOrderDTO.setFileUrl(reqVO.getFileUrl());
+        saleOrderDTO.setRemark(reqVO.getRemark());
+        // 订单项：与合同的产品列表一一对应
+        if (CollUtil.isNotEmpty(reqVO.getProducts())) {
+            saleOrderDTO.setItems(convertList(reqVO.getProducts(), product -> {
+                ErpSaleOrderSaveCommonDTO.Item item = new ErpSaleOrderSaveCommonDTO.Item();
+                item.setId(product.getId());
+                item.setCrmContractId(crmContractId);
+                item.setProductId(product.getProductId());
+                item.setProductUnitId(product.getProductUnitId());
+                item.setProductPrice(product.getProductPrice());
+                item.setCount(product.getCount());
+                item.setTaxPercent(product.getTaxPercent());
+                item.setRemark(product.getRemark());
+                return item;
+            }));
         }
-        if (CollUtil.isNotEmpty(diffList.get(2))) {
-            contractProductMapper.deleteByIds(convertSet(diffList.get(2), CrmContractProductDO::getId));
-        }
+        return saleOrderDTO;
     }
 
     /**
@@ -206,18 +267,44 @@ public class CrmContractServiceImpl implements CrmContractService {
         }
     }
 
-    private List<CrmContractProductDO> validateContractProducts(List<CrmContractSaveReqVO.Product> list) {
-        // 1. 校验产品存在
-        productService.validProductList(convertSet(list, CrmContractSaveReqVO.Product::getProductId));
-        // 2. 转化为 CrmContractProductDO 列表
-        return convertList(list, o -> BeanUtils.toBean(o, CrmContractProductDO.class,
-                item -> item.setTotalPrice(MoneyUtils.priceMultiply(item.getContractPrice(), item.getCount()))));
+    /**
+     * 校验合同产品的有效性
+     *
+     * <p>合同的产品使用 ERP 产品（erp_product）
+     *
+     * @param list 产品列表
+     */
+    private void validateContractProducts(List<CrmContractSaveReqVO.Product> list) {
+        if (CollUtil.isEmpty(list)) {
+            return;
+        }
+        // 1. 校验 ERP 产品存在
+        erpProductApi.validateProductList(convertSet(list, CrmContractSaveReqVO.Product::getProductId));
     }
 
-    private void calculateTotalPrice(CrmContractDO contract, List<CrmContractProductDO> contractProducts) {
-        contract.setTotalProductPrice(getSumValue(contractProducts, CrmContractProductDO::getTotalPrice, BigDecimal::add, BigDecimal.ZERO));
-        BigDecimal discountPrice = MoneyUtils.priceMultiplyPercent(contract.getTotalProductPrice(), contract.getDiscountPercent());
-        contract.setTotalPrice(contract.getTotalProductPrice().subtract(discountPrice));
+    /**
+     * 计算合同金额
+     *
+     * <p>合同金额 = 产品总额 - 折扣金额，与 ERP 销售订单保持一致的口径
+     *
+     * @param contract 合同
+     * @param products 产品列表
+     */
+    private void calculateTotalPrice(CrmContractDO contract, List<CrmContractSaveReqVO.Product> products) {
+        if (CollUtil.isEmpty(products)) {
+            contract.setTotalProductPrice(BigDecimal.ZERO);
+            contract.setTotalPrice(BigDecimal.ZERO);
+            return;
+        }
+        // 1. 产品总金额
+        BigDecimal totalProductPrice = getSumValue(products, product ->
+                MoneyUtils.priceMultiply(product.getProductPrice(), product.getCount()), BigDecimal::add, BigDecimal.ZERO);
+        contract.setTotalProductPrice(totalProductPrice);
+        // 2. 折扣金额
+        BigDecimal discountPrice = contract.getDiscountPercent() == null ? BigDecimal.ZERO
+                : MoneyUtils.priceMultiplyPercent(totalProductPrice, contract.getDiscountPercent());
+        // 3. 合同金额
+        contract.setTotalPrice(totalProductPrice.subtract(discountPrice));
     }
 
     @Override
@@ -323,6 +410,14 @@ public class CrmContractServiceImpl implements CrmContractService {
         contractMapper.updateById(new CrmContractDO().setId(id).setAuditStatus(auditStatus));
     }
 
+    @Override
+    public void updateContractAuditStatusByAuditStatus(Long id, Integer auditStatus) {
+        // 1.1 校验合同是否存在
+        validateContractExists(id);
+        // 1.2 更新合同审批状态
+        contractMapper.updateById(new CrmContractDO().setId(id).setAuditStatus(auditStatus));
+    }
+
     // ======================= 查询相关 =======================
 
     @Override
@@ -389,8 +484,8 @@ public class CrmContractServiceImpl implements CrmContractService {
     }
 
     @Override
-    public List<CrmContractProductDO> getContractProductListByContractId(Long contactId) {
-        return contractProductMapper.selectListByContractId(contactId);
+    public List<ErpSaleOrderCommonVO.Item> getContractProductListByContractId(Long contractId) {
+        return erpSaleOrderApi.getSaleOrderItemListByContractId(contractId);
     }
 
     @Override

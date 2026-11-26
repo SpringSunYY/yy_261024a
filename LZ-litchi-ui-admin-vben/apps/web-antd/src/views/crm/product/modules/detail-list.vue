@@ -12,7 +12,7 @@ import { getContract } from '#/api/crm/contract';
 import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 
-import { useDetailListColumns } from './detail-data';
+import { useDetailListColumns, useContractDetailListColumns } from './detail-data';
 
 const props = defineProps<{
   bizId: number;
@@ -24,7 +24,11 @@ const totalProductPrice = ref(0);
 
 const [Grid] = useVbenVxeGrid({
   gridOptions: {
-    columns: useDetailListColumns(props.bizType === BizTypeEnum.CRM_BUSINESS),
+    columns:
+      props.bizType === BizTypeEnum.CRM_BUSINESS
+        ? useDetailListColumns(true)
+        : // 合同产品已改用 ERP 产品，字段与 CRM 产品不同
+          useContractDetailListColumns(),
     height: 600,
     pagerConfig: {
       enabled: false,

@@ -6,7 +6,7 @@ import { erpPriceInputFormatter } from '@vben/utils';
 import { z } from '#/adapter/form';
 import { getAccountSimpleList } from '#/api/erp/finance/account';
 import { getProductSimpleList } from '#/api/erp/product/product';
-import { getCustomerSimpleList } from '#/api/erp/sale/customer';
+import { getCustomerSimpleList } from '#/api/crm/customer';
 import { getSimpleUserList } from '#/api/system/user';
 import { $t } from '#/locales';
 import { DICT_TYPE, getDictOptions, getRangePickerDefaultProps } from '#/utils';
@@ -417,6 +417,18 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       fixed: 'left',
     },
     {
+      field: 'crmContractNo',
+      title: $t('erp.saleOrder.field.crmContractNo'),
+      minWidth: 160,
+      showOverflow: 'tooltip',
+    },
+    {
+      field: 'crmContractName',
+      title: $t('erp.saleOrder.field.crmContractName'),
+      minWidth: 160,
+      showOverflow: 'tooltip',
+    },
+    {
       field: 'productNames',
       title: $t('erp.saleOrder.field.productNames'),
       showOverflow: 'tooltip',
@@ -480,7 +492,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 120,
       cellRender: {
         name: 'CellI18nDict',
-        props: { type: DICT_TYPE.ERP_AUDIT_STATUS },
+        // 合同与销售订单一体化，订单的审核状态即合同的审批状态
+        props: { type: DICT_TYPE.CRM_AUDIT_STATUS },
       },
     },
     {

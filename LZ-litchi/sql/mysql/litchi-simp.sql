@@ -2375,6 +2375,7 @@ CREATE TABLE `crm_contract`  (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '编号，主键自增',
   `name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '合同名称',
   `no` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '合同编号',
+  `erp_sale_order_id` bigint NULL DEFAULT NULL COMMENT 'ERP 销售订单编号，关联 erp_sale_order.id',
   `customer_id` bigint NOT NULL COMMENT '客户编号',
   `business_id` bigint NULL DEFAULT NULL COMMENT '商机编号',
   `contact_last_time` datetime NULL DEFAULT NULL COMMENT '最后跟进时间',
@@ -2402,19 +2403,19 @@ CREATE TABLE `crm_contract`  (
 -- ----------------------------
 -- Records of crm_contract
 -- ----------------------------
-INSERT INTO `crm_contract` VALUES (2, '我是合同', 'Q100', 12, 11, '2024-02-19 20:01:17', 100, NULL, 20, '2024-02-02 00:00:00', '2024-02-23 00:00:00', '2024-02-28 00:00:00', 2.000000, 1.000000, 200.00, 15, 1, '测试', '1', '2024-02-01 13:24:26', '1', '2024-02-22 13:33:34', b'0', 1);
-INSERT INTO `crm_contract` VALUES (4, '测试合同', '1708617038936', 14, 9, '2024-02-23 09:30:41', 1, '466480fe-d1ed-11ee-a436-8a9af48de719', 20, '2024-02-22 00:00:00', '2024-02-06 00:00:00', '2024-02-13 00:00:00', 10010.000000, 0.000000, 10010.00, 14, 1, NULL, '1', '2024-02-22 23:50:39', '1', '2024-02-23 12:27:42', b'0', 1);
-INSERT INTO `crm_contract` VALUES (5, '阿巴阿巴', '1708664618781', 14, NULL, NULL, 1, 'e9e87175-d208-11ee-ba3b-5e0431cb568f', 20, '2024-02-19 00:00:00', NULL, NULL, 0.000000, 0.000000, 0.00, NULL, NULL, NULL, '1', '2024-02-23 13:03:39', '1', '2024-02-23 13:04:06', b'0', 1);
-INSERT INTO `crm_contract` VALUES (6, '阿巴', '1708668768747', 14, NULL, NULL, 1, '92b0f9a5-d212-11ee-ba3b-5e0431cb568f', 10, '2024-02-19 00:00:00', NULL, NULL, 0.000000, 0.000000, 0.00, NULL, NULL, NULL, '1', '2024-02-23 14:12:49', '1', '2024-02-23 14:12:51', b'0', 1);
-INSERT INTO `crm_contract` VALUES (7, 'hhhh', 'HT20240223000001', 14, 13, NULL, 1, NULL, 0, '2024-02-13 00:00:00', '2026-05-21 15:56:58', '2026-05-13 15:56:57', 0.000000, 0.000000, 0.00, 15, 100, NULL, '1', '2024-02-23 16:35:12', '1', '2026-05-21 15:57:07', b'0', 1);
-INSERT INTO `crm_contract` VALUES (8, '演示合同', 'HT20240224000001', 16, 12, NULL, 1, 'b65ac482-d2a6-11ee-a703-92ff8e2e5a3e', 10, '2024-02-07 00:00:00', NULL, NULL, 10110.300000, 30.000000, 7077.21, NULL, NULL, NULL, '1', '2024-02-24 07:51:48', '1', '2024-02-24 00:03:52', b'1', 1);
-INSERT INTO `crm_contract` VALUES (9, '演示合同', 'HT20240224000002', 17, 13, NULL, 1, 'f26ee84a-d2a7-11ee-b20a-8adfac90dc14', 10, '2024-02-13 00:00:00', '2024-02-13 00:00:00', '2024-02-06 00:00:00', 20020.000000, 30.000000, 14014.00, 16, 104, NULL, '1', '2024-02-24 08:02:02', '1', '2024-02-24 00:03:54', b'1', 1);
-INSERT INTO `crm_contract` VALUES (10, '演示合同', 'HT20240224000003', 16, 12, NULL, 1, '44d40c17-d2a8-11ee-b20a-8adfac90dc14', 20, '2024-02-07 00:00:00', '2024-02-20 00:00:00', '2024-02-06 00:00:00', 10110.300000, 20.000000, 8088.24, NULL, 1, NULL, '1', '2024-02-24 08:04:22', '1', '2024-02-24 08:07:37', b'0', 1);
-INSERT INTO `crm_contract` VALUES (11, '哈哈哈哈', 'HT20240224000004', 17, 13, NULL, 1, NULL, 0, '2024-02-06 00:00:00', NULL, NULL, 20020.000000, 20.000000, 16016.00, NULL, NULL, NULL, '1', '2024-02-24 16:06:37', '1', '2024-02-24 16:06:37', b'0', 1);
-INSERT INTO `crm_contract` VALUES (12, '测试过期合同', 'HT20240224000005', 16, 14, NULL, 1, '1e0ef39c-d2f9-11ee-9d72-262f9d5f4efd', 20, '2024-02-15 00:00:00', NULL, '2024-02-25 00:00:00', 0.000000, 0.000000, 0.00, NULL, NULL, NULL, '1', '2024-02-24 17:43:06', '1', '2024-02-24 17:43:13', b'0', 1);
-INSERT INTO `crm_contract` VALUES (13, '演示回款的合同', 'HT20240225000001', 17, 13, NULL, 1, '7981141f-d3f3-11ee-853e-2ea58da017f0', 20, '2024-02-29 00:00:00', '2024-02-12 00:00:00', '2024-02-29 00:00:00', 20020.000000, 20.000000, 16016.00, 16, 1, NULL, '1', '2024-02-25 23:35:14', '1', '2024-02-25 23:35:36', b'0', 1);
-INSERT INTO `crm_contract` VALUES (14, 'aa', 'HT20260521000001', 12, 13, NULL, 100, NULL, 0, '2026-05-21 17:22:10', '2026-05-21 17:22:13', '2026-05-21 17:22:15', 0.000000, 0.000000, 0.00, 11, 131, 'asd', '1', '2026-05-21 17:22:25', '1', '2026-05-21 17:22:25', b'0', 1);
-INSERT INTO `crm_contract` VALUES (15, 'aaaa', 'HT20260521000002', 15, 13, NULL, 1, NULL, 0, '2026-05-21 17:22:56', NULL, NULL, 0.000000, 0.000000, 0.00, NULL, NULL, NULL, '1', '2026-05-21 17:23:07', '1', '2026-05-21 17:23:07', b'0', 1);
+INSERT INTO `crm_contract` VALUES (2, '我是合同', 'Q100', NULL, 12, 11, '2024-02-19 20:01:17', 100, NULL, 20, '2024-02-02 00:00:00', '2024-02-23 00:00:00', '2024-02-28 00:00:00', 2.000000, 1.000000, 200.00, 15, 1, '测试', '1', '2024-02-01 13:24:26', '1', '2024-02-22 13:33:34', b'0', 1);
+INSERT INTO `crm_contract` VALUES (4, '测试合同', '1708617038936', NULL, 14, 9, '2024-02-23 09:30:41', 1, '466480fe-d1ed-11ee-a436-8a9af48de719', 20, '2024-02-22 00:00:00', '2024-02-06 00:00:00', '2024-02-13 00:00:00', 10010.000000, 0.000000, 10010.00, 14, 1, NULL, '1', '2024-02-22 23:50:39', '1', '2024-02-23 12:27:42', b'0', 1);
+INSERT INTO `crm_contract` VALUES (5, '阿巴阿巴', '1708664618781', NULL, 14, NULL, NULL, 1, 'e9e87175-d208-11ee-ba3b-5e0431cb568f', 20, '2024-02-19 00:00:00', NULL, NULL, 0.000000, 0.000000, 0.00, NULL, NULL, NULL, '1', '2024-02-23 13:03:39', '1', '2024-02-23 13:04:06', b'0', 1);
+INSERT INTO `crm_contract` VALUES (6, '阿巴', '1708668768747', NULL, 14, NULL, NULL, 1, '92b0f9a5-d212-11ee-ba3b-5e0431cb568f', 10, '2024-02-19 00:00:00', NULL, NULL, 0.000000, 0.000000, 0.00, NULL, NULL, NULL, '1', '2024-02-23 14:12:49', '1', '2024-02-23 14:12:51', b'0', 1);
+INSERT INTO `crm_contract` VALUES (7, 'hhhh', 'HT20240223000001', NULL, 14, 13, NULL, 1, NULL, 0, '2024-02-13 00:00:00', '2026-05-21 15:56:58', '2026-05-13 15:56:57', 0.000000, 0.000000, 0.00, 15, 100, NULL, '1', '2024-02-23 16:35:12', '1', '2026-05-21 15:57:07', b'0', 1);
+INSERT INTO `crm_contract` VALUES (8, '演示合同', 'HT20240224000001', NULL, 16, 12, NULL, 1, 'b65ac482-d2a6-11ee-a703-92ff8e2e5a3e', 10, '2024-02-07 00:00:00', NULL, NULL, 10110.300000, 30.000000, 7077.21, NULL, NULL, NULL, '1', '2024-02-24 07:51:48', '1', '2024-02-24 00:03:52', b'1', 1);
+INSERT INTO `crm_contract` VALUES (9, '演示合同', 'HT20240224000002', NULL, 17, 13, NULL, 1, 'f26ee84a-d2a7-11ee-b20a-8adfac90dc14', 10, '2024-02-13 00:00:00', '2024-02-13 00:00:00', '2024-02-06 00:00:00', 20020.000000, 30.000000, 14014.00, 16, 104, NULL, '1', '2024-02-24 08:02:02', '1', '2024-02-24 00:03:54', b'1', 1);
+INSERT INTO `crm_contract` VALUES (10, '演示合同', 'HT20240224000003', NULL, 16, 12, NULL, 1, '44d40c17-d2a8-11ee-b20a-8adfac90dc14', 20, '2024-02-07 00:00:00', '2024-02-20 00:00:00', '2024-02-06 00:00:00', 10110.300000, 20.000000, 8088.24, NULL, 1, NULL, '1', '2024-02-24 08:04:22', '1', '2024-02-24 08:07:37', b'0', 1);
+INSERT INTO `crm_contract` VALUES (11, '哈哈哈哈', 'HT20240224000004', NULL, 17, 13, NULL, 1, NULL, 0, '2024-02-06 00:00:00', NULL, NULL, 20020.000000, 20.000000, 16016.00, NULL, NULL, NULL, '1', '2024-02-24 16:06:37', '1', '2024-02-24 16:06:37', b'0', 1);
+INSERT INTO `crm_contract` VALUES (12, '测试过期合同', 'HT20240224000005', NULL, 16, 14, NULL, 1, '1e0ef39c-d2f9-11ee-9d72-262f9d5f4efd', 20, '2024-02-15 00:00:00', NULL, '2024-02-25 00:00:00', 0.000000, 0.000000, 0.00, NULL, NULL, NULL, '1', '2024-02-24 17:43:06', '1', '2024-02-24 17:43:13', b'0', 1);
+INSERT INTO `crm_contract` VALUES (13, '演示回款的合同', 'HT20240225000001', NULL, 17, 13, NULL, 1, '7981141f-d3f3-11ee-853e-2ea58da017f0', 20, '2024-02-29 00:00:00', '2024-02-12 00:00:00', '2024-02-29 00:00:00', 20020.000000, 20.000000, 16016.00, 16, 1, NULL, '1', '2024-02-25 23:35:14', '1', '2024-02-25 23:35:36', b'0', 1);
+INSERT INTO `crm_contract` VALUES (14, 'aa', 'HT20260521000001', NULL, 12, 13, NULL, 100, NULL, 0, '2026-05-21 17:22:10', '2026-05-21 17:22:13', '2026-05-21 17:22:15', 0.000000, 0.000000, 0.00, 11, 131, 'asd', '1', '2026-05-21 17:22:25', '1', '2026-05-21 17:22:25', b'0', 1);
+INSERT INTO `crm_contract` VALUES (15, 'aaaa', 'HT20260521000002', NULL, 15, 13, NULL, 1, NULL, 0, '2026-05-21 17:22:56', NULL, NULL, 0.000000, 0.000000, 0.00, NULL, NULL, NULL, '1', '2026-05-21 17:23:07', '1', '2026-05-21 17:23:07', b'0', 1);
 
 -- ----------------------------
 -- Table structure for crm_contract_config
@@ -2439,52 +2440,6 @@ CREATE TABLE `crm_contract_config`  (
 INSERT INTO `crm_contract_config` VALUES (1, 1, 3, '1', '2023-11-18 21:52:52', '1', '2026-06-05 18:58:12', b'0', 1);
 
 -- ----------------------------
--- Table structure for crm_contract_product
--- ----------------------------
-DROP TABLE IF EXISTS `crm_contract_product`;
-CREATE TABLE `crm_contract_product`  (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `contract_id` bigint NOT NULL COMMENT '合同编号',
-  `product_id` bigint NOT NULL COMMENT '产品编号',
-  `product_price` decimal(24, 6) NOT NULL COMMENT '产品单价',
-  `contract_price` decimal(24, 6) NOT NULL COMMENT '合同价格',
-  `count` decimal(24, 6) NOT NULL COMMENT '数量',
-  `total_price` decimal(24, 6) NOT NULL COMMENT '总计价格',
-  `creator` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '创建者',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `updater` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '更新者',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `deleted` bit(1) NOT NULL DEFAULT b'0' COMMENT '是否删除',
-  `tenant_id` bigint NOT NULL DEFAULT 1 COMMENT '租户编号',
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 52 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'CRM 合同产品关联表' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of crm_contract_product
--- ----------------------------
-INSERT INTO `crm_contract_product` VALUES (29, 5, 4, 10010.000000, 10010.000000, 1.000000, 10010.000000, '1', '2024-02-21 16:35:59', '1', '2024-02-21 09:42:54', b'1', 1);
-INSERT INTO `crm_contract_product` VALUES (30, 5, 4, 10010.000000, 10010.000000, 1.000000, 10010.000000, '1', '2024-02-21 17:42:54', '1', '2024-02-21 17:42:54', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (31, 5, 5, 100.300000, 200.000000, 1.000000, 200.000000, '1', '2024-02-21 17:42:54', '1', '2024-02-21 17:42:54', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (32, 6, 4, 10010.000000, 10010.000000, 1.000000, 10010.000000, '1', '2024-02-21 21:30:17', '1', '2024-02-21 21:30:17', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (33, 4, 5, 100.300000, 100.300000, 1.000000, 100.300000, '1', '2024-02-23 00:04:37', '1', '2024-02-22 16:04:43', b'1', 1);
-INSERT INTO `crm_contract_product` VALUES (34, 4, 5, 100.300000, 100.300000, 1.000000, 100.300000, '1', '2024-02-23 00:04:44', '1', '2024-02-22 16:19:54', b'1', 1);
-INSERT INTO `crm_contract_product` VALUES (35, 4, 5, 100.300000, 100.300000, 1.000000, 100.300000, '1', '2024-02-23 00:04:44', '1', '2024-02-22 16:19:54', b'1', 1);
-INSERT INTO `crm_contract_product` VALUES (36, 4, 4, 10010.000000, 220.000000, 1.000000, 220.000000, '1', '2024-02-23 00:19:54', '1', '2024-02-22 16:19:59', b'1', 1);
-INSERT INTO `crm_contract_product` VALUES (37, 4, 5, 100.300000, 200.000000, 1.000000, 200.000000, '1', '2024-02-23 00:19:54', '1', '2024-02-22 16:19:59', b'1', 1);
-INSERT INTO `crm_contract_product` VALUES (38, 4, 4, 10010.000000, 10010.000000, 1.000000, 10010.000000, '1', '2024-02-23 08:44:12', '1', '2024-02-23 08:44:12', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (39, 8, 4, 10010.000000, 10010.000000, 1.000000, 10010.000000, '1', '2024-02-24 07:51:48', '1', '2024-02-24 07:51:48', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (40, 8, 5, 100.300000, 100.300000, 1.000000, 100.300000, '1', '2024-02-24 07:51:48', '1', '2024-02-24 07:51:48', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (41, 9, 4, 10010.000000, 10010.000000, 1.000000, 10010.000000, '1', '2024-02-24 08:02:02', '1', '2024-02-24 08:02:02', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (42, 9, 4, 10010.000000, 10010.000000, 1.000000, 10010.000000, '1', '2024-02-24 08:02:02', '1', '2024-02-24 08:02:02', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (43, 10, 4, 10010.000000, 10010.000000, 1.000000, 10010.000000, '1', '2024-02-24 08:04:22', '1', '2024-02-24 08:04:22', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (44, 10, 5, 100.300000, 100.300000, 1.000000, 100.300000, '1', '2024-02-24 08:04:22', '1', '2024-02-24 08:04:22', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (45, 11, 4, 10010.000000, 10010.000000, 1.000000, 10010.000000, '1', '2024-02-24 16:06:37', '1', '2024-02-24 16:06:37', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (46, 11, 4, 10010.000000, 10010.000000, 1.000000, 10010.000000, '1', '2024-02-24 16:06:37', '1', '2024-02-24 16:06:37', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (47, 13, 4, 10010.000000, 10010.000000, 1.000000, 10010.000000, '1', '2024-02-25 23:35:14', '1', '2024-02-25 23:35:14', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (48, 13, 4, 10010.000000, 10010.000000, 1.000000, 10010.000000, '1', '2024-02-25 23:35:14', '1', '2024-02-25 23:35:14', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (49, 7, 3, 100.000000, 100.000000, 0.000000, 0.000000, '1', '2026-05-21 15:57:07', '1', '2026-05-21 15:57:07', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (50, 14, 3, 100.000000, 100.000000, 0.000000, 0.000000, '1', '2026-05-21 17:22:25', '1', '2026-05-21 17:22:25', b'0', 1);
-INSERT INTO `crm_contract_product` VALUES (51, 15, 3, 100.000000, 100.000000, 0.000000, 0.000000, '1', '2026-05-21 17:23:07', '1', '2026-05-21 17:23:07', b'0', 1);
 
 -- ----------------------------
 -- Table structure for crm_customer
@@ -2943,39 +2898,6 @@ CREATE TABLE `erp_account`  (
 INSERT INTO `erp_account` VALUES (2, 'YY', 'YY', NULL, 0, 0, b'1', '1', '2026-05-18 22:07:57', '1', '2026-05-18 22:08:03', b'0', 1);
 
 -- ----------------------------
--- Table structure for erp_customer
--- ----------------------------
-DROP TABLE IF EXISTS `erp_customer`;
-CREATE TABLE `erp_customer`  (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '客户编号',
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '客户名称',
-  `contact` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '联系人',
-  `mobile` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '手机号码',
-  `telephone` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '联系电话',
-  `email` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '电子邮箱',
-  `fax` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '传真',
-  `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
-  `status` tinyint NOT NULL COMMENT '开启状态',
-  `sort` int NOT NULL COMMENT '排序',
-  `tax_no` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '纳税人识别号',
-  `tax_percent` decimal(24, 6) NULL DEFAULT NULL COMMENT '税率',
-  `bank_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '开户行',
-  `bank_account` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '开户账号',
-  `bank_address` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '开户地址',
-  `creator` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '创建者',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `updater` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '更新者',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `deleted` bit(1) NOT NULL DEFAULT b'0' COMMENT '是否删除',
-  `tenant_id` bigint NOT NULL DEFAULT 0 COMMENT '租户编号',
-  PRIMARY KEY (`id` DESC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'ERP 客户表' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of erp_customer
--- ----------------------------
-INSERT INTO `erp_customer` VALUES (4, 'aaa', 'a', NULL, '18588888888', NULL, NULL, NULL, 0, 1, NULL, 1.000000, NULL, NULL, NULL, '1', '2026-05-20 23:05:03', '1', '2026-05-20 23:05:03', b'0', 1);
-INSERT INTO `erp_customer` VALUES (3, 'aa', NULL, NULL, 'a', 'a', NULL, NULL, 1, 1, 'a', NULL, NULL, NULL, NULL, '1', '2026-05-12 18:50:13', '1', '2026-05-12 18:50:13', b'0', 1);
 
 -- ----------------------------
 -- Table structure for erp_finance_payment
@@ -3417,9 +3339,10 @@ CREATE TABLE `erp_purchase_return_items`  (
 DROP TABLE IF EXISTS `erp_sale_order`;
 CREATE TABLE `erp_sale_order`  (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '编号',
+  `crm_contract_id` bigint NULL DEFAULT NULL COMMENT 'CRM 合同编号',
   `no` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '销售单编号',
   `status` tinyint NOT NULL COMMENT '销售状态',
-  `customer_id` bigint NOT NULL COMMENT '客户编号',
+  `customer_id` bigint NOT NULL COMMENT '客户编号，关联 crm_customer.id',
   `account_id` bigint NULL DEFAULT NULL COMMENT '结算账户编号',
   `sale_user_id` bigint NULL DEFAULT NULL COMMENT '销售用户编号',
   `order_time` datetime NOT NULL COMMENT '下单时间',
@@ -3447,7 +3370,7 @@ CREATE TABLE `erp_sale_order`  (
 -- ----------------------------
 -- Records of erp_sale_order
 -- ----------------------------
-INSERT INTO `erp_sale_order` VALUES (16, 'XSDD20260520000001', 20, 4, 2, 103, '2026-05-20 23:05:43', 1.000000, 1.000000, 1.000000, 0.000000, 0.000000, 0.000000, 0.000000, NULL, 'aa', 0.000000, 0.000000, '1', '2026-05-20 23:05:49', '1', '2026-07-01 17:27:35', b'0', 1);
+INSERT INTO `erp_sale_order` VALUES (16, NULL, 'XSDD20260520000001', 20, 4, 2, 103, '2026-05-20 23:05:43', 1.000000, 1.000000, 1.000000, 0.000000, 0.000000, 0.000000, 0.000000, NULL, 'aa', 0.000000, 0.000000, '1', '2026-05-20 23:05:49', '1', '2026-07-01 17:27:35', b'0', 1);
 
 -- ----------------------------
 -- Table structure for erp_sale_order_items
@@ -3455,6 +3378,7 @@ INSERT INTO `erp_sale_order` VALUES (16, 'XSDD20260520000001', 20, 4, 2, 103, '2
 DROP TABLE IF EXISTS `erp_sale_order_items`;
 CREATE TABLE `erp_sale_order_items`  (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '编号',
+  `crm_contract_id` bigint NULL DEFAULT NULL COMMENT 'CRM 合同编号，关联 crm_contract.id',
   `order_id` bigint NOT NULL COMMENT '销售订单编号',
   `product_id` bigint NOT NULL COMMENT '产品编号',
   `product_unit_id` bigint NOT NULL COMMENT '产品单位单位',
@@ -3478,7 +3402,7 @@ CREATE TABLE `erp_sale_order_items`  (
 -- ----------------------------
 -- Records of erp_sale_order_items
 -- ----------------------------
-INSERT INTO `erp_sale_order_items` VALUES (11, 16, 3, 3, 1.000000, 1.000000, 1.000000, 0.000000, 0.000000, NULL, 0.000000, 0.000000, '1', '2026-05-20 23:05:49', '1', '2026-05-20 23:05:49', b'0', 1);
+INSERT INTO `erp_sale_order_items` VALUES (11, NULL, 16, 3, 3, 1.000000, 1.000000, 1.000000, 0.000000, 0.000000, NULL, 0.000000, 0.000000, '1', '2026-05-20 23:05:49', '1', '2026-05-20 23:05:49', b'0', 1);
 
 -- ----------------------------
 -- Table structure for erp_sale_out
@@ -12017,12 +11941,6 @@ INSERT INTO `system_menu` VALUES (2614, '其它出库单删除', 'erp.stockOut.a
 INSERT INTO `system_menu` VALUES (2615, '其它出库单导出', 'erp.stockOut.action.export', 'erp:stock-out:export', 3, 5, 2610, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2024-02-05 16:08:56', '', '2026-06-04 16:49:59', b'0');
 INSERT INTO `system_menu` VALUES (2616, '其它出库单审批', 'erp.stockOut.action.updateStatus', 'erp:stock-out:update-status', 3, 6, 2610, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2024-02-05 16:08:56', '', '2026-06-04 17:05:40', b'0');
 INSERT INTO `system_menu` VALUES (2617, '销售管理', 'erp.sale.menu', '', 1, 20, 2563, 'sale', 'fa:sellsy', '', '', 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '1', '2024-02-07 15:12:32', '1', '2026-06-04 17:17:26', b'0');
-INSERT INTO `system_menu` VALUES (2618, '客户信息', 'erp.customer.menu', '', 2, 4, 2617, 'customer', 'ep:avatar', 'erp/sale/customer/index', 'ErpCustomer', 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2024-02-07 07:21:45', '1', '2026-06-03 18:41:02', b'0');
-INSERT INTO `system_menu` VALUES (2619, '客户查询', 'erp.customer.action.query', 'erp:customer:query', 3, 1, 2618, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2024-02-07 07:21:45', '', '2026-06-04 14:37:13', b'0');
-INSERT INTO `system_menu` VALUES (2620, '客户创建', 'erp.customer.action.create', 'erp:customer:create', 3, 2, 2618, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2024-02-07 07:21:45', '', '2026-06-04 14:37:14', b'0');
-INSERT INTO `system_menu` VALUES (2621, '客户更新', 'erp.customer.action.update', 'erp:customer:update', 3, 3, 2618, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2024-02-07 07:21:45', '', '2026-06-04 14:37:14', b'0');
-INSERT INTO `system_menu` VALUES (2622, '客户删除', 'erp.customer.action.delete', 'erp:customer:delete', 3, 4, 2618, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2024-02-07 07:21:45', '', '2026-06-04 14:37:14', b'0');
-INSERT INTO `system_menu` VALUES (2623, '客户导出', 'erp.customer.action.export', 'erp:customer:export', 3, 5, 2618, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2024-02-07 07:21:45', '', '2026-06-04 14:37:14', b'0');
 INSERT INTO `system_menu` VALUES (2624, '库存调拨', 'erp.stockMove.menu', '', 2, 5, 2583, 'move', 'ep:folder-remove', 'erp/stock/move/index', 'ErpStockMove', 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2024-02-05 16:08:56', '1', '2026-06-03 18:41:03', b'0');
 INSERT INTO `system_menu` VALUES (2625, '库存调度单查询', 'erp.stockMove.action.query', 'erp:stock-move:query', 3, 1, 2624, '', '', '', '', 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2024-02-05 16:08:56', '1', '2026-06-04 16:44:26', b'0');
 INSERT INTO `system_menu` VALUES (2626, '库存调度单创建', 'erp.stockMove.action.create', 'erp:stock-move:create', 3, 2, 2624, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2024-02-05 16:08:56', '', '2026-06-04 16:49:59', b'0');

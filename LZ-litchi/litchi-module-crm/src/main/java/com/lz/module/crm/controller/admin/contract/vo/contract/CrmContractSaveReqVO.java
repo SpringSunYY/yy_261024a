@@ -18,12 +18,21 @@ import java.util.List;
 
 import static com.lz.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理后台 - CRM 合同创建/更新 Request VO")
+/**
+ * 管理后台 - CRM 合同 + ERP 销售订单 创建/更新 Request VO
+ *
+ * <p>合同与销售订单为「同时创建、同时修改」的一体化数据，因此合并为一个 Request VO。
+ * 产品列表使用 ERP 产品，并共用 ERP 销售订单项（erp_sale_order_items）。
+ */
+@Schema(description = "管理后台 - CRM 合同 + ERP 销售订单 创建/更新 Request VO")
 @Data
 public class CrmContractSaveReqVO {
 
     @Schema(description = "合同编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "10430")
     private Long id;
+
+    @Schema(description = "ERP 销售订单编号", example = "14570")
+    private Long erpSaleOrderId;
 
     @Schema(description = "合同名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "王五")
     @DiffLogField(name = "合同名称")
@@ -81,30 +90,57 @@ public class CrmContractSaveReqVO {
     @DiffLogField(name = "备注")
     private String remark;
 
-    @Schema(description = "产品列表")
+    // ========== ERP 销售订单相关 ==========
+
+    @Schema(description = "销售员编号", example = "1888")
+    private Long saleUserId;
+
+    @Schema(description = "结算账户编号", example = "31189")
+    private Long accountId;
+
+    @Schema(description = "定金金额，单位：元", example = "7127")
+    private BigDecimal depositPrice;
+
+    @Schema(description = "附件地址", example = "https://www.iocoder.cn")
+    private String fileUrl;
+
+    @Schema(description = "产品列表", requiredMode = Schema.RequiredMode.REQUIRED)
     private List<Product> products;
 
+    /**
+     * 产品列表
+     *
+     * <p>使用 ERP 产品（erp_product），并共用 ERP 销售订单项（erp_sale_order_items）。
+     */
     @Schema(description = "产品列表")
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
     public static class Product {
 
+        @Schema(description = "销售订单项编号", example = "11756")
+        private Long id;
+
         @Schema(description = "产品编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "20529")
         @I18nNotNull(i18nKey = "crm.contractProduct.back.productId.notNull", message = "产品编号不能为空")
         private Long productId;
+
+        @Schema(description = "产品单位编号", example = "3113")
+        private Long productUnitId;
 
         @Schema(description = "产品单价", requiredMode = Schema.RequiredMode.REQUIRED, example = "123.00")
         @I18nNotNull(i18nKey = "crm.contractProduct.back.productPrice.notNull", message = "产品单价不能为空")
         private BigDecimal productPrice;
 
-        @Schema(description = "合同价格", requiredMode = Schema.RequiredMode.REQUIRED, example = "123.00")
-        @I18nNotNull(i18nKey = "crm.contractProduct.back.contractPrice.notNull", message = "合同价格不能为空")
-        private BigDecimal contractPrice;
-
         @Schema(description = "产品数量", requiredMode = Schema.RequiredMode.REQUIRED, example = "8911")
         @I18nNotNull(i18nKey = "crm.contractProduct.back.count.notNull", message = "产品数量不能为空")
-        private Integer count;
+        private BigDecimal count;
+
+        @Schema(description = "税率，百分比", example = "13.00")
+        private BigDecimal taxPercent;
+
+        @Schema(description = "备注", example = "随便")
+        private String remark;
 
     }
 

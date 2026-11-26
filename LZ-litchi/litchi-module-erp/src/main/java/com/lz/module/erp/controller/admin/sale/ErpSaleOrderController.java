@@ -2,6 +2,12 @@ package com.lz.module.erp.controller.admin.sale;
 
 import cn.hutool.core.collection.CollUtil;
 import com.lz.framework.apilog.core.annotation.ApiAccessLog;
+import com.lz.framework.common.biz.crm.contract.CrmContractCommonApi;
+import com.lz.framework.common.biz.crm.contract.dto.CrmContractCommonVO;
+import com.lz.framework.common.biz.crm.contract.dto.CrmContractSaveCommonVO;
+import com.lz.framework.common.biz.crm.contract.enums.CrmContractAuditStatusEnum;
+import com.lz.framework.common.biz.crm.customer.CrmCustomerCommonApi;
+import com.lz.framework.common.biz.crm.customer.dto.CrmCustomerCommonVO;
 import com.lz.framework.common.pojo.CommonResult;
 import com.lz.framework.common.pojo.PageParam;
 import com.lz.framework.common.pojo.PageResult;
@@ -12,11 +18,9 @@ import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderPageReqVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderSaveReqVO;
-import com.lz.module.erp.dal.dataobject.sale.ErpCustomerDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemDO;
 import com.lz.module.erp.service.product.ErpProductService;
-import com.lz.module.erp.service.sale.ErpCustomerService;
 import com.lz.module.erp.service.sale.ErpSaleOrderService;
 import com.lz.module.erp.service.stock.ErpStockService;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -40,6 +44,7 @@ import static com.lz.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.lz.framework.common.pojo.CommonResult.success;
 import static com.lz.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static com.lz.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.lz.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - ERP 销售订单")
 @RestController
@@ -54,7 +59,12 @@ public class ErpSaleOrderController {
     @Resource
     private ErpProductService productService;
     @Resource
-    private ErpCustomerService customerService;
+    private CrmCustomerCommonApi crmCustomerApi;
+    /**
+     * CRM 合同 API：合同与销售订单一体化
+     */
+    @Resource
+    private CrmContractCommonApi crmContractApi;
 
     @Resource
     private AdminUserApi adminUserApi;
@@ -74,12 +84,46 @@ public class ErpSaleOrderController {
         return success(true);
     }
 
+    @PostMapping("/create-with-contract")
+    @Operation(summary = "创建销售订单（同时创建 CRM 合同）",
+            description = "合同与销售订单为一体化数据，创建销售订单的同时创建对应的 CRM 合同")
+    @PreAuthorize("@ss.hasPermission('erp:sale-out:create')")
+    public CommonResult<Long> createSaleOrderWithContract(@Valid @RequestBody CrmContractSaveCommonVO createReqVO) {
+        return success(crmContractApi.createContract(createReqVO, getLoginUserId()));
+    }
+
+    @PutMapping("/update-with-contract")
+    @Operation(summary = "更新销售订单（同时更新 CRM 合同）",
+            description = "合同与销售订单为一体化数据，更新销售订单的同时更新对应的 CRM 合同")
+    @PreAuthorize("@ss.hasPermission('erp:sale-out:update')")
+    public CommonResult<Boolean> updateSaleOrderWithContract(@Valid @RequestBody CrmContractSaveCommonVO updateReqVO) {
+        crmContractApi.updateContract(updateReqVO);
+        return success(true);
+    }
+
     @PutMapping("/update-status")
     @Operation(summary = "更新销售订单的状态")
     @PreAuthorize("@ss.hasPermission('erp:sale-out:update-status')")
     public CommonResult<Boolean> updateSaleOrderStatus(@RequestParam("id") Long id,
                                                       @RequestParam("status") Integer status) {
         saleOrderService.updateSaleOrderStatus(id, status);
+        return success(true);
+    }
+
+    @PutMapping("/submit")
+    @Operation(summary = "提交销售订单审批",
+            description = "合同与销售订单为一体化数据，销售订单的审批统一走 CRM 合同的审批流程")
+    @PreAuthorize("@ss.hasPermission('erp:sale-out:update-status')")
+    public CommonResult<Boolean> submitSaleOrder(@RequestParam("id") Long id) {
+        // 1. 获得销售订单，找到关联的合同
+        ErpSaleOrderDO saleOrder = saleOrderService.getSaleOrder(id);
+        if (saleOrder == null || saleOrder.getCrmContractId() == null) {
+            return success(false);
+        }
+        // 2. 提交合同审批（合同审批流程会将合同状态改为审批中）
+        crmContractApi.submitContract(saleOrder.getCrmContractId(), getLoginUserId());
+        // 3. 同步订单状态为审批中（订单的审核状态即合同的审批状态）
+        saleOrderService.updateSaleOrderStatusOnly(id, CrmContractAuditStatusEnum.PROCESS.getStatus());
         return success(true);
     }
 
@@ -104,13 +148,34 @@ public class ErpSaleOrderController {
         List<ErpSaleOrderItemDO> saleOrderItemList = saleOrderService.getSaleOrderItemListByOrderId(id);
         Map<Long, ErpProductRespVO> productMap = productService.getProductVOMap(
                 convertSet(saleOrderItemList, ErpSaleOrderItemDO::getProductId));
-        return success(BeanUtils.toBean(saleOrder, ErpSaleOrderRespVO.class, saleOrderVO ->
-                saleOrderVO.setItems(BeanUtils.toBean(saleOrderItemList, ErpSaleOrderRespVO.Item.class, item -> {
-                    BigDecimal stockCount = stockService.getStockCount(item.getProductId(), null);
-                    item.setStockCount(stockCount != null ? stockCount : BigDecimal.ZERO);
-                    MapUtils.findAndThen(productMap, item.getProductId(), product -> item.setProductName(product.getName())
-                            .setProductBarCode(product.getBarCode()).setProductUnitName(product.getUnitName()));
-                }))));
+        // 合同信息（合同与销售订单一体化）
+        CrmContractCommonVO contract = crmContractApi.getContract(saleOrder.getCrmContractId());
+        return success(BeanUtils.toBean(saleOrder, ErpSaleOrderRespVO.class, saleOrderVO -> {
+            fillContractInfo(saleOrderVO, contract);
+            saleOrderVO.setItems(BeanUtils.toBean(saleOrderItemList, ErpSaleOrderRespVO.Item.class, item -> {
+                BigDecimal stockCount = stockService.getStockCount(item.getProductId(), null);
+                item.setStockCount(stockCount != null ? stockCount : BigDecimal.ZERO);
+                MapUtils.findAndThen(productMap, item.getProductId(), product -> item.setProductName(product.getName())
+                        .setProductBarCode(product.getBarCode()).setProductUnitName(product.getUnitName()));
+            }));
+        }));
+    }
+
+    /**
+     * 填充销售订单的合同信息
+     *
+     * <p>合同与销售订单一体化，销售订单的审批状态即为合同的审批状态。
+     *
+     * @param saleOrderVO 销售订单
+     * @param contract    合同
+     */
+    private void fillContractInfo(ErpSaleOrderRespVO saleOrderVO, CrmContractCommonVO contract) {
+        if (contract == null) {
+            return;
+        }
+        saleOrderVO.setCrmContractNo(contract.getNo());
+        saleOrderVO.setCrmContractName(contract.getName());
+        saleOrderVO.setCrmContractProcessInstanceId(contract.getProcessInstanceId());
     }
 
     @GetMapping("/page")
@@ -145,11 +210,14 @@ public class ErpSaleOrderController {
         Map<Long, ErpProductRespVO> productMap = productService.getProductVOMap(
                 convertSet(saleOrderItemList, ErpSaleOrderItemDO::getProductId));
         // 1.3 客户信息
-        Map<Long, ErpCustomerDO> customerMap = customerService.getCustomerMap(
+        Map<Long, CrmCustomerCommonVO> customerMap = crmCustomerApi.getCustomerMap(
                 convertSet(pageResult.getList(), ErpSaleOrderDO::getCustomerId));
         // 1.4 管理员信息
         Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(
                 convertSet(pageResult.getList(), saleOrder -> Long.parseLong(saleOrder.getCreator())));
+        // 1.5 合同信息（合同与销售订单一体化）
+        Map<Long, CrmContractCommonVO> contractMap = crmContractApi.getContractMap(
+                convertSet(pageResult.getList(), ErpSaleOrderDO::getCrmContractId));
         // 2. 开始拼接
         return BeanUtils.toBean(pageResult, ErpSaleOrderRespVO.class, saleOrder -> {
             saleOrder.setItems(BeanUtils.toBean(saleOrderItemMap.get(saleOrder.getId()), ErpSaleOrderRespVO.Item.class,
@@ -158,6 +226,12 @@ public class ErpSaleOrderController {
             saleOrder.setProductNames(CollUtil.join(saleOrder.getItems(), "，", ErpSaleOrderRespVO.Item::getProductName));
             MapUtils.findAndThen(customerMap, saleOrder.getCustomerId(), supplier -> saleOrder.setCustomerName(supplier.getName()));
             MapUtils.findAndThen(userMap, Long.parseLong(saleOrder.getCreator()), user -> saleOrder.setCreatorName(user.getNickname()));
+            // 2.1 合同信息
+            MapUtils.findAndThen(contractMap, saleOrder.getCrmContractId(), contract -> {
+                saleOrder.setCrmContractNo(contract.getNo());
+                saleOrder.setCrmContractName(contract.getName());
+                saleOrder.setCrmContractProcessInstanceId(contract.getProcessInstanceId());
+            });
         });
     }
 

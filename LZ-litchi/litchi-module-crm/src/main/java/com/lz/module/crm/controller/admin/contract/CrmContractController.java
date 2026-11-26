@@ -3,6 +3,9 @@ package com.lz.module.crm.controller.admin.contract;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import com.lz.framework.apilog.core.annotation.ApiAccessLog;
+import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderCommonVO;
+import com.lz.framework.common.biz.erp.sale.ErpSaleOrderCommonApi;
+import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderCommonVO;
 import com.lz.framework.common.pojo.CommonResult;
 import com.lz.framework.common.pojo.PageParam;
 import com.lz.framework.common.pojo.PageResult;
@@ -17,14 +20,11 @@ import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractTransf
 import com.lz.module.crm.dal.dataobject.business.CrmBusinessDO;
 import com.lz.module.crm.dal.dataobject.contact.CrmContactDO;
 import com.lz.module.crm.dal.dataobject.contract.CrmContractDO;
-import com.lz.module.crm.dal.dataobject.contract.CrmContractProductDO;
 import com.lz.module.crm.dal.dataobject.customer.CrmCustomerDO;
-import com.lz.module.crm.dal.dataobject.product.CrmProductDO;
 import com.lz.module.crm.service.business.CrmBusinessService;
 import com.lz.module.crm.service.contact.CrmContactService;
 import com.lz.module.crm.service.contract.CrmContractService;
 import com.lz.module.crm.service.customer.CrmCustomerService;
-import com.lz.module.crm.service.product.CrmProductService;
 import com.lz.module.crm.service.receivable.CrmReceivableService;
 import com.lz.module.system.api.dept.DeptApi;
 import com.lz.module.system.api.dept.dto.DeptRespDTO;
@@ -69,14 +69,17 @@ public class CrmContractController {
     @Resource
     private CrmBusinessService businessService;
     @Resource
-    private CrmProductService productService;
-    @Resource
     private CrmReceivableService receivableService;
 
     @Resource
     private AdminUserApi adminUserApi;
     @Resource
     private DeptApi deptApi;
+    /**
+     * ERP 销售订单 API：合同与销售订单一体化
+     */
+    @Resource
+    private ErpSaleOrderCommonApi erpSaleOrderApi;
 
     @PostMapping("/create")
     @Operation(summary = "创建合同")
@@ -116,15 +119,33 @@ public class CrmContractController {
             return null;
         }
         CrmContractRespVO contractVO = buildContractDetailList(singletonList(contract)).get(0);
-        // 拼接产品项
-        List<CrmContractProductDO> businessProducts = contractService.getContractProductListByContractId(contractVO.getId());
-        Map<Long, CrmProductDO> productMap = productService.getProductMap(
-                convertSet(businessProducts, CrmContractProductDO::getProductId));
-        contractVO.setProducts(BeanUtils.toBean(businessProducts, CrmContractRespVO.Product.class, businessProductVO ->
-                MapUtils.findAndThen(productMap, businessProductVO.getProductId(),
-                        product -> businessProductVO.setProductName(product.getName())
-                                .setProductNo(product.getNo()).setProductUnit(product.getUnit()))));
+        // 拼接产品项（合同与 ERP 销售订单项共用）
+        List<ErpSaleOrderCommonVO.Item> saleOrderItems = contractService.getContractProductListByContractId(contractVO.getId());
+        contractVO.setProducts(BeanUtils.toBean(saleOrderItems, CrmContractRespVO.Product.class));
+        // 拼接关联的 ERP 销售订单信息
+        fillSaleOrderInfo(contractVO);
         return contractVO;
+    }
+
+    /**
+     * 填充合同的 ERP 销售订单信息
+     *
+     * <p>合同与销售订单为一体化数据，销售订单的这些字段保存时是存到销售订单上的，
+     * 所以查询合同详情时需要反查销售订单补全，否则前端看不到销售员、结算账户等信息。
+     *
+     * @param contractVO 合同
+     */
+    private void fillSaleOrderInfo(CrmContractRespVO contractVO) {
+        ErpSaleOrderCommonVO saleOrder = erpSaleOrderApi.getSaleOrderByContractId(contractVO.getId());
+        if (saleOrder == null) {
+            return;
+        }
+        contractVO.setErpSaleOrderId(saleOrder.getId());
+        contractVO.setErpSaleOrderNo(saleOrder.getNo());
+        contractVO.setSaleUserId(saleOrder.getSaleUserId());
+        contractVO.setAccountId(saleOrder.getAccountId());
+        contractVO.setDepositPrice(saleOrder.getDepositPrice());
+        contractVO.setFileUrl(saleOrder.getFileUrl());
     }
 
     @GetMapping("/page")

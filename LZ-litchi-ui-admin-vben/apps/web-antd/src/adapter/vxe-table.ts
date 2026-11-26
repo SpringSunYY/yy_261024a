@@ -12,7 +12,7 @@ import {
 } from '@vben/plugins/vxe-table';
 import {
   erpCountInputFormatter,
-  floatToFixed2,
+  erpPriceInputFormatter,
   formatPast2,
   formatToFractionDigit,
   isFunction,
@@ -401,7 +401,8 @@ setupVbenVxeTable({
 
     addFormat('formatAmount2', {
       tableCellFormatMethod({ cellValue }: { cellValue: any }) {
-        return `${floatToFixed2(cellValue)}${$t('ui.amount.yuan')}`;
+        // 金额单位为「元」，不做除以 100 的处理
+        return `${erpPriceInputFormatter(cellValue)}${$t('ui.amount.yuan')}`;
       },
     });
   },

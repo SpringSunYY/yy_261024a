@@ -14,18 +14,19 @@ import {
   deleteSaleOrder,
   exportSaleOrder,
   getSaleOrderPage,
+  submitSaleOrder,
   updateSaleOrderStatus,
 } from '#/api/erp/sale/order';
 import { $t } from '#/locales';
 
+import ContractSaleOrderForm from './modules/contract-sale-order-form.vue';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 /** ERP 销售订单列表 */
 defineOptions({ name: 'ErpSaleOrder' });
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ContractSaleOrderForm,
   destroyOnClose: true,
 });
 
@@ -45,12 +46,12 @@ async function handleExport() {
 
 /** 新增销售订单 */
 function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+  formModalApi.setData({ entry: 'erp', type: 'create' }).open();
 }
 
 /** 编辑销售订单 */
 function handleEdit(row: ErpSaleOrderApi.SaleOrder) {
-  formModalApi.setData({ type: 'edit', id: row.id }).open();
+  formModalApi.setData({ entry: 'erp', type: 'edit', id: row.id }).open();
 }
 
 /** 删除销售订单 */
@@ -68,30 +69,42 @@ async function handleDelete(ids: number[]) {
   }
 }
 
-/** 审批/反审批操作 */
-async function handleUpdateStatus(
-  row: ErpSaleOrderApi.SaleOrder,
-  status: number,
-) {
+/** 提交审批（走 CRM 合同的审批流程） */
+async function handleSubmit(row: ErpSaleOrderApi.SaleOrder) {
   const hideLoading = message.loading({
-    content:
-      row.status === 10
-        ? $t('erp.saleOrder.message.confirmAudit', [
-            $t('erp.saleOrder.message.audit'),
-          ])
-        : $t('erp.saleOrder.message.confirmAntiAudit', [
-            $t('erp.saleOrder.message.antiAudit'),
-            row.no,
-          ]),
+    content: $t('erp.saleOrder.message.confirmAudit', [
+      $t('erp.saleOrder.message.audit'),
+    ]),
     duration: 0,
   });
   try {
-    await updateSaleOrderStatus(row.id!, status);
+    await submitSaleOrder(row.id!);
     message.success(
       $t('erp.saleOrder.message.auditSuccess', [
-        row.status === 10
-          ? $t('erp.saleOrder.message.audit')
-          : $t('erp.saleOrder.message.antiAudit'),
+        $t('erp.saleOrder.message.audit'),
+      ]),
+    );
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 反审批 */
+async function handleAntiAudit(row: ErpSaleOrderApi.SaleOrder) {
+  const hideLoading = message.loading({
+    content: $t('erp.saleOrder.message.confirmAntiAudit', [
+      $t('erp.saleOrder.message.antiAudit'),
+      row.no,
+    ]),
+    duration: 0,
+  });
+  try {
+    // 反审批：回到「未提交」状态，与合同的审批状态保持一致
+    await updateSaleOrderStatus(row.id!, 0);
+    message.success(
+      $t('erp.saleOrder.message.auditSuccess', [
+        $t('erp.saleOrder.message.antiAudit'),
       ]),
     );
     handleRefresh();
@@ -111,7 +124,7 @@ function handleRowCheckboxChange({
 
 /** 查看详情 */
 function handleDetail(row: ErpSaleOrderApi.SaleOrder) {
-  formModalApi.setData({ type: 'detail', id: row.id }).open();
+  formModalApi.setData({ entry: 'erp', type: 'detail', id: row.id }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -158,7 +171,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
+    <FormModal entry="erp" @success="handleRefresh" />
     <Grid :table-title="$t('erp.saleOrder.list')">
       <template #toolbar-tools>
         <TableAction
@@ -214,25 +227,24 @@ const [Grid, gridApi] = useVbenVxeGrid({
             },
             {
               label:
-                row.status === 10
-                  ? $t('erp.saleOrder.message.audit')
-                  : $t('erp.saleOrder.message.antiAudit'),
+                row.status === 20
+                  ? $t('erp.saleOrder.message.antiAudit')
+                  : $t('erp.saleOrder.message.audit'),
               type: 'link',
               icon: ACTION_ICON.AUDIT,
               auth: ['erp:sale-order:update-status'],
               popConfirm: {
                 title:
-                  row.status === 10
-                    ? $t('erp.saleOrder.message.confirmAudit', [row.no])
-                    : $t('erp.saleOrder.message.confirmAntiAudit', [
+                  row.status === 20
+                    ? $t('erp.saleOrder.message.confirmAntiAudit', [
                         $t('erp.saleOrder.message.antiAudit'),
                         row.no,
-                      ]),
-                confirm: handleUpdateStatus.bind(
-                  null,
-                  row,
-                  row.status === 10 ? 20 : 10,
-                ),
+                      ])
+                    : $t('erp.saleOrder.message.confirmAudit', [row.no]),
+                confirm:
+                  row.status === 20
+                    ? handleAntiAudit.bind(null, row)
+                    : handleSubmit.bind(null, row),
               },
             },
             {

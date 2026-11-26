@@ -3,6 +3,7 @@ package com.lz.module.erp.service.finance;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjectUtil;
+import com.lz.framework.common.biz.crm.customer.CrmCustomerCommonApi;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.common.util.collection.CollectionUtils;
 import com.lz.framework.common.util.object.BeanUtils;
@@ -17,7 +18,6 @@ import com.lz.module.erp.dal.mysql.finance.ErpFinanceReceiptMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
 import com.lz.module.erp.enums.ErpAuditStatus;
 import com.lz.module.erp.enums.common.ErpBizTypeEnum;
-import com.lz.module.erp.service.sale.ErpCustomerService;
 import com.lz.module.erp.service.sale.ErpSaleOutService;
 import com.lz.module.erp.service.sale.ErpSaleReturnService;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -55,7 +55,7 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
     private ErpNoRedisDAO noRedisDAO;
 
     @Resource
-    private ErpCustomerService customerService;
+    private CrmCustomerCommonApi crmCustomerApi;
     @Resource
     private ErpAccountService accountService;
     @Resource
@@ -73,7 +73,7 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
         List<ErpFinanceReceiptItemDO> receiptItems = validateFinanceReceiptItems(
                 createReqVO.getCustomerId(), createReqVO.getItems());
         // 1.2 校验客户
-        customerService.validateCustomer(createReqVO.getCustomerId());
+        crmCustomerApi.validateCustomer(createReqVO.getCustomerId());
         // 1.3 校验结算账户
         if (createReqVO.getAccountId() != null) {
             accountService.validateAccount(createReqVO.getAccountId());
@@ -111,7 +111,7 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
             throw exception(FINANCE_RECEIPT_UPDATE_FAIL_APPROVE, receipt.getNo());
         }
         // 1.2 校验客户
-        customerService.validateCustomer(updateReqVO.getCustomerId());
+        crmCustomerApi.validateCustomer(updateReqVO.getCustomerId());
         // 1.3 校验结算账户
         if (updateReqVO.getAccountId() != null) {
             accountService.validateAccount(updateReqVO.getAccountId());

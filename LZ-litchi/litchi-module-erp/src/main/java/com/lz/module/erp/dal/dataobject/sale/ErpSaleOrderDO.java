@@ -31,19 +31,24 @@ public class ErpSaleOrderDO extends BaseDO {
     @TableId
     private Long id;
     /**
+     * CRM 合同编号
+     */
+    private Long crmContractId;
+    /**
      * 销售订单号
      */
     private String no;
     /**
-     * 销售状态
+     * 销售状态（审核状态）
      *
-     * 枚举 {@link com.lz.module.erp.enums.ErpAuditStatus}
+     * <p>合同与销售订单为一体化数据，销售订单的审核状态即 CRM 合同的审批状态，
+     * 取值参考 {@link com.lz.framework.common.biz.crm.contract.enums.CrmContractAuditStatusEnum}。
      */
     private Integer status;
     /**
      * 客户编号
      *
-     * 关联 {@link ErpCustomerDO#getId()}
+     * 关联 {@link com.lz.framework.common.biz.crm.customer.dto.CrmCustomerCommonVO#getId()}
      */
     private Long customerId;
     /**

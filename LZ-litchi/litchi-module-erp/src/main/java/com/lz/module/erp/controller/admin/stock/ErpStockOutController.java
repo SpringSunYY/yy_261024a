@@ -2,6 +2,8 @@ package com.lz.module.erp.controller.admin.stock;
 
 import cn.hutool.core.collection.CollUtil;
 import com.lz.framework.apilog.core.annotation.ApiAccessLog;
+import com.lz.framework.common.biz.crm.customer.CrmCustomerCommonApi;
+import com.lz.framework.common.biz.crm.customer.dto.CrmCustomerCommonVO;
 import com.lz.framework.common.pojo.CommonResult;
 import com.lz.framework.common.pojo.PageParam;
 import com.lz.framework.common.pojo.PageResult;
@@ -12,12 +14,10 @@ import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
 import com.lz.module.erp.controller.admin.stock.vo.out.ErpStockOutPageReqVO;
 import com.lz.module.erp.controller.admin.stock.vo.out.ErpStockOutRespVO;
 import com.lz.module.erp.controller.admin.stock.vo.out.ErpStockOutSaveReqVO;
-import com.lz.module.erp.dal.dataobject.sale.ErpCustomerDO;
 import com.lz.module.erp.dal.dataobject.stock.ErpStockDO;
 import com.lz.module.erp.dal.dataobject.stock.ErpStockOutDO;
 import com.lz.module.erp.dal.dataobject.stock.ErpStockOutItemDO;
 import com.lz.module.erp.service.product.ErpProductService;
-import com.lz.module.erp.service.sale.ErpCustomerService;
 import com.lz.module.erp.service.stock.ErpStockOutService;
 import com.lz.module.erp.service.stock.ErpStockService;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -55,7 +55,7 @@ public class ErpStockOutController {
     @Resource
     private ErpProductService productService;
     @Resource
-    private ErpCustomerService customerService;
+    private CrmCustomerCommonApi crmCustomerApi;
 
     @Resource
     private AdminUserApi adminUserApi;
@@ -146,7 +146,7 @@ public class ErpStockOutController {
         Map<Long, ErpProductRespVO> productMap = productService.getProductVOMap(
                 convertSet(stockOutItemList, ErpStockOutItemDO::getProductId));
         // 1.3 客户信息
-        Map<Long, ErpCustomerDO> customerMap = customerService.getCustomerMap(
+        Map<Long, CrmCustomerCommonVO> customerMap = crmCustomerApi.getCustomerMap(
                 convertSet(pageResult.getList(), ErpStockOutDO::getCustomerId));
         // 1.4 管理员信息
         Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(

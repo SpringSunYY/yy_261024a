@@ -43,7 +43,7 @@ public class ErpSaleReturnDO extends BaseDO {
     /**
      * 客户编号
      *
-     * 关联 {@link ErpCustomerDO#getId()}
+     * 关联 {@link com.lz.framework.common.biz.crm.customer.dto.CrmCustomerCommonVO#getId()}
      */
     private Long customerId;
     /**

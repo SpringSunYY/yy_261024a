@@ -120,3 +120,51 @@ export function useDetailListColumns(
     },
   ];
 }
+
+/**
+ * 详情列表的字段（合同场景）
+ *
+ * <p>合同产品已改用 ERP 产品（erp_product），并共用 ERP 销售订单项（erp_sale_order_items），
+ * 因此字段与 CRM 产品不同：产品条码、单位名称、税率、税额等。
+ */
+export function useContractDetailListColumns(): VxeTableGridOptions['columns'] {
+  return [
+    {
+      field: 'productName',
+      title: $t('erp.saleOrder.field.productIdName'),
+    },
+    {
+      field: 'productBarCode',
+      title: $t('erp.saleOrder.field.barCode'),
+    },
+    {
+      field: 'productUnitName',
+      title: $t('erp.saleOrder.field.unitName'),
+    },
+    {
+      field: 'productPrice',
+      title: $t('erp.saleOrder.field.productPrice'),
+      formatter: 'formatAmount2',
+    },
+    {
+      field: 'count',
+      title: $t('erp.saleOrder.field.count'),
+      formatter: 'formatNumber',
+    },
+    {
+      field: 'taxPercent',
+      title: $t('erp.saleOrder.field.taxPercent'),
+      formatter: 'formatAmount2',
+    },
+    {
+      field: 'taxPrice',
+      title: $t('erp.saleOrder.field.taxPrice'),
+      formatter: 'formatAmount2',
+    },
+    {
+      field: 'totalPrice',
+      title: $t('erp.saleOrder.field.taxAmountTotal'),
+      formatter: 'formatAmount2',
+    },
+  ];
+}

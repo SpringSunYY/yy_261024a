@@ -1,6 +1,7 @@
 package com.lz.module.erp.service.stock;
 
 import cn.hutool.core.collection.CollUtil;
+import com.lz.framework.common.biz.crm.customer.CrmCustomerCommonApi;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.common.util.number.MoneyUtils;
 import com.lz.framework.common.util.object.BeanUtils;
@@ -15,7 +16,6 @@ import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
 import com.lz.module.erp.enums.ErpAuditStatus;
 import com.lz.module.erp.enums.stock.ErpStockRecordBizTypeEnum;
 import com.lz.module.erp.service.product.ErpProductService;
-import com.lz.module.erp.service.sale.ErpCustomerService;
 import com.lz.module.erp.service.stock.bo.ErpStockRecordCreateReqBO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -56,7 +56,7 @@ public class ErpStockOutServiceImpl implements ErpStockOutService {
     @Resource
     private ErpWarehouseService warehouseService;
     @Resource
-    private ErpCustomerService customerService;
+    private CrmCustomerCommonApi crmCustomerApi;
     @Resource
     private ErpStockRecordService stockRecordService;
 
@@ -66,7 +66,7 @@ public class ErpStockOutServiceImpl implements ErpStockOutService {
         // 1.1 校验出库项的有效性
         List<ErpStockOutItemDO> stockOutItems = validateStockOutItems(createReqVO.getItems());
         // 1.2 校验客户
-        customerService.validateCustomer(createReqVO.getCustomerId());
+        crmCustomerApi.validateCustomer(createReqVO.getCustomerId());
         // 1.3 生成出库单号，并校验唯一性
         String no = noRedisDAO.generate(ErpNoRedisDAO.STOCK_OUT_NO_PREFIX);
         if (stockOutMapper.selectByNo(no) != null) {
@@ -94,7 +94,7 @@ public class ErpStockOutServiceImpl implements ErpStockOutService {
             throw exception(STOCK_OUT_UPDATE_FAIL_APPROVE, stockOut.getNo());
         }
         // 1.2 校验客户
-        customerService.validateCustomer(updateReqVO.getCustomerId());
+        crmCustomerApi.validateCustomer(updateReqVO.getCustomerId());
         // 1.3 校验出库项的有效性
         List<ErpStockOutItemDO> stockOutItems = validateStockOutItems(updateReqVO.getItems());
 

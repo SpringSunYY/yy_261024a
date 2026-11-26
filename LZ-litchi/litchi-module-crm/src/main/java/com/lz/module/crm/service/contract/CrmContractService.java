@@ -1,12 +1,12 @@
 package com.lz.module.crm.service.contract;
 
+import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderCommonVO;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractPageReqVO;
 import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractSaveReqVO;
 import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractTransferReqVO;
 import com.lz.module.crm.dal.dataobject.business.CrmBusinessDO;
 import com.lz.module.crm.dal.dataobject.contract.CrmContractDO;
-import com.lz.module.crm.dal.dataobject.contract.CrmContractProductDO;
 import com.lz.module.crm.dal.dataobject.customer.CrmCustomerDO;
 import jakarta.validation.Valid;
 
@@ -79,6 +79,16 @@ public interface CrmContractService {
      * @param bpmResult BPM 审批结果
      */
     void updateContractAuditStatus(Long id, Integer bpmResult);
+
+    /**
+     * 直接更新合同的审批状态
+     *
+     * <p>用于合同与销售订单一体化时，ERP 侧审批结果同步到合同。
+     *
+     * @param id         合同编号
+     * @param auditStatus 审批状态，取值参考 {@link com.lz.module.crm.enums.common.CrmAuditStatusEnum}
+     */
+    void updateContractAuditStatusByAuditStatus(Long id, Integer auditStatus);
 
     /**
      * 获得合同
@@ -172,10 +182,12 @@ public interface CrmContractService {
     /**
      * 根据合同编号，获得合同的产品列表
      *
-     * @param contactId 合同编号
+     * <p>合同与 ERP 销售订单项（erp_sale_order_items）共用，通过 crm_contract_id 关联。
+     *
+     * @param contractId 合同编号
      * @return 产品列表
      */
-    List<CrmContractProductDO> getContractProductListByContractId(Long contactId);
+    List<ErpSaleOrderCommonVO.Item> getContractProductListByContractId(Long contractId);
 
     /**
      * 获得待审核合同数量

@@ -39,8 +39,19 @@ public interface ErpSaleOrderService {
      *
      * @param id 编号
      * @param status 状态
-     */
+    */
     void updateSaleOrderStatus(Long id, Integer status);
+
+    /**
+     * 仅更新销售订单的状态，不同步合同的审批状态
+     *
+     * <p>用于提交审批时：合同审批流程本身会把合同状态改为审批中，
+     * 这里只需要同步订单自身的状态。
+     *
+     * @param id 编号
+     * @param status 状态
+     */
+    void updateSaleOrderStatusOnly(Long id, Integer status);
 
     /**
      * 更新销售订单的出库数量
@@ -106,5 +117,13 @@ public interface ErpSaleOrderService {
      * @return 销售订单项 List
      */
     List<ErpSaleOrderItemDO> getSaleOrderItemListByOrderIds(Collection<Long> orderIds);
+
+    /**
+     * 获得销售订单项 List，基于 CRM 合同编号
+     *
+     * @param crmContractId CRM 合同编号
+     * @return 销售订单项 List
+     */
+    List<ErpSaleOrderItemDO> getSaleOrderItemListByContractId(Long crmContractId);
 
 }

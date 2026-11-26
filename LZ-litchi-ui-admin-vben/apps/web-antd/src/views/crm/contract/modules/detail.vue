@@ -17,16 +17,18 @@ import { BizTypeEnum } from '#/api/crm/permission';
 import { useDescription } from '#/components/description';
 import { AsyncOperateLog } from '#/components/operate-log';
 import { $t } from '#/locales';
-import { ContractDetailsInfo, ContractForm } from '#/views/crm/contract';
+import { ContractDetailsInfo } from '#/views/crm/contract';
 import { FollowUp } from '#/views/crm/followup';
 import { PermissionList, TransferForm } from '#/views/crm/permission';
 import { ProductDetailsList } from '#/views/crm/product';
+import ContractSaleOrderForm from '#/views/erp/sale/order/modules/contract-sale-order-form.vue';
 import {
   ReceivableDetailsList,
   ReceivablePlanDetailsList,
 } from '#/views/crm/receivable';
 
 import { useDetailSchema } from './detail-data';
+import DetailSaleOrder from './detail-sale-order.vue';
 
 const loading = ref(false);
 
@@ -56,7 +58,7 @@ const [Description] = useDescription({
 });
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: ContractForm,
+  connectedComponent: ContractSaleOrderForm,
   destroyOnClose: true,
 });
 
@@ -86,7 +88,7 @@ function handleBack() {
 
 /** 编辑 */
 function handleEdit() {
-  formModalApi.setData({ id: contractId.value }).open();
+  formModalApi.setData({ entry: 'crm', type: 'edit', id: contractId.value }).open();
 }
 
 /** 转移 */
@@ -106,7 +108,7 @@ onMounted(() => {
 
 <template>
   <Page auto-content-height :title="contract?.name" :loading="loading">
-    <FormModal @success="loadContractDetail" />
+    <FormModal entry="crm" @success="loadContractDetail" />
     <TransferModal @success="loadContractDetail" />
     <template #extra>
       <div class="flex items-center gap-2">
@@ -157,6 +159,12 @@ onMounted(() => {
           />
         </Tabs.TabPane>
         <Tabs.TabPane
+          :tab="$t('crm.contract.tab.saleOrder')"
+          key="3-1"
+          :force-render="true"
+        >
+          <DetailSaleOrder :crm-contract-id="contractId" />
+        </Tabs.TabPane>        <Tabs.TabPane
           :tab="$t('crm.contract.tab.receivable')"
           key="4"
           :force-render="true"

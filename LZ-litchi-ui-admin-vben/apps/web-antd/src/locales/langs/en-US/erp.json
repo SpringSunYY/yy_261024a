@@ -460,6 +460,10 @@
     "docTitle": "sale: sale order, out, return",
     "field": {
       "no": "order no",
+      "crmContractId": "contract id",
+      "crmContractNo": "contract no",
+      "crmContractName": "contract name",
+      "crmContractProcessInstanceId": "contract process instance id",
       "orderTime": "order time",
       "customerIdName": "customer",
       "saleUserIdName": "sale user",

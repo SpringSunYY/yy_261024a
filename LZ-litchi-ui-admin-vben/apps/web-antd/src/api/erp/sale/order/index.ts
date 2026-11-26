@@ -7,7 +7,11 @@ export namespace ErpSaleOrderApi {
   export interface SaleOrder {
     id?: number; // 订单工单编号
     no: string; // 销售订单号
-    customerId: number; // 客户编号
+    crmContractId?: number; // CRM 合同编号
+    crmContractNo?: string; // CRM 合同号
+    crmContractName?: string; // CRM 合同名称
+    crmContractProcessInstanceId?: string; // CRM 合同工作流编号
+    customerId: number; // 客户编号（CRM 客户）
     accountId?: number; // 收款账户编号
     orderTime: Date; // 订单时间
     totalCount: number; // 合计数量
@@ -29,7 +33,8 @@ export namespace ErpSaleOrderApi {
   export interface SaleOrderItem {
     id?: number; // 订单项编号
     seq?: number;
-    orderId?: number; // 采购订单编号
+    crmContractId?: number; // CRM 合同编号
+    orderId?: number; // 销售订单编号
     productId?: number; // 产品编号
     productName?: string; // 产品名称
     productBarCode?: string; // 产品条码
@@ -44,6 +49,8 @@ export namespace ErpSaleOrderApi {
     totalTaxPrice?: number; // 含税总价，单位：元
     remark?: string; // 备注
     stockCount?: number; // 库存数量（显示字段）
+    outCount?: number; // 销售出库数量
+    returnCount?: number; // 销售退货数量
   }
 }
 
@@ -79,10 +86,36 @@ export function updateSaleOrder(data: ErpSaleOrderApi.SaleOrder) {
   return requestClient.put('/erp/sale-order/update', data);
 }
 
+/**
+ * 新增销售订单（同时创建 CRM 合同）
+ *
+ * 合同与销售订单为「同时创建、同时修改」的一体化数据，
+ * 因此新增/修改销售订单时，会同时维护对应的 CRM 合同。
+ */
+export function createSaleOrderWithContract(data: ErpSaleOrderApi.SaleOrder) {
+  return requestClient.post('/erp/sale-order/create-with-contract', data);
+}
+
+/** 修改销售订单（同时更新 CRM 合同） */
+export function updateSaleOrderWithContract(data: ErpSaleOrderApi.SaleOrder) {
+  return requestClient.put('/erp/sale-order/update-with-contract', data);
+}
+
 /** 更新销售订单的状态 */
 export function updateSaleOrderStatus(id: number, status: number) {
   return requestClient.put('/erp/sale-order/update-status', null, {
     params: { id, status },
+  });
+}
+
+/**
+ * 提交销售订单审批
+ *
+ * 合同与销售订单为一体化数据，销售订单的审批统一走 CRM 合同的审批流程。
+ */
+export function submitSaleOrder(id: number) {
+  return requestClient.put('/erp/sale-order/submit', null, {
+    params: { id },
   });
 }
 

@@ -50,10 +50,6 @@ public interface ErrorCodeConstants {
     ErrorCode PURCHASE_RETURN_FAIL_REFUND_PRICE_EXCEED = new ErrorCode(1_030_103_007, "erp.purchaseReturn.back.refundExceed", "refund amount ({}) exceeds total amount of purchase return order ({})");
     ErrorCode PURCHASE_RETURN_PROCESS_FAIL_EXISTS_REFUND = new ErrorCode(1_030_103_008, "erp.purchaseReturn.back.refundExists", "reverse approval failed, refund record already exists");
 
-    // ========== ERP 客户 1-030-200-000 ==========
-    ErrorCode CUSTOMER_NOT_EXISTS = new ErrorCode(1_030_200_000, "erp.customer.back.notExists", "customer not exists");
-    ErrorCode CUSTOMER_NOT_ENABLE = new ErrorCode(1_030_200_001, "erp.customer.back.notEnabled", "customer ({}) not enabled");
-
     // ========== ERP 销售订单（1-030-201-000） ==========
     ErrorCode SALE_ORDER_NOT_EXISTS = new ErrorCode(1_030_201_000, "erp.saleOrder.back.notExists", "sale order not exists");
     ErrorCode SALE_ORDER_DELETE_FAIL_APPROVE = new ErrorCode(1_030_201_001, "erp.saleOrder.back.approveProhibitDelete", "sale order ({}) already approved, cannot delete");

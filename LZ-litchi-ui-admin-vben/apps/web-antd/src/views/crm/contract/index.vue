@@ -19,9 +19,9 @@ import {
 } from '#/api/crm/contract';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
+import ContractSaleOrderForm from '#/views/erp/sale/order/modules/contract-sale-order-form.vue';
 
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const { push } = useRouter();
 const sceneType = ref('1');
@@ -29,7 +29,7 @@ const sceneType = ref('1');
 const exportFileName = $t('crm.contract.contract');
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ContractSaleOrderForm,
   destroyOnClose: true,
 });
 
@@ -46,12 +46,12 @@ async function handleExport() {
 
 /** 创建合同 */
 function handleCreate() {
-  formModalApi.setData(null).open();
+  formModalApi.setData({ entry: 'crm', type: 'create' }).open();
 }
 
 /** 编辑合同 */
 function handleEdit(row: CrmContractApi.Contract) {
-  formModalApi.setData(row).open();
+  formModalApi.setData({ entry: 'crm', type: 'edit', id: row.id }).open();
 }
 
 /** 删除合同 */
@@ -172,7 +172,7 @@ function onChangeSceneType(key: number | string) {
       />
     </template>
 
-    <FormModal @success="onRefresh" />
+    <FormModal entry="crm" @success="onRefresh" />
     <Grid>
       <template #top>
         <Tabs class="border-none" @change="onChangeSceneType">

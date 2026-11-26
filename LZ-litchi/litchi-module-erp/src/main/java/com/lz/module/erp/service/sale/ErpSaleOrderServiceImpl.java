@@ -2,6 +2,9 @@ package com.lz.module.erp.service.sale;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.lz.framework.common.biz.crm.contract.CrmContractCommonApi;
+import com.lz.framework.common.biz.crm.contract.enums.CrmContractAuditStatusEnum;
+import com.lz.framework.common.biz.crm.customer.CrmCustomerCommonApi;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.common.util.number.MoneyUtils;
 import com.lz.framework.common.util.object.BeanUtils;
@@ -54,7 +57,9 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     @Resource
     private ErpProductService productService;
     @Resource
-    private ErpCustomerService customerService;
+    private CrmCustomerCommonApi crmCustomerApi;
+    @Resource
+    private CrmContractCommonApi crmContractApi;
     @Resource
     private ErpAccountService accountService;
 
@@ -67,7 +72,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         // 1.1 校验订单项的有效性
         List<ErpSaleOrderItemDO> saleOrderItems = validateSaleOrderItems(createReqVO.getItems());
         // 1.2 校验客户
-        customerService.validateCustomer(createReqVO.getCustomerId());
+        crmCustomerApi.validateCustomer(createReqVO.getCustomerId());
         // 1.3 校验结算账户
         if (createReqVO.getAccountId() != null) {
             accountService.validateAccount(createReqVO.getAccountId());
@@ -83,8 +88,10 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         }
 
         // 2.1 插入订单
+        //     注意：合同与销售订单一体化，订单的审核状态即合同的审批状态，
+        //     所以初始状态为「未提交」（草稿），与合同保持一致
         ErpSaleOrderDO saleOrder = BeanUtils.toBean(createReqVO, ErpSaleOrderDO.class, in -> in
-                .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus()));
+                .setNo(no).setStatus(CrmContractAuditStatusEnum.DRAFT.getStatus()));
         calculateTotalPrice(saleOrder, saleOrderItems);
         saleOrderMapper.insert(saleOrder);
         // 2.2 插入订单项
@@ -102,7 +109,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
             throw exception(SALE_ORDER_UPDATE_FAIL_APPROVE, saleOrder.getNo());
         }
         // 1.2 校验客户
-        customerService.validateCustomer(updateReqVO.getCustomerId());
+        crmCustomerApi.validateCustomer(updateReqVO.getCustomerId());
         // 1.3 校验结算账户
         if (updateReqVO.getAccountId() != null) {
             accountService.validateAccount(updateReqVO.getAccountId());
@@ -160,6 +167,23 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         if (updateCount == 0) {
             throw exception(approve ? SALE_ORDER_APPROVE_FAIL : SALE_ORDER_PROCESS_FAIL);
         }
+        // 3. 同步合同的审批状态（合同与销售订单一体化，订单的审核状态即合同的审批状态）
+        //    - 订单「审核通过」(20) → 合同「审核通过」(20)
+        //    - 订单其他状态 → 合同「未提交」(0)，即回到草稿状态
+        if (saleOrder.getCrmContractId() != null) {
+            Integer contractAuditStatus = approve
+                    ? CrmContractAuditStatusEnum.APPROVE.getStatus()
+                    : CrmContractAuditStatusEnum.DRAFT.getStatus();
+            crmContractApi.updateContractAuditStatus(saleOrder.getCrmContractId(), contractAuditStatus);
+        }
+    }
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSaleOrderStatusOnly(Long id, Integer status) {
+        // 1. 校验存在
+        validateSaleOrderExists(id);
+        // 2. 更新状态
+        saleOrderMapper.updateById(new ErpSaleOrderDO().setId(id).setStatus(status));
     }
 
     private List<ErpSaleOrderItemDO> validateSaleOrderItems(List<ErpSaleOrderSaveReqVO.Item> list) {
@@ -304,4 +328,11 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         return saleOrderItemMapper.selectListByOrderIds(orderIds);
     }
 
+    @Override
+    public List<ErpSaleOrderItemDO> getSaleOrderItemListByContractId(Long crmContractId) {
+        if (crmContractId == null) {
+            return Collections.emptyList();
+        }
+        return saleOrderItemMapper.selectListByContractId(crmContractId);
+    }
 }

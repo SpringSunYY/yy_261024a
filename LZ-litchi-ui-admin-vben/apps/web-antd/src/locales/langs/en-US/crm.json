@@ -395,6 +395,7 @@
       "detail": "details",
       "followUp": "follow-up records",
       "product": "products",
+      "saleOrder": "sale orders",
       "receivable": "receivables",
       "teamMember": "team members",
       "operateLog": "operation logs"

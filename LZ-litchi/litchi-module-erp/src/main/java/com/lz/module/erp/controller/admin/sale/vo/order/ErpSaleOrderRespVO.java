@@ -22,6 +22,35 @@ public class ErpSaleOrderRespVO {
     @ExcelI18n(i18nKey = "erp.saleOrder.field.id")
     private Long id;
 
+    /**
+     * CRM 合同编号
+     */
+    @ExcelProperty("CRM 合同编号")
+    @ExcelI18n(i18nKey = "erp.saleOrder.field.crmContractId")
+    @I18nNotNull(i18nKey = "erp.saleOrder.back.crmContractId.notNull", message = "CRM 合同编号不能为空")
+    private Long crmContractId;
+
+    /**
+     * CRM 合同号（关联 {@link #crmContractId}）
+     */
+    @ExcelProperty("合同编号")
+    @ExcelI18n(i18nKey = "erp.saleOrder.field.crmContractNo")
+    private String crmContractNo;
+
+    /**
+     * CRM 合同名称（关联 {@link #crmContractId}）
+     */
+    @ExcelProperty("合同名称")
+    @ExcelI18n(i18nKey = "erp.saleOrder.field.crmContractName")
+    private String crmContractName;
+
+    /**
+     * CRM 合同工作流编号（关联 {@link #crmContractId}）
+     */
+    @ExcelProperty("合同工作流编号")
+    @ExcelI18n(i18nKey = "erp.saleOrder.field.crmContractProcessInstanceId")
+    private String crmContractProcessInstanceId;
+
     @Schema(description = "销售单编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "XS001")
     @ExcelProperty("销售单编号")
     @ExcelI18n(i18nKey = "erp.saleOrder.field.no")

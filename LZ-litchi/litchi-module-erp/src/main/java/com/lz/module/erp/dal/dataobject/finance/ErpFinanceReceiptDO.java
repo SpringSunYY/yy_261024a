@@ -1,7 +1,6 @@
 package com.lz.module.erp.dal.dataobject.finance;
 
 import com.lz.framework.mybatis.core.dataobject.BaseDO;
-import com.lz.module.erp.dal.dataobject.sale.ErpCustomerDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -53,7 +52,7 @@ public class ErpFinanceReceiptDO extends BaseDO {
     /**
      * 客户编号
      *
-     * 关联 {@link ErpCustomerDO#getId()}
+     * 关联 {@link com.lz.framework.common.biz.crm.customer.dto.CrmCustomerCommonVO#getId()}
      */
     private Long customerId;
     /**
