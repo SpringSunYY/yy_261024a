@@ -28,8 +28,6 @@ import ContractPriceRank from './components/ContractPriceRank.vue';
 import CustomerCountRank from './components/CustomerCountRank.vue';
 import FollowCountRank from './components/FollowCountRank.vue';
 import FollowCustomerCountRank from './components/FollowCustomerCountRank.vue';
-import ProductSalesRank from './components/ProductSalesRank.vue';
-import ReceivablePriceRank from './components/ReceivablePriceRank.vue';
 
 defineOptions({ name: 'CrmStatisticsRank' });
 
@@ -241,20 +239,13 @@ onMounted(async () => {
         <ContractPriceRank ref="refContractPrice" :query-params="queryParams" />
       </Tabs.TabPane>
 
-      <Tabs.TabPane key="receivablePrice" :tab="chartTabs[1]!.label">
-        <ReceivablePriceRank
-          ref="refReceivablePrice"
-          :query-params="queryParams"
-        />
-      </Tabs.TabPane>
-
       <Tabs.TabPane key="contractCount" :tab="chartTabs[2]!.label">
         <ContractCountRank ref="refContractCount" :query-params="queryParams" />
       </Tabs.TabPane>
 
-      <Tabs.TabPane key="productSales" :tab="chartTabs[3]!.label">
-        <ProductSalesRank ref="refProductSales" :query-params="queryParams" />
-      </Tabs.TabPane>
+      <!--      <Tabs.TabPane key="productSales" :tab="chartTabs[3]!.label">
+        <ProductSalesRank ref="refProductSales" :query-params="queryParams"/>
+      </Tabs.TabPane>-->
 
       <Tabs.TabPane key="customerCount" :tab="chartTabs[4]!.label">
         <CustomerCountRank ref="refCustomerCount" :query-params="queryParams" />

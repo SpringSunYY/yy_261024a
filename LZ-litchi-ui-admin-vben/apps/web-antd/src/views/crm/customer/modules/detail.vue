@@ -1,20 +1,5 @@
 <script setup lang="ts">
-import type { CrmCustomerApi } from '#/api/crm/customer';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
-
-import { onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-
-import {
-  confirm,
-  Page,
-  useVbenModal,
-  useVbenModelDrawer,
-} from '@vben/common-ui';
-import { useTabs } from '@vben/hooks';
-
-import { Button, Card, message, Tabs } from 'ant-design-vue';
-
+import type {CrmCustomerApi} from '#/api/crm/customer';
 import {
   getCustomer,
   lockCustomer,
@@ -22,27 +7,28 @@ import {
   receiveCustomer,
   updateCustomerDealStatus,
 } from '#/api/crm/customer';
-import { getOperateLogPage } from '#/api/crm/operateLog';
-import { BizTypeEnum } from '#/api/crm/permission';
-import { useDescription } from '#/components/description';
-import { AsyncOperateLog } from '#/components/operate-log';
-import { $t } from '#/locales';
-import { BusinessDetailsList } from '#/views/crm/business';
-import { ContactDetailsList } from '#/views/crm/contact';
-import { ContractDetailsList } from '#/views/crm/contract';
-import {
-  CustomerDetailsInfo,
-  CustomerForm,
-  DistributeForm,
-} from '#/views/crm/customer';
-import { FollowUp } from '#/views/crm/followup';
-import { PermissionList, TransferForm } from '#/views/crm/permission';
-import {
-  ReceivableDetailsList,
-  ReceivablePlanDetailsList,
-} from '#/views/crm/receivable';
+import type {SystemOperateLogApi} from '#/api/system/operate-log';
 
-import { useDetailSchema } from './detail-data';
+import {onMounted, ref} from 'vue';
+import {useRoute, useRouter} from 'vue-router';
+
+import {confirm, Page, useVbenModal, useVbenModelDrawer,} from '@vben/common-ui';
+import {useTabs} from '@vben/hooks';
+
+import {Button, Card, message, Tabs} from 'ant-design-vue';
+import {getOperateLogPage} from '#/api/crm/operateLog';
+import {BizTypeEnum} from '#/api/crm/permission';
+import {useDescription} from '#/components/description';
+import {AsyncOperateLog} from '#/components/operate-log';
+import {$t} from '#/locales';
+import {BusinessDetailsList} from '#/views/crm/business';
+import {ContactDetailsList} from '#/views/crm/contact';
+import {ContractDetailsList} from '#/views/crm/contract';
+import {CustomerDetailsInfo, CustomerForm, DistributeForm,} from '#/views/crm/customer';
+import {FollowUp} from '#/views/crm/followup';
+import {PermissionList, TransferForm} from '#/views/crm/permission';
+
+import {useDetailSchema} from './detail-data';
 
 const loading = ref(false);
 
@@ -328,14 +314,6 @@ onMounted(() => {
             :biz-id="customerId"
             :biz-type="BizTypeEnum.CRM_CUSTOMER"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane
-          :tab="$t('crm.customer.tab.receivable')"
-          key="7"
-          :force-render="true"
-        >
-          <ReceivablePlanDetailsList :customer-id="customerId" />
-          <ReceivableDetailsList :customer-id="customerId" />
         </Tabs.TabPane>
         <Tabs.TabPane
           :tab="$t('crm.customer.tab.operateLog')"

@@ -31,14 +31,12 @@ import com.lz.module.crm.service.customer.CrmCustomerService;
 import com.lz.module.crm.service.permission.CrmPermissionService;
 import com.lz.module.crm.service.permission.bo.CrmPermissionCreateReqBO;
 import com.lz.module.crm.service.permission.bo.CrmPermissionTransferReqBO;
-import com.lz.module.crm.service.receivable.CrmReceivableService;
 import com.lz.module.system.api.user.AdminUserApi;
 import com.mzt.logapi.context.LogRecordContext;
 import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -85,9 +83,6 @@ public class CrmContractServiceImpl implements CrmContractService {
     private CrmContactService contactService;
     @Resource
     private CrmContractConfigService contractConfigService;
-    @Resource
-    @Lazy // 延迟加载，避免循环依赖
-    private CrmReceivableService receivableService;
     @Resource
     private AdminUserApi adminUserApi;
     @Resource
@@ -310,10 +305,6 @@ public class CrmContractServiceImpl implements CrmContractService {
     public void deleteContract(Long id) {
         // 1.1 校验存在
         CrmContractDO contract = validateContractExists(id);
-        // 1.2 如果被 CrmReceivableDO 所使用，则不允许删除
-        if (receivableService.getReceivableCountByContractId(contract.getId()) > 0) {
-            throw exception(CONTRACT_DELETE_FAIL);
-        }
 
         // 2.1 删除合同
         contractMapper.deleteById(id);

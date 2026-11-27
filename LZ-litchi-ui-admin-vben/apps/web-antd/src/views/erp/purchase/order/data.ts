@@ -402,12 +402,6 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       width: 200,
       fixed: 'left',
     },
-    /** CRM 合同编号 */
-    {
-      field: 'crmContractId',
-      title: $t('erp.saleOrder.field.crmContractId'),
-      minWidth: 120,
-    },
     {
       field: 'productNames',
       title: $t('erp.purchaseOrder.field.productIdName'),

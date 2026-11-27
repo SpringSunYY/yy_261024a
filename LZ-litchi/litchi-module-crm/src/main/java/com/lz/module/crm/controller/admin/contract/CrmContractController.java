@@ -3,7 +3,6 @@ package com.lz.module.crm.controller.admin.contract;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import com.lz.framework.apilog.core.annotation.ApiAccessLog;
-import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderCommonVO;
 import com.lz.framework.common.biz.erp.sale.ErpSaleOrderCommonApi;
 import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderCommonVO;
 import com.lz.framework.common.pojo.CommonResult;
@@ -25,7 +24,6 @@ import com.lz.module.crm.service.business.CrmBusinessService;
 import com.lz.module.crm.service.contact.CrmContactService;
 import com.lz.module.crm.service.contract.CrmContractService;
 import com.lz.module.crm.service.customer.CrmCustomerService;
-import com.lz.module.crm.service.receivable.CrmReceivableService;
 import com.lz.module.system.api.dept.DeptApi;
 import com.lz.module.system.api.dept.dto.DeptRespDTO;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -41,7 +39,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -68,8 +65,6 @@ public class CrmContractController {
     private CrmContactService contactService;
     @Resource
     private CrmBusinessService businessService;
-    @Resource
-    private CrmReceivableService receivableService;
 
     @Resource
     private AdminUserApi adminUserApi;
@@ -218,8 +213,8 @@ public class CrmContractController {
         Map<Long, CrmBusinessDO> businessMap = businessService.getBusinessMap(
                 convertSet(contractList, CrmContractDO::getBusinessId));
         // 1.5 获得已回款金额
-        Map<Long, BigDecimal> receivablePriceMap = receivableService.getReceivablePriceMapByContractId(
-                convertSet(contractList, CrmContractDO::getId));
+//        Map<Long, BigDecimal> receivablePriceMap = receivableService.getReceivablePriceMapByContractId(
+//                convertSet(contractList, CrmContractDO::getId));
         // 2. 拼接数据
         return BeanUtils.toBean(contractList, CrmContractRespVO.class, contractVO -> {
             // 2.1 设置客户信息
@@ -236,7 +231,7 @@ public class CrmContractController {
             // 2.4 设置商机信息
             findAndThen(businessMap, contractVO.getBusinessId(), business -> contractVO.setBusinessName(business.getName()));
             // 2.5 设置已回款金额
-            contractVO.setTotalReceivablePrice(receivablePriceMap.getOrDefault(contractVO.getId(), BigDecimal.ZERO));
+//            contractVO.setTotalReceivablePrice(receivablePriceMap.getOrDefault(contractVO.getId(), BigDecimal.ZERO));
         });
     }
 
@@ -266,12 +261,12 @@ public class CrmContractController {
             return success(Collections.emptyList());
         }
         // 拼接数据
-        Map<Long, BigDecimal> receivablePriceMap = receivableService.getReceivablePriceMapByContractId(
-                convertSet(pageResult.getList(), CrmContractDO::getId));
+//        Map<Long, BigDecimal> receivablePriceMap = receivableService.getReceivablePriceMapByContractId(
+//                convertSet(pageResult.getList(), CrmContractDO::getId));
         return success(convertList(pageResult.getList(), contract -> new CrmContractRespVO() // 只返回 id、name 等精简字段
                 .setId(contract.getId()).setName(contract.getName()).setAuditStatus(contract.getAuditStatus())
-                .setTotalPrice(contract.getTotalPrice())
-                .setTotalReceivablePrice(receivablePriceMap.getOrDefault(contract.getId(), BigDecimal.ZERO))));
+                .setTotalPrice(contract.getTotalPrice())));
+//                .setTotalReceivablePrice(receivablePriceMap.getOrDefault(contract.getId(), BigDecimal.ZERO))));
     }
 
 }

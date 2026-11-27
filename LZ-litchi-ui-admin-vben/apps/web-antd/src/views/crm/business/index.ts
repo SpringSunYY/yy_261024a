@@ -20,10 +20,6 @@ export const BusinessDetailsListModal = defineAsyncComponent(
   () => import('./modules/detail-list-modal.vue'),
 );
 
-/** 产品编辑表格（商机、合同共用，产品统一使用 ERP 产品） */
-export const ProductEditTable = defineAsyncComponent(
-  () => import('./modules/product-table.vue'),
-);
 
 export const UpStatusForm = defineAsyncComponent(
   () => import('./modules/up-status-form.vue'),

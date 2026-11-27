@@ -21,10 +21,6 @@ import { ContractDetailsInfo } from '#/views/crm/contract';
 import { FollowUp } from '#/views/crm/followup';
 import { PermissionList, TransferForm } from '#/views/crm/permission';
 import { ProductDetailsList } from '#/views/crm/product';
-import {
-  ReceivableDetailsList,
-  ReceivablePlanDetailsList,
-} from '#/views/crm/receivable';
 import ContractSaleOrderForm from '#/views/erp/sale/order/modules/contract-sale-order-form.vue';
 
 import { useDetailSchema } from './detail-data';
@@ -169,20 +165,20 @@ onMounted(() => {
         >
           <DetailSaleOrder :crm-contract-id="contractId" />
         </Tabs.TabPane>
-        <Tabs.TabPane
-          :tab="$t('crm.contract.tab.receivable')"
-          key="4"
-          :force-render="true"
-        >
-          <ReceivablePlanDetailsList
-            :contract-id="contractId"
-            :customer-id="contract.customerId"
-          />
-          <ReceivableDetailsList
-            :contract-id="contractId"
-            :customer-id="contract.customerId"
-          />
-        </Tabs.TabPane>
+        <!--        <Tabs.TabPane-->
+        <!--          :tab="$t('crm.contract.tab.receivable')"-->
+        <!--          key="4"-->
+        <!--          :force-render="true"-->
+        <!--        >-->
+        <!--          <ReceivablePlanDetailsList-->
+        <!--            :contract-id="contractId"-->
+        <!--            :customer-id="contract.customerId"-->
+        <!--          />-->
+        <!--          <ReceivableDetailsList-->
+        <!--            :contract-id="contractId"-->
+        <!--            :customer-id="contract.customerId"-->
+        <!--          />-->
+        <!--        </Tabs.TabPane>-->
         <Tabs.TabPane
           :tab="$t('crm.contract.tab.teamMember')"
           key="5"

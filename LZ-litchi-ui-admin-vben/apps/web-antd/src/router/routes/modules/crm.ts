@@ -56,29 +56,29 @@ const routes: RouteRecordRaw[] = [
         },
         component: () => import('#/views/crm/contract/modules/detail.vue'),
       },
-      {
-        path: 'receivable-plan/detail/:id',
-        name: 'CrmReceivablePlanDetail',
-        meta: {
-          title: '回款计划详情',
-          i18n: 'crm.receivablePlan.detail.menu',
-          activeMenu: '/crm/receivable-plan',
-          keepAlive: true,
-        },
-        component: () =>
-          import('#/views/crm/receivable/plan/modules/detail.vue'),
-      },
-      {
-        path: 'receivable/detail/:id',
-        name: 'CrmReceivableDetail',
-        meta: {
-          title: '回款详情',
-          i18n: 'crm.receivable.detail.menu',
-          activeMenu: '/crm/receivable',
-          keepAlive: true,
-        },
-        component: () => import('#/views/crm/receivable/modules/detail.vue'),
-      },
+      // {
+      //   path: 'receivable-plan/detail/:id',
+      //   name: 'CrmReceivablePlanDetail',
+      //   meta: {
+      //     title: '回款计划详情',
+      //     i18n: 'crm.receivablePlan.detail.menu',
+      //     activeMenu: '/crm/receivable-plan',
+      //     keepAlive: true,
+      //   },
+      //   component: () =>
+      //     import('#/views/crm/receivable/plan/modules/detail.vue'),
+      // },
+      // {
+      //   path: 'receivable/detail/:id',
+      //   name: 'CrmReceivableDetail',
+      //   meta: {
+      //     title: '回款详情',
+      //     i18n: 'crm.receivable.detail.menu',
+      //     activeMenu: '/crm/receivable',
+      //     keepAlive: true,
+      //   },
+      //   component: () => import('#/views/crm/receivable/modules/detail.vue'),
+      // },
       {
         path: 'contact/detail/:id',
         name: 'CrmContactDetail',
@@ -90,17 +90,17 @@ const routes: RouteRecordRaw[] = [
         },
         component: () => import('#/views/crm/contact/modules/detail.vue'),
       },
-      {
-        path: 'product/detail/:id',
-        name: 'CrmProductDetail',
-        meta: {
-          title: '产品详情',
-          i18n: 'crm.product.detail.menu',
-          activeMenu: '/crm/product',
-          keepAlive: true,
-        },
-        component: () => import('#/views/crm/product/modules/detail.vue'),
-      },
+      // {
+      //   path: 'product/detail/:id',
+      //   name: 'CrmProductDetail',
+      //   meta: {
+      //     title: '产品详情',
+      //     i18n: 'crm.product.detail.menu',
+      //     activeMenu: '/crm/product',
+      //     keepAlive: true,
+      //   },
+      //   component: () => import('#/views/crm/product/modules/detail.vue'),
+      // },
     ],
   },
 ];

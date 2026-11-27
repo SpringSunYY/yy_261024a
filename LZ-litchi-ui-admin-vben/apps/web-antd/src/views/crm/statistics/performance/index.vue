@@ -24,7 +24,6 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 import ContractCountPerformance from './components/ContractCountPerformance.vue';
 import ContractPricePerformance from './components/ContractPricePerformance.vue';
-import ReceivablePricePerformance from './components/ReceivablePricePerformance.vue';
 
 defineOptions({ name: 'CrmStatisticsPerformance' });
 
@@ -197,12 +196,12 @@ onMounted(async () => {
         />
       </Tabs.TabPane>
 
-      <Tabs.TabPane key="receivablePrice" :tab="chartTabs[2]!.label">
-        <ReceivablePricePerformance
-          ref="refReceivablePrice"
-          :query-params="queryParams"
-        />
-      </Tabs.TabPane>
+      <!--      <Tabs.TabPane key="receivablePrice" :tab="chartTabs[2]!.label">-->
+      <!--        <ReceivablePricePerformance-->
+      <!--          ref="refReceivablePrice"-->
+      <!--          :query-params="queryParams"-->
+      <!--        />-->
+      <!--      </Tabs.TabPane>-->
     </Tabs>
   </Page>
 </template>
