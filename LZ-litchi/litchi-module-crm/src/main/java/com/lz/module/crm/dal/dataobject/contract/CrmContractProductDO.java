@@ -1,7 +1,6 @@
 package com.lz.module.crm.dal.dataobject.contract;
 
 import com.lz.framework.mybatis.core.dataobject.BaseDO;
-import com.lz.module.crm.dal.dataobject.product.CrmProductDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -38,7 +37,7 @@ public class CrmContractProductDO extends BaseDO {
     /**
      * 产品编号
      *
-     * 关联 {@link CrmProductDO#getId()}
+     * 关联 {@link com.lz.framework.common.biz.erp.product.dto.ErpProductCommonVO#getId()}
      */
     private Long productId;
     /**

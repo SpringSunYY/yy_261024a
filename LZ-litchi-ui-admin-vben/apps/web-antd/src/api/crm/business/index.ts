@@ -11,9 +11,13 @@ export namespace CrmBusinessApi {
     productId: number;
     productName: string;
     productNo: string;
-    productUnit: number;
+    /** 产品单位编号（商机的响应字段） */
+    productUnit?: number;
+    /** 产品单位编号（合同的响应字段） */
+    productUnitId?: number;
     productUnitName?: string;
     productPrice: number;
+    /** 商机价格（实际谈定的单价） */
     businessPrice: number;
     count: number;
     totalPrice: number;

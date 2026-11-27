@@ -83,19 +83,6 @@ public interface ErrorCodeConstants {
     ErrorCode CRM_PERMISSION_CREATE_FAIL = new ErrorCode(1_020_007_008, "crm.permission.back.createFail", "创建数据权限失败，原因：所加用户已有权限");
     ErrorCode CRM_PERMISSION_CREATE_FAIL_EXISTS = new ErrorCode(1_020_007_009, "crm.permission.back.permissionExists", "同时添加数据权限失败，原因：用户【{}】已有模块【{}】数据【{}】的【{}】权限");
 
-    // ========== 产品 1-020-008-000 ==========
-    ErrorCode PRODUCT_NOT_EXISTS = new ErrorCode(1_020_008_000, "crm.product.back.notExists", "产品不存在");
-    ErrorCode PRODUCT_NO_EXISTS = new ErrorCode(1_020_008_001, "crm.product.back.codeExists", "产品编号已存在");
-    ErrorCode PRODUCT_NOT_ENABLE = new ErrorCode(1_020_008_002, "crm.product.back.notEnabled", "产品【{}】已禁用");
-
-    // ========== 产品分类 1-020-009-000 ==========
-    ErrorCode PRODUCT_CATEGORY_NOT_EXISTS = new ErrorCode(1_020_009_000, "crm.productCategory.back.notExists", "产品分类不存在");
-    ErrorCode PRODUCT_CATEGORY_EXISTS = new ErrorCode(1_020_009_001, "crm.productCategory.back.nameExists", "产品分类已存在");
-    ErrorCode PRODUCT_CATEGORY_USED = new ErrorCode(1_020_009_002, "crm.productCategory.back.hasProduct", "产品分类已关联产品");
-    ErrorCode PRODUCT_CATEGORY_PARENT_NOT_EXISTS = new ErrorCode(1_020_009_003, "crm.productCategory.back.parentNotExists", "父分类不存在");
-    ErrorCode PRODUCT_CATEGORY_PARENT_NOT_FIRST_LEVEL = new ErrorCode(1_020_009_004, "crm.productCategory.back.parentTypeError", "父分类不能是二级分类");
-    ErrorCode PRODUCT_CATEGORY_EXISTS_CHILDREN = new ErrorCode(1_020_009_005, "crm.productCategory.back.hasChildren", "存在子分类，无法删除");
-
     // ========== 商机状态 1-020-010-000 ==========
     ErrorCode BUSINESS_STATUS_TYPE_NOT_EXISTS = new ErrorCode(1_020_010_000, "crm.businessStatusType.back.notExists", "商机状态组不存在");
     ErrorCode BUSINESS_STATUS_TYPE_NAME_EXISTS = new ErrorCode(1_020_010_001, "crm.businessStatusType.back.nameExists", "商机状态组的名称已存在");

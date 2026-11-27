@@ -5,7 +5,6 @@ import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjUtil;
 import com.lz.framework.common.biz.erp.product.ErpProductCommonApi;
-import com.lz.framework.common.biz.erp.product.dto.ErpProductCommonVO;
 import com.lz.framework.common.biz.erp.sale.ErpSaleOrderCommonApi;
 import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderCommonVO;
 import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderSaveCommonDTO;
@@ -32,7 +31,6 @@ import com.lz.module.crm.service.customer.CrmCustomerService;
 import com.lz.module.crm.service.permission.CrmPermissionService;
 import com.lz.module.crm.service.permission.bo.CrmPermissionCreateReqBO;
 import com.lz.module.crm.service.permission.bo.CrmPermissionTransferReqBO;
-import com.lz.module.crm.service.product.CrmProductService;
 import com.lz.module.crm.service.receivable.CrmReceivableService;
 import com.lz.module.system.api.user.AdminUserApi;
 import com.mzt.logapi.context.LogRecordContext;
@@ -49,7 +47,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -80,8 +77,6 @@ public class CrmContractServiceImpl implements CrmContractService {
 
     @Resource
     private CrmPermissionService crmPermissionService;
-    @Resource
-    private CrmProductService productService;
     @Resource
     private CrmCustomerService customerService;
     @Resource
@@ -187,9 +182,9 @@ public class CrmContractServiceImpl implements CrmContractService {
      * </ul>
      * 销售订单项（erp_sale_order_items）通过 crm_contract_id 与合同关联，合同与订单项共用。
      *
-     * @param reqVO            请求信息
-     * @param crmContractId   CRM 合同编号
-     * @param erpSaleOrderId  ERP 销售订单编号，为空表示需要新建
+     * @param reqVO          请求信息
+     * @param crmContractId  CRM 合同编号
+     * @param erpSaleOrderId ERP 销售订单编号，为空表示需要新建
      * @return ERP 销售订单编号
      */
     private Long createOrUpdateSaleOrder(CrmContractSaveReqVO reqVO, Long crmContractId, Long erpSaleOrderId) {
@@ -207,8 +202,8 @@ public class CrmContractServiceImpl implements CrmContractService {
     /**
      * 构建 ERP 销售订单保存 DTO
      *
-     * @param reqVO          合同请求信息
-     * @param crmContractId  CRM 合同编号
+     * @param reqVO         合同请求信息
+     * @param crmContractId CRM 合同编号
      * @return ERP 销售订单保存 DTO
      */
     private ErpSaleOrderSaveCommonDTO buildSaleOrderDTO(CrmContractSaveReqVO reqVO, Long crmContractId) {

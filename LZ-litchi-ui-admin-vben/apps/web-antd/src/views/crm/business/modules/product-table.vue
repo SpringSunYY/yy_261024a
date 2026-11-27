@@ -1,4 +1,12 @@
 <script lang="ts" setup>
+/**
+ * 产品编辑表格（商机、合同共用）
+ *
+ * 产品统一使用 ERP 产品（erp_product）：
+ * - productId    = ERP 产品编号
+ * - productUnitId = ERP 产品单位编号
+ * - productPrice = 单价（商机为商机价格 / 合同为产品单价）
+ */
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmBusinessApi } from '#/api/crm/business';
 import type { ErpProductApi } from '#/api/erp/product/product';
@@ -40,7 +48,9 @@ function handleProductChange(productId: any, row: any) {
     return;
   }
   // 统一使用 ERP 产品的单位
+  // 注意：商机用 productUnit，合同用 productUnitId，两个都赋值
   row.productUnit = product.unitId;
+  row.productUnitId = product.unitId;
   row.productUnitName = product.unitName;
   row.productNo = product.barCode;
   row.productName = product.name;
@@ -108,8 +118,16 @@ watch(
     await nextTick();
     tableData.value = products;
     if (props.bizType === BizTypeEnum.CRM_BUSINESS) {
+      // 商机：编辑列绑定商机价格
       tableData.value.forEach((item) => {
         item.sellingPrice = item.businessPrice;
+      });
+    } else if (props.bizType === BizTypeEnum.CRM_CONTRACT) {
+      // 合同：编辑列绑定产品单价
+      tableData.value.forEach((item) => {
+        item.sellingPrice = item.productPrice;
+        // 合同的单位字段为 productUnitId，这里同步一份 productUnit
+        item.productUnit = item.productUnitId;
       });
     }
     gridApi.grid?.loadData(tableData.value);

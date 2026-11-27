@@ -112,8 +112,8 @@ async function handleBusinessChange(businessId: number | undefined) {
     productBarCode: product.productNo,
     productUnitId: product.productUnit,
     productUnitName: product.productUnitName,
-    // 售价回填为销售产品的单价
-    productPrice: product.productPrice,
+    // 单价回填为商机关联产品的商机价格（businessPrice），而不是 ERP 产品原价
+    productPrice: product.businessPrice ?? product.productPrice,
     count: product.count,
     // 库存数量
     stockCount: stockCountMap[product.productId] ?? 0,
