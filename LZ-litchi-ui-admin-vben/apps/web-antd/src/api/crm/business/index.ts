@@ -5,17 +5,20 @@ import type { CrmPermissionApi } from '#/api/crm/permission';
 import { requestClient } from '#/api/request';
 
 export namespace CrmBusinessApi {
-  /** 商机产品信息 */
+  /** 商机产品信息（产品统一使用 ERP 产品） */
   export interface BusinessProduct {
     id: number;
     productId: number;
     productName: string;
     productNo: string;
     productUnit: number;
+    productUnitName?: string;
     productPrice: number;
     businessPrice: number;
     count: number;
     totalPrice: number;
+    /** 销售价格（表格编辑列） */
+    sellingPrice?: number;
   }
 
   /** 商机信息 */
@@ -83,6 +86,14 @@ export function getBusiness(id: number) {
 export function getSimpleBusinessList() {
   return requestClient.get<CrmBusinessApi.Business[]>(
     '/crm/business/simple-all-list',
+  );
+}
+
+/** 获得商机精简分页列表（支持按名称模糊搜索、按负责人/客户筛选） */
+export function getBusinessSimplePage(params: PageParam) {
+  return requestClient.get<PageResult<CrmBusinessApi.Business>>(
+    '/crm/business/simple-page',
+    { params },
   );
 }
 

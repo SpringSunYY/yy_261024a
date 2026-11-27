@@ -70,6 +70,25 @@ export namespace CrmContractApi {
     erpSaleOrderNo?: string; // ERP 销售订单号
   }
 
+  /** 合同关联销售订单的订单项 */
+  export interface ContractSaleOrderItem {
+    id: number;
+    orderId?: number;
+    productId: number;
+    productName?: string;
+    productBarCode?: string;
+    productUnitId?: number;
+    productUnitName?: string;
+    productPrice?: number;
+    count?: number;
+    totalPrice?: number;
+    taxPercent?: number;
+    taxPrice?: number;
+    remark?: string;
+    outCount?: number;
+    returnCount?: number;
+  }
+
   /**
    * 合同关联的 ERP 销售订单
    *
@@ -96,25 +115,6 @@ export namespace CrmContractApi {
     outCount?: number;
     returnCount?: number;
     items?: ContractSaleOrderItem[];
-  }
-
-  /** 合同关联销售订单的订单项 */
-  export interface ContractSaleOrderItem {
-    id: number;
-    orderId?: number;
-    productId: number;
-    productName?: string;
-    productBarCode?: string;
-    productUnitId?: number;
-    productUnitName?: string;
-    productPrice?: number;
-    count?: number;
-    totalPrice?: number;
-    taxPercent?: number;
-    taxPrice?: number;
-    remark?: string;
-    outCount?: number;
-    returnCount?: number;
   }
 }
 

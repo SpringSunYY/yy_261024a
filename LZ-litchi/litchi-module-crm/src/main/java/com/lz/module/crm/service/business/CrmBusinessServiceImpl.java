@@ -3,6 +3,8 @@ package com.lz.module.crm.service.business;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import com.lz.framework.common.pojo.PageResult;
+import com.lz.framework.common.biz.erp.product.ErpProductCommonApi;
+import com.lz.framework.common.biz.erp.product.dto.ErpProductCommonVO;
 import com.lz.framework.common.util.number.MoneyUtils;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.module.crm.controller.admin.business.vo.business.CrmBusinessPageReqVO;
@@ -27,7 +29,6 @@ import com.lz.module.crm.service.customer.CrmCustomerService;
 import com.lz.module.crm.service.permission.CrmPermissionService;
 import com.lz.module.crm.service.permission.bo.CrmPermissionCreateReqBO;
 import com.lz.module.crm.service.permission.bo.CrmPermissionTransferReqBO;
-import com.lz.module.crm.service.product.CrmProductService;
 import com.lz.module.system.api.user.AdminUserApi;
 import com.mzt.logapi.context.LogRecordContext;
 import com.mzt.logapi.service.impl.DiffParseFunction;
@@ -43,6 +44,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -78,7 +80,7 @@ public class CrmBusinessServiceImpl implements CrmBusinessService {
     @Resource
     private CrmContactBusinessService contactBusinessService;
     @Resource
-    private CrmProductService productService;
+    private ErpProductCommonApi erpProductApi;
 
     @Resource
     private AdminUserApi adminUserApi;
@@ -204,11 +206,25 @@ public class CrmBusinessServiceImpl implements CrmBusinessService {
     }
 
     private List<CrmBusinessProductDO> validateBusinessProducts(List<CrmBusinessSaveReqVO.BusinessProduct> list) {
-        // 1. 校验产品存在
-        productService.validProductList(convertSet(list, CrmBusinessSaveReqVO.BusinessProduct::getProductId));
-        // 2. 转化为 CrmBusinessProductDO 列表
-        return convertList(list, o -> BeanUtils.toBean(o, CrmBusinessProductDO.class,
-                item -> item.setTotalPrice(MoneyUtils.priceMultiply(item.getBusinessPrice(), item.getCount()))));
+        if (CollUtil.isEmpty(list)) {
+            return Collections.emptyList();
+        }
+        // 1. 校验 ERP 产品存在
+        Collection<Long> productIds = convertSet(list, CrmBusinessSaveReqVO.BusinessProduct::getProductId);
+        erpProductApi.validateProductList(productIds);
+        // 2. 获取 ERP 产品信息（用于冗余产品名称、单价等）
+        Map<Long, ErpProductCommonVO> productMap = erpProductApi.getProductMap(productIds);
+        // 3. 转化为 CrmBusinessProductDO 列表
+        return convertList(list, o -> {
+            CrmBusinessProductDO item = BeanUtils.toBean(o, CrmBusinessProductDO.class);
+            // 产品单价：统一取 ERP 产品的销售价
+            ErpProductCommonVO product = productMap.get(o.getProductId());
+            if (product != null && product.getSalePrice() != null) {
+                item.setProductPrice(product.getSalePrice());
+            }
+            item.setTotalPrice(MoneyUtils.priceMultiply(item.getBusinessPrice(), item.getCount()));
+            return item;
+        });
     }
 
     private void calculateTotalPrice(CrmBusinessDO business, List<CrmBusinessProductDO> businessProducts) {

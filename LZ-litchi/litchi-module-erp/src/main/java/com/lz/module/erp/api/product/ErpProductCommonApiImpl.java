@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.lz.framework.common.biz.erp.product.ErpProductCommonApi;
 import com.lz.framework.common.biz.erp.product.dto.ErpProductCommonVO;
 import com.lz.framework.common.util.object.BeanUtils;
-import com.lz.module.erp.dal.dataobject.product.ErpProductDO;
+import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
 import com.lz.module.erp.service.product.ErpProductService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -29,8 +29,11 @@ public class ErpProductCommonApiImpl implements ErpProductCommonApi {
 
     @Override
     public ErpProductCommonVO getProduct(Long id) {
-        ErpProductDO product = productService.getProduct(id);
-        return BeanUtils.toBean(product, ErpProductCommonVO.class);
+        List<ErpProductRespVO> list = productService.getProductVOList(Collections.singletonList(id));
+        if (CollUtil.isEmpty(list)) {
+            return null;
+        }
+        return BeanUtils.toBean(list.get(0), ErpProductCommonVO.class);
     }
 
     @Override
@@ -38,7 +41,7 @@ public class ErpProductCommonApiImpl implements ErpProductCommonApi {
         if (CollUtil.isEmpty(ids)) {
             return Collections.emptyList();
         }
-        return BeanUtils.toBean(productService.validProductList(ids), ErpProductCommonVO.class);
+        return BeanUtils.toBean(productService.getProductVOList(ids), ErpProductCommonVO.class);
     }
 
     @Override

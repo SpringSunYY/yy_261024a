@@ -28,6 +28,10 @@ public interface ErrorCodeConstants {
     ErrorCode PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED = new ErrorCode(1_030_101_009, "erp.purchaseOrder.back.returnExceed", "purchase order item ({}) exceeds max allowed return quantity ({})");
     ErrorCode PURCHASE_ORDER_PROCESS_FAIL_EXISTS_RETURN = new ErrorCode(1_030_101_010, "erp.purchaseOrder.back.returnExists", "reverse approval failed, purchase return record already exists");
 
+    // ========== ERP 客户 1-030-200-000 ==========
+    ErrorCode CUSTOMER_NOT_EXISTS = new ErrorCode(1_030_200_000, "erp.customer.back.notExists", "customer not exists");
+    ErrorCode CUSTOMER_NOT_ENABLE = new ErrorCode(1_030_200_001, "erp.customer.back.notEnabled", "customer ({}) not enabled");
+
     // ========== ERP 采购入库（1-030-102-000） ==========
     ErrorCode PURCHASE_IN_NOT_EXISTS = new ErrorCode(1_030_102_000, "erp.purchaseIn.back.notExists", "purchase inbound order not exists");
     ErrorCode PURCHASE_IN_DELETE_FAIL_APPROVE = new ErrorCode(1_030_102_001, "erp.purchaseIn.back.approveProhibitDelete", "purchase inbound order ({}) already approved, cannot delete");

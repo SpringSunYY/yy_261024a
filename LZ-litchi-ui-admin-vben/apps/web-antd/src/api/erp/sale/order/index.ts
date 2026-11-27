@@ -3,6 +3,30 @@ import type { PageParam, PageResult } from '@vben/request';
 import { requestClient } from '#/api/request';
 
 export namespace ErpSaleOrderApi {
+  /** 销售订单项 */
+  export interface SaleOrderItem {
+    id?: number; // 订单项编号
+    seq?: number;
+    crmContractId?: number; // CRM 合同编号
+    orderId?: number; // 销售订单编号
+    productId?: number; // 产品编号
+    productName?: string; // 产品名称
+    productBarCode?: string; // 产品条码
+    productUnitId?: number; // 产品单位编号
+    productUnitName?: string; // 产品单位名称
+    productPrice?: number; // 产品单价，单位：元
+    totalProductPrice?: number; // 产品总价，单位：元
+    count?: number; // 数量
+    totalPrice?: number; // 总价，单位：元
+    taxPercent?: number; // 税率，百分比
+    taxPrice?: number; // 税额，单位：元
+    totalTaxPrice?: number; // 含税总价，单位：元
+    remark?: string; // 备注
+    stockCount?: number; // 库存数量（显示字段）
+    outCount?: number; // 销售出库数量
+    returnCount?: number; // 销售退货数量
+  }
+
   /** 销售订单信息 */
   export interface SaleOrder {
     id?: number; // 订单工单编号
@@ -27,30 +51,6 @@ export namespace ErpSaleOrderApi {
     discountPrice?: number; // 优惠金额，单位：元
     depositPrice?: number; // 定金金额，单位：元
     items?: SaleOrderItem[]; // 销售订单产品明细列表
-  }
-
-  /** 销售订单项 */
-  export interface SaleOrderItem {
-    id?: number; // 订单项编号
-    seq?: number;
-    crmContractId?: number; // CRM 合同编号
-    orderId?: number; // 销售订单编号
-    productId?: number; // 产品编号
-    productName?: string; // 产品名称
-    productBarCode?: string; // 产品条码
-    productUnitId?: number; // 产品单位编号
-    productUnitName?: string; // 产品单位名称
-    productPrice?: number; // 产品单价，单位：元
-    totalProductPrice?: number; // 产品总价，单位：元
-    count?: number; // 数量
-    totalPrice?: number; // 总价，单位：元
-    taxPercent?: number; // 税率，百分比
-    taxPrice?: number; // 税额，单位：元
-    totalTaxPrice?: number; // 含税总价，单位：元
-    remark?: string; // 备注
-    stockCount?: number; // 库存数量（显示字段）
-    outCount?: number; // 销售出库数量
-    returnCount?: number; // 销售退货数量
   }
 }
 

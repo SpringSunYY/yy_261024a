@@ -10,9 +10,8 @@ import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSaleOrderPage } from '#/api/erp/sale/order';
-import { DICT_TYPE } from '#/utils';
-
 import { $t } from '#/locales';
+import { DICT_TYPE } from '#/utils';
 
 const props = defineProps<{
   /** CRM 合同编号 */

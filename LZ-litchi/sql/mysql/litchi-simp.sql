@@ -2158,7 +2158,7 @@ DROP TABLE IF EXISTS `crm_business_product`;
 CREATE TABLE `crm_business_product`  (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
   `business_id` bigint NOT NULL COMMENT '商机编号',
-  `product_id` bigint NOT NULL COMMENT '产品编号',
+  `product_id` bigint NOT NULL COMMENT '产品编号（关联 ERP 产品 erp_product.id）',
   `product_price` decimal(24, 6) NOT NULL COMMENT '产品单价',
   `business_price` decimal(24, 6) NOT NULL COMMENT '商机价格',
   `count` decimal(24, 6) NOT NULL COMMENT '数量',

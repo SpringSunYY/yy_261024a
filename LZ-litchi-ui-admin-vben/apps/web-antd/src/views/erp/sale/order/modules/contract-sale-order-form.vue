@@ -15,6 +15,7 @@ import { erpPriceMultiply } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
+import { getBusiness } from '#/api/crm/business';
 import {
   createContract,
   getContract,
@@ -22,6 +23,7 @@ import {
 } from '#/api/crm/contract';
 import { getAccountSimpleList } from '#/api/erp/finance/account';
 import { getSaleOrder } from '#/api/erp/sale/order';
+import { getStockCountMap } from '#/api/erp/stock/stock';
 import { $t } from '#/locales';
 
 import { useFormSchema } from './data';
@@ -74,10 +76,56 @@ const [Form, formApi] = useVbenForm({
       }
       formData.value.discountPercent = values.discountPercent;
       // 通知产品表格重算整单金额
-      productTableRef.value?.calcOrderAmount();
+      // 注意：这里必须把折扣率直接传进去，因为 props 的更新是异步的，
+      // 子组件内部读到的 props.discountPercent 还是旧值
+      productTableRef.value?.calcOrderAmount(values.discountPercent);
+    }
+    // 目的：选择商机后，回填商机的产品信息
+    if (changedFields.includes('businessId')) {
+      handleBusinessChange(values.businessId);
     }
   },
 });
+
+/**
+ * 选择商机后，回填商机的产品信息
+ *
+ * 商机产品已统一使用 ERP 产品，此处转换为销售订单项的结构回填到产品表格。
+ */
+async function handleBusinessChange(businessId: number | undefined) {
+  if (!businessId) {
+    return;
+  }
+  const business = await getBusiness(businessId);
+  if (!business?.products?.length) {
+    return;
+  }
+  // 批量查询产品库存
+  const productIds = business.products.map((product: any) => product.productId);
+  const stockCountMap = await getStockCountMap(productIds);
+  // 商机产品 -> 销售订单项
+  const items = business.products.map((product: any, index: number) => ({
+    seq: Date.now() + index,
+    id: undefined,
+    productId: product.productId,
+    productName: product.productName,
+    productBarCode: product.productNo,
+    productUnitId: product.productUnit,
+    productUnitName: product.productUnitName,
+    // 售价回填为销售产品的单价
+    productPrice: product.productPrice,
+    count: product.count,
+    // 库存数量
+    stockCount: stockCountMap[product.productId] ?? 0,
+    taxPercent: 0,
+    remark: undefined,
+  }));
+  if (!formData.value) {
+    formData.value = {};
+  }
+  formData.value.products = items;
+  productTableRef.value?.setItems(items, formData.value.discountPercent);
+}
 
 /** 更新产品列表 */
 function handleUpdateProducts(products: any) {
@@ -86,17 +134,27 @@ function handleUpdateProducts(products: any) {
     formData.value = {};
   }
   formData.value.products = products;
+  // 产品金额合计（不含税）
   const totalProductPrice =
     products?.reduce(
       (prev: number, curr: any) => prev + (curr.totalProductPrice || 0),
       0,
     ) ?? 0;
+  // 税额合计
+  const totalTaxPrice =
+    products?.reduce(
+      (prev: number, curr: any) => prev + (curr.taxPrice || 0),
+      0,
+    ) ?? 0;
+  // 整单折扣的基数：产品金额 + 税额（含税合计）
+  const totalPriceBeforeDiscount = totalProductPrice + totalTaxPrice;
   const discountPercent = formData.value.discountPercent;
   const discountPrice =
     discountPercent === null || discountPercent === undefined
       ? 0
-      : (erpPriceMultiply(totalProductPrice, discountPercent / 100) ?? 0);
-  const totalPrice = totalProductPrice - discountPrice;
+      : (erpPriceMultiply(totalPriceBeforeDiscount, discountPercent / 100) ??
+        0);
+  const totalPrice = totalPriceBeforeDiscount - discountPrice;
   formData.value.totalProductPrice = totalProductPrice;
   formData.value.totalPrice = totalPrice;
   formData.value.discountPrice = discountPrice;
@@ -109,11 +167,13 @@ function handleUpdateProducts(products: any) {
 
 /** 更新优惠金额 */
 function handleUpdateDiscountPrice(discountPrice: number) {
+  formData.value && (formData.value.discountPrice = discountPrice);
   formApi.setValues({ discountPrice });
 }
 
 /** 更新总金额 */
 function handleUpdateTotalPrice(totalPrice: number) {
+  formData.value && (formData.value.totalPrice = totalPrice);
   formApi.setValues({ totalPrice });
 }
 
@@ -147,9 +207,7 @@ const [Modal, modalApi] = useVbenModal({
     try {
       // 合同与销售订单调用同一个接口，一次提交同时创建/修改双方
       // 说明：合同接口内部会同步维护对应的 ERP 销售订单及其订单项
-      await (formData.value?.id
-        ? updateContract(data)
-        : createContract(data));
+      await (formData.value?.id ? updateContract(data) : createContract(data));
       // 关闭并提示
       await modalApi.close();
       emit('success');

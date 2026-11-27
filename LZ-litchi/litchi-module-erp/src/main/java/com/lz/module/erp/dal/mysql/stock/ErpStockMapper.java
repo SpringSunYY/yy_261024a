@@ -12,6 +12,9 @@ import com.lz.module.erp.dal.dataobject.stock.ErpStockDO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -60,6 +63,34 @@ public interface ErpStockMapper extends BaseMapperX<ErpStockDO> {
             return BigDecimal.ZERO;
         }
         return BigDecimal.valueOf(MapUtil.getDouble(result.get(0), "sumCount", 0D));
+    }
+
+    /**
+     * 批量查询产品的库存数量
+     *
+     * @param productIds 产品编号集合
+     * @param warehouseId 仓库编号，为空时统计全部仓库
+     * @return 产品编号 -> 库存数量
+     */
+    default Map<Long, BigDecimal> selectSumCountByProductIds(Collection<Long> productIds, Long warehouseId) {
+        if (CollUtil.isEmpty(productIds)) {
+            return Collections.emptyMap();
+        }
+        List<Map<String, Object>> result = selectMaps(new QueryWrapper<ErpStockDO>()
+                .select("product_id AS productId", "SUM(count) AS sumCount")
+                .in("product_id", productIds)
+                .eq(warehouseId != null, "warehouse_id", warehouseId)
+                .groupBy("product_id"));
+        Map<Long, BigDecimal> countMap = new HashMap<>();
+        for (Map<String, Object> row : result) {
+            Object productId = row.get("productId");
+            if (productId == null) {
+                continue;
+            }
+            countMap.put(Long.valueOf(String.valueOf(productId)),
+                    BigDecimal.valueOf(MapUtil.getDouble(row, "sumCount", 0D)));
+        }
+        return countMap;
     }
 
 }

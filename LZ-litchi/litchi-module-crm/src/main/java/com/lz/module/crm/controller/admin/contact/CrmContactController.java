@@ -114,6 +114,17 @@ public class CrmContactController {
                         .setCustomerId(contact.getCustomerId())));
     }
 
+    @GetMapping("/simple-page")
+    @Operation(summary = "获得联系人的精简分页列表",
+            description = "支持按姓名模糊搜索，主要用于前端的选择器")
+    @PreAuthorize("@ss.hasPermission('crm:contact:query')")
+    public CommonResult<PageResult<CrmContactRespVO>> getContactSimplePage(@Valid CrmContactPageReqVO pageVO) {
+        PageResult<CrmContactDO> pageResult = contactService.getContactPage(pageVO, getLoginUserId());
+        return success(new PageResult<>(convertList(pageResult.getList(), contact -> // 只返回 id、name 字段
+                new CrmContactRespVO().setId(contact.getId()).setName(contact.getName())
+                        .setCustomerId(contact.getCustomerId())), pageResult.getTotal()));
+    }
+
     @GetMapping("/page")
     @Operation(summary = "获得联系人分页")
     @PreAuthorize("@ss.hasPermission('crm:contact:query')")

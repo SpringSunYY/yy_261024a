@@ -1,7 +1,6 @@
 package com.lz.module.crm.dal.dataobject.business;
 
 import com.lz.framework.mybatis.core.dataobject.BaseDO;
-import com.lz.module.crm.dal.dataobject.product.CrmProductDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -13,6 +12,8 @@ import java.math.BigDecimal;
  * CRM 商机产品关联表 DO
  *
  * CrmBusinessDO : CrmBusinessProductDO = 1 : N
+ *
+ * <p>注意：产品已统一使用 ERP 产品（erp_product），productId 关联 ERP 产品编号。
  *
  * @author lzxhqs
  */
@@ -40,13 +41,13 @@ public class CrmBusinessProductDO extends BaseDO {
     /**
      * 产品编号
      *
-     * 关联 {@link CrmProductDO#getId()}
+     * 关联 ERP 产品 {@link com.lz.framework.common.biz.erp.product.dto.ErpProductCommonVO#getId()}
      */
     private Long productId;
     /**
      * 产品单价，单位：元
      *
-     * 冗余 {@link CrmProductDO#getPrice()}
+     * 冗余 ERP 产品的销售价
      */
     private BigDecimal productPrice;
     /**

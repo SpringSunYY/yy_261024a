@@ -12,7 +12,10 @@ import { getContract } from '#/api/crm/contract';
 import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 
-import { useDetailListColumns, useContractDetailListColumns } from './detail-data';
+import {
+  useDetailListColumns,
+  useContractDetailListColumns,
+} from './detail-data';
 
 const props = defineProps<{
   bizId: number;

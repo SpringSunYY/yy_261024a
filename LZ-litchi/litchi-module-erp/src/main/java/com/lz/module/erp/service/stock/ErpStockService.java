@@ -5,6 +5,8 @@ import com.lz.module.erp.controller.admin.stock.vo.stock.ErpStockPageReqVO;
 import com.lz.module.erp.dal.dataobject.stock.ErpStockDO;
 
 import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.Map;
 
 /**
  * ERP 产品库存 Service 接口
@@ -40,6 +42,15 @@ public interface ErpStockService {
      * @return 产品库存数量
      */
     BigDecimal getStockCount(Long productId, Long warehouseId);
+
+    /**
+     * 批量获得产品库存数量
+     *
+     * @param productIds 产品编号集合
+     * @param warehouseId 仓库编号，为空时统计全部仓库
+     * @return 产品编号 -> 库存数量
+     */
+    Map<Long, BigDecimal> getStockCountMap(Collection<Long> productIds, Long warehouseId);
 
     /**
      * 获得产品库存分页

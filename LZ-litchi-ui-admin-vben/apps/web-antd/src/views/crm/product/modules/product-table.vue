@@ -1,7 +1,7 @@
 <script lang="ts" setup>
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmBusinessApi } from '#/api/crm/business';
-import type { CrmContractApi } from '#/api/crm/contract';
-import type { CrmProductApi } from '#/api/crm/product';
+import type { ErpProductApi } from '#/api/erp/product/product';
 
 import { nextTick, onMounted, ref, watch } from 'vue';
 
@@ -11,16 +11,14 @@ import { InputNumber, Select } from 'ant-design-vue';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { BizTypeEnum } from '#/api/crm/permission';
-import { getProductSimpleList } from '#/api/crm/product';
+import { getProductSimpleList } from '#/api/erp/product/product';
 import { $t } from '#/locales';
 
 import { useProductEditTableColumns } from '../data';
 
 const props = defineProps<{
   bizType: BizTypeEnum;
-  products?:
-    | CrmBusinessApi.BusinessProduct[]
-    | CrmContractApi.ContractProduct[];
+  products?: CrmBusinessApi.BusinessProduct[];
 }>();
 
 const emit = defineEmits(['update:products']);
@@ -31,20 +29,25 @@ function handleAdd() {
   gridApi.grid.insertAt(null, -1);
 }
 
-function handleDelete(row: CrmProductApi.Product) {
+function handleDelete(row: any) {
   gridApi.grid.remove(row);
 }
 
+/** 处理产品变更：回填 ERP 产品的单价、单位等 */
 function handleProductChange(productId: any, row: any) {
   const product = productOptions.value.find((p) => p.id === productId);
   if (!product) {
     return;
   }
-  row.productUnit = product.unit;
-  row.productNo = product.no;
-  row.productPrice = product.price;
-  row.sellingPrice = product.price;
-  row.count = 0;
+  // 统一使用 ERP 产品的单位
+  row.productUnit = product.unitId;
+  row.productUnitName = product.unitName;
+  row.productNo = product.barCode;
+  row.productName = product.name;
+  // 产品单价取 ERP 产品的销售价
+  row.productPrice = product.salePrice ?? 0;
+  row.sellingPrice = product.salePrice ?? 0;
+  row.count = row.count || 1;
   row.totalPrice = 0;
   handleUpdateValue(row);
 }
@@ -92,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  },
+  } as VxeTableGridOptions<CrmBusinessApi.BusinessProduct>,
 });
 
 /** 监听外部传入的列数据 */
@@ -108,10 +111,6 @@ watch(
       tableData.value.forEach((item) => {
         item.sellingPrice = item.businessPrice;
       });
-    } else if (props.bizType === BizTypeEnum.CRM_CONTRACT) {
-      tableData.value.forEach((item) => {
-        item.sellingPrice = item.contractPrice;
-      });
     }
     gridApi.grid?.loadData(tableData.value);
   },
@@ -121,7 +120,7 @@ watch(
 );
 
 /** 初始化 */
-const productOptions = ref<CrmProductApi.Product[]>([]);
+const productOptions = ref<ErpProductApi.Product[]>([]);
 onMounted(async () => {
   productOptions.value = await getProductSimpleList();
 });

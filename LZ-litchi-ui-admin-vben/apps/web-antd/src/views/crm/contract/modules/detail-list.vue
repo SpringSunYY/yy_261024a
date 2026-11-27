@@ -16,10 +16,10 @@ import {
 } from '#/api/crm/contract';
 import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
+import { setPendingExtraTitle } from '#/router/state';
 
 import { useDetailListColumns } from './detail-data';
 import Form from './form.vue';
-import { setPendingExtraTitle } from '#/router/state';
 
 const props = defineProps<{
   bizId: number; // 业务编号

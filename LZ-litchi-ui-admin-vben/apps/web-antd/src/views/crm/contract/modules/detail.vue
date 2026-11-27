@@ -21,11 +21,11 @@ import { ContractDetailsInfo } from '#/views/crm/contract';
 import { FollowUp } from '#/views/crm/followup';
 import { PermissionList, TransferForm } from '#/views/crm/permission';
 import { ProductDetailsList } from '#/views/crm/product';
-import ContractSaleOrderForm from '#/views/erp/sale/order/modules/contract-sale-order-form.vue';
 import {
   ReceivableDetailsList,
   ReceivablePlanDetailsList,
 } from '#/views/crm/receivable';
+import ContractSaleOrderForm from '#/views/erp/sale/order/modules/contract-sale-order-form.vue';
 
 import { useDetailSchema } from './detail-data';
 import DetailSaleOrder from './detail-sale-order.vue';
@@ -88,15 +88,19 @@ function handleBack() {
 
 /** 编辑 */
 function handleEdit() {
-  formModalApi.setData({ entry: 'crm', type: 'edit', id: contractId.value }).open();
+  formModalApi
+    .setData({ entry: 'crm', type: 'edit', id: contractId.value })
+    .open();
 }
 
 /** 转移 */
 function handleTransfer() {
-  transferModalApi.setData({
-    bizType: BizTypeEnum.CRM_CONTRACT,
-    id: contractId.value,
-  }).open();
+  transferModalApi
+    .setData({
+      bizType: BizTypeEnum.CRM_CONTRACT,
+      id: contractId.value,
+    })
+    .open();
 }
 
 // 加载数据
@@ -164,7 +168,8 @@ onMounted(() => {
           :force-render="true"
         >
           <DetailSaleOrder :crm-contract-id="contractId" />
-        </Tabs.TabPane>        <Tabs.TabPane
+        </Tabs.TabPane>
+        <Tabs.TabPane
           :tab="$t('crm.contract.tab.receivable')"
           key="4"
           :force-render="true"

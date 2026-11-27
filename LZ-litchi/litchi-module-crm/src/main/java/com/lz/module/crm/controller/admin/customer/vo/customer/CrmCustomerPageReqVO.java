@@ -34,8 +34,11 @@ public class CrmCustomerPageReqVO extends PageParam {
      */
     public static final int CONTACT_ALREADY = 3;
 
-    @Schema(description = "客户名称", example = "赵六")
+    @Schema(description = "客户名称，模糊匹配", example = "赵六")
     private String name;
+
+    @Schema(description = "负责人的用户编号", example = "25682")
+    private Long ownerUserId;
 
     @Schema(description = "手机", example = "18000000000")
     private String mobile;

@@ -80,8 +80,7 @@ public class CrmBusinessSaveReqVO {
         @I18nNotNull(i18nKey = "crm.businessProduct.back.productId.notNull", message = "产品编号不能为空")
         private Long productId;
 
-        @Schema(description = "产品单价", requiredMode = Schema.RequiredMode.REQUIRED, example = "123.00")
-        @I18nNotNull(i18nKey = "crm.businessProduct.back.productPrice.notNull", message = "产品单价不能为空")
+        @Schema(description = "产品单价，单位：元", example = "123.00")
         private BigDecimal productPrice;
 
         @Schema(description = "商机价格", requiredMode = Schema.RequiredMode.REQUIRED, example = "123.00")

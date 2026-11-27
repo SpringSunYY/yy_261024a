@@ -105,10 +105,18 @@ export function importCustomer(data: CrmCustomerApi.CustomerImport) {
   );
 }
 
-/** 获取客户精简信息列表 */
+/** 获得客户精简信息列表 */
 export function getCustomerSimpleList() {
   return requestClient.get<CrmCustomerApi.Customer[]>(
     '/crm/customer/simple-list',
+  );
+}
+
+/** 获得客户精简信息分页列表（支持按名称模糊搜索、按负责人筛选） */
+export function getCustomerSimplePage(params: PageParam) {
+  return requestClient.get<PageResult<CrmCustomerApi.Customer>>(
+    '/crm/customer/simple-page',
+    { params },
   );
 }
 

@@ -76,6 +76,15 @@ public class ErpStockController {
         return success(stockService.getStockCount(productId, warehouseId));
     }
 
+    @GetMapping("/get-count-map")
+    @Operation(summary = "批量获得产品库存数量")
+    @Parameter(name = "productIds", description = "产品编号集合", example = "10,11")
+    @Parameter(name = "warehouseId", description = "仓库编号", example = "2")
+    public CommonResult<Map<Long, BigDecimal>> getStockCountMap(@RequestParam("productIds") List<Long> productIds,
+                                                                @RequestParam(value = "warehouseId", required = false) Long warehouseId) {
+        return success(stockService.getStockCountMap(productIds, warehouseId));
+    }
+
     @GetMapping("/page")
     @Operation(summary = "获得产品库存分页")
     @PreAuthorize("@ss.hasPermission('erp:stock:query')")

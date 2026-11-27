@@ -94,6 +94,8 @@ watch(
     tableData.value = [...items];
     await nextTick(); // 特殊：保证 gridApi 已经初始化
     await gridApi.grid.reloadData(tableData.value);
+    // 重算整单金额，保证折扣与总金额实时同步
+    calcOrderAmount(props.discountPercent);
   },
   {
     immediate: true,
@@ -118,21 +120,30 @@ function calcRowAmount(row: any) {
   }
 }
 
-/** 重算整单优惠金额与总金额，并通知父组件 */
-function calcOrderAmount() {
+/**
+ * 重算整单优惠金额与总金额，并通知父组件
+ *
+ * 折扣基数：含税合计（各行 总额 = 产品金额 + 税额 之和）
+ * 优惠金额 = 含税合计 × 折扣率 / 100
+ *
+ * @param percent 整单折扣率，百分比。传入则使用传入值（用于折扣变更时立即重算），否则使用 props 中的值
+ */
+function calcOrderAmount(percent?: number) {
   const totalPrice = tableData.value.reduce(
     (prev, curr) => prev + (curr.totalPrice || 0),
     0,
   );
-  const discountPercent = props.discountPercent;
+  const percentValue =
+    percent === undefined || percent === null ? props.discountPercent : percent;
   const discountPrice =
-    discountPercent === null || discountPercent === undefined
+    percentValue === null || percentValue === undefined
       ? 0
-      : (erpPriceMultiply(totalPrice, discountPercent / 100) ?? 0);
+      : (erpPriceMultiply(totalPrice, percentValue / 100) ?? 0);
   const finalTotalPrice = totalPrice - discountPrice;
   // 通知父组件更新
   emit('update:discount-price', discountPrice);
   emit('update:total-price', finalTotalPrice);
+  return { discountPrice, totalPrice: finalTotalPrice };
 }
 
 /** 处理新增 */
@@ -167,7 +178,7 @@ function handleDelete(row: ErpSaleOrderApi.SaleOrderItem) {
   // 通知父组件更新
   emit('update:items', [...tableData.value]);
   // 重算整单金额
-  calcOrderAmount();
+  calcOrderAmount(props.discountPercent);
 }
 
 /** 处理产品变更 */
@@ -199,7 +210,7 @@ function handleRowChange(row: any) {
   }
   emit('update:items', [...tableData.value]);
   // 重算整单金额
-  calcOrderAmount();
+  calcOrderAmount(props.discountPercent);
 }
 
 /** 初始化行数据 */
@@ -229,6 +240,18 @@ defineExpose({
   validate,
   /** 重算整单金额（折扣率变化时由父组件调用） */
   calcOrderAmount,
+  /** 设置产品列表（父组件回填时调用） */
+  setItems: (items: ErpSaleOrderApi.SaleOrderItem[], percent?: number) => {
+    tableData.value = items.map((item) => {
+      initRow(item);
+      return { ...item };
+    });
+    gridApi.grid.reloadData(tableData.value);
+    // 通知父组件更新
+    emit('update:items', [...tableData.value]);
+    // 重算整单金额
+    calcOrderAmount(percent);
+  },
 });
 
 /** 初始化 */

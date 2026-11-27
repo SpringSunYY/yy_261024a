@@ -106,6 +106,14 @@ export function getSimpleContactList() {
   );
 }
 
+/** 获得联系人精简分页列表（用于选择器真搜索） */
+export function getContactSimplePage(params: PageParam) {
+  return requestClient.get<PageResult<CrmContactApi.Contact>>(
+    '/crm/contact/simple-page',
+    { params },
+  );
+}
+
 /** 批量新增联系人商机关联 */
 export function createContactBusinessList(
   data: CrmContactApi.ContactBusinessReq,

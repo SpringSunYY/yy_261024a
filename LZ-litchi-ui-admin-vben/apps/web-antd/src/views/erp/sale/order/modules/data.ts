@@ -4,12 +4,12 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { erpPriceInputFormatter } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getAccountSimpleList } from '#/api/erp/finance/account';
-import { getCustomerSimpleList } from '#/api/crm/customer';
-import { getSimpleBusinessList } from '#/api/crm/business';
-import { getSimpleContactList } from '#/api/crm/contact';
-import { getSimpleUserList } from '#/api/system/user';
+import { getBusinessSimplePage } from '#/api/crm/business';
+import { getContactSimplePage } from '#/api/crm/contact';
+import { getAccountSimplePage } from '#/api/erp/finance/account';
+import { getSimpleUserPage } from '#/api/system/user';
 import { $t } from '#/locales';
+import { useCustomerSelectProps } from '#/views/crm/customer/data';
 
 /**
  * 合同 + 销售订单 一体化表单的配置项
@@ -63,13 +63,13 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: $t('crm.contract.field.ownerUserId'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
-        api: () => getSimpleUserList(),
-        fieldNames: {
-          label: 'nickname',
-          value: 'id',
-        },
+        api: (params: any) => getSimpleUserPage(params),
+        resultField: 'list',
+        labelField: 'nickname',
+        valueField: 'id',
+        keywordField: 'nickname',
         placeholder: $t('ui.placeholder.select', [
           $t('crm.contract.field.ownerUserId'),
         ]),
@@ -79,12 +79,11 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: $t('crm.contract.field.customerId'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       rules: 'required',
       componentProps: {
-        api: getCustomerSimpleList,
-        labelField: 'name',
-        valueField: 'id',
+        // 联动：选择负责人后，只搜索该负责人下的客户
+        ...useCustomerSelectProps(['ownerUserId']),
         placeholder: $t('ui.placeholder.select', [
           $t('crm.contract.field.customerId'),
         ]),
@@ -93,11 +92,15 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     {
       fieldName: 'businessId',
       label: $t('crm.contract.field.businessId'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
-        api: getSimpleBusinessList,
+        api: (params: any) => getBusinessSimplePage(params),
+        resultField: 'list',
         labelField: 'name',
         valueField: 'id',
+        keywordField: 'name',
+        // 联动：选择客户/负责人后，只搜索对应的关联商机
+        filterFields: ['customerId', 'ownerUserId'],
         placeholder: $t('ui.placeholder.select', [
           $t('crm.contract.field.businessId'),
         ]),
@@ -146,13 +149,13 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     {
       fieldName: 'signUserId',
       label: $t('crm.contract.field.signUserId'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
-        api: () => getSimpleUserList(),
-        fieldNames: {
-          label: 'nickname',
-          value: 'id',
-        },
+        api: (params: any) => getSimpleUserPage(params),
+        resultField: 'list',
+        labelField: 'nickname',
+        valueField: 'id',
+        keywordField: 'nickname',
         placeholder: $t('ui.placeholder.select', [
           $t('crm.contract.field.signUserId'),
         ]),
@@ -161,11 +164,13 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     {
       fieldName: 'signContactId',
       label: $t('crm.contract.field.signContactId'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
-        api: getSimpleContactList,
+        api: (params: any) => getContactSimplePage(params),
+        resultField: 'list',
         labelField: 'name',
         valueField: 'id',
+        keywordField: 'name',
         placeholder: $t('ui.placeholder.select', [
           $t('crm.contract.field.signContactId'),
         ]),
@@ -175,31 +180,33 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     {
       fieldName: 'saleUserId',
       label: $t('erp.saleOrder.field.saleUserIdName'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
+        api: (params: any) => getSimpleUserPage(params),
+        resultField: 'list',
+        labelField: 'nickname',
+        valueField: 'id',
+        keywordField: 'nickname',
+        allowClear: true,
         placeholder: $t('ui.placeholder.select', [
           $t('erp.saleOrder.field.saleUserIdName'),
         ]),
-        allowClear: true,
-        showSearch: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'accountId',
       label: $t('erp.saleOrder.field.accountIdName'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
+        api: (params: any) => getAccountSimplePage(params),
+        resultField: 'list',
+        labelField: 'name',
+        valueField: 'id',
+        keywordField: 'name',
+        allowClear: true,
         placeholder: $t('ui.placeholder.select', [
           $t('erp.saleOrder.field.accountIdName'),
         ]),
-        allowClear: true,
-        showSearch: true,
-        api: getAccountSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {

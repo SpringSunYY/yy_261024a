@@ -28,6 +28,14 @@ export function getAccountSimpleList() {
   return requestClient.get<ErpAccountApi.Account[]>('/erp/account/simple-list');
 }
 
+/** 查询结算账户精简分页列表（用于选择器真搜索） */
+export function getAccountSimplePage(params: PageParam) {
+  return requestClient.get<PageResult<ErpAccountApi.Account>>(
+    '/erp/account/simple-page',
+    { params },
+  );
+}
+
 /** 查询结算账户详情 */
 export function getAccount(id: number) {
   return requestClient.get<ErpAccountApi.Account>(`/erp/account/get?id=${id}`);

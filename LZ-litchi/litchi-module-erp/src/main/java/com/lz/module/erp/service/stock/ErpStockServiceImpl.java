@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.Map;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.module.erp.enums.ErrorCodeConstants.STOCK_COUNT_NEGATIVE;
@@ -53,6 +55,11 @@ public class ErpStockServiceImpl implements ErpStockService {
     public BigDecimal getStockCount(Long productId, Long warehouseId) {
         BigDecimal count = stockMapper.selectSumByProductId(productId, warehouseId);
         return count != null ? count : BigDecimal.ZERO;
+    }
+
+    @Override
+    public Map<Long, BigDecimal> getStockCountMap(Collection<Long> productIds, Long warehouseId) {
+        return stockMapper.selectSumCountByProductIds(productIds, warehouseId);
     }
 
     @Override

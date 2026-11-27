@@ -1,8 +1,13 @@
+import type { Recordable } from '@vben/types';
+
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
+import { h } from 'vue';
+
+import { getCustomerSimplePage } from '#/api/crm/customer';
 import { getAreaTree } from '#/api/infra/area';
-import { getSimpleUserList } from '#/api/system/user';
+import { getSimpleUserPage } from '#/api/system/user';
 import { $t } from '#/locales';
 import { DICT_TYPE, getDictOptions, getRangePickerDefaultProps } from '#/utils';
 
@@ -34,17 +39,17 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: $t('crm.customer.field.ownerUserId'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
-        api: () => getSimpleUserList(),
+        api: (params: any) => getSimpleUserPage(params),
+        resultField: 'list',
+        labelField: 'nickname',
+        valueField: 'id',
+        keywordField: 'nickname',
         allowClear: true,
         placeholder: $t('ui.placeholder.select', [
           $t('crm.customer.field.ownerUserId'),
         ]),
-        fieldNames: {
-          label: 'nickname',
-          value: 'id',
-        },
       },
       dependencies: {
         triggerFields: ['id'],
@@ -270,4 +275,38 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       slots: { default: 'actions' },
     },
   ];
+}
+
+/**
+ * 客户选项渲染：客户名称居左，手机号居右
+ *
+ * 用于客户选择器（SearchSelect）的下拉选项展示。
+ */
+export function customerOptionRender(option: Recordable<any>) {
+  const label = option?.label ?? '';
+  const mobile = option?.mobile ?? '';
+  return h('div', { class: 'flex w-full items-center justify-between gap-4' }, [
+    h('span', { class: 'truncate' }, label),
+    mobile
+      ? h('span', { class: 'text-muted-foreground shrink-0 text-xs' }, mobile)
+      : null,
+  ]);
+}
+
+/**
+ * 客户选择器的组件属性
+ *
+ * @param filterFields 联动的表单字段名，如按负责人筛选
+ */
+export function useCustomerSelectProps(filterFields: string[] = []) {
+  return {
+    api: (query: any) => getCustomerSimplePage(query),
+    resultField: 'list',
+    labelField: 'name',
+    valueField: 'id',
+    keywordField: 'name',
+    filterFields,
+    optionRender: customerOptionRender,
+    placeholder: $t('ui.placeholder.select', [$t('crm.customer.field.name')]),
+  };
 }

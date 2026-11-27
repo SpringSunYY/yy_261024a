@@ -4,9 +4,9 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { erpPriceMultiply } from '@vben/utils';
 
 import { getBusinessStatusTypeSimpleList } from '#/api/crm/business/status';
-import { getCustomerSimpleList } from '#/api/crm/customer';
-import { getSimpleUserList } from '#/api/system/user';
+import { getSimpleUserPage } from '#/api/system/user';
 import { $t } from '#/locales';
+import { useCustomerSelectProps } from '#/views/crm/customer/data';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -28,30 +28,29 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: $t('crm.business.field.ownerUser'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
-        api: () => getSimpleUserList(),
-        fieldNames: {
-          label: 'nickname',
-          value: 'id',
-        },
+        api: (params: any) => getSimpleUserPage(params),
+        resultField: 'list',
+        labelField: 'nickname',
+        valueField: 'id',
+        keywordField: 'nickname',
+        placeholder: $t('ui.placeholder.select', [
+          $t('crm.business.field.ownerUser'),
+        ]),
       },
       rules: 'required',
     },
     {
       fieldName: 'customerId',
       label: $t('crm.business.field.customerName'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
-        api: () => getCustomerSimpleList(),
-        fieldNames: {
-          label: 'name',
-          value: 'id',
-        },
-      },
-      dependencies: {
-        triggerFields: ['id'],
-        // disabled: (values) => !values.customerId,
+        // 联动：选择负责人后，只搜索该负责人下的客户
+        ...useCustomerSelectProps(['ownerUserId']),
+        placeholder: $t('ui.placeholder.select', [
+          $t('crm.business.field.customerName'),
+        ]),
       },
       rules: 'required',
     },

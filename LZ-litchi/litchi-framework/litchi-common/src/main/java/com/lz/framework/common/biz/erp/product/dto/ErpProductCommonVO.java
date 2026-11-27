@@ -29,6 +29,9 @@ public class ErpProductCommonVO {
     @Schema(description = "单位编号", example = "1")
     private Long unitId;
 
+    @Schema(description = "单位名称", example = "箱")
+    private String unitName;
+
     @Schema(description = "产品状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Integer status;
 

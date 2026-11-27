@@ -92,6 +92,17 @@ public class ErpAccountController {
                 .setName(account.getName()).setDefaultStatus(account.getDefaultStatus())));
     }
 
+    @GetMapping("/simple-page")
+    @Operation(summary = "获得结算账户精简分页列表",
+            description = "支持按账户名称模糊搜索，主要用于前端的选择器")
+    @PreAuthorize("@ss.hasPermission('erp:account:query')")
+    public CommonResult<PageResult<ErpAccountRespVO>> getAccountSimplePage(@Valid ErpAccountPageReqVO pageReqVO) {
+        PageResult<ErpAccountDO> pageResult = accountService.getAccountPage(pageReqVO);
+        return success(new PageResult<>(convertList(pageResult.getList(), account -> new ErpAccountRespVO()
+                .setId(account.getId()).setName(account.getName())
+                .setDefaultStatus(account.getDefaultStatus())), pageResult.getTotal()));
+    }
+
     @GetMapping("/page")
     @Operation(summary = "获得结算账户分页")
     @PreAuthorize("@ss.hasPermission('erp:account:query')")

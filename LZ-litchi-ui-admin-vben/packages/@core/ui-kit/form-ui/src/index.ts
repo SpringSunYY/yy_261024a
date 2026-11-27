@@ -8,6 +8,7 @@ export type {
   FormSchema as VbenFormSchema,
 } from './types';
 
+export * from './use-form-values';
 export * from './use-vben-form';
 // export { default as VbenForm } from './vben-key-message-form.vue';
 export * as z from 'zod';

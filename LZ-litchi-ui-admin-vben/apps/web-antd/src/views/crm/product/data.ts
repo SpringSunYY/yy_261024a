@@ -219,13 +219,9 @@ export function useProductEditTableColumns(): VxeTableGridOptions['columns'] {
       minWidth: 150,
     },
     {
-      field: 'productUnit',
+      field: 'productUnitName',
       title: $t('crm.product.productTable.productUnit'),
       minWidth: 100,
-      cellRender: {
-        name: 'CellI18nDict',
-        props: { type: DICT_TYPE.CRM_PRODUCT_UNIT },
-      },
     },
     {
       field: 'productPrice',

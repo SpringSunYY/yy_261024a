@@ -242,6 +242,26 @@ public class CrmCustomerController {
                 new CrmCustomerRespVO().setId(customer.getId()).setName(customer.getName())));
     }
 
+    @GetMapping(value = "/simple-page")
+    @Operation(summary = "获取客户精简信息分页列表",
+            description = "支持按客户名称模糊搜索、按负责人筛选，主要用于前端的选择器")
+    @PreAuthorize("@ss.hasPermission('crm:customer:query')")
+    public CommonResult<PageResult<CrmCustomerRespVO>> getCustomerSimplePage(@Valid CrmCustomerPageReqVO pageVO) {
+        PageResult<CrmCustomerDO> pageResult = customerService.getCustomerPage(pageVO, getLoginUserId());
+        // 1. 拼接负责人名称
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(
+                convertSet(pageResult.getList(), CrmCustomerDO::getOwnerUserId));
+        // 2. 转换响应
+        return success(new PageResult<>(convertList(pageResult.getList(), customer -> {
+            CrmCustomerRespVO respVO = new CrmCustomerRespVO()
+                    .setId(customer.getId()).setName(customer.getName())
+                    .setMobile(customer.getMobile()).setOwnerUserId(customer.getOwnerUserId());
+            MapUtils.findAndThen(userMap, customer.getOwnerUserId(),
+                    user -> respVO.setOwnerUserName(user.getNickname()));
+            return respVO;
+        }), pageResult.getTotal()));
+    }
+
     @GetMapping("/mobile-exists")
     @Operation(summary = "根据手机号获得客户", description = "用于手机号唯一性校验，不受数据权限限制，返回负责人名称")
     @Parameter(name = "mobile", description = "手机号", required = true, example = "15601691300")

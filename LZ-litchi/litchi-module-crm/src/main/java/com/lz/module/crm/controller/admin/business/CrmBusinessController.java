@@ -4,6 +4,8 @@ import cn.hutool.core.collection.CollUtil;
 import com.lz.framework.apilog.core.annotation.ApiAccessLog;
 import com.lz.framework.common.pojo.CommonResult;
 import com.lz.framework.common.pojo.PageResult;
+import com.lz.framework.common.biz.erp.product.ErpProductCommonApi;
+import com.lz.framework.common.biz.erp.product.dto.ErpProductCommonVO;
 import com.lz.framework.common.util.collection.MapUtils;
 import com.lz.framework.common.util.number.NumberUtils;
 import com.lz.framework.common.util.object.BeanUtils;
@@ -14,11 +16,9 @@ import com.lz.module.crm.dal.dataobject.business.CrmBusinessProductDO;
 import com.lz.module.crm.dal.dataobject.business.CrmBusinessStatusDO;
 import com.lz.module.crm.dal.dataobject.business.CrmBusinessStatusTypeDO;
 import com.lz.module.crm.dal.dataobject.customer.CrmCustomerDO;
-import com.lz.module.crm.dal.dataobject.product.CrmProductDO;
 import com.lz.module.crm.service.business.CrmBusinessService;
 import com.lz.module.crm.service.business.CrmBusinessStatusService;
 import com.lz.module.crm.service.customer.CrmCustomerService;
-import com.lz.module.crm.service.product.CrmProductService;
 import com.lz.module.system.api.dept.DeptApi;
 import com.lz.module.system.api.dept.dto.DeptRespDTO;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -62,7 +62,7 @@ public class CrmBusinessController {
     @Resource
     private CrmBusinessStatusService businessStatusService;
     @Resource
-    private CrmProductService productService;
+    private ErpProductCommonApi erpProductApi;
 
     @Resource
     private AdminUserApi adminUserApi;
@@ -115,14 +115,15 @@ public class CrmBusinessController {
             return null;
         }
         CrmBusinessRespVO businessVO = buildBusinessDetailList(Collections.singletonList(business)).get(0);
-        // 拼接产品项
+        // 拼接产品项（产品统一使用 ERP 产品）
         List<CrmBusinessProductDO> businessProducts = businessService.getBusinessProductListByBusinessId(businessVO.getId());
-        Map<Long, CrmProductDO> productMap = productService.getProductMap(
+        Map<Long, ErpProductCommonVO> productMap = erpProductApi.getProductMap(
                 convertSet(businessProducts, CrmBusinessProductDO::getProductId));
         businessVO.setProducts(BeanUtils.toBean(businessProducts, CrmBusinessRespVO.Product.class, businessProductVO ->
                 MapUtils.findAndThen(productMap, businessProductVO.getProductId(),
                         product -> businessProductVO.setProductName(product.getName())
-                                .setProductNo(product.getNo()).setProductUnit(product.getUnit()))));
+                                .setProductNo(product.getBarCode()).setProductUnit(product.getUnitId())
+                                .setProductUnitName(product.getUnitName()))));
         return businessVO;
     }
 
@@ -136,6 +137,18 @@ public class CrmBusinessController {
         return success(convertList(pageResult.getList(), business -> // 只返回 id、name 字段
                 new CrmBusinessRespVO().setId(business.getId()).setName(business.getName())
                         .setCustomerId(business.getCustomerId())));
+    }
+
+    @GetMapping("/simple-page")
+    @Operation(summary = "获得商机的精简分页列表",
+            description = "支持按商机名称模糊搜索、按负责人/客户筛选，主要用于前端的选择器")
+    @PreAuthorize("@ss.hasPermission('crm:business:query')")
+    public CommonResult<PageResult<CrmBusinessRespVO>> getBusinessSimplePage(@Valid CrmBusinessPageReqVO pageVO) {
+        PageResult<CrmBusinessDO> pageResult = businessService.getBusinessPage(pageVO, getLoginUserId());
+        return success(new PageResult<>(convertList(pageResult.getList(), business ->
+                new CrmBusinessRespVO().setId(business.getId()).setName(business.getName())
+                        .setCustomerId(business.getCustomerId())
+                        .setOwnerUserId(business.getOwnerUserId())), pageResult.getTotal()));
     }
 
     @GetMapping("/page")

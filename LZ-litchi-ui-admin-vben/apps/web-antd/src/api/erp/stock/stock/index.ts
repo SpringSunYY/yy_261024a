@@ -36,6 +36,20 @@ export function getStockCount(productId: number, warehouseId?: number) {
   });
 }
 
+/** 批量获得产品库存数量 */
+export function getStockCountMap(
+  productIds: number[],
+  warehouseId?: number,
+): Promise<Record<number, number>> {
+  const params: any = { productIds: productIds.join(',') };
+  if (warehouseId !== undefined) {
+    params.warehouseId = warehouseId;
+  }
+  return requestClient.get<Record<number, number>>('/erp/stock/get-count-map', {
+    params,
+  });
+}
+
 /** 导出产品库存 Excel */
 export function exportStock(params: any) {
   return requestClient.download('/erp/stock/export-excel', {
