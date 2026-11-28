@@ -18,7 +18,7 @@ const forwardedProps = useForwardProps(delegatedProps);
 <template>
   <Primitive
     v-bind="forwardedProps"
-    :class="cn('flex items-center', props.class)"
+    :class="cn('flex oderItems-center', props.class)"
   >
     <slot></slot>
   </Primitive>

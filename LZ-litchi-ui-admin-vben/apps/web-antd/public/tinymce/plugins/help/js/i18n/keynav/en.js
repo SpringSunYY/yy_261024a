@@ -54,14 +54,14 @@ tinymce.Resource.add('tinymce.html-i18n.help-keynav.en',
   '  <li>move between menus in the menu bar.</li>\n' +
   '  <li>open a sub-menu in a menu.</li>\n' +
   '  <li>move between buttons in a toolbar group.</li>\n' +
-  '  <li>move between items in the footer’s element path.</li>\n' +
+  '  <li>move between oderItems in the footer’s element path.</li>\n' +
   '</ul>\n' +
   '\n' +
   '<p>The <strong>Down</strong> and <strong>Up</strong> arrow keys</p>\n' +
   '\n' +
   '<ul>\n' +
-  '  <li>move between menu items in a menu.</li>\n' +
-  '  <li>move between items in a toolbar pop-up menu.</li>\n' +
+  '  <li>move between menu oderItems in a menu.</li>\n' +
+  '  <li>move between oderItems in a toolbar pop-up menu.</li>\n' +
   '</ul>\n' +
   '\n' +
   '<p><strong>Arrow</strong> keys cycle within the focused UI section.</p>\n' +

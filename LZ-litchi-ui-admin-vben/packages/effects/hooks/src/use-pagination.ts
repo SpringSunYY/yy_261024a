@@ -3,10 +3,10 @@ import type { Ref } from 'vue';
 import { computed, ref, unref } from 'vue';
 
 /**
- * Paginates an array of items
+ * Paginates an array of oderItems
  * @param list The array to paginate
  * @param pageNo The current page number (1-based)
- * @param pageSize Number of items per page
+ * @param pageSize Number of oderItems per page
  * @returns Paginated array slice
  * @throws {Error} If pageNo or pageSize are invalid
  */

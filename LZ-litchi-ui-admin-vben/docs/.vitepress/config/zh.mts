@@ -291,7 +291,7 @@ function nav(): DefaultTheme.NavItem[] {
     {
       link: '/commercial/community',
       text: '👨‍👦‍👦 交流群',
-      // items: [
+      // oderItems: [
       //   {
       //     link: 'https://qun.qq.com/qqweb/qunpro/share?_wv=3&_wwv=128&appChannel=share&inviteCode=22ySzj7pKiw&businessType=9&from=246610&biz=ka&mainSourceId=share&subSourceId=others&jumpsource=shorturl#/pc',
       //     text: 'QQ频道',

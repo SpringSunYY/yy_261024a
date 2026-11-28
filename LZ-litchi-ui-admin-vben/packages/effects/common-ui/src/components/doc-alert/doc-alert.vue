@@ -23,7 +23,7 @@ function goToUrl() {
     v-if="isDocAlertEnable()"
     :class="
       cn(
-        'border-primary bg-primary/10 relative m-1 flex w-full items-center rounded-md border p-1',
+        'border-primary bg-primary/10 relative m-1 flex w-full oderItems-center rounded-md border p-1',
       )
     "
   >

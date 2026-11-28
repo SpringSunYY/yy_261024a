@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { uniqueByField } from '../unique';
 
 describe('uniqueByField', () => {
-  it('should return an array with unique items based on id field', () => {
+  it('should return an array with unique oderItems based on id field', () => {
     const items = [
       { id: 1, name: 'Item 1' },
       { id: 2, name: 'Item 2' },

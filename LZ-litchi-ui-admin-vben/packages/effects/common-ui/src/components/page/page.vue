@@ -51,7 +51,7 @@ function isDocAlertEnable(): boolean {
       v-if="$slots.doc && isDocAlertEnable()"
       :class="
         cn(
-          'bg-card border-border relative mx-4 flex items-start rounded-md border-b',
+          'bg-card border-border relative mx-4 flex oderItems-start rounded-md border-b',
         )
       "
     >
@@ -70,7 +70,7 @@ function isDocAlertEnable(): boolean {
       "
       :class="
         cn(
-          'border-border bg-card relative flex shrink-0 items-end border-b px-6 py-4',
+          'border-border bg-card relative flex shrink-0 oderItems-end border-b px-6 py-4',
           headerClass,
         )
       "

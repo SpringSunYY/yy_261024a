@@ -30,7 +30,7 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
 });
 
-const emit = defineEmits(['update:items']);
+const emit = defineEmits(['update:oderItems']);
 
 const tableData = ref<ErpStockInApi.StockInItem[]>([]); // 表格数据
 const productOptions = ref<ErpProductApi.Product[]>([]); // 产品下拉选项
@@ -102,7 +102,7 @@ function handleAdd() {
   } as unknown as ErpStockInApi.StockInItem;
   tableData.value.push(newRow);
   // 通知父组件更新
-  emit('update:items', [...tableData.value]);
+  emit('update:oderItems', [...tableData.value]);
 }
 
 /** 处理删除 */
@@ -113,7 +113,7 @@ function handleDelete(row: ErpStockInApi.StockInItem) {
     tableData.value.splice(index, 1);
   }
   // 通知父组件更新
-  emit('update:items', [...tableData.value]);
+  emit('update:oderItems', [...tableData.value]);
 }
 
 /** 处理仓库变更 */
@@ -159,7 +159,7 @@ function handleRowChange(row: any) {
   } else {
     tableData.value[index] = row;
   }
-  emit('update:items', [...tableData.value]);
+  emit('update:oderItems', [...tableData.value]);
 }
 
 /** 初始化行数据 */

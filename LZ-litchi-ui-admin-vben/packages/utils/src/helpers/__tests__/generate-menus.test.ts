@@ -73,7 +73,7 @@ describe('generateMenus', () => {
     expect(menus).toEqual(expectedMenus);
   });
 
-  it('includes additional meta properties in menu items', async () => {
+  it('includes additional meta properties in menu oderItems', async () => {
     const mockRoutesWithMeta = [
       {
         meta: { icon: 'user-icon', order: 1, title: 'Profile' },

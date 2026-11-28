@@ -48,7 +48,7 @@ describe('menu Finder Tests', () => {
     expect(menu).toBeNull();
   });
 
-  it('handles menu items without children', () => {
+  it('handles menu oderItems without children', () => {
     const menu = findMenuByPath(
       [{ path: '/only', children: undefined }] as any[],
       '/only',

@@ -10,7 +10,7 @@ const props = defineProps<{
 
 <template>
   <span
-    :class="cn('flex h-9 w-9 items-center justify-center', props.class)"
+    :class="cn('flex h-9 w-9 oderItems-center justify-center', props.class)"
     aria-hidden="true"
     role="presentation"
   >

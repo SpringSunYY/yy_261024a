@@ -34,7 +34,7 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       component: 'Input',
       fieldName: 'permissions',
-      formItemClass: 'items-start',
+      formItemClass: 'oderItems-start',
       label: $t('system.role.setPermissions'),
       modelPropName: 'modelValue',
     },

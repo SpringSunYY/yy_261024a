@@ -254,7 +254,7 @@ const [Modal, modalApi] = useVbenModal({
         // 合并时合同优先（合同是主体），但订单项用订单的
         detail.products = saleOrder?.items ?? contract?.products ?? [];
       }
-      // 统一数据结构：合同用 products，ERP 销售订单用 items，这里统一为 products
+      // 统一数据结构：合同用 products，ERP 销售订单用 oderItems，这里统一为 products
       formData.value = {
         ...detail,
         products: detail.products ?? detail.items ?? [],

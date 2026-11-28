@@ -61,7 +61,7 @@ const [CustomLayoutForm] = useVbenForm({
       component: 'Textarea',
       fieldName: 'field6',
       // 占满三列空间 基线对齐
-      formItemClass: 'col-span-3 items-baseline',
+      formItemClass: 'col-span-3 oderItems-baseline',
       label: '占满三列',
     },
     {

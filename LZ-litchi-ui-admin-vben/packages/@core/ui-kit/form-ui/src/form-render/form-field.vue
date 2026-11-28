@@ -326,7 +326,7 @@ onUnmounted(() => {
         </template>
       </FormLabel>
       <div class="flex-auto overflow-hidden p-[1px]">
-        <div :class="cn('relative flex w-full items-center', wrapperClass)">
+        <div :class="cn('relative flex w-full oderItems-center', wrapperClass)">
           <FormControl :class="cn(controlClass)">
             <slot
               v-bind="{

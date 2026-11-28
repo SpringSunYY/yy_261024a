@@ -34,7 +34,7 @@ describe('storageManager', () => {
     expect(user).toBeNull();
   });
 
-  it('should clear all items with the prefix', () => {
+  it('should clear all oderItems with the prefix', () => {
     storageManager.setItem('user1', { age: 30, name: 'John Doe' });
     storageManager.setItem('user2', { age: 25, name: 'Jane Doe' });
     storageManager.clear();
@@ -42,7 +42,7 @@ describe('storageManager', () => {
     expect(storageManager.getItem('user2')).toBeNull();
   });
 
-  it('should clear expired items', () => {
+  it('should clear expired oderItems', () => {
     storageManager.setItem('user', { age: 30, name: 'John Doe' }, 1000); // 1秒过期
     vi.advanceTimersByTime(1001); // 快进时间
     storageManager.clearExpiredItems();
@@ -50,7 +50,7 @@ describe('storageManager', () => {
     expect(user).toBeNull();
   });
 
-  it('should not clear non-expired items', () => {
+  it('should not clear non-expired oderItems', () => {
     storageManager.setItem('user', { age: 30, name: 'John Doe' }, 10_000); // 10秒过期
     vi.advanceTimersByTime(5000); // 快进时间
     storageManager.clearExpiredItems();
@@ -66,40 +66,40 @@ describe('storageManager', () => {
     });
     expect(user).toEqual({ age: 0, name: 'Default User' });
   });
-  it('should return null for non-existent items without default value', () => {
+  it('should return null for non-existent oderItems without default value', () => {
     const user = storageManager.getItem('nonexistent');
     expect(user).toBeNull();
   });
 
-  it('should overwrite existing items', () => {
+  it('should overwrite existing oderItems', () => {
     storageManager.setItem('user', { age: 30, name: 'John Doe' });
     storageManager.setItem('user', { age: 25, name: 'Jane Doe' });
     const user = storageManager.getItem('user');
     expect(user).toEqual({ age: 25, name: 'Jane Doe' });
   });
 
-  it('should handle items without expiry correctly', () => {
+  it('should handle oderItems without expiry correctly', () => {
     storageManager.setItem('user', { age: 30, name: 'John Doe' });
     vi.advanceTimersByTime(5000);
     const user = storageManager.getItem('user');
     expect(user).toEqual({ age: 30, name: 'John Doe' });
   });
 
-  it('should remove expired items when accessed', () => {
+  it('should remove expired oderItems when accessed', () => {
     storageManager.setItem('user', { age: 30, name: 'John Doe' }, 1000); // 1秒过期
     vi.advanceTimersByTime(1001); // 快进时间
     const user = storageManager.getItem('user');
     expect(user).toBeNull();
   });
 
-  it('should not remove non-expired items when accessed', () => {
+  it('should not remove non-expired oderItems when accessed', () => {
     storageManager.setItem('user', { age: 30, name: 'John Doe' }, 10_000); // 10秒过期
     vi.advanceTimersByTime(5000); // 快进时间
     const user = storageManager.getItem('user');
     expect(user).toEqual({ age: 30, name: 'John Doe' });
   });
 
-  it('should handle multiple items with different expiry times', () => {
+  it('should handle multiple oderItems with different expiry times', () => {
     storageManager.setItem('user1', { age: 30, name: 'John Doe' }, 1000); // 1秒过期
     storageManager.setItem('user2', { age: 25, name: 'Jane Doe' }, 2000); // 2秒过期
     vi.advanceTimersByTime(1500); // 快进时间
@@ -110,7 +110,7 @@ describe('storageManager', () => {
     expect(user2).toEqual({ age: 25, name: 'Jane Doe' });
   });
 
-  it('should handle items with no expiry', () => {
+  it('should handle oderItems with no expiry', () => {
     storageManager.setItem('user', { age: 30, name: 'John Doe' });
     vi.advanceTimersByTime(10_000); // 快进时间
     storageManager.clearExpiredItems();
@@ -118,7 +118,7 @@ describe('storageManager', () => {
     expect(user).toEqual({ age: 30, name: 'John Doe' });
   });
 
-  it('should clear all items correctly', () => {
+  it('should clear all oderItems correctly', () => {
     storageManager.setItem('user1', { age: 30, name: 'John Doe' });
     storageManager.setItem('user2', { age: 25, name: 'Jane Doe' });
     storageManager.clear();

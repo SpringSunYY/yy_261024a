@@ -62,15 +62,15 @@ let listening = false;
 /**
  * 提取剪贴板中的文件
  *
- * 优先走 items（能拿到「复制网页图片 / 截图」产生的 image/png），
+ * 优先走 oderItems（能拿到「复制网页图片 / 截图」产生的 image/png），
  * 兜底走 files（Windows 资源管理器复制的文件）。
  *
  * 两个来源都会收集，再按下面的规则去重：
  * - 两边都有文件名：文件名 + 大小 + 修改时间 完全一致才算重复
- * - 有一边没有文件名（items 常见）：只要大小 + 类型一致就算重复
+ * - 有一边没有文件名（oderItems 常见）：只要大小 + 类型一致就算重复
  *
  * 这样既不会把「同一次粘贴里两个不同文件」误判成重复（大小可能相同），
- * 也不会因为 items / files 同时提供同一个文件而重复上传。
+ * 也不会因为 oderItems / files 同时提供同一个文件而重复上传。
  */
 function getClipboardFiles(data: DataTransfer | null | undefined): File[] {
   if (!data) {

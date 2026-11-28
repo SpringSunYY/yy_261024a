@@ -152,7 +152,7 @@ describe('updateSchema', () => {
     expect(instance.state?.schema?.[1]?.label).toBe('Age');
   });
 
-  it('should log an error if fieldName is missing in some items', () => {
+  it('should log an error if fieldName is missing in some oderItems', () => {
     const newSchema: any[] = [
       { component: 'textarea', fieldName: 'name' },
       { component: 'number' },
@@ -165,7 +165,7 @@ describe('updateSchema', () => {
     instance.updateSchema(newSchema);
 
     expect(consoleErrorSpy).toHaveBeenCalledWith(
-      'All items in the schema array must have a valid `fieldName` property to be updated',
+      'All oderItems in the schema array must have a valid `fieldName` property to be updated',
     );
   });
 

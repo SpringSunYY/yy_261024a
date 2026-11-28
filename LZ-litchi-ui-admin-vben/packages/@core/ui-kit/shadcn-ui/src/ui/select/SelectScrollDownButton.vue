@@ -23,7 +23,7 @@ const forwardedProps = useForwardProps(delegatedProps);
   <SelectScrollDownButton
     v-bind="forwardedProps"
     :class="
-      cn('flex cursor-default items-center justify-center py-1', props.class)
+      cn('flex cursor-default oderItems-center justify-center py-1', props.class)
     "
   >
     <slot>

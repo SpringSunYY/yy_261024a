@@ -225,7 +225,7 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     // ========== 金额与产品 ==========
     {
       fieldName: 'products',
-      label: $t('erp.saleOrder.field.items'),
+      label: $t('erp.saleOrder.field.oderItems'),
       component: 'Input',
       formItemClass: 'col-span-3',
     },

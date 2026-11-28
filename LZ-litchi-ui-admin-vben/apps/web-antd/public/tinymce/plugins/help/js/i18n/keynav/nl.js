@@ -54,14 +54,14 @@ tinymce.Resource.add('tinymce.html-i18n.help-keynav.nl',
   "  <li>wissel je tussen menu's in de menubalk.</li>\n" +
   '  <li>open je een submenu in een menu.</li>\n' +
   '  <li>wissel je tussen knoppen in een werkbalkgroep.</li>\n' +
-  '  <li>wissel je tussen items in het elementenpad in de voettekst.</li>\n' +
+  '  <li>wissel je tussen oderItems in het elementenpad in de voettekst.</li>\n' +
   '</ul>\n' +
   '\n' +
   '<p>Met de pijltjestoetsen <strong>Omlaag</strong> en <strong>Omhoog</strong></p>\n' +
   '\n' +
   '<ul>\n' +
-  '  <li>wissel je tussen menu-items in een menu.</li>\n' +
-  '  <li>wissel je tussen items in een werkbalkpop-upmenu.</li>\n' +
+  '  <li>wissel je tussen menu-oderItems in een menu.</li>\n' +
+  '  <li>wissel je tussen oderItems in een werkbalkpop-upmenu.</li>\n' +
   '</ul>\n' +
   '\n' +
   '<p>Met de <strong>pijltjestoetsen</strong> wissel je binnen de UI-sectie waarop de focus is ingesteld.</p>\n' +

@@ -285,12 +285,16 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
 export function customerOptionRender(option: Recordable<any>) {
   const label = option?.label ?? '';
   const mobile = option?.mobile ?? '';
-  return h('div', { class: 'flex w-full items-center justify-between gap-4' }, [
-    h('span', { class: 'truncate' }, label),
-    mobile
-      ? h('span', { class: 'text-muted-foreground shrink-0 text-xs' }, mobile)
-      : null,
-  ]);
+  return h(
+    'div',
+    { class: 'flex w-full oderItems-center justify-between gap-4' },
+    [
+      h('span', { class: 'truncate' }, label),
+      mobile
+        ? h('span', { class: 'text-muted-foreground shrink-0 text-xs' }, mobile)
+        : null,
+    ],
+  );
 }
 
 /**

@@ -221,7 +221,7 @@ export function useGenerationInfoBaseFormSchema(): VbenFormSchema[] {
               components.push(h(IconifyIcon, { class: 'size-4', icon }));
             }
             components.push(h('span', { class: '' }, $t(label || '')));
-            return h('div', { class: 'flex items-center gap-1' }, components);
+            return h('div', { class: 'flex oderItems-center gap-1' }, components);
           },
         };
       },

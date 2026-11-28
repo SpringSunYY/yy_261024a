@@ -32,7 +32,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits([
-  'update:items',
+  'update:oderItems',
   'update:discount-price',
   'update:total-price',
 ]);
@@ -138,7 +138,7 @@ function handleAdd() {
   };
   tableData.value.push(newRow);
   // 通知父组件更新
-  emit('update:items', [...tableData.value]);
+  emit('update:oderItems', [...tableData.value]);
 }
 
 /** 处理删除 */
@@ -148,7 +148,7 @@ function handleDelete(row: ErpSaleOrderApi.SaleOrderItem) {
     tableData.value.splice(index, 1);
   }
   // 通知父组件更新
-  emit('update:items', [...tableData.value]);
+  emit('update:oderItems', [...tableData.value]);
 }
 
 /** 处理产品变更 */
@@ -176,7 +176,7 @@ function handleRowChange(row: any) {
   } else {
     tableData.value[index] = row;
   }
-  emit('update:items', [...tableData.value]);
+  emit('update:oderItems', [...tableData.value]);
 }
 
 /** 初始化行数据 */

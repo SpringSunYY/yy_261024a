@@ -21,7 +21,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
 <template>
   <PinInputRoot
     v-bind="forwarded"
-    :class="cn('flex items-center gap-2', props.class)"
+    :class="cn('flex oderItems-center gap-2', props.class)"
   >
     <slot></slot>
   </PinInputRoot>

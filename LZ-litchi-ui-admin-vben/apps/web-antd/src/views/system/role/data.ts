@@ -103,7 +103,7 @@ export function useAssignDataPermissionFormSchema(): VbenFormSchema[] {
       fieldName: 'dataScopeDeptIds',
       label: $t('system.role.field.dataScopeDeptIds'),
       component: 'Input',
-      formItemClass: 'items-start',
+      formItemClass: 'oderItems-start',
       dependencies: {
         triggerFields: ['dataScope'],
         show: (values) => {
@@ -145,7 +145,7 @@ export function useAssignMenuFormSchema(): VbenFormSchema[] {
       fieldName: 'menuIds',
       label: $t('system.role.field.menuIds'),
       component: 'Input',
-      formItemClass: 'items-start',
+      formItemClass: 'oderItems-start',
     },
   ];
 }
