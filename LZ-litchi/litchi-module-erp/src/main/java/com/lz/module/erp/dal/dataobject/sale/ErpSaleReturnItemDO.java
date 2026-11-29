@@ -39,7 +39,7 @@ public class ErpSaleReturnItemDO extends BaseDO {
     /**
      * 销售订单项编号
      *
-     * 关联 {@link ErpSaleOrderItemDO#getId()}
+     * 关联 {@link ErpSaleOrderItemsDO#getId()}
      * 目的：方便更新关联的销售订单项的退货数量
      */
     private Long orderItemId;

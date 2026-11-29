@@ -12,7 +12,7 @@ import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderPageReqVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderSaveReqVO;
 import com.lz.module.erp.dal.dataobject.product.ErpProductDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
-import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemDO;
+import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemsDO;
 import com.lz.module.erp.dal.mysql.sale.ErpSaleOrderItemMapper;
 import com.lz.module.erp.dal.mysql.sale.ErpSaleOrderMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
@@ -70,7 +70,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     @Transactional(rollbackFor = Exception.class)
     public Long createSaleOrder(ErpSaleOrderSaveReqVO createReqVO) {
         // 1.1 校验订单项的有效性
-        List<ErpSaleOrderItemDO> saleOrderItems = validateSaleOrderItems(createReqVO.getItems());
+        List<ErpSaleOrderItemsDO> saleOrderItems = validateSaleOrderItems(createReqVO.getItems());
         // 1.2 校验客户
         crmCustomerApi.validateCustomer(createReqVO.getCustomerId());
         // 1.3 校验结算账户
@@ -119,7 +119,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
             adminUserApi.validateUser(updateReqVO.getSaleUserId());
         }
         // 1.5 校验订单项的有效性
-        List<ErpSaleOrderItemDO> saleOrderItems = validateSaleOrderItems(updateReqVO.getItems());
+        List<ErpSaleOrderItemsDO> saleOrderItems = validateSaleOrderItems(updateReqVO.getItems());
 
         // 2.1 更新订单
         ErpSaleOrderDO updateObj = BeanUtils.toBean(updateReqVO, ErpSaleOrderDO.class);
@@ -129,10 +129,10 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         updateSaleOrderItemList(updateReqVO.getId(), saleOrderItems);
     }
 
-    private void calculateTotalPrice(ErpSaleOrderDO saleOrder, List<ErpSaleOrderItemDO> saleOrderItems) {
-        saleOrder.setTotalCount(getSumValue(saleOrderItems, ErpSaleOrderItemDO::getCount, BigDecimal::add));
-        saleOrder.setTotalProductPrice(getSumValue(saleOrderItems, ErpSaleOrderItemDO::getTotalPrice, BigDecimal::add, BigDecimal.ZERO));
-        saleOrder.setTotalTaxPrice(getSumValue(saleOrderItems, ErpSaleOrderItemDO::getTaxPrice, BigDecimal::add, BigDecimal.ZERO));
+    private void calculateTotalPrice(ErpSaleOrderDO saleOrder, List<ErpSaleOrderItemsDO> saleOrderItems) {
+        saleOrder.setTotalCount(getSumValue(saleOrderItems, ErpSaleOrderItemsDO::getCount, BigDecimal::add));
+        saleOrder.setTotalProductPrice(getSumValue(saleOrderItems, ErpSaleOrderItemsDO::getTotalPrice, BigDecimal::add, BigDecimal.ZERO));
+        saleOrder.setTotalTaxPrice(getSumValue(saleOrderItems, ErpSaleOrderItemsDO::getTaxPrice, BigDecimal::add, BigDecimal.ZERO));
         saleOrder.setTotalPrice(saleOrder.getTotalProductPrice().add(saleOrder.getTotalTaxPrice()));
         // 计算优惠价格
         if (saleOrder.getDiscountPercent() == null) {
@@ -186,13 +186,13 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         saleOrderMapper.updateById(new ErpSaleOrderDO().setId(id).setStatus(status));
     }
 
-    private List<ErpSaleOrderItemDO> validateSaleOrderItems(List<ErpSaleOrderSaveReqVO.Item> list) {
+    private List<ErpSaleOrderItemsDO> validateSaleOrderItems(List<ErpSaleOrderSaveReqVO.Item> list) {
         // 1. 校验产品存在
         List<ErpProductDO> productList = productService.validProductList(
                 convertSet(list, ErpSaleOrderSaveReqVO.Item::getProductId));
         Map<Long, ErpProductDO> productMap = convertMap(productList, ErpProductDO::getId);
-        // 2. 转化为 ErpSaleOrderItemDO 列表
-        return convertList(list, o -> BeanUtils.toBean(o, ErpSaleOrderItemDO.class, item -> {
+        // 2. 转化为 ErpSaleOrderItemsDO 列表
+        return convertList(list, o -> BeanUtils.toBean(o, ErpSaleOrderItemsDO.class, item -> {
             item.setProductUnitId(productMap.get(item.getProductId()).getUnitId());
             item.setTotalPrice(MoneyUtils.priceMultiply(item.getProductPrice(), item.getCount()));
             if (item.getTotalPrice() == null) {
@@ -204,10 +204,10 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         }));
     }
 
-    private void updateSaleOrderItemList(Long id, List<ErpSaleOrderItemDO> newList) {
+    private void updateSaleOrderItemList(Long id, List<ErpSaleOrderItemsDO> newList) {
         // 第一步，对比新老数据，获得添加、修改、删除的列表
-        List<ErpSaleOrderItemDO> oldList = saleOrderItemMapper.selectListByOrderId(id);
-        List<List<ErpSaleOrderItemDO>> diffList = diffList(oldList, newList, // id 不同，就认为是不同的记录
+        List<ErpSaleOrderItemsDO> oldList = saleOrderItemMapper.selectListByOrderId(id);
+        List<List<ErpSaleOrderItemsDO>> diffList = diffList(oldList, newList, // id 不同，就认为是不同的记录
                 (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));
 
         // 第二步，批量添加、修改、删除
@@ -219,13 +219,13 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
             saleOrderItemMapper.updateBatch(diffList.get(1));
         }
         if (CollUtil.isNotEmpty(diffList.get(2))) {
-            saleOrderItemMapper.deleteByIds(convertList(diffList.get(2), ErpSaleOrderItemDO::getId));
+            saleOrderItemMapper.deleteByIds(convertList(diffList.get(2), ErpSaleOrderItemsDO::getId));
         }
     }
 
     @Override
     public void updateSaleOrderOutCount(Long id, Map<Long, BigDecimal> outCountMap) {
-        List<ErpSaleOrderItemDO> orderItems = saleOrderItemMapper.selectListByOrderId(id);
+        List<ErpSaleOrderItemsDO> orderItems = saleOrderItemMapper.selectListByOrderId(id);
         // 1. 更新每个销售订单项
         orderItems.forEach(item -> {
             BigDecimal outCount = outCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
@@ -236,7 +236,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
                 throw exception(SALE_ORDER_ITEM_OUT_FAIL_PRODUCT_EXCEED,
                         productService.getProduct(item.getProductId()).getName(), item.getCount());
             }
-            saleOrderItemMapper.updateById(new ErpSaleOrderItemDO().setId(item.getId()).setOutCount(outCount));
+            saleOrderItemMapper.updateById(new ErpSaleOrderItemsDO().setId(item.getId()).setOutCount(outCount));
         });
         // 2. 更新销售订单
         BigDecimal totalOutCount = getSumValue(outCountMap.values(), value -> value, BigDecimal::add, BigDecimal.ZERO);
@@ -245,7 +245,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
 
     @Override
     public void updateSaleOrderReturnCount(Long orderId, Map<Long, BigDecimal> returnCountMap) {
-        List<ErpSaleOrderItemDO> orderItems = saleOrderItemMapper.selectListByOrderId(orderId);
+        List<ErpSaleOrderItemsDO> orderItems = saleOrderItemMapper.selectListByOrderId(orderId);
         // 1. 更新每个销售订单项
         orderItems.forEach(item -> {
             BigDecimal returnCount = returnCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
@@ -256,7 +256,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
                 throw exception(SALE_ORDER_ITEM_RETURN_FAIL_OUT_EXCEED,
                         productService.getProduct(item.getProductId()).getName(), item.getOutCount());
             }
-            saleOrderItemMapper.updateById(new ErpSaleOrderItemDO().setId(item.getId()).setReturnCount(returnCount));
+            saleOrderItemMapper.updateById(new ErpSaleOrderItemsDO().setId(item.getId()).setReturnCount(returnCount));
         });
         // 2. 更新销售订单
         BigDecimal totalReturnCount = getSumValue(returnCountMap.values(), value -> value, BigDecimal::add, BigDecimal.ZERO);
@@ -316,12 +316,12 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     // ==================== 订单项 ====================
 
     @Override
-    public List<ErpSaleOrderItemDO> getSaleOrderItemListByOrderId(Long orderId) {
+    public List<ErpSaleOrderItemsDO> getSaleOrderItemListByOrderId(Long orderId) {
         return saleOrderItemMapper.selectListByOrderId(orderId);
     }
 
     @Override
-    public List<ErpSaleOrderItemDO> getSaleOrderItemListByOrderIds(Collection<Long> orderIds) {
+    public List<ErpSaleOrderItemsDO> getSaleOrderItemListByOrderIds(Collection<Long> orderIds) {
         if (CollUtil.isEmpty(orderIds)) {
             return Collections.emptyList();
         }
@@ -329,7 +329,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     }
 
     @Override
-    public List<ErpSaleOrderItemDO> getSaleOrderItemListByContractId(Long crmContractId) {
+    public List<ErpSaleOrderItemsDO> getSaleOrderItemListByContractId(Long crmContractId) {
         if (crmContractId == null) {
             return Collections.emptyList();
         }

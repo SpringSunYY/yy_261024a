@@ -1,7 +1,9 @@
 package com.lz.module.erp.controller.admin.sale.vo.orderItems;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.lz.framework.common.validation.i18n.I18nNotNull;
+import com.lz.framework.excel.core.annotations.ExcelColumnSelect;
 import com.lz.framework.excel.core.annotations.ExcelI18n;
+import com.lz.framework.excel.core.convert.DictConvert;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,11 +25,11 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @Accessors(chain = false)
 public class ErpSaleOrderItemsExcelVO {
-
     /**
-    * 出库状态
-    */
-    @ExcelProperty("出库状态")
+     * 出库状态
+     */
+    @ExcelProperty(value = "出库状态", converter = DictConvert.class)
+    @ExcelColumnSelect(dictType = "erp_sale_order_items_status", i18n = true)
     @ExcelI18n(i18nKey = "erp.saleOrderItems.field.status")
     @I18nNotNull(i18nKey = "erp.saleOrderItems.back.status.notNull", message = "出库状态不能为空")
     private Integer status;

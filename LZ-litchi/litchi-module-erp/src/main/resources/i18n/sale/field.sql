@@ -433,7 +433,7 @@ INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target
 VALUES ('销售订单-销售退货数量', 'erp.saleOrder.field.returnCount', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_FILED, '销售退货数量', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
 -- =============================================
--- ErpSaleOrderItemDO (saleOrderItem) - 销售订单项
+-- ErpSaleOrderItemsDO (saleOrderItem) - 销售订单项
 -- =============================================
 
 -- 38. 订单项编号

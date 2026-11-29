@@ -16,7 +16,7 @@ import { useFormSchema } from '../data';
 const emit = defineEmits(['success']);
 const formData = ref<SaleOrderItemsApi.SaleOrderItems>();
 const getTitle = computed(() => {
-  return $t('erp.oderItems.oderItems');
+  return $t('erp.saleOrderItems.saleOrderItems');
 });
 
 const [Form, formApi] = useVbenForm({
@@ -25,7 +25,7 @@ const [Form, formApi] = useVbenForm({
       class: 'w-full',
     },
     formItemClass: 'col-span-2',
-    labelWidth: 80,
+    labelWidth: 120,
   },
   layout: 'horizontal',
   schema: useFormSchema(),

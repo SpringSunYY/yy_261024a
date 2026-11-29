@@ -4,7 +4,7 @@ import type { SaleOrderItemsApi } from '#/api/erp/sale/oderItems';
 
 import { $t } from '@vben/locales';
 
-import { getRangePickerDefaultProps } from '#/utils';
+import { DICT_TYPE, getDictOptions, getRangePickerDefaultProps } from '#/utils';
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
@@ -19,11 +19,14 @@ export function useFormSchema(): VbenFormSchema[] {
     /** 出库状态 */
     {
       fieldName: 'status',
-      label: $t('erp.oderItems.field.status'),
+      label: $t('erp.saleOrderItems.field.status'),
       rules: 'required',
-      component: 'I18nRadioGroup',
+      component: 'I18nSelect',
       componentProps: {
-        options: [],
+        options: getDictOptions(
+          DICT_TYPE.ERP_SALE_ORDER_ITEMS_STATUS,
+          'number',
+        ),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -31,105 +34,109 @@ export function useFormSchema(): VbenFormSchema[] {
     /** CRM 合同编号 */
     {
       fieldName: 'crmContractId',
-      label: $t('erp.oderItems.field.crmContractId'),
+      label: $t('erp.saleOrderItems.field.crmContractId'),
       rules: 'required',
       component: 'InputNumber',
       componentProps: {
         min: 0,
         controlsPosition: 'right',
         placeholder: $t('ui.placeholder.input', [
-          $t('erp.oderItems.field.crmContractId'),
+          $t('erp.saleOrderItems.field.crmContractId'),
         ]),
       },
     },
     /** 销售订单编号 */
     {
       fieldName: 'orderId',
-      label: $t('erp.oderItems.field.orderId'),
+      label: $t('erp.saleOrderItems.field.orderId'),
       rules: 'required',
       component: 'InputNumber',
       componentProps: {
         min: 0,
         controlsPosition: 'right',
         placeholder: $t('ui.placeholder.input', [
-          $t('erp.oderItems.field.orderId'),
+          $t('erp.saleOrderItems.field.orderId'),
         ]),
       },
     },
     /** 产品编号 */
     {
       fieldName: 'productId',
-      label: $t('erp.oderItems.field.productId'),
+      label: $t('erp.saleOrderItems.field.productId'),
       rules: 'required',
       component: 'InputNumber',
       componentProps: {
         min: 0,
         controlsPosition: 'right',
         placeholder: $t('ui.placeholder.input', [
-          $t('erp.oderItems.field.productId'),
+          $t('erp.saleOrderItems.field.productId'),
         ]),
       },
     },
     /** 产品单位单位 */
     {
       fieldName: 'productUnitId',
-      label: $t('erp.oderItems.field.productUnitId'),
+      label: $t('erp.saleOrderItems.field.productUnitId'),
       rules: 'required',
       component: 'InputNumber',
       componentProps: {
         min: 0,
         controlsPosition: 'right',
         placeholder: $t('ui.placeholder.input', [
-          $t('erp.oderItems.field.productUnitId'),
+          $t('erp.saleOrderItems.field.productUnitId'),
         ]),
       },
     },
     /** 数量 */
     {
       fieldName: 'count',
-      label: $t('erp.oderItems.field.count'),
-      rules: 'required',
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-        controlsPosition: 'right',
-        placeholder: $t('ui.placeholder.input', [$t('erp.oderItems.field.count')]),
-      },
-    },
-    /** 备注 */
-    {
-      fieldName: 'remark',
-      label: $t('erp.oderItems.field.remark'),
-      component: 'Input',
-      componentProps: {
-        placeholder: $t('ui.placeholder.input', [$t('erp.oderItems.field.remark')]),
-      },
-    },
-    /** 销售出库数量 */
-    {
-      fieldName: 'outCount',
-      label: $t('erp.oderItems.field.outCount'),
+      label: $t('erp.saleOrderItems.field.count'),
       rules: 'required',
       component: 'InputNumber',
       componentProps: {
         min: 0,
         controlsPosition: 'right',
         placeholder: $t('ui.placeholder.input', [
-          $t('erp.oderItems.field.outCount'),
+          $t('erp.saleOrderItems.field.count'),
+        ]),
+      },
+    },
+    /** 备注 */
+    {
+      fieldName: 'remark',
+      label: $t('erp.saleOrderItems.field.remark'),
+      component: 'Input',
+      componentProps: {
+        placeholder: $t('ui.placeholder.input', [
+          $t('erp.saleOrderItems.field.remark'),
+        ]),
+      },
+    },
+    /** 销售出库数量 */
+    {
+      fieldName: 'outCount',
+      label: $t('erp.saleOrderItems.field.outCount'),
+      rules: 'required',
+      component: 'InputNumber',
+      componentProps: {
+        min: 0,
+        controlsPosition: 'right',
+        placeholder: $t('ui.placeholder.input', [
+          $t('erp.saleOrderItems.field.outCount'),
         ]),
       },
     },
     /** 销售退货数量 */
     {
       fieldName: 'returnCount',
-      label: $t('erp.oderItems.field.returnCount'),
+      label: $t('erp.saleOrderItems.field.returnCount'),
       rules: 'required',
       component: 'InputNumber',
       componentProps: {
         min: 0,
         controlsPosition: 'right',
         placeholder: $t('ui.placeholder.input', [
-          $t('erp.oderItems.field.returnCount'),
+          $t('erp.saleOrderItems.field.returnCount'),
         ]),
       },
     },
@@ -142,56 +149,61 @@ export function useGridFormSchema(): VbenFormSchema[] {
     /** 出库状态 */
     {
       fieldName: 'status',
-      label: $t('erp.oderItems.field.status'),
+      label: $t('erp.saleOrderItems.field.status'),
       component: 'I18nSelect',
       componentProps: {
         allowClear: true,
-        options: [],
+        options: getDictOptions(
+          DICT_TYPE.ERP_SALE_ORDER_ITEMS_STATUS,
+          'number',
+        ),
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.oderItems.field.status'),
+          $t('erp.saleOrderItems.field.status'),
         ]),
       },
     },
     /** CRM 合同编号 */
     {
       fieldName: 'crmContractId',
-      label: $t('erp.oderItems.field.crmContractId'),
+      label: $t('erp.saleOrderItems.field.crmContractId'),
       component: 'InputNumber',
       componentProps: {
         allowClear: true,
         min: 0,
         controlsPosition: 'right',
         placeholder: $t('ui.placeholder.input', [
-          $t('erp.oderItems.field.crmContractId'),
+          $t('erp.saleOrderItems.field.crmContractId'),
         ]),
       },
     },
     /** 备注 */
     {
       fieldName: 'remark',
-      label: $t('erp.oderItems.field.remark'),
+      label: $t('erp.saleOrderItems.field.remark'),
       component: 'Input',
       componentProps: {
         allowClear: true,
-        placeholder: $t('ui.placeholder.input', [$t('erp.oderItems.field.remark')]),
+        placeholder: $t('ui.placeholder.input', [
+          $t('erp.saleOrderItems.field.remark'),
+        ]),
       },
     },
     /** 销售出库数量 */
     {
       fieldName: 'outCount',
-      label: $t('erp.oderItems.field.outCount'),
+      label: $t('erp.saleOrderItems.field.outCount'),
       component: 'NumberRange',
     },
     /** 销售退货数量 */
     {
       fieldName: 'returnCount',
-      label: $t('erp.oderItems.field.returnCount'),
+      label: $t('erp.saleOrderItems.field.returnCount'),
       component: 'NumberRange',
     },
     /** 创建时间 */
     {
       fieldName: 'createTime',
-      label: $t('erp.oderItems.field.createTime'),
+      label: $t('erp.saleOrderItems.field.createTime'),
       component: 'RangePicker',
       componentProps: {
         ...getRangePickerDefaultProps(),
@@ -208,70 +220,74 @@ export function useGridColumns(): VxeTableGridOptions<SaleOrderItemsApi.SaleOrde
     /** 编号 */
     {
       field: 'id',
-      title: $t('erp.oderItems.field.id'),
+      title: $t('erp.saleOrderItems.field.id'),
       minWidth: 120,
     },
     /** 出库状态 */
     {
       field: 'status',
-      title: $t('erp.oderItems.field.status'),
+      title: $t('erp.saleOrderItems.field.status'),
       minWidth: 120,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.ERP_SALE_ORDER_ITEMS_STATUS },
+      },
     },
     /** CRM 合同编号 */
     {
       field: 'crmContractId',
-      title: $t('erp.oderItems.field.crmContractId'),
+      title: $t('erp.saleOrderItems.field.crmContractId'),
       minWidth: 120,
     },
     /** 销售订单编号 */
     {
       field: 'orderId',
-      title: $t('erp.oderItems.field.orderId'),
+      title: $t('erp.saleOrderItems.field.orderId'),
       minWidth: 120,
     },
     /** 产品编号 */
     {
       field: 'productId',
-      title: $t('erp.oderItems.field.productId'),
+      title: $t('erp.saleOrderItems.field.productId'),
       minWidth: 120,
     },
     /** 产品单位单位 */
     {
       field: 'productUnitId',
-      title: $t('erp.oderItems.field.productUnitId'),
+      title: $t('erp.saleOrderItems.field.productUnitId'),
       minWidth: 120,
     },
     /** 数量 */
     {
       field: 'count',
-      title: $t('erp.oderItems.field.count'),
+      title: $t('erp.saleOrderItems.field.count'),
       minWidth: 120,
       sortable: true,
     },
     /** 备注 */
     {
       field: 'remark',
-      title: $t('erp.oderItems.field.remark'),
+      title: $t('erp.saleOrderItems.field.remark'),
       minWidth: 120,
     },
     /** 销售出库数量 */
     {
       field: 'outCount',
-      title: $t('erp.oderItems.field.outCount'),
+      title: $t('erp.saleOrderItems.field.outCount'),
       minWidth: 120,
       sortable: true,
     },
     /** 销售退货数量 */
     {
       field: 'returnCount',
-      title: $t('erp.oderItems.field.returnCount'),
+      title: $t('erp.saleOrderItems.field.returnCount'),
       minWidth: 120,
       sortable: true,
     },
     /** 创建时间 */
     {
       field: 'createTime',
-      title: $t('erp.oderItems.field.createTime'),
+      title: $t('erp.saleOrderItems.field.createTime'),
       minWidth: 120,
       sortable: true,
       formatter: 'formatDateTime',

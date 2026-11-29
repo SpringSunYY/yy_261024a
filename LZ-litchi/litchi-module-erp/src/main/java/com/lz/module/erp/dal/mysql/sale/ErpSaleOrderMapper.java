@@ -6,7 +6,7 @@ import com.lz.framework.mybatis.core.mapper.BaseMapperX;
 import com.lz.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderPageReqVO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
-import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemDO;
+import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemsDO;
 import com.lz.module.erp.enums.ErpAuditStatus;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
@@ -58,8 +58,8 @@ public interface ErpSaleOrderMapper extends BaseMapperX<ErpSaleOrderDO> {
                     .apply("t.return_count < t.out_count");
         }
         if (reqVO.getProductId() != null) {
-            query.leftJoin(ErpSaleOrderItemDO.class, ErpSaleOrderItemDO::getOrderId, ErpSaleOrderDO::getId)
-                    .eq(reqVO.getProductId() != null, ErpSaleOrderItemDO::getProductId, reqVO.getProductId())
+            query.leftJoin(ErpSaleOrderItemsDO.class, ErpSaleOrderItemsDO::getOrderId, ErpSaleOrderDO::getId)
+                    .eq(reqVO.getProductId() != null, ErpSaleOrderItemsDO::getProductId, reqVO.getProductId())
                     .groupBy(ErpSaleOrderDO::getId); // 避免 1 对多查询，产生相同的 1
         }
         return selectJoinPage(reqVO, ErpSaleOrderDO.class, query);

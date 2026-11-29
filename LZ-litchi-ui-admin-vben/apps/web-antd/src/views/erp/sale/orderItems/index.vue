@@ -56,7 +56,7 @@ async function handleExport() {
     });
     const data = await exportSaleOrderItems(await gridApi.formApi.getValues());
     downloadFileFromBlobPart({
-      fileName: `${$t('erp.oderItems.oderItems')}.xls`,
+      fileName: `${$t('erp.saleOrderItems.items')}.xls`,
       source: data,
     });
   } finally {
@@ -113,15 +113,17 @@ const [Grid, gridApi] = useVbenVxeGrid({
   <Page auto-content-height>
     <FormModalDrawer @success="onRefresh" />
 
-    <Grid :table-title="$t('erp.oderItems.list')">
+    <Grid :table-title="$t('erp.saleOrderItems.list')">
       <template #toolbar-tools>
         <TableAction
           :actions="[
             {
-              label: $t('ui.actionTitle.export', [$t('erp.oderItems.oderItems')]),
+              label: $t('ui.actionTitle.export', [
+                $t('erp.saleOrderItems.items'),
+              ]),
               type: 'primary',
               icon: ACTION_ICON.DOWNLOAD,
-              auth: ['erp:sale-order-oderItems:export'],
+              auth: ['erp:sale-order-items:export'],
               onClick: handleExport,
               loading: exportLoading,
             },
@@ -135,7 +137,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.view'),
               type: 'link',
               icon: ACTION_ICON.VIEW,
-              auth: ['erp:sale-order-oderItems:query'],
+              auth: ['erp:sale-order-items:query'],
               onClick: handleView.bind(null, row),
             },
           ]"

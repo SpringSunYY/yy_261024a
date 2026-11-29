@@ -19,7 +19,7 @@ import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderPageReqVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderSaveReqVO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
-import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemDO;
+import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemsDO;
 import com.lz.module.erp.service.product.ErpProductService;
 import com.lz.module.erp.service.sale.ErpSaleOrderService;
 import com.lz.module.erp.service.stock.ErpStockService;
@@ -105,7 +105,7 @@ public class ErpSaleOrderController {
     @Operation(summary = "更新销售订单的状态")
     @PreAuthorize("@ss.hasPermission('erp:sale-out:update-status')")
     public CommonResult<Boolean> updateSaleOrderStatus(@RequestParam("id") Long id,
-                                                      @RequestParam("status") Integer status) {
+                                                       @RequestParam("status") Integer status) {
         saleOrderService.updateSaleOrderStatus(id, status);
         return success(true);
     }
@@ -145,9 +145,9 @@ public class ErpSaleOrderController {
         if (saleOrder == null) {
             return success(null);
         }
-        List<ErpSaleOrderItemDO> saleOrderItemList = saleOrderService.getSaleOrderItemListByOrderId(id);
+        List<ErpSaleOrderItemsDO> saleOrderItemList = saleOrderService.getSaleOrderItemListByOrderId(id);
         Map<Long, ErpProductRespVO> productMap = productService.getProductVOMap(
-                convertSet(saleOrderItemList, ErpSaleOrderItemDO::getProductId));
+                convertSet(saleOrderItemList, ErpSaleOrderItemsDO::getProductId));
         // 合同信息（合同与销售订单一体化）
         CrmContractCommonVO contract = crmContractApi.getContract(saleOrder.getCrmContractId());
         return success(BeanUtils.toBean(saleOrder, ErpSaleOrderRespVO.class, saleOrderVO -> {
@@ -191,7 +191,7 @@ public class ErpSaleOrderController {
     @PreAuthorize("@ss.hasPermission('erp:sale-out:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportSaleOrderExcel(@Valid ErpSaleOrderPageReqVO pageReqVO,
-                                    HttpServletResponse response) throws IOException {
+                                     HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<ErpSaleOrderRespVO> list = buildSaleOrderVOPageResult(saleOrderService.getSaleOrderPage(pageReqVO)).getList();
         // 导出 Excel
@@ -203,12 +203,12 @@ public class ErpSaleOrderController {
             return PageResult.empty(pageResult.getTotal());
         }
         // 1.1 订单项
-        List<ErpSaleOrderItemDO> saleOrderItemList = saleOrderService.getSaleOrderItemListByOrderIds(
+        List<ErpSaleOrderItemsDO> saleOrderItemList = saleOrderService.getSaleOrderItemListByOrderIds(
                 convertSet(pageResult.getList(), ErpSaleOrderDO::getId));
-        Map<Long, List<ErpSaleOrderItemDO>> saleOrderItemMap = convertMultiMap(saleOrderItemList, ErpSaleOrderItemDO::getOrderId);
+        Map<Long, List<ErpSaleOrderItemsDO>> saleOrderItemMap = convertMultiMap(saleOrderItemList, ErpSaleOrderItemsDO::getOrderId);
         // 1.2 产品信息
         Map<Long, ErpProductRespVO> productMap = productService.getProductVOMap(
-                convertSet(saleOrderItemList, ErpSaleOrderItemDO::getProductId));
+                convertSet(saleOrderItemList, ErpSaleOrderItemsDO::getProductId));
         // 1.3 客户信息
         Map<Long, CrmCustomerCommonVO> customerMap = crmCustomerApi.getCustomerMap(
                 convertSet(pageResult.getList(), ErpSaleOrderDO::getCustomerId));

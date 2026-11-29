@@ -7,7 +7,7 @@ import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderSaveCommonDTO;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderSaveReqVO;
-import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemDO;
+import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemsDO;
 import com.lz.module.erp.service.product.ErpProductService;
 import com.lz.module.erp.service.sale.ErpSaleOrderService;
 import jakarta.annotation.Resource;
@@ -78,11 +78,11 @@ public class ErpSaleOrderCommonApiImpl implements ErpSaleOrderCommonApi {
             return null;
         }
         // 1. 查询该合同关联的销售订单
-        List<ErpSaleOrderItemDO> items = saleOrderService.getSaleOrderItemListByContractId(crmContractId);
+        List<ErpSaleOrderItemsDO> items = saleOrderService.getSaleOrderItemListByContractId(crmContractId);
         if (CollUtil.isEmpty(items)) {
             return null;
         }
-        Long orderId = items.get(0).getOrderId();
+        Long orderId = items.getFirst().getOrderId();
         if (orderId == null) {
             return null;
         }
@@ -114,12 +114,12 @@ public class ErpSaleOrderCommonApiImpl implements ErpSaleOrderCommonApi {
      * @param items 销售订单项 DO 列表
      * @return 销售订单项 VO 列表
      */
-    private List<ErpSaleOrderCommonVO.Item> buildItemVOList(List<ErpSaleOrderItemDO> items) {
+    private List<ErpSaleOrderCommonVO.Item> buildItemVOList(List<ErpSaleOrderItemsDO> items) {
         if (CollUtil.isEmpty(items)) {
             return Collections.emptyList();
         }
         Map<Long, ErpProductRespVO> productMap = productService.getProductVOMap(
-                convertSet(items, ErpSaleOrderItemDO::getProductId));
+                convertSet(items, ErpSaleOrderItemsDO::getProductId));
         return BeanUtils.toBean(items, ErpSaleOrderCommonVO.Item.class, item -> {
             ErpProductRespVO product = productMap.get(item.getProductId());
             if (product != null) {
