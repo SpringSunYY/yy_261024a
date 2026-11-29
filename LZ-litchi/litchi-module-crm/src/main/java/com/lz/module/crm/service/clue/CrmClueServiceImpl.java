@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -221,6 +222,14 @@ public class CrmClueServiceImpl implements CrmClueService {
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_CLUE, bizId = "#id", level = CrmPermissionLevelEnum.READ)
     public CrmClueDO getClue(Long id) {
         return clueMapper.selectById(id);
+    }
+
+    @Override
+    public List<CrmClueDO> getClueListByCustomerId(Long customerId) {
+        if (customerId == null) {
+            return Collections.emptyList();
+        }
+        return clueMapper.selectListByCustomerId(customerId);
     }
 
     @Override

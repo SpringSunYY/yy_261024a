@@ -8,6 +8,7 @@ import com.lz.module.erp.controller.admin.sale.vo.out.ErpSaleOutPageReqVO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOutDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOutItemDO;
 import com.lz.module.erp.enums.ErpAuditStatus;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -65,6 +66,19 @@ public interface ErpSaleOutMapper extends BaseMapperX<ErpSaleOutDO> {
 
     default List<ErpSaleOutDO> selectListByOrderId(Long orderId) {
         return selectList(ErpSaleOutDO::getOrderId, orderId);
+    }
+
+    /**
+     * 基于销售订单编号，查询指定状态的销售出库单列表
+     *
+     * @param orderId 销售订单编号
+     * @param status  出库状态
+     * @return 销售出库单列表
+     */
+    default List<ErpSaleOutDO> selectListByOrderIdAndStatus(Long orderId, Integer status) {
+        return selectList(new LambdaQueryWrapper<ErpSaleOutDO>()
+                .eq(ErpSaleOutDO::getOrderId, orderId)
+                .eq(ErpSaleOutDO::getStatus, status));
     }
 
 }

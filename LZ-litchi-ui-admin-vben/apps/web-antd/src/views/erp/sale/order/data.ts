@@ -4,9 +4,9 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { erpPriceInputFormatter } from '@vben/utils';
 
 import { z } from '#/adapter/form';
+import { getCustomerSimpleList } from '#/api/crm/customer';
 import { getAccountSimpleList } from '#/api/erp/finance/account';
 import { getProductSimpleList } from '#/api/erp/product/product';
-import { getCustomerSimpleList } from '#/api/crm/customer';
 import { getSimpleUserList } from '#/api/system/user';
 import { $t } from '#/locales';
 import { DICT_TYPE, getDictOptions, getRangePickerDefaultProps } from '#/utils';
@@ -116,7 +116,7 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'items',
-      label: $t('erp.saleOrder.field.oderItems'),
+      label: $t('erp.saleOrder.field.items'),
       component: 'Input',
       formItemClass: 'col-span-3',
     },

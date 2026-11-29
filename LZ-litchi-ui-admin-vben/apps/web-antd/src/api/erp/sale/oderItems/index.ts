@@ -7,11 +7,17 @@ export namespace SaleOrderItemsApi {
   /** 发货通知单信息 */
   export interface SaleOrderItems {
     id: number; // 编号
-    status?: number; // 出库状态
+    outStatus?: number; // 出库状态
+    returnStatus?: number; // 退货状态
     crmContractId?: number; // CRM 合同编号
+    crmContractNo?: string; // CRM 合同号
     orderId?: number; // 销售订单编号
+    orderNo?: string; // 销售订单号
     productId?: number; // 产品编号
+    productName?: string; // 产品名称
+    productBarCode?: string; // 产品条码
     productUnitId?: number; // 产品单位单位
+    productUnitName?: string; // 产品单位名称
     productPrice: number; // 产品单价
     count?: number; // 数量
     totalPrice: number; // 总价

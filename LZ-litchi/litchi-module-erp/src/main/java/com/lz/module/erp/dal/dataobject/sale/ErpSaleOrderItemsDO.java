@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.lz.framework.mybatis.core.dataobject.BaseDO;
+import com.lz.module.erp.dal.dataobject.product.ErpProductDO;
+import com.lz.module.erp.dal.dataobject.product.ErpProductUnitDO;
 
 /**
  * 发货通知单 DO
@@ -29,8 +31,16 @@ public class ErpSaleOrderItemsDO extends BaseDO {
     private Long id;
     /**
      * 出库状态
+     *
+     * 枚举 {@link com.lz.module.erp.enums.sale.ErpSaleOrderItemsOutStatusEnum}
      */
-    private Integer status;
+    private Integer outStatus;
+    /**
+     * 退货状态
+     *
+     * 枚举 {@link com.lz.module.erp.enums.sale.ErpSaleOrderItemsReturnStatusEnum}
+     */
+    private Integer returnStatus;
     /**
      * CRM 合同编号
      */
@@ -80,5 +90,40 @@ public class ErpSaleOrderItemsDO extends BaseDO {
      */
     private BigDecimal returnCount;
 
+    /**
+     * 销售订单号
+     *
+     * 冗余 {@link ErpSaleOrderDO#getNo()}，用于列表与导出时回显真实单号
+     */
+    @TableField(exist = false)
+    private String orderNo;
+    /**
+     * CRM 合同号
+     *
+     * 冗余 CRM 合同的编号，用于列表与导出时回显真实单号
+     */
+    @TableField(exist = false)
+    private String crmContractNo;
+    /**
+     * 产品名称
+     *
+     * 冗余 {@link ErpProductDO#getName()}，用于列表与导出时回显产品名称
+     */
+    @TableField(exist = false)
+    private String productName;
+    /**
+     * 产品条码
+     *
+     * 冗余 {@link ErpProductDO#getBarCode()}，用于列表与导出时回显产品条码
+     */
+    @TableField(exist = false)
+    private String productBarCode;
+    /**
+     * 产品单位名称
+     *
+     * 冗余 {@link ErpProductUnitDO#getName()}，用于列表与导出时回显产品单位
+     */
+    @TableField(exist = false)
+    private String productUnitName;
 
 }

@@ -34,7 +34,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits([
-  'update:oderItems',
+  'update:items',
   'update:discount-price',
   'update:other-price',
   'update:total-price',
@@ -137,7 +137,7 @@ function handleDelete(row: ErpPurchaseInApi.PurchaseInItem) {
     tableData.value.splice(index, 1);
   }
   // 通知父组件更新
-  emit('update:oderItems', [...tableData.value]);
+  emit('update:items', [...tableData.value]);
 }
 
 /** 处理仓库变更 */
@@ -159,7 +159,7 @@ function handleRowChange(row: any) {
   } else {
     tableData.value[index] = row;
   }
-  emit('update:oderItems', [...tableData.value]);
+  emit('update:items', [...tableData.value]);
 }
 
 /** 初始化行数据 */

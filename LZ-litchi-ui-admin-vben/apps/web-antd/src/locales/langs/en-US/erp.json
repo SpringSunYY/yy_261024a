@@ -526,6 +526,30 @@
       "allReturn": "all return"
     }
   },
+  "saleOrderItems": {
+    "saleOrderItems": "delivery notice",
+    "items": "delivery notice",
+    "list": "delivery notice list",
+    "field": {
+      "id": "id",
+      "outStatus": "out status",
+      "returnStatus": "return status",
+      "crmContractId": "contract id",
+      "crmContractNo": "contract no",
+      "orderId": "sale order id",
+      "orderNo": "sale order no",
+      "productId": "product id",
+      "productName": "product name",
+      "productBarCode": "product barcode",
+      "productUnitId": "product unit",
+      "productUnitName": "product unit",
+      "count": "count",
+      "remark": "remark",
+      "outCount": "out count",
+      "returnCount": "return count",
+      "createTime": "create time"
+    }
+  },
   "saleReturn": {
     "saleReturn": "sale return",
     "list": "sale return list",

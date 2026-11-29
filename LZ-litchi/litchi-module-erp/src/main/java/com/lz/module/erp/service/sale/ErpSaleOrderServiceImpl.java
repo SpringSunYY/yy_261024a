@@ -17,6 +17,8 @@ import com.lz.module.erp.dal.mysql.sale.ErpSaleOrderItemMapper;
 import com.lz.module.erp.dal.mysql.sale.ErpSaleOrderMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
 import com.lz.module.erp.enums.ErpAuditStatus;
+import com.lz.module.erp.enums.sale.ErpSaleOrderItemsOutStatusEnum;
+import com.lz.module.erp.enums.sale.ErpSaleOrderItemsReturnStatusEnum;
 import com.lz.module.erp.service.finance.ErpAccountService;
 import com.lz.module.erp.service.product.ErpProductService;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -30,6 +32,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -195,6 +198,9 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         return convertList(list, o -> BeanUtils.toBean(o, ErpSaleOrderItemsDO.class, item -> {
             item.setProductUnitId(productMap.get(item.getProductId()).getUnitId());
             item.setTotalPrice(MoneyUtils.priceMultiply(item.getProductPrice(), item.getCount()));
+            // 3. 初始化状态：待出库、无（暂无退货）
+            item.setOutStatus(ErpSaleOrderItemsOutStatusEnum.OUT_STATUS_1.getStatus());
+            item.setReturnStatus(ErpSaleOrderItemsReturnStatusEnum.RETURN_STATUS_1.getStatus());
             if (item.getTotalPrice() == null) {
                 return;
             }
@@ -216,6 +222,17 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
             saleOrderItemMapper.insertBatch(diffList.get(0));
         }
         if (CollUtil.isNotEmpty(diffList.get(1))) {
+            // 注意：出库/退货的数量与状态，由出库单、退货单的审批流程维护，这里需要保留老数据
+            Map<Long, ErpSaleOrderItemsDO> oldMap = convertMap(oldList, ErpSaleOrderItemsDO::getId);
+            diffList.get(1).forEach(o -> {
+                ErpSaleOrderItemsDO oldItem = oldMap.get(o.getId());
+                if (oldItem != null) {
+                    o.setOutCount(oldItem.getOutCount())
+                            .setOutStatus(oldItem.getOutStatus())
+                            .setReturnCount(oldItem.getReturnCount())
+                            .setReturnStatus(oldItem.getReturnStatus());
+                }
+            });
             saleOrderItemMapper.updateBatch(diffList.get(1));
         }
         if (CollUtil.isNotEmpty(diffList.get(2))) {
@@ -229,14 +246,22 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         // 1. 更新每个销售订单项
         orderItems.forEach(item -> {
             BigDecimal outCount = outCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
-            if (item.getOutCount().equals(outCount)) {
-                return;
-            }
             if (outCount.compareTo(item.getCount()) > 0) {
                 throw exception(SALE_ORDER_ITEM_OUT_FAIL_PRODUCT_EXCEED,
                         productService.getProduct(item.getProductId()).getName(), item.getCount());
             }
-            saleOrderItemMapper.updateById(new ErpSaleOrderItemsDO().setId(item.getId()).setOutCount(outCount));
+            // 1.1 计算出库状态：待出库 / 部分出库 / 完全出库
+            Integer outStatus = calculateOutStatus(item.getCount(), outCount);
+            // 1.2 出库数量变化时，退货状态也依赖出库数量，需要一并重算，避免状态残留
+            BigDecimal returnCount = item.getReturnCount() == null ? BigDecimal.ZERO : item.getReturnCount();
+            Integer returnStatus = calculateReturnStatus(outCount, returnCount);
+            BigDecimal oldOutCount = item.getOutCount() == null ? BigDecimal.ZERO : item.getOutCount();
+            if (oldOutCount.equals(outCount) && Objects.equals(item.getOutStatus(), outStatus)
+                    && Objects.equals(item.getReturnStatus(), returnStatus)) {
+                return;
+            }
+            saleOrderItemMapper.updateById(new ErpSaleOrderItemsDO().setId(item.getId())
+                    .setOutCount(outCount).setOutStatus(outStatus).setReturnStatus(returnStatus));
         });
         // 2. 更新销售订单
         BigDecimal totalOutCount = getSumValue(outCountMap.values(), value -> value, BigDecimal::add, BigDecimal.ZERO);
@@ -249,18 +274,69 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         // 1. 更新每个销售订单项
         orderItems.forEach(item -> {
             BigDecimal returnCount = returnCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
-            if (item.getReturnCount().equals(returnCount)) {
+            BigDecimal outCount = item.getOutCount() == null ? BigDecimal.ZERO : item.getOutCount();
+            if (returnCount.compareTo(outCount) > 0) {
+                throw exception(SALE_ORDER_ITEM_RETURN_FAIL_OUT_EXCEED,
+                        productService.getProduct(item.getProductId()).getName(), outCount);
+            }
+            // 1.1 计算退货状态：无 / 部分入库 / 完全入库
+            Integer returnStatus = calculateReturnStatus(outCount, returnCount);
+            BigDecimal oldReturnCount = item.getReturnCount() == null ? BigDecimal.ZERO : item.getReturnCount();
+            if (oldReturnCount.equals(returnCount) && Objects.equals(item.getReturnStatus(), returnStatus)) {
                 return;
             }
-            if (returnCount.compareTo(item.getOutCount()) > 0) {
-                throw exception(SALE_ORDER_ITEM_RETURN_FAIL_OUT_EXCEED,
-                        productService.getProduct(item.getProductId()).getName(), item.getOutCount());
-            }
-            saleOrderItemMapper.updateById(new ErpSaleOrderItemsDO().setId(item.getId()).setReturnCount(returnCount));
+            saleOrderItemMapper.updateById(new ErpSaleOrderItemsDO().setId(item.getId())
+                    .setReturnCount(returnCount).setReturnStatus(returnStatus));
         });
         // 2. 更新销售订单
         BigDecimal totalReturnCount = getSumValue(returnCountMap.values(), value -> value, BigDecimal::add, BigDecimal.ZERO);
         saleOrderMapper.updateById(new ErpSaleOrderDO().setId(orderId).setReturnCount(totalReturnCount));
+    }
+
+    /**
+     * 计算销售订单项的出库状态
+     *
+     * <ul>
+     *     <li>出库数量为 0：待出库；</li>
+     *     <li>出库数量小于订单数量：部分出库；</li>
+     *     <li>出库数量大于等于订单数量：完全出库。</li>
+     * </ul>
+     *
+     * @param count    订单数量
+     * @param outCount 出库数量
+     * @return 出库状态
+     */
+    private Integer calculateOutStatus(BigDecimal count, BigDecimal outCount) {
+        if (outCount.compareTo(BigDecimal.ZERO) <= 0) {
+            return ErpSaleOrderItemsOutStatusEnum.OUT_STATUS_1.getStatus();
+        }
+        if (outCount.compareTo(count) >= 0) {
+            return ErpSaleOrderItemsOutStatusEnum.OUT_STATUS_3.getStatus();
+        }
+        return ErpSaleOrderItemsOutStatusEnum.OUT_STATUS_2.getStatus();
+    }
+
+    /**
+     * 计算销售订单项的退货状态
+     *
+     * <ul>
+     *     <li>退货数量为 0：无；</li>
+     *     <li>退货数量小于出库数量：部分入库；</li>
+     *     <li>退货数量大于等于出库数量：完全入库。</li>
+     * </ul>
+     *
+     * @param outCount    出库数量
+     * @param returnCount 退货数量
+     * @return 退货状态
+     */
+    private Integer calculateReturnStatus(BigDecimal outCount, BigDecimal returnCount) {
+        if (returnCount.compareTo(BigDecimal.ZERO) <= 0) {
+            return ErpSaleOrderItemsReturnStatusEnum.RETURN_STATUS_1.getStatus();
+        }
+        BigDecimal out = outCount == null ? BigDecimal.ZERO : outCount;
+        return returnCount.compareTo(out) >= 0
+                ? ErpSaleOrderItemsReturnStatusEnum.RETURN_STATUS_3.getStatus()
+                : ErpSaleOrderItemsReturnStatusEnum.RETURN_STATUS_2.getStatus();
     }
 
     @Override

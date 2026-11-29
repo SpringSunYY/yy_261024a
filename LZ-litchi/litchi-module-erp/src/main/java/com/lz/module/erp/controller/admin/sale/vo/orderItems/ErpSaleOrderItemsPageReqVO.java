@@ -22,10 +22,16 @@ import static com.lz.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_
 public class ErpSaleOrderItemsPageReqVO extends PageParam {
 
     /**
-    * 出库状态
-    */
+     * 出库状态
+     */
     @Schema(description = "出库状态", example = "2")
-    private Integer status;
+    private Integer outStatus;
+
+    /**
+     * 退货状态
+     */
+    @Schema(description = "退货状态", example = "2")
+    private Integer returnStatus;
 
     /**
     * CRM 合同编号

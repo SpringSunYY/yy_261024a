@@ -137,7 +137,7 @@ function handleDelete(row: ErpSaleOutApi.SaleOutItem) {
     tableData.value.splice(index, 1);
   }
   // 通知父组件更新
-  emit('update:oderItems', [...tableData.value]);
+  emit('update:items', [...tableData.value]);
 }
 
 /** 处理仓库变更 */
@@ -158,7 +158,7 @@ function handleRowChange(row: any) {
   } else {
     tableData.value[index] = row;
   }
-  emit('update:oderItems', [...tableData.value]);
+  emit('update:items', [...tableData.value]);
 }
 
 /** 初始化行数据 */

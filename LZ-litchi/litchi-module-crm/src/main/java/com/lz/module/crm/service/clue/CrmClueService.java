@@ -8,6 +8,7 @@ import com.lz.module.crm.dal.dataobject.clue.CrmClueDO;
 import jakarta.validation.Valid;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 线索 Service 接口
@@ -54,6 +55,14 @@ public interface CrmClueService {
      * @return 线索
      */
     CrmClueDO getClue(Long id);
+
+    /**
+     * 获得转化到指定客户的线索列表
+     *
+     * @param customerId 客户编号
+     * @return 线索列表
+     */
+    List<CrmClueDO> getClueListByCustomerId(Long customerId);
 
     /**
      * 获得线索分页

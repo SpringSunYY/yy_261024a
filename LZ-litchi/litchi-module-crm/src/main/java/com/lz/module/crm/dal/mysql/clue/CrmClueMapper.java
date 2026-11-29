@@ -10,6 +10,8 @@ import com.lz.module.crm.enums.common.CrmSceneTypeEnum;
 import com.lz.module.crm.util.CrmPermissionUtils;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 /**
  * 线索 Mapper
  *
@@ -46,6 +48,16 @@ public interface CrmClueMapper extends BaseMapperX<CrmClueDO> {
         query.eq(CrmClueDO::getFollowUpStatus, false)
                 .eq(CrmClueDO::getTransformStatus, false);
         return selectCount(query);
+    }
+
+    /**
+     * 获得转化到指定客户的线索列表
+     *
+     * @param customerId 客户编号
+     * @return 线索列表
+     */
+    default List<CrmClueDO> selectListByCustomerId(Long customerId) {
+        return selectList(CrmClueDO::getCustomerId, customerId);
     }
 
 }

@@ -84,6 +84,70 @@ DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.back.hasReferen
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
 VALUES ('合同-有关联引用', 'crm.contract.back.hasReference', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '删除合同失败，原因：有被回款所使用', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
+-- 5. 合同-负责人与客户负责人不一致
+
+DELETE FROM infra_i18n_key WHERE message_key = 'crm.contract.back.ownerNotMatchCustomer';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-负责人与客户负责人不一致', 'crm.contract.back.ownerNotMatchCustomer', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 5. 合同-负责人与客户负责人不一致 - en-US
+DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.back.ownerNotMatchCustomer' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-负责人与客户负责人不一致', 'crm.contract.back.ownerNotMatchCustomer', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'contract owner does not match the customer owner', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 5. 合同-负责人与客户负责人不一致 - zh-CN
+DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.back.ownerNotMatchCustomer' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-负责人与客户负责人不一致', 'crm.contract.back.ownerNotMatchCustomer', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '合同负责人与客户负责人不一致', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 6. 合同-商机不属于所选客户
+
+DELETE FROM infra_i18n_key WHERE message_key = 'crm.contract.back.businessNotMatchCustomer';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-商机不属于所选客户', 'crm.contract.back.businessNotMatchCustomer', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 6. 合同-商机不属于所选客户 - en-US
+DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.back.businessNotMatchCustomer' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-商机不属于所选客户', 'crm.contract.back.businessNotMatchCustomer', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'contract business does not belong to the selected customer', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 6. 合同-商机不属于所选客户 - zh-CN
+DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.back.businessNotMatchCustomer' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-商机不属于所选客户', 'crm.contract.back.businessNotMatchCustomer', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '合同关联的商机不属于所选客户', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 7. 合同-签约人不是客户的联系人
+
+DELETE FROM infra_i18n_key WHERE message_key = 'crm.contract.back.signContactNotMatchCustomer';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-签约人不是客户的联系人', 'crm.contract.back.signContactNotMatchCustomer', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 7. 合同-签约人不是客户的联系人 - en-US
+DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.back.signContactNotMatchCustomer' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-签约人不是客户的联系人', 'crm.contract.back.signContactNotMatchCustomer', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'contract signer is not a contact of the selected customer', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 7. 合同-签约人不是客户的联系人 - zh-CN
+DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.back.signContactNotMatchCustomer' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-签约人不是客户的联系人', 'crm.contract.back.signContactNotMatchCustomer', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '合同签约人不是所选客户的联系人', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 8. 合同-线索不属于所选客户
+
+DELETE FROM infra_i18n_key WHERE message_key = 'crm.contract.back.clueNotMatchCustomer';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-线索不属于所选客户', 'crm.contract.back.clueNotMatchCustomer', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 8. 合同-线索不属于所选客户 - en-US
+DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.back.clueNotMatchCustomer' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-线索不属于所选客户', 'crm.contract.back.clueNotMatchCustomer', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'contract clue does not belong to the selected customer', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 8. 合同-线索不属于所选客户 - zh-CN
+DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.back.clueNotMatchCustomer' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-线索不属于所选客户', 'crm.contract.back.clueNotMatchCustomer', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '合同关联的线索不属于所选客户', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
 -- =============================================
 -- 线索管理 1-020-001-000
 -- =============================================

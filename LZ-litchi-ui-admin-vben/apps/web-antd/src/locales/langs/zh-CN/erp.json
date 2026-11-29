@@ -526,6 +526,30 @@
       "allReturn": "全部退货"
     }
   },
+  "saleOrderItems": {
+    "saleOrderItems": "发货通知单",
+    "items": "发货通知单",
+    "list": "发货通知单列表",
+    "field": {
+      "id": "编号",
+      "outStatus": "出库状态",
+      "returnStatus": "退货状态",
+      "crmContractId": "合同编号",
+      "crmContractNo": "合同编号",
+      "orderId": "销售订单编号",
+      "orderNo": "销售订单号",
+      "productId": "产品编号",
+      "productName": "产品名称",
+      "productBarCode": "产品条码",
+      "productUnitId": "产品单位",
+      "productUnitName": "产品单位",
+      "count": "数量",
+      "remark": "备注",
+      "outCount": "销售出库数量",
+      "returnCount": "销售退货数量",
+      "createTime": "创建时间"
+    }
+  },
   "saleReturn": {
     "saleReturn": "销售退货",
     "list": "销售退货列表",

@@ -17,8 +17,12 @@ import com.lz.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractPageReqVO;
 import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractSaveReqVO;
 import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractTransferReqVO;
+import com.lz.module.crm.dal.dataobject.business.CrmBusinessDO;
+import com.lz.module.crm.dal.dataobject.clue.CrmClueDO;
+import com.lz.module.crm.dal.dataobject.contact.CrmContactDO;
 import com.lz.module.crm.dal.dataobject.contract.CrmContractConfigDO;
 import com.lz.module.crm.dal.dataobject.contract.CrmContractDO;
+import com.lz.module.crm.dal.dataobject.customer.CrmCustomerDO;
 import com.lz.module.crm.dal.mysql.contract.CrmContractMapper;
 import com.lz.module.crm.dal.redis.no.CrmNoRedisDAO;
 import com.lz.module.crm.enums.common.CrmAuditStatusEnum;
@@ -26,6 +30,7 @@ import com.lz.module.crm.enums.common.CrmBizTypeEnum;
 import com.lz.module.crm.enums.permission.CrmPermissionLevelEnum;
 import com.lz.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.lz.module.crm.service.business.CrmBusinessService;
+import com.lz.module.crm.service.clue.CrmClueService;
 import com.lz.module.crm.service.contact.CrmContactService;
 import com.lz.module.crm.service.customer.CrmCustomerService;
 import com.lz.module.crm.service.permission.CrmPermissionService;
@@ -45,6 +50,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -79,6 +85,8 @@ public class CrmContractServiceImpl implements CrmContractService {
     private CrmCustomerService customerService;
     @Resource
     private CrmBusinessService businessService;
+    @Resource
+    private CrmClueService clueService;
     @Resource
     private CrmContactService contactService;
     @Resource
@@ -231,29 +239,95 @@ public class CrmContractServiceImpl implements CrmContractService {
     }
 
     /**
-     * 校验关联数据是否存在
+     * 校验关联数据是否存在，并校验关联关系的一致性
      *
      * @param reqVO 请求
      */
     private void validateRelationDataExists(CrmContractSaveReqVO reqVO) {
         // 1. 校验客户
+        CrmCustomerDO customer = null;
         if (reqVO.getCustomerId() != null) {
             customerService.validateCustomer(reqVO.getCustomerId());
+            // 注意：使用 getCustomerList 而非 getCustomer，避免数据权限校验影响合同保存
+            customer = getCustomerWithoutPermission(reqVO.getCustomerId());
         }
         // 2. 校验负责人
         if (reqVO.getOwnerUserId() != null) {
             adminUserApi.validateUser(reqVO.getOwnerUserId());
         }
         // 3. 如果有关联商机，则需要校验存在
+        CrmBusinessDO business = null;
         if (reqVO.getBusinessId() != null) {
-            businessService.validateBusiness(reqVO.getBusinessId());
+            business = businessService.validateBusiness(reqVO.getBusinessId());
         }
         // 4. 校验签约相关字段
+        CrmContactDO signContact = null;
         if (reqVO.getSignContactId() != null) {
             contactService.validateContact(reqVO.getSignContactId());
+            // 注意：使用 getContactList 而非 getContact，避免数据权限校验影响合同保存
+            List<CrmContactDO> contacts = contactService.getContactList(singleton(reqVO.getSignContactId()));
+            signContact = CollUtil.isEmpty(contacts) ? null : contacts.get(0);
         }
         if (reqVO.getSignUserId() != null) {
             adminUserApi.validateUser(reqVO.getSignUserId());
+        }
+        // 5. 校验关联关系的一致性
+        validateRelationConsistency(reqVO, customer, business, signContact);
+    }
+
+    /**
+     * 校验合同与客户、商机、联系人之间的关联关系一致性
+     *
+     * <ul>
+     *     <li>负责人必须是所选客户的负责人；</li>
+     *     <li>关联的商机必须属于所选客户；</li>
+     *     <li>签约人必须是所选客户的联系人；</li>
+     *     <li>客户由线索转化而来时，线索必须属于该客户。</li>
+     * </ul>
+     *
+     * @param reqVO       请求
+     * @param customer    客户，为 null 时跳过校验
+     * @param business    商机，为 null 时跳过校验
+     * @param signContact 签约人，为 null 时跳过校验
+     */
+    private void validateRelationConsistency(CrmContractSaveReqVO reqVO, CrmCustomerDO customer,
+                                           CrmBusinessDO business, CrmContactDO signContact) {
+        if (customer == null) {
+            return;
+        }
+        // 1. 负责人必须是客户的负责人
+        if (reqVO.getOwnerUserId() != null && !Objects.equals(customer.getOwnerUserId(), reqVO.getOwnerUserId())) {
+            throw exception(CONTRACT_OWNER_NOT_MATCH_CUSTOMER);
+        }
+        // 2. 商机必须属于该客户
+        if (business != null && !Objects.equals(business.getCustomerId(), reqVO.getCustomerId())) {
+            throw exception(CONTRACT_BUSINESS_NOT_MATCH_CUSTOMER);
+        }
+        // 3. 签约人必须是该客户的联系人
+        if (signContact != null && !Objects.equals(signContact.getCustomerId(), reqVO.getCustomerId())) {
+            throw exception(CONTRACT_SIGN_CONTACT_NOT_MATCH_CUSTOMER);
+        }
+        // 4. 关联线索必须属于该客户
+        validateClueRelation(reqVO.getCustomerId());
+    }
+
+    /**
+     * 校验客户的关联线索
+     *
+     * <p>客户可能由线索转化而来，此时线索的归属必须与客户一致。
+     *
+     * @param customerId 客户编号
+     */
+    private void validateClueRelation(Long customerId) {
+        List<CrmClueDO> clues = clueService.getClueListByCustomerId(customerId);
+        if (CollUtil.isEmpty(clues)) {
+            // 该客户没有关联线索，无需校验
+            return;
+        }
+        // 客户的关联线索必须都是转化到该客户的（即 customerId 一致）
+        boolean allMatch = clues.stream().allMatch(clue -> Objects.equals(clue.getCustomerId(), customerId));
+        if (!allMatch) {
+            throw exception(CONTRACT_CLUE_NOT_MATCH_CUSTOMER);
         }
     }
 
@@ -394,14 +468,56 @@ public class CrmContractServiceImpl implements CrmContractService {
         // 2. 更新合同审批结果
         Integer auditStatus = convertBpmResultToAuditStatus(bpmResult);
         contractMapper.updateById(new CrmContractDO().setId(id).setAuditStatus(auditStatus));
+
+        // 3. 审批通过后，更新客户的初次成交时间
+        if (Objects.equals(auditStatus, CrmAuditStatusEnum.APPROVE.getStatus())) {
+            updateCustomerFirstTransactionTime(contract);
+        }
     }
 
     @Override
     public void updateContractAuditStatusByAuditStatus(Long id, Integer auditStatus) {
         // 1.1 校验合同是否存在
-        validateContractExists(id);
+        CrmContractDO contract = validateContractExists(id);
         // 1.2 更新合同审批状态
         contractMapper.updateById(new CrmContractDO().setId(id).setAuditStatus(auditStatus));
+
+        // 2. 审批通过后，更新客户的初次成交时间
+        if (Objects.equals(auditStatus, CrmAuditStatusEnum.APPROVE.getStatus())) {
+            updateCustomerFirstTransactionTime(contract);
+        }
+    }
+
+    /**
+     * 审批通过后，更新客户的初次成交时间
+     *
+     * <p>只有当客户的初次成交时间为空时，才会被更新，避免覆盖已有的初次成交时间。
+     *
+     * @param contract 合同
+     */
+    private void updateCustomerFirstTransactionTime(CrmContractDO contract) {
+        if (contract.getCustomerId() == null) {
+            return;
+        }
+        CrmCustomerDO customer = getCustomerWithoutPermission(contract.getCustomerId());
+        if (customer == null || customer.getFirstTransactionTime() != null) {
+            // 客户不存在，或初次成交时间已存在，则不更新
+            return;
+        }
+        customerService.updateCustomerFirstTransactionTime(customer.getId(), LocalDateTime.now());
+    }
+
+    /**
+     * 获得客户（不做数据权限校验）
+     *
+     * <p>用于合同的关联关系校验与初次成交时间更新，避免审批人等无客户读权限时无法操作。
+     *
+     * @param customerId 客户编号
+     * @return 客户，不存在时返回 null
+     */
+    private CrmCustomerDO getCustomerWithoutPermission(Long customerId) {
+        List<CrmCustomerDO> customers = customerService.getCustomerList(singleton(customerId));
+        return CollUtil.isEmpty(customers) ? null : customers.get(0);
     }
 
     // ======================= 查询相关 =======================

@@ -56,6 +56,13 @@ public interface ErpSaleOrderService {
     /**
      * 更新销售订单的出库数量
      *
+     * <p>同时会重新计算销售订单项的「出库状态」：
+     * <ul>
+     *     <li>出库数量为 0：待出库；</li>
+     *     <li>出库数量小于订单数量：部分出库；</li>
+     *     <li>出库数量大于等于订单数量：完全出库。</li>
+     * </ul>
+     *
      * @param id 编号
      * @param outCountMap 出库数量 Map：key 销售订单项编号；value 出库数量
      */
@@ -63,6 +70,16 @@ public interface ErpSaleOrderService {
 
     /**
      * 更新销售订单的退货数量
+     *
+     * <p>同时会重新计算销售订单项的「退货状态」：
+     * <ul>
+     *     <li>退货数量为 0：无；</li>
+     *     <li>退货数量小于出库数量：部分入库；</li>
+     *     <li>退货数量大于等于出库数量：完全入库。</li>
+     * </ul>
+     *
+     * <p>注意：退货单新增（未审批）时不改变退货状态，只有审批通过后才计算，
+     * 反审批后退货数量归零，状态自动回到「无」。
      *
      * @param orderId 编号
      * @param returnCountMap 退货数量 Map：key 销售订单项编号；value 退货数量

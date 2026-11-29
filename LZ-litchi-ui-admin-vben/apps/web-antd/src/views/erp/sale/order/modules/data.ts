@@ -171,6 +171,8 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
         labelField: 'name',
         valueField: 'id',
         keywordField: 'name',
+        // 联动：只搜索所选客户下的联系人
+        filterFields: ['customerId'],
         placeholder: $t('ui.placeholder.select', [
           $t('crm.contract.field.signContactId'),
         ]),
@@ -225,7 +227,7 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     // ========== 金额与产品 ==========
     {
       fieldName: 'products',
-      label: $t('erp.saleOrder.field.oderItems'),
+      label: $t('erp.saleOrder.field.items'),
       component: 'Input',
       formItemClass: 'col-span-3',
     },

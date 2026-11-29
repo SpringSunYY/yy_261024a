@@ -25,7 +25,13 @@ public class ErpSaleOrderItemsRespVO {
      * 出库状态
      */
     @Schema(description = "出库状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    private Integer status;
+    private Integer outStatus;
+
+    /**
+     * 退货状态
+     */
+    @Schema(description = "退货状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    private Integer returnStatus;
 
     /**
      * CRM 合同编号
@@ -34,10 +40,22 @@ public class ErpSaleOrderItemsRespVO {
     private Long crmContractId;
 
     /**
+     * CRM 合同号
+     */
+    @Schema(description = "CRM 合同号", requiredMode = Schema.RequiredMode.REQUIRED, example = "HT202611260001")
+    private String crmContractNo;
+
+    /**
      * 销售订单编号
      */
     @Schema(description = "销售订单编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "31726")
     private Long orderId;
+
+    /**
+     * 销售订单号
+     */
+    @Schema(description = "销售订单号", requiredMode = Schema.RequiredMode.REQUIRED, example = "XSDD20260520000001")
+    private String orderNo;
 
     /**
      * 产品编号
@@ -46,10 +64,28 @@ public class ErpSaleOrderItemsRespVO {
     private Long productId;
 
     /**
+     * 产品名称
+     */
+    @Schema(description = "产品名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "李四")
+    private String productName;
+
+    /**
+     * 产品条码
+     */
+    @Schema(description = "产品条码", requiredMode = Schema.RequiredMode.REQUIRED, example = "X110")
+    private String productBarCode;
+
+    /**
      * 产品单位单位
      */
     @Schema(description = "产品单位", requiredMode = Schema.RequiredMode.REQUIRED, example = "7918")
     private Long productUnitId;
+
+    /**
+     * 产品单位名称
+     */
+    @Schema(description = "产品单位", requiredMode = Schema.RequiredMode.REQUIRED, example = "个")
+    private String productUnitName;
 
     /**
      * 数量

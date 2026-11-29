@@ -152,12 +152,15 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
     }
 
     private void updateSaleOrderReturnCount(Long orderId) {
-        // 1.1 查询销售订单对应的销售出库单列表
-        List<ErpSaleReturnDO> saleReturns = saleReturnMapper.selectListByOrderId(orderId);
+        // 1.1 查询销售订单对应的销售退货单列表（只统计「已审核」的退货单）
+        List<ErpSaleReturnDO> saleReturns = saleReturnMapper.selectListByOrderIdAndStatus(orderId,
+                ErpAuditStatus.APPROVE.getStatus());
         // 1.2 查询对应的销售订单项的退货数量
         Map<Long, BigDecimal> returnCountMap = saleReturnItemMapper.selectOrderItemCountSumMapByReturnIds(
                 convertList(saleReturns, ErpSaleReturnDO::getId));
-        // 2. 更新销售订单的出库数量
+        // 2. 更新销售订单的退货数量与退货状态
+        //    注意：退货单未审批时不改变退货状态，只有审批通过后才计算，
+        //    反审批后退货数量归零，状态自动回到「无」
         saleOrderService.updateSaleOrderReturnCount(orderId, returnCountMap);
     }
 
@@ -193,6 +196,10 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
                     saleReturnItem.getProductId(), saleReturnItem.getWarehouseId(), count,
                     bizType, saleReturnItem.getReturnId(), saleReturnItem.getId(), saleReturn.getNo()));
         });
+
+        // 4. 更新销售订单项的退货数量与退货状态
+        //    注意：退货数量只统计「已审核」的退货单，因此审核、反审核都需要重新计算
+        updateSaleOrderReturnCount(saleReturn.getOrderId());
     }
 
     @Override

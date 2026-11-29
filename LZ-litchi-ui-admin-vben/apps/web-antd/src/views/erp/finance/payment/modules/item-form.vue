@@ -32,7 +32,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits([
-  'update:oderItems',
+  'update:items',
   'update:total-price',
   'update:payment-price',
 ]);
@@ -140,7 +140,7 @@ const handleAddPurchaseIn = (rows: ErpPurchaseInApi.PurchaseIn[]) => {
     };
     tableData.value.push(newItem);
   });
-  emit('update:oderItems', [...tableData.value]);
+  emit('update:items', [...tableData.value]);
 };
 
 /** 添加采购退货单 */
@@ -166,7 +166,7 @@ const handleAddSaleReturn = (rows: ErpPurchaseReturnApi.PurchaseReturn[]) => {
     };
     tableData.value.push(newItem);
   });
-  emit('update:oderItems', [...tableData.value]);
+  emit('update:items', [...tableData.value]);
 };
 
 /** 删除行 */
@@ -178,7 +178,7 @@ const handleDelete = async (row: any) => {
     tableData.value.splice(index, 1);
   }
   // 通知父组件更新
-  emit('update:oderItems', [...tableData.value]);
+  emit('update:items', [...tableData.value]);
 };
 
 /** 处理行数据变更 */
@@ -191,7 +191,7 @@ const handleRowChange = (row: any) => {
   } else {
     tableData.value[index] = row;
   }
-  emit('update:oderItems', [...tableData.value]);
+  emit('update:items', [...tableData.value]);
 };
 
 /** 表单校验 */

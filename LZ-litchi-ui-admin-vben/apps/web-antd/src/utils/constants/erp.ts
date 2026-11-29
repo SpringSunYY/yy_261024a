@@ -9,23 +9,26 @@ export const ErpBizType = {
   SALE_RETURN: 22,
 };
 
-/** 发货通知单状态*/
-export const ErpSaleOrderItemsStatus = {
+/** 发货通知单出库状态*/
+export const ErpSaleOrderItemsOutStatus = {
   /** 待出库 */
-  STATUS_1: 1,
+  OUT_STATUS_1: 1,
 
   /** 部分出库 */
-  STATUS_2: 2,
+  OUT_STATUS_2: 2,
 
   /** 完全出库 */
-  STATUS_3: 3,
+  OUT_STATUS_3: 3,
+} as const;
 
-  /** 待入库 */
-  STATUS_4: 4,
+/** 发货通知单退货状态*/
+export const ErpSaleOrderItemsReturnStatus = {
+  /** 无 */
+  RETURN_STATUS_1: 1,
 
   /** 部分入库 */
-  STATUS_5: 5,
+  RETURN_STATUS_2: 2,
 
   /** 完全入库 */
-  STATUS_6: 6,
+  RETURN_STATUS_3: 3,
 } as const;

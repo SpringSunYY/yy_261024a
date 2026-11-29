@@ -8,17 +8,14 @@ import java.util.Arrays;
 
 @Getter
 @AllArgsConstructor
-public enum ErpSaleOrderItemsStatusEnum implements ArrayValuable<Integer> {
+public enum ErpSaleOrderItemsReturnStatusEnum implements ArrayValuable<Integer> {
 
-    STATUS_1(1, "待出库"),
-    STATUS_2(2, "部分出库"),
-    STATUS_3(3, "完全出库"),
-    STATUS_4(4, "待入库"),
-    STATUS_5(5, "部分入库"),
-    STATUS_6(6, "完全入库");
+    RETURN_STATUS_1(1, "无"),
+    RETURN_STATUS_2(2, "部分入库"),
+    RETURN_STATUS_3(3, "完全入库");
 
     public static final Integer[] ARRAYS =
-            Arrays.stream(values()).map(ErpSaleOrderItemsStatusEnum::getStatus).toArray(Integer[]::new);
+            Arrays.stream(values()).map(ErpSaleOrderItemsReturnStatusEnum::getStatus).toArray(Integer[]::new);
 
     /**
      * 状态值

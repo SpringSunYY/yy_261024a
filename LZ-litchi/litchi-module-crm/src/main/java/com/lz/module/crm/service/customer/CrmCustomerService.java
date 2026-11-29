@@ -45,6 +45,14 @@ public interface CrmCustomerService {
     void updateCustomerDealStatus(Long id, Boolean dealStatus);
 
     /**
+     * 更新客户的初次成交时间
+     *
+     * @param id                 编号
+     * @param firstTransactionTime 初次成交时间
+     */
+    void updateCustomerFirstTransactionTime(Long id, LocalDateTime firstTransactionTime);
+
+    /**
      * 更新客户相关的跟进信息
      *
      * @param id                 编号

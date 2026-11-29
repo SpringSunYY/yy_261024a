@@ -97,7 +97,7 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'items',
-      label: $t('erp.stockIn.field.oderItems'),
+      label: $t('erp.stockIn.field.items'),
       component: 'Input',
       formItemClass: 'col-span-3',
     },

@@ -8,7 +8,7 @@
  *
  * 入口类型通过 `entry` 属性传入：'crm' = 从 CRM 合同页进入；'erp' = 从 ERP 销售订单页进入。
  */
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 import { erpPriceMultiply } from '@vben/utils';
@@ -45,6 +45,8 @@ const formData = ref<any>();
 const formType = ref(''); // 表单类型：'create' | 'edit' | 'detail'
 const formId = ref<number>();
 const productTableRef = ref<InstanceType<typeof ProductEditTable>>();
+/** 是否正在初始化表单（加载详情），此时不触发级联清空 */
+const isInitializing = ref(false);
 
 const getTitle = computed(() => {
   if (formType.value === 'create') {
@@ -69,6 +71,10 @@ const [Form, formApi] = useVbenForm({
   schema: useFormSchema(formType.value),
   showDefaultActions: false,
   handleValuesChange: (values, changedFields) => {
+    // 加载详情/初始化表单时，不触发级联清空
+    if (isInitializing.value) {
+      return;
+    }
     // 目的：同步折扣到产品表格，触发整体的价格计算
     if (changedFields.includes('discountPercent')) {
       if (!formData.value) {
@@ -80,12 +86,49 @@ const [Form, formApi] = useVbenForm({
       // 子组件内部读到的 props.discountPercent 还是旧值
       productTableRef.value?.calcOrderAmount(values.discountPercent);
     }
+    // 目的：更换负责人后，清空下级数据，避免负责人与客户/商机/联系人不匹配
+    if (changedFields.includes('ownerUserId')) {
+      clearField('customerId');
+      clearField('businessId');
+      clearField('signContactId');
+      clearProducts();
+    }
+    // 目的：更换客户后，清空下级数据
+    if (changedFields.includes('customerId')) {
+      clearField('businessId');
+      clearField('signContactId');
+    }
     // 目的：选择商机后，回填商机的产品信息
     if (changedFields.includes('businessId')) {
+      // 更换商机后，重置产品清单
+      clearProducts();
       handleBusinessChange(values.businessId);
     }
   },
 });
+
+/**
+ * 清空表单字段
+ *
+ * @param fieldName 字段名
+ */
+function clearField(fieldName: string) {
+  formApi.setFieldValue(fieldName, undefined);
+  if (formData.value) {
+    formData.value[fieldName] = undefined;
+  }
+}
+
+/**
+ * 重置产品清单
+ *
+ * 清空表单中的产品字段，并通知产品表格清空数据。
+ */
+function clearProducts() {
+  formApi.setFieldValue('products', undefined);
+  formData.value && (formData.value.products = []);
+  productTableRef.value?.setItems([], formData.value?.discountPercent);
+}
 
 /**
  * 选择商机后，回填商机的产品信息
@@ -237,6 +280,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
+    isInitializing.value = true;
     try {
       // 合同与销售订单为一体化数据：
       // - CRM 入口：直接加载合同
@@ -254,14 +298,18 @@ const [Modal, modalApi] = useVbenModal({
         // 合并时合同优先（合同是主体），但订单项用订单的
         detail.products = saleOrder?.items ?? contract?.products ?? [];
       }
-      // 统一数据结构：合同用 products，ERP 销售订单用 oderItems，这里统一为 products
+      // 统一数据结构：合同用 products，ERP 销售订单用 items，这里统一为 products
       formData.value = {
         ...detail,
         products: detail.products ?? detail.items ?? [],
       };
       // 设置到 values
       await formApi.setValues(formData.value);
+      // 等待表单值同步完成，避免加载过程触发级联清空
+      await nextTick();
+      await nextTick();
     } finally {
+      isInitializing.value = false;
       modalApi.unlock();
     }
   },

@@ -18,13 +18,28 @@ export function useFormSchema(): VbenFormSchema[] {
     },
     /** 出库状态 */
     {
-      fieldName: 'status',
-      label: $t('erp.saleOrderItems.field.status'),
+      fieldName: 'outStatus',
+      label: $t('erp.saleOrderItems.field.outStatus'),
       rules: 'required',
       component: 'I18nSelect',
       componentProps: {
         options: getDictOptions(
-          DICT_TYPE.ERP_SALE_ORDER_ITEMS_STATUS,
+          DICT_TYPE.ERP_SALE_ORDER_ITEMS_OUT_STATUS,
+          'number',
+        ),
+        buttonStyle: 'solid',
+        optionType: 'button',
+      },
+    },
+    /** 退货状态 */
+    {
+      fieldName: 'returnStatus',
+      label: $t('erp.saleOrderItems.field.returnStatus'),
+      rules: 'required',
+      component: 'I18nSelect',
+      componentProps: {
+        options: getDictOptions(
+          DICT_TYPE.ERP_SALE_ORDER_ITEMS_RETURN_STATUS,
           'number',
         ),
         buttonStyle: 'solid',
@@ -148,17 +163,33 @@ export function useGridFormSchema(): VbenFormSchema[] {
   return [
     /** 出库状态 */
     {
-      fieldName: 'status',
-      label: $t('erp.saleOrderItems.field.status'),
+      fieldName: 'outStatus',
+      label: $t('erp.saleOrderItems.field.outStatus'),
       component: 'I18nSelect',
       componentProps: {
         allowClear: true,
         options: getDictOptions(
-          DICT_TYPE.ERP_SALE_ORDER_ITEMS_STATUS,
+          DICT_TYPE.ERP_SALE_ORDER_ITEMS_OUT_STATUS,
           'number',
         ),
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.saleOrderItems.field.status'),
+          $t('erp.saleOrderItems.field.outStatus'),
+        ]),
+      },
+    },
+    /** 退货状态 */
+    {
+      fieldName: 'returnStatus',
+      label: $t('erp.saleOrderItems.field.returnStatus'),
+      component: 'I18nSelect',
+      componentProps: {
+        allowClear: true,
+        options: getDictOptions(
+          DICT_TYPE.ERP_SALE_ORDER_ITEMS_RETURN_STATUS,
+          'number',
+        ),
+        placeholder: $t('ui.placeholder.select', [
+          $t('erp.saleOrderItems.field.returnStatus'),
         ]),
       },
     },
@@ -225,36 +256,52 @@ export function useGridColumns(): VxeTableGridOptions<SaleOrderItemsApi.SaleOrde
     },
     /** 出库状态 */
     {
-      field: 'status',
-      title: $t('erp.saleOrderItems.field.status'),
+      field: 'outStatus',
+      title: $t('erp.saleOrderItems.field.outStatus'),
       minWidth: 120,
       cellRender: {
         name: 'CellI18nDict',
-        props: { type: DICT_TYPE.ERP_SALE_ORDER_ITEMS_STATUS },
+        props: { type: DICT_TYPE.ERP_SALE_ORDER_ITEMS_OUT_STATUS },
       },
     },
-    /** CRM 合同编号 */
+    /** 退货状态 */
     {
-      field: 'crmContractId',
-      title: $t('erp.saleOrderItems.field.crmContractId'),
+      field: 'returnStatus',
+      title: $t('erp.saleOrderItems.field.returnStatus'),
       minWidth: 120,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.ERP_SALE_ORDER_ITEMS_RETURN_STATUS },
+      },
     },
-    /** 销售订单编号 */
+    /** CRM 合同号 */
     {
-      field: 'orderId',
-      title: $t('erp.saleOrderItems.field.orderId'),
-      minWidth: 120,
+      field: 'crmContractNo',
+      title: $t('erp.saleOrderItems.field.crmContractNo'),
+      minWidth: 160,
     },
-    /** 产品编号 */
+    /** 销售订单号 */
     {
-      field: 'productId',
-      title: $t('erp.saleOrderItems.field.productId'),
-      minWidth: 120,
+      field: 'orderNo',
+      title: $t('erp.saleOrderItems.field.orderNo'),
+      minWidth: 180,
     },
-    /** 产品单位单位 */
+    /** 产品名称 */
     {
-      field: 'productUnitId',
-      title: $t('erp.saleOrderItems.field.productUnitId'),
+      field: 'productName',
+      title: $t('erp.saleOrderItems.field.productName'),
+      minWidth: 160,
+    },
+    /** 产品条码 */
+    {
+      field: 'productBarCode',
+      title: $t('erp.saleOrderItems.field.productBarCode'),
+      minWidth: 140,
+    },
+    /** 产品单位名称 */
+    {
+      field: 'productUnitName',
+      title: $t('erp.saleOrderItems.field.productUnitName'),
       minWidth: 120,
     },
     /** 数量 */

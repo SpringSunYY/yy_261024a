@@ -20,6 +20,9 @@ public class CrmContactPageReqVO extends PageParam {
     @Schema(description = "客户编号", example = "10795")
     private Long customerId;
 
+    @Schema(description = "负责人的用户编号", example = "14334")
+    private Long ownerUserId;
+
     @Schema(description = "手机号", example = "13898273941")
     private String mobile;
 

@@ -263,6 +263,14 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
     }
 
     @Override
+    public void updateCustomerFirstTransactionTime(Long id, LocalDateTime firstTransactionTime) {
+        // 1.1 校验存在
+        validateCustomerExists(id);
+        // 1.2 更新客户的初次成交时间（调用方保证仅在初次成交时间为空时调用）
+        customerMapper.updateById(new CrmCustomerDO().setId(id).setFirstTransactionTime(firstTransactionTime));
+    }
+
+    @Override
     @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_FOLLOW_UP_SUB_TYPE, bizNo = "{{#id}}",
             success = CRM_CUSTOMER_FOLLOW_UP_SUCCESS)
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#id", level = CrmPermissionLevelEnum.WRITE)

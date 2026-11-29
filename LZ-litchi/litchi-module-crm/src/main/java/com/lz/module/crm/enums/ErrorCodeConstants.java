@@ -18,6 +18,10 @@ public interface ErrorCodeConstants {
     ErrorCode CONTRACT_UPDATE_AUDIT_STATUS_FAIL_NOT_PROCESS = new ErrorCode(1_020_000_003, "crm.contract.back.statusInvalid", "更新合同审核状态失败，原因：合同不是审核中状态");
     ErrorCode CONTRACT_NO_EXISTS = new ErrorCode(1_020_000_004, "crm.contract.back.codeGenerateFail", "生成合同序列号重复，请重试");
     ErrorCode CONTRACT_DELETE_FAIL = new ErrorCode(1_020_000_005, "crm.contract.back.hasReference", "删除合同失败，原因：有被回款所使用");
+    ErrorCode CONTRACT_OWNER_NOT_MATCH_CUSTOMER = new ErrorCode(1_020_000_006, "crm.contract.back.ownerNotMatchCustomer", "合同负责人与客户负责人不一致");
+    ErrorCode CONTRACT_BUSINESS_NOT_MATCH_CUSTOMER = new ErrorCode(1_020_000_007, "crm.contract.back.businessNotMatchCustomer", "合同关联的商机不属于所选客户");
+    ErrorCode CONTRACT_SIGN_CONTACT_NOT_MATCH_CUSTOMER = new ErrorCode(1_020_000_008, "crm.contract.back.signContactNotMatchCustomer", "合同签约人不是所选客户的联系人");
+    ErrorCode CONTRACT_CLUE_NOT_MATCH_CUSTOMER = new ErrorCode(1_020_000_009, "crm.contract.back.clueNotMatchCustomer", "合同关联的线索不属于所选客户");
 
     // ========== 线索管理 1-020-001-000 ==========
     ErrorCode CLUE_NOT_EXISTS = new ErrorCode(1_020_001_000, "crm.clue.back.notExists", "线索不存在");

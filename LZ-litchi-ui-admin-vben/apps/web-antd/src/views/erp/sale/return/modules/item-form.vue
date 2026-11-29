@@ -158,7 +158,7 @@ function handleRowChange(row: any) {
   } else {
     tableData.value[index] = row;
   }
-  emit('update:oderItems', [...tableData.value]);
+  emit('update:items', [...tableData.value]);
 }
 
 /** 初始化行数据 */

@@ -287,7 +287,7 @@ export function customerOptionRender(option: Recordable<any>) {
   const mobile = option?.mobile ?? '';
   return h(
     'div',
-    { class: 'flex w-full oderItems-center justify-between gap-4' },
+    { class: 'flex w-full items-center justify-between gap-4' },
     [
       h('span', { class: 'truncate' }, label),
       mobile

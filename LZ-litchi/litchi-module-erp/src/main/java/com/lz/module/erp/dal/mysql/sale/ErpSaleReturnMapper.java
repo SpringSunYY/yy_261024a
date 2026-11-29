@@ -9,6 +9,7 @@ import com.lz.module.erp.dal.dataobject.sale.ErpSaleOutDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleReturnDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleReturnItemDO;
 import com.lz.module.erp.enums.ErpAuditStatus;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -66,6 +67,19 @@ public interface ErpSaleReturnMapper extends BaseMapperX<ErpSaleReturnDO> {
 
     default List<ErpSaleReturnDO> selectListByOrderId(Long orderId) {
         return selectList(ErpSaleReturnDO::getOrderId, orderId);
+    }
+
+    /**
+     * 基于销售订单编号，查询指定状态的销售退货单列表
+     *
+     * @param orderId 销售订单编号
+     * @param status  退货状态
+     * @return 销售退货单列表
+     */
+    default List<ErpSaleReturnDO> selectListByOrderIdAndStatus(Long orderId, Integer status) {
+        return selectList(new LambdaQueryWrapper<ErpSaleReturnDO>()
+                .eq(ErpSaleReturnDO::getOrderId, orderId)
+                .eq(ErpSaleReturnDO::getStatus, status));
     }
 
 }
