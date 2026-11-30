@@ -319,6 +319,7 @@
       "cancelReasonPlaceholder": "enter cancel reason",
       "processInfoNotFound": "process info not found!",
       "getApprovalDetailFailed": "failed to get approval detail!",
+      "customFormNotFound": "custom form component not found: {0}",
       "restructureFailed": "failed to restart: process instance not found",
       "redeployFailed": "failed to restart: process definition not found",
       "noSearchResult": "no results found",

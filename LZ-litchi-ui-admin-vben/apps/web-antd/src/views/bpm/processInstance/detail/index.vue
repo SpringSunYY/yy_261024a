@@ -13,6 +13,7 @@ import {
   Button,
   Card,
   Col,
+  Empty,
   message,
   Row,
   TabPane,
@@ -182,10 +183,16 @@ async function getApprovalDetail() {
       });
     } else {
       // 注意：data.processDefinition.formCustomViewPath 是组件的全路径，例如说：/crm/contract/detail/analytics.vue
-
       BusinessFormComponent.value = registerComponent(
         data?.processDefinition?.formCustomViewPath || '',
       );
+      if (!BusinessFormComponent.value) {
+        message.warning(
+          $t('bpm.processInstance.message.customFormNotFound', [
+            data?.processDefinition?.formCustomViewPath || '-',
+          ]),
+        );
+      }
     }
 
     // 获取审批节点，显示 Timeline 的数据
@@ -379,7 +386,19 @@ onMounted(async () => {
                     "
                     class="h-full"
                   >
-                    <BusinessFormComponent :id="processInstance?.businessKey" />
+                    <BusinessFormComponent
+                      v-if="BusinessFormComponent"
+                      :id="processInstance?.businessKey ?? ''"
+                    />
+                    <Empty
+                      v-else
+                      class="py-12"
+                      :description="
+                        $t('bpm.processInstance.message.customFormNotFound', [
+                          processDefinition?.formCustomViewPath || '-',
+                        ])
+                      "
+                    />
                   </div>
                 </Col>
                 <Col :xs="24" :sm="24" :md="6" :lg="6" :xl="8" class="h-full">

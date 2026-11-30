@@ -25,7 +25,8 @@
       "purchaseInNo": "入库单号",
       "purchaseReturnNo": "退货单号",
       "inTime": "入库时间",
-      "returnTime": "退货时间"
+      "returnTime": "退货时间",
+      "seq": "序号"
     },
     "action": {
       "batchDelete": "批量删除付款单"
@@ -39,7 +40,6 @@
       "confirmDeletePaymentDetail": "确认删除该付款明细吗？",
       "addPurchaseIn": "添加采购入库单",
       "addPurchaseReturn": "添加采购退货单",
-      "seq": "序号",
       "totalPayment": "合计付款",
       "currentPayment": "本次付款",
       "total": "合计：",
@@ -90,7 +90,8 @@
       "outTime": "出库时间",
       "returnTime": "退货时间",
       "receiptStatus": "收款状态",
-      "refundStatus": "退款状态"
+      "refundStatus": "退款状态",
+      "seq": "序号"
     },
     "action": {
       "batchDelete": "批量删除收款单"
@@ -104,7 +105,6 @@
       "confirmDeleteReceiptDetail": "确认删除该收款明细吗？",
       "addSaleOut": "添加销售出库单",
       "addSaleReturn": "添加销售退货单",
-      "seq": "序号",
       "totalReceipt": "合计收款",
       "currentReceipt": "本次收款",
       "total": "合计：",
@@ -256,7 +256,8 @@
       "orderTime": "订单时间",
       "inCount2": "入库数量",
       "amountTotal": "金额合计",
-      "taxAmountTotal": "含税金额"
+      "taxAmountTotal": "含税金额",
+      "seq": "序号"
     },
     "message": {
       "autoGenerate": "系统自动生成",
@@ -327,7 +328,8 @@
       "inCount2": "入库数量",
       "returnCount2": "退货数量",
       "amountTotal": "金额合计",
-      "taxAmountTotal": "含税金额"
+      "taxAmountTotal": "含税金额",
+      "seq": "序号"
     },
     "message": {
       "autoGenerate": "系统自动生成",
@@ -410,7 +412,8 @@
       "taxAmountTotal2": "含税金额",
       "inStatus": "入库状态",
       "returnStatus": "退货状态",
-      "auditStatus": "审批状态"
+      "auditStatus": "审批状态",
+      "seq": "序号"
     },
     "message": {
       "childFormValidateFailed": "子表单验证失败",
@@ -643,11 +646,11 @@
       "creatorName": "创建人",
       "totalCount": "总数量",
       "totalAmount": "合计金额",
-      "status": "状态"
+      "status": "状态",
+      "seq": "序号"
     },
     "message": {
       "autoGenerate": "系统自动生成",
-      "seq": "序号",
       "childFormValidateFailed": "子表单验证失败",
       "warehouseRequired": "第 {0} 行：仓库不能为空",
       "productRequired": "第 {0} 行：产品不能为空",
@@ -690,11 +693,11 @@
       "creatorName": "创建人",
       "totalCount": "总数量",
       "totalAmount": "合计金额",
-      "status": "状态"
+      "status": "状态",
+      "seq": "序号"
     },
     "message": {
       "autoGenerate": "系统自动生成",
-      "seq": "序号",
       "childFormValidateFailed": "子表单验证失败",
       "warehouseRequired": "第 {0} 行：仓库不能为空",
       "productRequired": "第 {0} 行：产品不能为空",
@@ -735,11 +738,11 @@
       "creatorName": "创建人",
       "totalCount": "总数量",
       "totalAmount": "合计金额",
-      "status": "状态"
+      "status": "状态",
+      "seq": "序号"
     },
     "message": {
       "autoGenerate": "系统自动生成",
-      "seq": "序号",
       "childFormValidateFailed": "子表单验证失败",
       "fromWarehouseRequired": "第 {0} 行：调出仓库不能为空",
       "toWarehouseRequired": "第 {0} 行：调入仓库不能为空",
@@ -841,14 +844,14 @@
       "creatorName": "创建人",
       "status": "状态",
       "totalCount": "总数量",
-      "totalAmount": "合计金额"
+      "totalAmount": "合计金额",
+      "seq": "序号"
     },
     "action": {
       "batchDelete": "批量删除其它出库"
     },
     "message": {
       "autoGenerate": "系统自动生成",
-      "seq": "序号",
       "childFormValidateFailed": "子表单验证失败",
       "warehouseRequired": "第 {0} 行：仓库不能为空",
       "productRequired": "第 {0} 行：产品不能为空",

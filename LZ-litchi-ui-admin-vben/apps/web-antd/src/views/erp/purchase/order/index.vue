@@ -23,6 +23,7 @@ import { setPendingExtraTitle } from '#/router/state';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
 
 import { useGridColumns, useGridFormSchema } from './data';
+import Detail from './modules/detail-info.vue';
 import Form from './modules/form.vue';
 
 defineOptions({ name: 'ErpPurchaseOrder' });
@@ -32,6 +33,12 @@ const { push } = useRouter();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
+  destroyOnClose: true,
+});
+
+/** 只读详情弹窗 */
+const [DetailModal, detailModalApi] = useVbenModal({
+  connectedComponent: Detail,
   destroyOnClose: true,
 });
 
@@ -125,7 +132,7 @@ function handleRowCheckboxChange({
 
 /** 查看详情 */
 function handleDetail(row: ErpPurchaseOrderApi.PurchaseOrder) {
-  formModalApi.setData({ type: 'detail', id: row.id }).open();
+  detailModalApi.setData({ id: row.id }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -274,5 +281,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+    <DetailModal />
   </Page>
 </template>

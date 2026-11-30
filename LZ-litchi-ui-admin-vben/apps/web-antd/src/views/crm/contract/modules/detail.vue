@@ -30,7 +30,6 @@ import { ProductDetailsList } from '#/views/crm/product';
 import ContractSaleOrderForm from '#/views/erp/sale/order/modules/contract-sale-order-form.vue';
 
 import { useDetailSchema } from './detail-data';
-import DetailSaleOrder from './detail-sale-order.vue';
 
 const loading = ref(false);
 
@@ -246,13 +245,7 @@ onMounted(() => {
             :biz-type="BizTypeEnum.CRM_CONTRACT"
           />
         </Tabs.TabPane>
-        <Tabs.TabPane
-          :tab="$t('crm.contract.tab.saleOrder')"
-          key="3-1"
-          :force-render="true"
-        >
-          <DetailSaleOrder :crm-contract-id="contractId" />
-        </Tabs.TabPane>
+        <!-- 合同与销售订单为一体化数据，销售订单已在「详情」Tab 中展示 -->
         <!--        <Tabs.TabPane-->
         <!--          :tab="$t('crm.contract.tab.receivable')"-->
         <!--          key="4"-->

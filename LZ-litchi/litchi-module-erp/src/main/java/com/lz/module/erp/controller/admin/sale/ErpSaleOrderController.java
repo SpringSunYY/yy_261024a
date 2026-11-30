@@ -37,6 +37,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -124,8 +125,12 @@ public class ErpSaleOrderController {
                 convertSet(saleOrderItemList, ErpSaleOrderItemsDO::getProductId));
         // 合同信息（合同与销售订单一体化）
         CrmContractCommonVO contract = crmContractApi.getContract(saleOrder.getCrmContractId());
+        // 客户信息
+        Map<Long, CrmCustomerCommonVO> customerMap = crmCustomerApi.getCustomerMap(
+                Collections.singleton(saleOrder.getCustomerId()));
         return success(BeanUtils.toBean(saleOrder, ErpSaleOrderRespVO.class, saleOrderVO -> {
             fillContractInfo(saleOrderVO, contract);
+            MapUtils.findAndThen(customerMap, saleOrder.getCustomerId(), customer -> saleOrderVO.setCustomerName(customer.getName()));
             saleOrderVO.setItems(BeanUtils.toBean(saleOrderItemList, ErpSaleOrderRespVO.Item.class, item -> {
                 BigDecimal stockCount = stockService.getStockCount(item.getProductId(), null);
                 item.setStockCount(stockCount != null ? stockCount : BigDecimal.ZERO);

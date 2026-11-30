@@ -185,7 +185,7 @@ export function useFormItemColumns(
   return [
     {
       type: 'seq',
-      title: $t('erp.receipt.message.seq'),
+      title: $t('erp.receipt.field.seq'),
       minWidth: 50,
       fixed: 'left',
     },

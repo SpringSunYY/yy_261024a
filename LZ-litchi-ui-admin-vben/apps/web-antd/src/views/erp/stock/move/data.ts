@@ -4,8 +4,8 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { getProductSimpleList } from '#/api/erp/product/product';
 import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
 import { getSimpleUserList } from '#/api/system/user';
-import { DICT_TYPE, getDictOptions, getRangePickerDefaultProps } from '#/utils';
 import { $t } from '#/locales';
+import { DICT_TYPE, getDictOptions, getRangePickerDefaultProps } from '#/utils';
 
 /** 表单的配置项 */
 export function useFormSchema(formType: string): VbenFormSchema[] {
@@ -93,7 +93,7 @@ export function useFormItemColumns(
   return [
     {
       type: 'seq',
-      title: $t('erp.stockMove.message.seq'),
+      title: $t('erp.stockMove.field.seq'),
       minWidth: 50,
       fixed: 'left',
     },

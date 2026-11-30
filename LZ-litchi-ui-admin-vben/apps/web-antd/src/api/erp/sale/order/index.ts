@@ -36,6 +36,7 @@ export namespace ErpSaleOrderApi {
     crmContractName?: string; // CRM 合同名称
     crmContractProcessInstanceId?: string; // CRM 合同工作流编号
     customerId: number; // 客户编号（CRM 客户）
+    customerName?: string; // 客户名称
     accountId?: number; // 收款账户编号
     orderTime: Date; // 订单时间
     totalCount: number; // 合计数量
@@ -51,6 +52,9 @@ export namespace ErpSaleOrderApi {
     discountPercent?: number; // 优惠率，百分比
     discountPrice?: number; // 优惠金额，单位：元
     depositPrice?: number; // 定金金额，单位：元
+    totalTaxPrice?: number; // 合计税额，单位：元
+    creator?: string; // 创建人
+    creatorName?: string; // 创建人名称
     items?: SaleOrderItem[]; // 销售订单产品明细列表
   }
 }

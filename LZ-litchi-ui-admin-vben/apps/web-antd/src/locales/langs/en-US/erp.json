@@ -25,7 +25,8 @@
       "purchaseInNo": "in no",
       "purchaseReturnNo": "return no",
       "inTime": "in time",
-      "returnTime": "return time"
+      "returnTime": "return time",
+      "seq": "seq"
     },
     "action": {
       "batchDelete": "batch delete payment"
@@ -39,7 +40,6 @@
       "confirmDeletePaymentDetail": "are you sure to delete this payment detail?",
       "addPurchaseIn": "add purchase in",
       "addPurchaseReturn": "add purchase return",
-      "seq": "seq",
       "totalPayment": "total payment",
       "currentPayment": "current payment",
       "total": "total:",
@@ -90,7 +90,8 @@
       "outTime": "out time",
       "returnTime": "return time",
       "receiptStatus": "receipt status",
-      "refundStatus": "refund status"
+      "refundStatus": "refund status",
+      "seq": "seq"
     },
     "action": {
       "batchDelete": "batch delete receipt"
@@ -104,7 +105,6 @@
       "confirmDeleteReceiptDetail": "are you sure to delete this receipt detail?",
       "addSaleOut": "add sale out",
       "addSaleReturn": "add sale return",
-      "seq": "seq",
       "totalReceipt": "total receipt",
       "currentReceipt": "current receipt",
       "total": "total:",
@@ -256,7 +256,8 @@
       "orderTime": "order time",
       "inCount2": "in count",
       "amountTotal": "amount total",
-      "taxAmountTotal": "tax amount total"
+      "taxAmountTotal": "tax amount total",
+      "seq": "seq"
     },
     "message": {
       "autoGenerate": "auto-generated",
@@ -327,7 +328,8 @@
       "inCount2": "in count",
       "returnCount2": "return count",
       "amountTotal": "amount total",
-      "taxAmountTotal": "tax amount total"
+      "taxAmountTotal": "tax amount total",
+      "seq": "seq"
     },
     "message": {
       "autoGenerate": "auto-generated",
@@ -410,7 +412,8 @@
       "taxAmountTotal2": "tax amount total",
       "inStatus": "in status",
       "returnStatus": "return status",
-      "auditStatus": "audit status"
+      "auditStatus": "audit status",
+      "seq": "seq"
     },
     "message": {
       "childFormValidateFailed": "child form validation failed",
@@ -643,11 +646,11 @@
       "creatorName": "creator",
       "totalCount": "total count",
       "totalAmount": "total amount",
-      "status": "status"
+      "status": "status",
+      "seq": "seq"
     },
     "message": {
       "autoGenerate": "auto-generated",
-      "seq": "seq",
       "childFormValidateFailed": "child form validation failed",
       "warehouseRequired": "row {0}: warehouse cannot be empty",
       "productRequired": "row {0}: product cannot be empty",
@@ -690,11 +693,11 @@
       "creatorName": "creator",
       "totalCount": "total count",
       "totalAmount": "total amount",
-      "status": "status"
+      "status": "status",
+      "seq": "seq"
     },
     "message": {
       "autoGenerate": "auto-generated",
-      "seq": "seq",
       "childFormValidateFailed": "child form validation failed",
       "warehouseRequired": "row {0}: warehouse cannot be empty",
       "productRequired": "row {0}: product cannot be empty",
@@ -735,11 +738,11 @@
       "creatorName": "creator",
       "totalCount": "total count",
       "totalAmount": "total amount",
-      "status": "status"
+      "status": "status",
+      "seq": "seq"
     },
     "message": {
       "autoGenerate": "auto-generated",
-      "seq": "seq",
       "childFormValidateFailed": "child form validation failed",
       "fromWarehouseRequired": "row {0}: from warehouse cannot be empty",
       "toWarehouseRequired": "row {0}: to warehouse cannot be empty",
@@ -841,14 +844,14 @@
       "creatorName": "creator",
       "status": "status",
       "totalCount": "total count",
-      "totalAmount": "total amount"
+      "totalAmount": "total amount",
+      "seq": "seq"
     },
     "action": {
       "batchDelete": "batch delete stock out"
     },
     "message": {
       "autoGenerate": "auto-generated",
-      "seq": "seq",
       "childFormValidateFailed": "child form validation failed",
       "warehouseRequired": "row {0}: warehouse cannot be empty",
       "productRequired": "row {0}: product cannot be empty",

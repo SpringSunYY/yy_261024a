@@ -10,20 +10,6 @@ package com.lz.module.erp.enums;
 public interface ErpAuditConstants {
 
     /**
-     * erp  草稿
-     */
-    Integer DRAFT = 0;
-
-    /**
-     * erp 审批 BPM 审批
-     */
-    Integer PROCESS = 1; // 审批中
-    Integer APPROVE = 2; // 审核通过
-    Integer REJECT = 3; // 审核不通过
-    Integer CANCEL = 4; // 已取消
-    Integer RETURN = 5; // 退回
-
-    /**
      * 销售订单审批流程
      *
      * <p>注意：销售订单与合同一体化，其审批统一走 CRM 合同的审批流程

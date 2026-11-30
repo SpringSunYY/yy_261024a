@@ -318,6 +318,7 @@
       "cancelReasonPlaceholder": "请输入取消原因",
       "processInfoNotFound": "查询不到流程信息！",
       "getApprovalDetailFailed": "获取审批详情失败！",
+      "customFormNotFound": "未找到自定义表单组件：{0}",
       "restructureFailed": "重新发起流程失败，原因：流程实例不存在",
       "redeployFailed": "重新发起流程失败，原因：流程定义不存在",
       "noSearchResult": "没有找到搜索结果",

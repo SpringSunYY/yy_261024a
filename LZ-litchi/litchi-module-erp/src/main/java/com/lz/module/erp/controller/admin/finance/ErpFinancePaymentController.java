@@ -32,6 +32,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -117,8 +118,21 @@ public class ErpFinancePaymentController {
             return success(null);
         }
         List<ErpFinancePaymentItemDO> paymentItemList = financePaymentService.getFinancePaymentItemListByPaymentId(id);
-        return success(BeanUtils.toBean(payment, ErpFinancePaymentRespVO.class, financePaymentVO ->
-                financePaymentVO.setItems(BeanUtils.toBean(paymentItemList, ErpFinancePaymentRespVO.Item.class))));
+        // 供应商信息
+        Map<Long, ErpSupplierDO> supplierMap = supplierService.getSupplierMap(
+                Collections.singleton(payment.getSupplierId()));
+        // 结算账户信息
+        Map<Long, ErpAccountDO> accountMap = accountService.getAccountMap(
+                Collections.singleton(payment.getAccountId()));
+        // 财务人员信息
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(
+                Collections.singleton(payment.getFinanceUserId()));
+        return success(BeanUtils.toBean(payment, ErpFinancePaymentRespVO.class, financePaymentVO -> {
+            MapUtils.findAndThen(supplierMap, payment.getSupplierId(), supplier -> financePaymentVO.setSupplierName(supplier.getName()));
+            MapUtils.findAndThen(accountMap, payment.getAccountId(), account -> financePaymentVO.setAccountName(account.getName()));
+            MapUtils.findAndThen(userMap, payment.getFinanceUserId(), user -> financePaymentVO.setFinanceUserName(user.getNickname()));
+            financePaymentVO.setItems(BeanUtils.toBean(paymentItemList, ErpFinancePaymentRespVO.Item.class));
+        }));
     }
 
     @GetMapping("/page")

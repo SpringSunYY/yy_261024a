@@ -137,7 +137,7 @@ function handleDelete(row: ErpSaleOutApi.SaleOutItem) {
     tableData.value.splice(index, 1);
   }
   // 通知父组件更新
-  emit('update:items', [...tableData.value]);
+  emit('update:oderItems', [...tableData.value]);
 }
 
 /** 处理仓库变更 */
@@ -158,7 +158,7 @@ function handleRowChange(row: any) {
   } else {
     tableData.value[index] = row;
   }
-  emit('update:items', [...tableData.value]);
+  emit('update:oderItems', [...tableData.value]);
 }
 
 /** 初始化行数据 */
@@ -284,21 +284,21 @@ onMounted(async () => {
             $t('erp.saleOut.message.totalLabel')
           }}</span>
           <div class="flex space-x-4">
-            <span
-              >{{ $t('erp.saleOut.message.countLabel')
-              }}{{ erpCountInputFormatter(summaries.count) }}</span
-            >
             <span>
-              {{ $t('erp.saleOut.message.amountLabel')
-              }}{{ erpPriceInputFormatter(summaries.totalProductPrice) }}
+              {{ $t('erp.saleOut.message.countLabel') }}
+              {{ erpCountInputFormatter(summaries.count) }}
             </span>
-            <span
-              >{{ $t('erp.saleOut.message.taxAmountLabel')
-              }}{{ erpPriceInputFormatter(summaries.taxPrice) }}</span
-            >
             <span>
-              {{ $t('erp.saleOut.message.taxAmountTotalLabel')
-              }}{{ erpPriceInputFormatter(summaries.totalPrice) }}
+              {{ $t('erp.saleOut.message.amountLabel') }}
+              {{ erpPriceInputFormatter(summaries.totalProductPrice) }}
+            </span>
+            <span>
+              {{ $t('erp.saleOut.message.taxAmountLabel')
+              }}{{ erpPriceInputFormatter(summaries.taxPrice) }}
+            </span>
+            <span>
+              {{ $t('erp.saleOut.message.taxAmountTotalLabel') }}
+              {{ erpPriceInputFormatter(summaries.totalPrice) }}
             </span>
           </div>
         </div>

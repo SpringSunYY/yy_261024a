@@ -159,3 +159,80 @@ FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `infra_i18n_message` WHERE `message_ke
 INSERT INTO `infra_i18n_message` (`message_name`, `message_key`, `locale`, `locale_target`, `is_system`, `module_type`, `use_type`, `message`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`)
 SELECT 'dict ERP 审批状态', 'dict.erp_audit_status.40', 'en-US', '', 0, 'system', 7, 'Cancelled', '', '1', NOW(), '1', NOW(), b'0'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `infra_i18n_message` WHERE `message_key` = 'dict.erp_audit_status.40' AND `locale` = 'en-US');
+
+-- =============================================
+-- 16. 公共审批状态字典（common_audit_status）
+-- 说明：与 CommonAuditStatusEnum 保持一致
+--   0  = 未提交（草稿）
+--   10 = 审批中
+--   20 = 审核通过
+--   30 = 审核不通过
+--   40 = 已取消
+-- =============================================
+
+INSERT INTO `system_dict_type` (`name`, `type`, `status`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`, `tenant_id`)
+SELECT '公共审批状态', 'common_audit_status', 0, '', '1', NOW(), '1', NOW(), b'0', 0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `system_dict_type` WHERE `type` = 'common_audit_status');
+
+INSERT INTO `system_dict_data` (`sort`, `dict_label`, `dict_key`, `value`, `dict_type`, `status`, `color`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`)
+SELECT 1, '未提交', 'dict.common_audit_status.0', '0', 'common_audit_status', 0, 'default', '', '1', NOW(), '1', NOW(), b'0'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `system_dict_data` WHERE `dict_type` = 'common_audit_status' AND `value` = '0');
+
+INSERT INTO `system_dict_data` (`sort`, `dict_label`, `dict_key`, `value`, `dict_type`, `status`, `color`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`)
+SELECT 2, '审批中', 'dict.common_audit_status.10', '10', 'common_audit_status', 0, 'processing', '', '1', NOW(), '1', NOW(), b'0'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `system_dict_data` WHERE `dict_type` = 'common_audit_status' AND `value` = '10');
+
+INSERT INTO `system_dict_data` (`sort`, `dict_label`, `dict_key`, `value`, `dict_type`, `status`, `color`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`)
+SELECT 3, '审核通过', 'dict.common_audit_status.20', '20', 'common_audit_status', 0, 'success', '', '1', NOW(), '1', NOW(), b'0'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `system_dict_data` WHERE `dict_type` = 'common_audit_status' AND `value` = '20');
+
+INSERT INTO `system_dict_data` (`sort`, `dict_label`, `dict_key`, `value`, `dict_type`, `status`, `color`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`)
+SELECT 4, '审核不通过', 'dict.common_audit_status.30', '30', 'common_audit_status', 0, 'danger', '', '1', NOW(), '1', NOW(), b'0'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `system_dict_data` WHERE `dict_type` = 'common_audit_status' AND `value` = '30');
+
+INSERT INTO `system_dict_data` (`sort`, `dict_label`, `dict_key`, `value`, `dict_type`, `status`, `color`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`)
+SELECT 5, '已取消', 'dict.common_audit_status.40', '40', 'common_audit_status', 0, 'info', '', '1', NOW(), '1', NOW(), b'0'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `system_dict_data` WHERE `dict_type` = 'common_audit_status' AND `value` = '40');
+
+-- 16.2 国际化文案
+INSERT INTO `infra_i18n_key` (`message_name`, `message_key`, `is_system`, `module_type`, `use_type`, `order_num`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`)
+SELECT 'dict 公共审批状态', CONCAT('dict.common_audit_status.', v.value), 0, 'system', 7, 7, '', '1', NOW(), '1', NOW(), b'0'
+FROM (SELECT '0' AS value UNION ALL SELECT '10' UNION ALL SELECT '20' UNION ALL SELECT '30' UNION ALL SELECT '40') v
+WHERE NOT EXISTS (SELECT 1 FROM `infra_i18n_key` WHERE `message_key` = CONCAT('dict.common_audit_status.', v.value));
+
+INSERT INTO `infra_i18n_message` (`message_name`, `message_key`, `locale`, `locale_target`, `is_system`, `module_type`, `use_type`, `message`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`)
+SELECT 'dict 公共审批状态', CONCAT('dict.common_audit_status.', v.value), v.locale, '', 0, 'system', 7, v.message, '', '1', NOW(), '1', NOW(), b'0'
+FROM (
+    SELECT '0' AS value, 'zh-CN' AS locale, '未提交' AS message
+    UNION ALL SELECT '0', 'en-US', 'Not submitted'
+    UNION ALL SELECT '10', 'zh-CN', '审批中'
+    UNION ALL SELECT '10', 'en-US', 'In approval'
+    UNION ALL SELECT '20', 'zh-CN', '审核通过'
+    UNION ALL SELECT '20', 'en-US', 'Approved'
+    UNION ALL SELECT '30', 'zh-CN', '审核不通过'
+    UNION ALL SELECT '30', 'en-US', 'Rejected'
+    UNION ALL SELECT '40', 'zh-CN', '已取消'
+    UNION ALL SELECT '40', 'en-US', 'Cancelled'
+) v
+WHERE NOT EXISTS (SELECT 1 FROM `infra_i18n_message` WHERE `message_key` = CONCAT('dict.common_audit_status.', v.value) AND `locale` = v.locale);
+
+-- =============================================
+-- 17. BPM 流程模型：业务表单的「表单查看路由」配置参考
+-- 说明：在 [工作流程 -> 流程管理 -> 流程模型] 中新建/编辑流程时，
+--       表单类型选择「业务表单」，表单查看路由填写下面对应的值。
+--       注意：路径是相对 src/views 开始的 Vue 文件路径。
+-- =============================================
+--   流程标识                  表单查看路由
+--   crm-contract-audit        crm/contract/modules/detail-info.vue
+--   erp-sale-order-audit      erp/sale/order/modules/detail-info.vue
+--   erp-sale-out-audit        erp/sale/out/modules/detail-info.vue
+--   erp-sale-return-audit     erp/sale/return/modules/detail-info.vue
+--   erp-purchase-order-audit  erp/purchase/order/modules/detail-info.vue
+--   erp-purchase-in-audit     erp/purchase/in/modules/detail-info.vue
+--   erp-purchase-return-audit erp/purchase/return/modules/detail-info.vue
+--   erp-stock-in-audit        erp/stock/in/modules/detail-info.vue
+--   erp-stock-out-audit       erp/stock/out/modules/detail-info.vue
+--   erp-stock-move-audit      erp/stock/move/modules/detail-info.vue
+--   erp-stock-check-audit     erp/stock/check/modules/detail-info.vue
+--   erp-finance-receipt-audit erp/finance/receipt/modules/detail-info.vue
+--   erp-finance-payment-audit erp/finance/payment/modules/detail-info.vue

@@ -112,7 +112,7 @@ export function useFormItemColumns(
   return [
     {
       type: 'seq',
-      title: $t('erp.stockOut.message.seq'),
+      title: $t('erp.stockOut.field.seq'),
       minWidth: 50,
       fixed: 'left',
     },

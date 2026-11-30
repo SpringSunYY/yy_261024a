@@ -24,6 +24,7 @@ import { CommonAuditStatusEnum } from '#/utils/constants/common';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import ContractSaleOrderForm from './modules/contract-sale-order-form.vue';
+import Detail from './modules/detail-info.vue';
 
 /** ERP 销售订单列表 */
 defineOptions({ name: 'ErpSaleOrder' });
@@ -32,6 +33,12 @@ const { push } = useRouter();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: ContractSaleOrderForm,
+  destroyOnClose: true,
+});
+
+/** 只读详情弹窗 */
+const [DetailModal, detailModalApi] = useVbenModal({
+  connectedComponent: Detail,
   destroyOnClose: true,
 });
 
@@ -125,7 +132,7 @@ function handleRowCheckboxChange({
 
 /** 查看详情 */
 function handleDetail(row: ErpSaleOrderApi.SaleOrder) {
-  formModalApi.setData({ entry: 'erp', type: 'detail', id: row.id }).open();
+  detailModalApi.setData({ id: row.id }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -274,5 +281,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+    <DetailModal />
   </Page>
 </template>
