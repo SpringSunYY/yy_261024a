@@ -4,9 +4,9 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { erpNumberFormatter, erpPriceInputFormatter } from '@vben/utils';
 
 import { z } from '#/adapter/form';
+import { getCustomerSimpleList } from '#/api/crm/customer';
 import { getAccountSimpleList } from '#/api/erp/finance/account';
 import { getProductSimpleList } from '#/api/erp/product/product';
-import { getCustomerSimpleList } from '#/api/crm/customer';
 import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
 import { getSimpleUserList } from '#/api/system/user';
 import { $t } from '#/locales';
@@ -453,7 +453,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: $t('erp.saleReturn.field.auditStatus'),
       component: 'I18nSelect',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.ERP_AUDIT_STATUS, 'number'),
+        options: getDictOptions(DICT_TYPE.COMMON_AUDIT_STATUS, 'number'),
         placeholder: $t('ui.placeholder.select', [
           $t('erp.saleReturn.field.auditStatus'),
         ]),
@@ -540,9 +540,10 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'status',
       title: $t('erp.saleReturn.field.auditStatus'),
       minWidth: 120,
+      fixed: 'right',
       cellRender: {
         name: 'CellI18nDict',
-        props: { type: DICT_TYPE.ERP_AUDIT_STATUS },
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
       },
     },
     {

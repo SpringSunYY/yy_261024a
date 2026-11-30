@@ -7,7 +7,7 @@ import com.lz.framework.mybatis.core.dataobject.BaseDO;
 import com.lz.module.crm.dal.dataobject.business.CrmBusinessDO;
 import com.lz.module.crm.dal.dataobject.contact.CrmContactDO;
 import com.lz.module.crm.dal.dataobject.customer.CrmCustomerDO;
-import com.lz.module.crm.enums.common.CrmAuditStatusEnum;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -75,12 +75,24 @@ public class CrmContractDO extends BaseDO {
      * 工作流编号
      * <p>
      * 关联 ProcessInstance 的 id 属性
+     * <p>
+     * 注意：这是当前生效的流程实例（最新提交的那一个）
      */
     private String processInstanceId;
     /**
+     * 审批流程实例历史记录
+     * <p>
+     * 以 JSON 数组的形式保存历次提交的流程实例记录，结构参考
+     * {@link com.lz.framework.common.biz.audit.dto.AuditProcessInstanceRecord}。
+     * <p>
+     * 说明：反审批不会删除历史记录，只是审批状态回退到「未提交」；
+     * 反审批后再次提交审批，会创建新的流程实例并追加到数组末尾。
+     */
+    private String processInstanceRecords;
+    /**
      * 审批状态
      * <p>
-     * 枚举 {@link CrmAuditStatusEnum}
+     * 枚举 {@link com.lz.framework.common.enums.CommonAuditStatusEnum}
      */
     private Integer auditStatus;
 

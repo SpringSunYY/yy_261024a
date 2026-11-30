@@ -4,8 +4,8 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { getProductSimpleList } from '#/api/erp/product/product';
 import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
 import { getSimpleUserList } from '#/api/system/user';
-import { DICT_TYPE, getDictOptions, getRangePickerDefaultProps } from '#/utils';
 import { $t } from '#/locales';
+import { DICT_TYPE, getDictOptions, getRangePickerDefaultProps } from '#/utils';
 
 /** 表单的配置项 */
 export function useFormSchema(formType: string): VbenFormSchema[] {
@@ -251,7 +251,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: $t('erp.stockIn.field.status'),
       component: 'I18nSelect',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.ERP_AUDIT_STATUS, 'number'),
+        options: getDictOptions(DICT_TYPE.COMMON_AUDIT_STATUS, 'number'),
         placeholder: $t('ui.placeholder.select', [
           $t('erp.stockIn.field.status'),
         ]),
@@ -319,9 +319,10 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'status',
       title: $t('erp.stockIn.field.status'),
       minWidth: 120,
+      fixed: 'right',
       cellRender: {
         name: 'CellI18nDict',
-        props: { type: DICT_TYPE.ERP_AUDIT_STATUS },
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
       },
     },
     {

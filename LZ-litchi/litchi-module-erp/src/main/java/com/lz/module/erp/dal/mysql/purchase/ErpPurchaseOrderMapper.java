@@ -6,7 +6,7 @@ import com.lz.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderPageReqVO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseOrderDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseOrderItemDO;
-import com.lz.module.erp.enums.ErpAuditStatus;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -47,12 +47,12 @@ public interface ErpPurchaseOrderMapper extends BaseMapperX<ErpPurchaseOrderDO> 
         }
         // 可采购入库
         if (Boolean.TRUE.equals(reqVO.getInEnable())) {
-            query.eq(ErpPurchaseOrderDO::getStatus, ErpAuditStatus.APPROVE.getStatus())
+            query.eq(ErpPurchaseOrderDO::getStatus, CommonAuditStatusEnum.APPROVE.getStatus())
                     .apply("t.in_count < t.total_count");
         }
         // 可采购退货
         if (Boolean.TRUE.equals(reqVO.getReturnEnable())) {
-            query.eq(ErpPurchaseOrderDO::getStatus, ErpAuditStatus.APPROVE.getStatus())
+            query.eq(ErpPurchaseOrderDO::getStatus, CommonAuditStatusEnum.APPROVE.getStatus())
                     .apply("t.return_count < t.in_count");
         }
         if (reqVO.getProductId() != null) {

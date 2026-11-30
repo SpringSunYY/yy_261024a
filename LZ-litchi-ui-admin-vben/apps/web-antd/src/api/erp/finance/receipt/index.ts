@@ -1,4 +1,4 @@
-import type { PageParam, PageResult } from '@vben/request';
+﻿import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
@@ -27,6 +27,7 @@ export namespace ErpFinanceReceiptApi {
     discountPrice: number; // 优惠金额
     receiptPrice: number; // 实际收款金额
     status: number; // 状态
+    processInstanceId?: string; // 工作流编号
     remark: string; // 备注
     fileUrl?: string; // 附件
     accountId?: number; // 收款账户
@@ -75,6 +76,20 @@ export function updateFinanceReceipt(
 export function updateFinanceReceiptStatus(id: number, status: number) {
   return requestClient.put('/erp/finance-receipt/update-status', null, {
     params: { id, status },
+  });
+}
+
+/** 提交FinanceReceipt审批 */
+export function submitFinanceReceiptAudit(id: number) {
+  return requestClient.put('/erp/finance-receipt/submit', null, {
+    params: { id },
+  });
+}
+
+/** 财务收款反审批 */
+export function cancelFinanceReceiptAudit(id: number) {
+  return requestClient.put('/erp/finance-receipt/cancel-audit', null, {
+    params: { id },
   });
 }
 

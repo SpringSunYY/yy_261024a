@@ -9,14 +9,20 @@ import { Page, useVbenModal } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
 import { ArrowLeft } from '@vben/icons';
 
-import { Button, Card, Tabs } from 'ant-design-vue';
+import { Button, Card, message, Popconfirm, Tabs } from 'ant-design-vue';
 
-import { getContract } from '#/api/crm/contract';
+import {
+  cancelContractAudit,
+  getContract,
+  submitContract,
+} from '#/api/crm/contract';
 import { getOperateLogPage } from '#/api/crm/operateLog';
 import { BizTypeEnum } from '#/api/crm/permission';
 import { useDescription } from '#/components/description';
 import { AsyncOperateLog } from '#/components/operate-log';
 import { $t } from '#/locales';
+import { setPendingExtraTitle } from '#/router/state';
+import { CommonAuditStatusEnum } from '#/utils/constants/common';
 import { ContractDetailsInfo } from '#/views/crm/contract';
 import { FollowUp } from '#/views/crm/followup';
 import { PermissionList, TransferForm } from '#/views/crm/permission';
@@ -99,6 +105,51 @@ function handleTransfer() {
     .open();
 }
 
+/** 提交审核 */
+async function handleSubmit() {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.submitting', [contract.value.name]),
+    key: 'action_key_msg',
+  });
+  try {
+    await submitContract(contractId.value);
+    message.success({
+      content: $t('ui.actionMessage.submitSuccess', [contract.value.name]),
+      key: 'action_key_msg',
+    });
+    await loadContractDetail();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 反审批（取消审核） */
+async function handleAntiAudit() {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.submitting', [contract.value.name]),
+    key: 'action_key_msg',
+  });
+  try {
+    await cancelContractAudit(contractId.value);
+    message.success({
+      content: $t('ui.actionMessage.submitSuccess', [contract.value.name]),
+      key: 'action_key_msg',
+    });
+    await loadContractDetail();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 查看审批详情 */
+function handleProcessDetail() {
+  setPendingExtraTitle(contract.value.name ?? contract.value.processInstanceId);
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: contract.value.processInstanceId },
+  });
+}
+
 // 加载数据
 onMounted(() => {
   contractId.value = Number(route.params.id);
@@ -127,6 +178,43 @@ onMounted(() => {
         <Button v-if="validateOwnerUser" type="primary" @click="handleTransfer">
           {{ $t('crm.contract.action.transfer') }}
         </Button>
+        <Button
+          v-if="
+            contract?.auditStatus === CommonAuditStatusEnum.DRAFT ||
+            contract?.auditStatus === CommonAuditStatusEnum.REJECT
+          "
+          type="primary"
+          @click="handleSubmit"
+          v-access:code="['crm:contract:update']"
+        >
+          {{ $t('crm.contract.action.submit') }}
+        </Button>
+        <Button
+          v-if="contract?.auditStatus !== CommonAuditStatusEnum.DRAFT"
+          type="primary"
+          @click="handleProcessDetail"
+          v-access:code="['crm:contract:update']"
+        >
+          {{ $t('crm.backlog.action.viewApproval') }}
+        </Button>
+        <Popconfirm
+          v-if="contract?.auditStatus === CommonAuditStatusEnum.APPROVE"
+          :title="
+            $t('erp.saleOrder.message.confirmAntiAudit', [
+              $t('crm.contract.action.antiAudit'),
+              contract?.name,
+            ])
+          "
+          @confirm="handleAntiAudit"
+        >
+          <Button
+            type="primary"
+            danger
+            v-access:code="['crm:contract:update']"
+          >
+            {{ $t('crm.contract.action.antiAudit') }}
+          </Button>
+        </Popconfirm>
       </div>
     </template>
     <Card class="min-h-[10%]">

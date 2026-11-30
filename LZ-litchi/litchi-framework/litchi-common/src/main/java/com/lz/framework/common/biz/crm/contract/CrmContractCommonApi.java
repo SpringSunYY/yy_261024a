@@ -92,4 +92,13 @@ public interface CrmContractCommonApi {
      */
     void updateContractAuditStatus(Long id, Integer auditStatus);
 
+    /**
+     * 合同反审批
+     *
+     * <p>审批状态回退到「未提交」。流程实例历史保留，不删除。
+     *
+     * @param id 合同编号
+     */
+    void cancelContractAudit(Long id);
+
 }

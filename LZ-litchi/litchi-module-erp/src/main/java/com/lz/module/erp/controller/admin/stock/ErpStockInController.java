@@ -39,6 +39,7 @@ import java.util.Map;
 
 import static com.lz.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.lz.framework.common.pojo.CommonResult.success;
+import static com.lz.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static com.lz.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static com.lz.framework.common.util.collection.CollectionUtils.convertSet;
 
@@ -81,6 +82,23 @@ public class ErpStockInController {
     public CommonResult<Boolean> updateStockInStatus(@RequestParam("id") Long id,
                                                      @RequestParam("status") Integer status) {
         stockInService.updateStockInStatus(id, status);
+        return success(true);
+    }
+
+    @PutMapping("/submit")
+    @Operation(summary = "提交审批")
+    @PreAuthorize("@ss.hasPermission('erp:stock-in:update-status')")
+    public CommonResult<Boolean> submitStockInAudit(@RequestParam("id") Long id) {
+        stockInService.submitStockInAudit(id, getLoginUserId());
+        return success(true);
+    }
+
+    @PutMapping("/cancel-audit")
+    @Operation(summary = "反审批",
+            description = "审批状态回退到未提交，并回滚审批通过时的业务副作用")
+    @PreAuthorize("@ss.hasPermission('erp:stock-in:update-status')")
+    public CommonResult<Boolean> cancelStockInAudit(@RequestParam("id") Long id) {
+        stockInService.cancelStockInAudit(id);
         return success(true);
     }
 

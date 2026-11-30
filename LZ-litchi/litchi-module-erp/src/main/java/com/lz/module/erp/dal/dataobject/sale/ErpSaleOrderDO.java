@@ -42,9 +42,22 @@ public class ErpSaleOrderDO extends BaseDO {
      * 销售状态（审核状态）
      *
      * <p>合同与销售订单为一体化数据，销售订单的审核状态即 CRM 合同的审批状态，
-     * 取值参考 {@link com.lz.framework.common.biz.crm.contract.enums.CrmContractAuditStatusEnum}。
+     * 取值参考 {@link com.lz.framework.common.enums.CommonAuditStatusEnum}。
      */
     private Integer status;
+    /**
+     * 工作流编号
+     * <p>
+     * 当前生效的流程实例（最新提交的那一个）
+     */
+    private String processInstanceId;
+    /**
+     * 审批流程实例历史记录
+     * <p>
+     * 以 JSON 数组的形式保存历次提交的流程实例记录，结构参考
+     * {@link com.lz.framework.common.biz.audit.dto.AuditProcessInstanceRecord}。
+     */
+    private String processInstanceRecords;
     /**
      * 客户编号
      *

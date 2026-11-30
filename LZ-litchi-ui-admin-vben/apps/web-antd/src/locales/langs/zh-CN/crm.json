@@ -389,7 +389,8 @@
     },
     "action": {
       "transfer": "转移",
-      "submit": "提交审核"
+      "submit": "提交审核",
+      "antiAudit": "反审批"
     },
     "tab": {
       "detail": "详细资料",

@@ -5,7 +5,7 @@ import com.lz.framework.apilog.core.annotation.ApiAccessLog;
 import com.lz.framework.common.biz.crm.contract.CrmContractCommonApi;
 import com.lz.framework.common.biz.crm.contract.dto.CrmContractCommonVO;
 import com.lz.framework.common.biz.crm.contract.dto.CrmContractSaveCommonVO;
-import com.lz.framework.common.biz.crm.contract.enums.CrmContractAuditStatusEnum;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.framework.common.biz.crm.customer.CrmCustomerCommonApi;
 import com.lz.framework.common.biz.crm.customer.dto.CrmCustomerCommonVO;
 import com.lz.framework.common.pojo.CommonResult;
@@ -98,32 +98,6 @@ public class ErpSaleOrderController {
     @PreAuthorize("@ss.hasPermission('erp:sale-out:update')")
     public CommonResult<Boolean> updateSaleOrderWithContract(@Valid @RequestBody CrmContractSaveCommonVO updateReqVO) {
         crmContractApi.updateContract(updateReqVO);
-        return success(true);
-    }
-
-    @PutMapping("/update-status")
-    @Operation(summary = "更新销售订单的状态")
-    @PreAuthorize("@ss.hasPermission('erp:sale-out:update-status')")
-    public CommonResult<Boolean> updateSaleOrderStatus(@RequestParam("id") Long id,
-                                                       @RequestParam("status") Integer status) {
-        saleOrderService.updateSaleOrderStatus(id, status);
-        return success(true);
-    }
-
-    @PutMapping("/submit")
-    @Operation(summary = "提交销售订单审批",
-            description = "合同与销售订单为一体化数据，销售订单的审批统一走 CRM 合同的审批流程")
-    @PreAuthorize("@ss.hasPermission('erp:sale-out:update-status')")
-    public CommonResult<Boolean> submitSaleOrder(@RequestParam("id") Long id) {
-        // 1. 获得销售订单，找到关联的合同
-        ErpSaleOrderDO saleOrder = saleOrderService.getSaleOrder(id);
-        if (saleOrder == null || saleOrder.getCrmContractId() == null) {
-            return success(false);
-        }
-        // 2. 提交合同审批（合同审批流程会将合同状态改为审批中）
-        crmContractApi.submitContract(saleOrder.getCrmContractId(), getLoginUserId());
-        // 3. 同步订单状态为审批中（订单的审核状态即合同的审批状态）
-        saleOrderService.updateSaleOrderStatusOnly(id, CrmContractAuditStatusEnum.PROCESS.getStatus());
         return success(true);
     }
 

@@ -83,4 +83,9 @@ public class CrmContractCommonApiImpl implements CrmContractCommonApi {
         contractService.updateContractAuditStatusByAuditStatus(id, auditStatus);
     }
 
+    @Override
+    public void cancelContractAudit(Long id) {
+        contractService.cancelContractAudit(id);
+    }
+
 }

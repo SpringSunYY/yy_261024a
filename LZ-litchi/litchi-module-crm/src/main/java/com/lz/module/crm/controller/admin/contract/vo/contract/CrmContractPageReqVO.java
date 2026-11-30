@@ -2,7 +2,7 @@ package com.lz.module.crm.controller.admin.contract.vo.contract;
 
 import com.lz.framework.common.pojo.PageParam;
 import com.lz.framework.common.validation.InEnum;
-import com.lz.module.crm.enums.common.CrmAuditStatusEnum;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.module.crm.enums.common.CrmSceneTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -41,7 +41,7 @@ public class CrmContractPageReqVO extends PageParam {
     private Integer sceneType; // 场景类型，为 null 时则表示全部
 
     @Schema(description = "审批状态", example = "20")
-    @InEnum(CrmAuditStatusEnum.class)
+    @InEnum(CommonAuditStatusEnum.class)
     private Integer auditStatus;
 
     @Schema(description = "过期类型", example = "1")

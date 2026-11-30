@@ -15,8 +15,10 @@ import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseReturnDO;
 import com.lz.module.erp.dal.mysql.finance.ErpFinancePaymentItemMapper;
 import com.lz.module.erp.dal.mysql.finance.ErpFinancePaymentMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
-import com.lz.module.erp.enums.ErpAuditStatus;
+import com.lz.module.erp.enums.ErpAuditConstants;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.module.erp.enums.common.ErpBizTypeEnum;
+import com.lz.module.erp.service.audit.ErpAuditService;
 import com.lz.module.erp.service.purchase.ErpPurchaseInService;
 import com.lz.module.erp.service.purchase.ErpPurchaseReturnService;
 import com.lz.module.erp.service.purchase.ErpSupplierService;
@@ -30,6 +32,7 @@ import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -48,6 +51,8 @@ public class ErpFinancePaymentServiceImpl implements ErpFinancePaymentService {
 
     @Resource
     private ErpFinancePaymentMapper financePaymentMapper;
+    @Resource
+    private ErpAuditService auditService;
     @Resource
     private ErpFinancePaymentItemMapper financePaymentItemMapper;
 
@@ -90,7 +95,7 @@ public class ErpFinancePaymentServiceImpl implements ErpFinancePaymentService {
 
         // 2.1 插入付款单
         ErpFinancePaymentDO payment = BeanUtils.toBean(createReqVO, ErpFinancePaymentDO.class, in -> in
-                .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus()));
+                .setNo(no).setStatus(CommonAuditStatusEnum.DRAFT.getStatus()));
         calculateTotalPrice(payment, paymentItems);
         financePaymentMapper.insert(payment);
         // 2.2 插入付款单项
@@ -107,7 +112,7 @@ public class ErpFinancePaymentServiceImpl implements ErpFinancePaymentService {
     public void updateFinancePayment(ErpFinancePaymentSaveReqVO updateReqVO) {
         // 1.1 校验存在
         ErpFinancePaymentDO payment = validateFinancePaymentExists(updateReqVO.getId());
-        if (ErpAuditStatus.APPROVE.getStatus().equals(payment.getStatus())) {
+        if (CommonAuditStatusEnum.APPROVE.getStatus().equals(payment.getStatus())) {
             throw exception(FINANCE_PAYMENT_UPDATE_FAIL_APPROVE, payment.getNo());
         }
         // 1.2 校验供应商
@@ -137,10 +142,65 @@ public class ErpFinancePaymentServiceImpl implements ErpFinancePaymentService {
         payment.setPaymentPrice(payment.getTotalPrice().subtract(payment.getDiscountPrice()));
     }
 
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void submitFinancePaymentAudit(Long id, Long userId) {
+        // 1.1 校验存在
+        ErpFinancePaymentDO biz = validateFinancePaymentExists(id);
+        // 1.2 只有未提交状态，才允许提交审批
+        if (!Objects.equals(biz.getStatus(), CommonAuditStatusEnum.DRAFT.getStatus())
+                && !Objects.equals(biz.getStatus(), CommonAuditStatusEnum.REJECT.getStatus())) {
+            throw exception(FINANCE_PAYMENT_PROCESS_FAIL);
+        }
+        // 2. 创建 BPM 流程实例
+        String processInstanceId = auditService.submitAudit(ErpAuditConstants.FINANCE_PAYMENT, id, userId);
+        // 3. 更新状态为「审批中」，并记录流程实例
+        //    注意：反审批后再次提交，会创建新的流程实例，并追加到流程实例历史中（不覆盖历史记录）
+        String processInstanceRecords = auditService.appendProcessInstance(biz.getProcessInstanceRecords(),
+                processInstanceId, ErpAuditConstants.FINANCE_PAYMENT);
+        financePaymentMapper.updateById(new ErpFinancePaymentDO().setId(id)
+                .setProcessInstanceId(processInstanceId).setProcessInstanceRecords(processInstanceRecords)
+                .setStatus(CommonAuditStatusEnum.PROCESS.getStatus()));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelFinancePaymentAudit(Long id) {
+        // 1.1 校验存在
+        ErpFinancePaymentDO biz = validateFinancePaymentExists(id);
+        // 1.2 只有审批中、审核通过，才允许反审批
+        if (!Objects.equals(biz.getStatus(), CommonAuditStatusEnum.PROCESS.getStatus())
+                && !Objects.equals(biz.getStatus(), CommonAuditStatusEnum.APPROVE.getStatus())) {
+            throw exception(FINANCE_PAYMENT_PROCESS_FAIL);
+        }
+        // 2. 反审批：状态回退到「未提交」，并回滚审批通过时的业务副作用
+        //    注意：流程实例历史保留，不删除
+        updateFinancePaymentStatus(id, CommonAuditStatusEnum.DRAFT.getStatus());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateFinancePaymentAuditStatus(Long id, Integer auditStatus, String processInstanceId) {
+        // 1.1 校验存在
+        ErpFinancePaymentDO biz = validateFinancePaymentExists(id);
+        // 1.2 更新流程实例历史中的审批结果
+        String processInstanceRecords = auditService.updateProcessInstanceStatus(biz.getProcessInstanceRecords(),
+                processInstanceId, auditStatus);
+        // 1.3 审批通过：执行业务副作用（变更库存等）
+        if (Objects.equals(auditStatus, CommonAuditStatusEnum.APPROVE.getStatus())) {
+            updateFinancePaymentStatus(id, auditStatus);
+            financePaymentMapper.updateById(new ErpFinancePaymentDO().setId(id).setProcessInstanceRecords(processInstanceRecords));
+            return;
+        }
+        // 1.4 其他结果：仅更新状态
+        financePaymentMapper.updateById(new ErpFinancePaymentDO().setId(id).setStatus(auditStatus)
+                .setProcessInstanceRecords(processInstanceRecords));
+    }
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateFinancePaymentStatus(Long id, Integer status) {
-        boolean approve = ErpAuditStatus.APPROVE.getStatus().equals(status);
+        boolean approve = CommonAuditStatusEnum.APPROVE.getStatus().equals(status);
         // 1.1 校验存在
         ErpFinancePaymentDO payment = validateFinancePaymentExists(id);
         // 1.2 校验状态
@@ -219,7 +279,7 @@ public class ErpFinancePaymentServiceImpl implements ErpFinancePaymentService {
             return;
         }
         payments.forEach(payment -> {
-            if (ErpAuditStatus.APPROVE.getStatus().equals(payment.getStatus())) {
+            if (CommonAuditStatusEnum.APPROVE.getStatus().equals(payment.getStatus())) {
                 throw exception(FINANCE_PAYMENT_DELETE_FAIL_APPROVE, payment.getNo());
             }
         });

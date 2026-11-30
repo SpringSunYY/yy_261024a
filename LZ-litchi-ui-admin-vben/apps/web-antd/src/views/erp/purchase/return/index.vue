@@ -3,6 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpPurchaseReturnApi } from '#/api/erp/purchase/return';
 
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
@@ -11,18 +12,23 @@ import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  cancelPurchaseReturnAudit,
   deletePurchaseReturn,
   exportPurchaseReturn,
   getPurchaseReturnPage,
-  updatePurchaseReturnStatus,
+  submitPurchaseReturnAudit,
 } from '#/api/erp/purchase/return';
 import { $t } from '#/locales';
+import { setPendingExtraTitle } from '#/router/state';
+import { CommonAuditStatusEnum } from '#/utils/constants/common';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
-/** ERP 采购退货列表 */
 defineOptions({ name: 'ErpPurchaseReturn' });
+
+/** ERP 采购退货列表 */
+const { push } = useRouter();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -73,32 +79,44 @@ async function handleDelete(ids: number[]) {
   }
 }
 
-/** 审批/反审批操作 */
-async function handleUpdateStatus(
-  row: ErpPurchaseReturnApi.PurchaseReturn,
-  status: number,
-) {
+/** 提交审批 */
+async function handleSubmit(row: ErpPurchaseReturnApi.PurchaseReturn) {
   const hideLoading = message.loading({
-    content: $t('erp.purchaseReturn.message.confirmAudit', [
-      status === 20
-        ? $t('erp.purchaseReturn.message.audit')
-        : $t('erp.purchaseReturn.message.antiAudit'),
-    ]),
+    content: $t('ui.actionMessage.submittingAudit', [row.no]),
     duration: 0,
   });
   try {
-    await updatePurchaseReturnStatus(row.id!, status);
-    message.success(
-      $t('erp.purchaseReturn.message.auditSuccess', [
-        status === 20
-          ? $t('erp.purchaseReturn.message.audit')
-          : $t('erp.purchaseReturn.message.antiAudit'),
-      ]),
-    );
+    await submitPurchaseReturnAudit(row.id!);
+    message.success($t('ui.actionMessage.submitAuditSuccess', [row.no]));
     handleRefresh();
   } finally {
     hideLoading();
   }
+}
+
+/** 反审批 */
+async function handleAntiAudit(row: ErpPurchaseReturnApi.PurchaseReturn) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.antiAuditing', [row.no]),
+    duration: 0,
+  });
+  try {
+    // 反审批：回到「未提交」状态
+    await cancelPurchaseReturnAudit(row.id!);
+    message.success($t('ui.actionMessage.antiAuditSuccess', [row.no]));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 查看审批详情 */
+function handleProcessDetail(row: ErpPurchaseReturnApi.PurchaseReturn) {
+  setPendingExtraTitle(row.no ?? row.processInstanceId);
+  push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: row.processInstanceId },
+  });
 }
 
 /** 导出表格 */
@@ -205,29 +223,41 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['erp:purchase-return:update'],
-              ifShow: () => row.status !== 20,
+              ifShow:
+                row.status === CommonAuditStatusEnum.DRAFT ||
+                row.status === CommonAuditStatusEnum.REJECT,
               onClick: handleEdit.bind(null, row),
             },
+          ]"
+          :drop-down-actions="[
             {
-              label:
-                row.status === 10
-                  ? $t('erp.purchaseReturn.message.audit')
-                  : $t('erp.purchaseReturn.message.antiAudit'),
+              label: $t('crm.contract.action.submit'),
               type: 'link',
-              icon: ACTION_ICON.AUDIT,
+              auth: ['erp:purchase-return:update-status'],
+              onClick: handleSubmit.bind(null, row),
+              ifShow:
+                row.status === CommonAuditStatusEnum.DRAFT ||
+                row.status === CommonAuditStatusEnum.REJECT,
+            },
+            {
+              label: $t('crm.backlog.action.viewApproval'),
+              type: 'link',
+              auth: ['erp:purchase-return:update-status'],
+              onClick: handleProcessDetail.bind(null, row),
+              ifShow: row.status !== CommonAuditStatusEnum.DRAFT,
+            },
+            {
+              label: $t('crm.contract.action.antiAudit'),
+              type: 'link',
               auth: ['erp:purchase-return:update-status'],
               popConfirm: {
-                title: $t('erp.purchaseReturn.message.confirmAudit', [
-                  row.status === 10
-                    ? $t('erp.purchaseReturn.message.audit')
-                    : $t('erp.purchaseReturn.message.antiAudit'),
+                title: $t('erp.purchaseReturn.message.confirmAntiAudit', [
+                  $t('crm.contract.action.antiAudit'),
+                  row.no,
                 ]),
-                confirm: handleUpdateStatus.bind(
-                  null,
-                  row,
-                  row.status === 10 ? 20 : 10,
-                ),
+                confirm: handleAntiAudit.bind(null, row),
               },
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
             },
             {
               label: $t('common.delete'),

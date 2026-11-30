@@ -459,7 +459,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: $t('erp.saleOut.field.auditStatus'),
       component: 'I18nSelect',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.ERP_AUDIT_STATUS, 'number'),
+        options: getDictOptions(DICT_TYPE.COMMON_AUDIT_STATUS, 'number'),
         placeholder: $t('ui.placeholder.select', [
           $t('erp.saleOut.field.auditStatus'),
         ]),
@@ -546,9 +546,10 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'status',
       title: $t('erp.saleOut.field.auditStatus'),
       minWidth: 120,
+      fixed: 'right',
       cellRender: {
         name: 'CellI18nDict',
-        props: { type: DICT_TYPE.ERP_AUDIT_STATUS },
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
       },
     },
     {

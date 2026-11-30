@@ -69,4 +69,24 @@ public interface ErpSaleOrderCommonApi {
      */
     List<ErpSaleOrderCommonVO> getSaleOrderListByContractId(Long crmContractId);
 
+    /**
+     * 校验销售订单是否可以反审批
+     *
+     * <p>销售订单与合同共用审批状态，合同反审批前必须校验关联的销售订单：
+     * 已存在销售出库单或销售退货单时，不允许反审批。
+     *
+     * @param crmContractId CRM 合同编号
+     */
+    void validateSaleOrderCanCancelAuditByContractId(Long crmContractId);
+
+    /**
+     * 更新销售订单的审批状态（按 CRM 合同编号）
+     *
+     * <p>合同与销售订单一体化，合同审批结果需要同步到销售订单。
+     *
+     * @param crmContractId CRM 合同编号
+     * @param auditStatus    审批状态，取值参考 {@link com.lz.framework.common.enums.CommonAuditStatusEnum}
+     */
+    void updateSaleOrderAuditStatusByContractId(Long crmContractId, Integer auditStatus);
+
 }

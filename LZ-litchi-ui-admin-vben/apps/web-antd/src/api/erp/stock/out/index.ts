@@ -1,4 +1,4 @@
-import type { PageParam, PageResult } from '@vben/request';
+﻿import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
@@ -12,6 +12,7 @@ export namespace ErpStockOutApi {
     totalCount: number; // 合计数量
     totalPrice: number; // 合计金额，单位：元
     status: number; // 状态
+    processInstanceId?: string; // 工作流编号
     remark: string; // 备注
     fileUrl?: string; // 附件
     items?: StockOutItem[]; // 出库产品清单
@@ -66,6 +67,20 @@ export function updateStockOut(data: ErpStockOutApi.StockOut) {
 export function updateStockOutStatus(id: number, status: number) {
   return requestClient.put('/erp/stock-out/update-status', null, {
     params: { id, status },
+  });
+}
+
+/** 提交StockOut审批 */
+export function submitStockOutAudit(id: number) {
+  return requestClient.put('/erp/stock-out/submit', null, {
+    params: { id },
+  });
+}
+
+/** 库存出库反审批 */
+export function cancelStockOutAudit(id: number) {
+  return requestClient.put('/erp/stock-out/cancel-audit', null, {
+    params: { id },
   });
 }
 

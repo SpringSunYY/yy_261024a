@@ -322,7 +322,7 @@ function handleClosed() {
         ref="footerRef"
         :class="
           cn(
-            'flex-row oderItems-center justify-end p-2',
+            'flex-row items-center justify-end p-2',
             {
               'border-t': bordered,
             },

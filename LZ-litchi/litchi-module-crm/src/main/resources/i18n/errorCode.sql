@@ -148,6 +148,22 @@ DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.back.clueNotMat
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
 VALUES ('合同-线索不属于所选客户', 'crm.contract.back.clueNotMatchCustomer', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '合同关联的线索不属于所选客户', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
+-- 9. 合同-反审批状态无效
+
+DELETE FROM infra_i18n_key WHERE message_key = 'crm.contract.back.cancelAuditFailStatusInvalid';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-反审批状态无效', 'crm.contract.back.cancelAuditFailStatusInvalid', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 9. 合同-反审批状态无效 - en-US
+DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.back.cancelAuditFailStatusInvalid' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-反审批状态无效', 'crm.contract.back.cancelAuditFailStatusInvalid', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'contract anti-audit failed, contract is not in process or approved status', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 9. 合同-反审批状态无效 - zh-CN
+DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.back.cancelAuditFailStatusInvalid' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-反审批状态无效', 'crm.contract.back.cancelAuditFailStatusInvalid', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '合同反审批失败，原因：合同不是审批中或审核通过状态', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
 -- =============================================
 -- 线索管理 1-020-001-000
 -- =============================================

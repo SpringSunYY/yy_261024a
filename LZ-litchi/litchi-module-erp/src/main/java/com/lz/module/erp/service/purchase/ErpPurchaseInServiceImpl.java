@@ -14,8 +14,10 @@ import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseOrderDO;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseInItemMapper;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseInMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
-import com.lz.module.erp.enums.ErpAuditStatus;
+import com.lz.module.erp.enums.ErpAuditConstants;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.module.erp.enums.stock.ErpStockRecordBizTypeEnum;
+import com.lz.module.erp.service.audit.ErpAuditService;
 import com.lz.module.erp.service.finance.ErpAccountService;
 import com.lz.module.erp.service.product.ErpProductService;
 import com.lz.module.erp.service.stock.ErpStockRecordService;
@@ -32,6 +34,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -50,6 +53,8 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
 
     @Resource
     private ErpPurchaseInMapper purchaseInMapper;
+    @Resource
+    private ErpAuditService auditService;
     @Resource
     private ErpPurchaseInItemMapper purchaseInItemMapper;
 
@@ -86,7 +91,7 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
 
         // 2.1 插入入库
         ErpPurchaseInDO purchaseIn = BeanUtils.toBean(createReqVO, ErpPurchaseInDO.class, in -> in
-                .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus()))
+                .setNo(no).setStatus(CommonAuditStatusEnum.DRAFT.getStatus()))
                 .setOrderNo(purchaseOrder.getNo()).setSupplierId(purchaseOrder.getSupplierId());
         calculateTotalPrice(purchaseIn, purchaseInItems);
         purchaseInMapper.insert(purchaseIn);
@@ -104,7 +109,7 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
     public void updatePurchaseIn(ErpPurchaseInSaveReqVO updateReqVO) {
         // 1.1 校验存在
         ErpPurchaseInDO purchaseIn = validatePurchaseInExists(updateReqVO.getId());
-        if (ErpAuditStatus.APPROVE.getStatus().equals(purchaseIn.getStatus())) {
+        if (CommonAuditStatusEnum.APPROVE.getStatus().equals(purchaseIn.getStatus())) {
             throw exception(PURCHASE_IN_UPDATE_FAIL_APPROVE, purchaseIn.getNo());
         }
         // 1.2 校验采购订单已审核
@@ -153,10 +158,65 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
         purchaseOrderService.updatePurchaseOrderInCount(orderId, returnCountMap);
     }
 
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void submitPurchaseInAudit(Long id, Long userId) {
+        // 1.1 校验存在
+        ErpPurchaseInDO biz = validatePurchaseInExists(id);
+        // 1.2 只有未提交状态，才允许提交审批
+        if (!Objects.equals(biz.getStatus(), CommonAuditStatusEnum.DRAFT.getStatus())
+                && !Objects.equals(biz.getStatus(), CommonAuditStatusEnum.REJECT.getStatus())) {
+            throw exception(PURCHASE_IN_PROCESS_FAIL);
+        }
+        // 2. 创建 BPM 流程实例
+        String processInstanceId = auditService.submitAudit(ErpAuditConstants.PURCHASE_IN, id, userId);
+        // 3. 更新状态为「审批中」，并记录流程实例
+        //    注意：反审批后再次提交，会创建新的流程实例，并追加到流程实例历史中（不覆盖历史记录）
+        String processInstanceRecords = auditService.appendProcessInstance(biz.getProcessInstanceRecords(),
+                processInstanceId, ErpAuditConstants.PURCHASE_IN);
+        purchaseInMapper.updateById(new ErpPurchaseInDO().setId(id)
+                .setProcessInstanceId(processInstanceId).setProcessInstanceRecords(processInstanceRecords)
+                .setStatus(CommonAuditStatusEnum.PROCESS.getStatus()));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelPurchaseInAudit(Long id) {
+        // 1.1 校验存在
+        ErpPurchaseInDO biz = validatePurchaseInExists(id);
+        // 1.2 只有审批中、审核通过，才允许反审批
+        if (!Objects.equals(biz.getStatus(), CommonAuditStatusEnum.PROCESS.getStatus())
+                && !Objects.equals(biz.getStatus(), CommonAuditStatusEnum.APPROVE.getStatus())) {
+            throw exception(PURCHASE_IN_PROCESS_FAIL);
+        }
+        // 2. 反审批：状态回退到「未提交」，并回滚审批通过时的业务副作用
+        //    注意：流程实例历史保留，不删除
+        updatePurchaseInStatus(id, CommonAuditStatusEnum.DRAFT.getStatus());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updatePurchaseInAuditStatus(Long id, Integer auditStatus, String processInstanceId) {
+        // 1.1 校验存在
+        ErpPurchaseInDO biz = validatePurchaseInExists(id);
+        // 1.2 更新流程实例历史中的审批结果
+        String processInstanceRecords = auditService.updateProcessInstanceStatus(biz.getProcessInstanceRecords(),
+                processInstanceId, auditStatus);
+        // 1.3 审批通过：执行业务副作用（变更库存等）
+        if (Objects.equals(auditStatus, CommonAuditStatusEnum.APPROVE.getStatus())) {
+            updatePurchaseInStatus(id, auditStatus);
+            purchaseInMapper.updateById(new ErpPurchaseInDO().setId(id).setProcessInstanceRecords(processInstanceRecords));
+            return;
+        }
+        // 1.4 其他结果：仅更新状态
+        purchaseInMapper.updateById(new ErpPurchaseInDO().setId(id).setStatus(auditStatus)
+                .setProcessInstanceRecords(processInstanceRecords));
+    }
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updatePurchaseInStatus(Long id, Integer status) {
-        boolean approve = ErpAuditStatus.APPROVE.getStatus().equals(status);
+        boolean approve = CommonAuditStatusEnum.APPROVE.getStatus().equals(status);
         // 1.1 校验存在
         ErpPurchaseInDO purchaseIn = validatePurchaseInExists(id);
         // 1.2 校验状态
@@ -245,7 +305,7 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
             return;
         }
         purchaseIns.forEach(purchaseIn -> {
-            if (ErpAuditStatus.APPROVE.getStatus().equals(purchaseIn.getStatus())) {
+            if (CommonAuditStatusEnum.APPROVE.getStatus().equals(purchaseIn.getStatus())) {
                 throw exception(PURCHASE_IN_DELETE_FAIL_APPROVE, purchaseIn.getNo());
             }
         });
@@ -279,7 +339,7 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
     @Override
     public ErpPurchaseInDO validatePurchaseIn(Long id) {
         ErpPurchaseInDO purchaseIn = validatePurchaseInExists(id);
-        if (ObjectUtil.notEqual(purchaseIn.getStatus(), ErpAuditStatus.APPROVE.getStatus())) {
+        if (ObjectUtil.notEqual(purchaseIn.getStatus(), CommonAuditStatusEnum.APPROVE.getStatus())) {
             throw exception(PURCHASE_IN_NOT_APPROVE);
         }
         return purchaseIn;

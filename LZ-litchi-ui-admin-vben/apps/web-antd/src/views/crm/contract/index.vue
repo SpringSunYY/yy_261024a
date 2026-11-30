@@ -12,6 +12,7 @@ import { Button, message, Tabs } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  cancelContractAudit,
   deleteContract,
   exportContract,
   getContractPage,
@@ -19,6 +20,7 @@ import {
 } from '#/api/crm/contract';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
+import { CommonAuditStatusEnum } from '#/utils/constants/common';
 import ContractSaleOrderForm from '#/views/erp/sale/order/modules/contract-sale-order-form.vue';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -75,13 +77,31 @@ async function handleDelete(row: CrmContractApi.Contract) {
 /** 提交审核 */
 async function handleSubmit(row: CrmContractApi.Contract) {
   const hideLoading = message.loading({
-    content: $t('ui.actionMessage.submitting', [row.name]),
+    content: $t('ui.actionMessage.submittingAudit', [row.name]),
     key: 'action_key_msg',
   });
   try {
     await submitContract(row.id as number);
     message.success({
-      content: $t('ui.actionMessage.submitSuccess', [row.name]),
+      content: $t('ui.actionMessage.submitAuditSuccess', [row.name]),
+      key: 'action_key_msg',
+    });
+    onRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 反审批（取消审核） */
+async function handleAntiAudit(row: CrmContractApi.Contract) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.antiAuditing', [row.name]),
+    key: 'action_key_msg',
+  });
+  try {
+    await cancelContractAudit(row.id as number);
+    message.success({
+      content: $t('ui.actionMessage.antiAuditSuccess', [row.name]),
       key: 'action_key_msg',
     });
     onRefresh();
@@ -239,7 +259,9 @@ function onChangeSceneType(key: number | string) {
               icon: ACTION_ICON.EDIT,
               auth: ['crm:contract:update'],
               onClick: handleEdit.bind(null, row),
-              ifShow: row.auditStatus === 0,
+              ifShow:
+                row.auditStatus === CommonAuditStatusEnum.DRAFT ||
+                row.auditStatus === CommonAuditStatusEnum.REJECT,
             },
           ]"
           :drop-down-actions="[
@@ -248,14 +270,29 @@ function onChangeSceneType(key: number | string) {
               type: 'link',
               auth: ['crm:contract:update'],
               onClick: handleSubmit.bind(null, row),
-              ifShow: row.auditStatus === 0,
+              ifShow:
+                row.auditStatus === CommonAuditStatusEnum.DRAFT ||
+                row.auditStatus === CommonAuditStatusEnum.REJECT,
             },
             {
               label: $t('crm.backlog.action.viewApproval'),
               type: 'link',
               auth: ['crm:contract:update'],
               onClick: handleProcessDetail.bind(null, row),
-              ifShow: row.auditStatus !== 0,
+              ifShow: row.auditStatus !== CommonAuditStatusEnum.DRAFT,
+            },
+            {
+              label: $t('crm.contract.action.antiAudit'),
+              type: 'link',
+              auth: ['crm:contract:update'],
+              popConfirm: {
+                title: $t('erp.saleOrder.message.confirmAntiAudit', [
+                  $t('crm.contract.action.antiAudit'),
+                  row.name,
+                ]),
+                confirm: handleAntiAudit.bind(null, row),
+              },
+              ifShow: row.auditStatus === CommonAuditStatusEnum.APPROVE,
             },
             {
               label: $t('common.detail'),

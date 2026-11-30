@@ -50,6 +50,9 @@ public class ErpStockMoveRespVO {
     @ExcelI18n(i18nKey = "erp.stockMove.field.status")
     private Integer status;
 
+    @Schema(description = "工作流编号", example = "1234")
+    private String processInstanceId;
+
     @Schema(description = "备注", example = "随便")
     @ExcelProperty("备注")
     @ExcelI18n(i18nKey = "erp.stockMove.field.remark")

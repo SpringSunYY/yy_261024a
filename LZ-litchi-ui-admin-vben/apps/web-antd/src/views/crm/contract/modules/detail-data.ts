@@ -99,7 +99,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       label: $t('crm.contract.field.auditStatus'),
       content: (data) =>
         h(I18nDictTag, {
-          type: DICT_TYPE.CRM_AUDIT_STATUS,
+          type: DICT_TYPE.COMMON_AUDIT_STATUS,
           value: data?.auditStatus,
         }),
     },
@@ -186,7 +186,7 @@ export function useDetailListColumns(): VxeTableGridOptions['columns'] {
       minWidth: 100,
       cellRender: {
         name: 'CellI18nDict',
-        props: { type: DICT_TYPE.CRM_AUDIT_STATUS },
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
       },
     },
   ];

@@ -25,6 +25,9 @@ public class ErpFinancePaymentRespVO {
     @Schema(description = "付款状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Integer status;
 
+    @Schema(description = "工作流编号", example = "1234")
+    private String processInstanceId;
+
     @Schema(description = "付款时间", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDateTime paymentTime;
 

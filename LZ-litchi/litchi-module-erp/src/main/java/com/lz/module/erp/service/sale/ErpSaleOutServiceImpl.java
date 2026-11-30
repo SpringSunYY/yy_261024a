@@ -2,6 +2,7 @@ package com.lz.module.erp.service.sale;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.common.util.number.MoneyUtils;
 import com.lz.framework.common.util.object.BeanUtils;
@@ -14,8 +15,9 @@ import com.lz.module.erp.dal.dataobject.sale.ErpSaleOutItemDO;
 import com.lz.module.erp.dal.mysql.sale.ErpSaleOutItemMapper;
 import com.lz.module.erp.dal.mysql.sale.ErpSaleOutMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
-import com.lz.module.erp.enums.ErpAuditStatus;
+import com.lz.module.erp.enums.ErpAuditConstants;
 import com.lz.module.erp.enums.stock.ErpStockRecordBizTypeEnum;
+import com.lz.module.erp.service.audit.ErpAuditService;
 import com.lz.module.erp.service.finance.ErpAccountService;
 import com.lz.module.erp.service.product.ErpProductService;
 import com.lz.module.erp.service.stock.ErpStockRecordService;
@@ -32,6 +34,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -67,6 +70,9 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
     private ErpStockRecordService stockRecordService;
 
     @Resource
+    private ErpAuditService auditService;
+
+    @Resource
     private AdminUserApi adminUserApi;
 
     @Override
@@ -90,7 +96,7 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
 
         // 2.1 插入出库
         ErpSaleOutDO saleOut = BeanUtils.toBean(createReqVO, ErpSaleOutDO.class, in -> in
-                .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus()))
+                .setNo(no).setStatus(CommonAuditStatusEnum.DRAFT.getStatus()))
                 .setOrderNo(saleOrder.getNo()).setCustomerId(saleOrder.getCustomerId());
         calculateTotalPrice(saleOut, saleOutItems);
         saleOutMapper.insert(saleOut);
@@ -108,7 +114,7 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
     public void updateSaleOut(ErpSaleOutSaveReqVO updateReqVO) {
         // 1.1 校验存在
         ErpSaleOutDO saleOut = validateSaleOutExists(updateReqVO.getId());
-        if (ErpAuditStatus.APPROVE.getStatus().equals(saleOut.getStatus())) {
+        if (CommonAuditStatusEnum.APPROVE.getStatus().equals(saleOut.getStatus())) {
             throw exception(SALE_OUT_UPDATE_FAIL_APPROVE, saleOut.getNo());
         }
         // 1.2 校验销售订单已审核
@@ -154,7 +160,7 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
     private void updateSaleOrderOutCount(Long orderId) {
         // 1.1 查询销售订单对应的销售出库单列表（只统计「已审核」的出库单）
         List<ErpSaleOutDO> saleOuts = saleOutMapper.selectListByOrderIdAndStatus(orderId,
-                ErpAuditStatus.APPROVE.getStatus());
+                CommonAuditStatusEnum.APPROVE.getStatus());
         // 1.2 查询对应的销售订单项的出库数量
         Map<Long, BigDecimal> outCountMap = saleOutItemMapper.selectOrderItemCountSumMapByOutIds(
                 convertList(saleOuts, ErpSaleOutDO::getId));
@@ -164,8 +170,43 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public void submitSaleOutAudit(Long id, Long userId) {
+        // 1.1 校验存在
+        ErpSaleOutDO saleOut = validateSaleOutExists(id);
+        // 1.2 只有未提交状态，才允许提交审批
+        if (!Objects.equals(saleOut.getStatus(), CommonAuditStatusEnum.DRAFT.getStatus())
+                && !Objects.equals(saleOut.getStatus(), CommonAuditStatusEnum.REJECT.getStatus())) {
+            throw exception(SALE_OUT_PROCESS_FAIL);
+        }
+        // 2. 创建 BPM 流程实例
+        String processInstanceId = auditService.submitAudit(ErpAuditConstants.SALE_OUT, id, userId);
+        // 3. 更新状态为「审批中」，并记录流程实例
+        String processInstanceRecords = auditService.appendProcessInstance(saleOut.getProcessInstanceRecords(),
+                processInstanceId, ErpAuditConstants.SALE_OUT);
+        saleOutMapper.updateById(new ErpSaleOutDO().setId(id)
+                .setProcessInstanceId(processInstanceId).setProcessInstanceRecords(processInstanceRecords)
+                .setStatus(CommonAuditStatusEnum.PROCESS.getStatus()));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelSaleOutAudit(Long id) {
+        // 1.1 校验存在
+        ErpSaleOutDO saleOut = validateSaleOutExists(id);
+        // 1.2 只有审批中、审核通过，才允许反审批
+        if (!Objects.equals(saleOut.getStatus(), CommonAuditStatusEnum.PROCESS.getStatus())
+                && !Objects.equals(saleOut.getStatus(), CommonAuditStatusEnum.APPROVE.getStatus())) {
+            throw exception(SALE_OUT_PROCESS_FAIL);
+        }
+        // 2. 反审批：状态回退到「未提交」，并回滚审批通过时的业务副作用
+        //    注意：流程实例历史保留，不删除
+        updateSaleOutStatus(id, CommonAuditStatusEnum.DRAFT.getStatus());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void updateSaleOutStatus(Long id, Integer status) {
-        boolean approve = ErpAuditStatus.APPROVE.getStatus().equals(status);
+        boolean approve = CommonAuditStatusEnum.APPROVE.getStatus().equals(status);
         // 1.1 校验存在
         ErpSaleOutDO saleOut = validateSaleOutExists(id);
         // 1.2 校验状态
@@ -198,6 +239,25 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
         // 4. 更新销售订单项的出库数量与出库状态
         //    注意：出库数量只统计「已审核」的出库单，因此审核、反审核都需要重新计算
         updateSaleOrderOutCount(saleOut.getOrderId());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSaleOutAuditStatus(Long id, Integer auditStatus, String processInstanceId) {
+        // 1.1 校验存在
+        ErpSaleOutDO saleOut = validateSaleOutExists(id);
+        // 1.2 更新流程实例历史中的审批结果
+        String processInstanceRecords = auditService.updateProcessInstanceStatus(saleOut.getProcessInstanceRecords(),
+                processInstanceId, auditStatus);
+        // 1.3 审批通过：执行业务副作用（变更库存等）
+        if (Objects.equals(auditStatus, CommonAuditStatusEnum.APPROVE.getStatus())) {
+            updateSaleOutStatus(id, auditStatus);
+            saleOutMapper.updateById(new ErpSaleOutDO().setId(id).setProcessInstanceRecords(processInstanceRecords));
+            return;
+        }
+        // 1.4 其他结果：仅更新状态
+        saleOutMapper.updateById(new ErpSaleOutDO().setId(id).setStatus(auditStatus)
+                .setProcessInstanceRecords(processInstanceRecords));
     }
 
     @Override
@@ -258,7 +318,7 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
             return;
         }
         saleOuts.forEach(saleOut -> {
-            if (ErpAuditStatus.APPROVE.getStatus().equals(saleOut.getStatus())) {
+            if (CommonAuditStatusEnum.APPROVE.getStatus().equals(saleOut.getStatus())) {
                 throw exception(SALE_OUT_DELETE_FAIL_APPROVE, saleOut.getNo());
             }
         });
@@ -292,7 +352,7 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
     @Override
     public ErpSaleOutDO validateSaleOut(Long id) {
         ErpSaleOutDO saleOut = validateSaleOutExists(id);
-        if (ObjectUtil.notEqual(saleOut.getStatus(), ErpAuditStatus.APPROVE.getStatus())) {
+        if (ObjectUtil.notEqual(saleOut.getStatus(), CommonAuditStatusEnum.APPROVE.getStatus())) {
             throw exception(SALE_OUT_NOT_APPROVE);
         }
         return saleOut;

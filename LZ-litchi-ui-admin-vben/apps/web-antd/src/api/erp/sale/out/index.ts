@@ -1,4 +1,4 @@
-import type { PageParam, PageResult } from '@vben/request';
+﻿import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
@@ -13,6 +13,7 @@ export namespace ErpSaleOutApi {
     totalCount?: number; // 合计数量
     totalPrice?: number; // 合计金额，单位：元
     status?: number; // 状态
+    processInstanceId?: string; // 工作流编号
     remark?: string; // 备注
     discountPercent?: number; // 折扣百分比
     discountPrice?: number; // 折扣金额
@@ -76,6 +77,20 @@ export function updateSaleOut(data: ErpSaleOutApi.SaleOut) {
 export function updateSaleOutStatus(id: number, status: number) {
   return requestClient.put('/erp/sale-out/update-status', null, {
     params: { id, status },
+  });
+}
+
+/** 提交SaleOut审批 */
+export function submitSaleOutAudit(id: number) {
+  return requestClient.put('/erp/sale-out/submit', null, {
+    params: { id },
+  });
+}
+
+/** 销售出库反审批 */
+export function cancelSaleOutAudit(id: number) {
+  return requestClient.put('/erp/sale-out/cancel-audit', null, {
+    params: { id },
   });
 }
 

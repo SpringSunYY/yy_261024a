@@ -2,7 +2,7 @@ package com.lz.module.erp.controller.admin.stock.vo.out;
 
 import com.lz.framework.common.pojo.PageParam;
 import com.lz.framework.common.validation.InEnum;
-import com.lz.module.erp.enums.ErpAuditStatus;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -30,7 +30,7 @@ public class ErpStockOutPageReqVO extends PageParam {
     private LocalDateTime[] outTime;
 
     @Schema(description = "状态", example = "10")
-    @InEnum(ErpAuditStatus.class)
+    @InEnum(CommonAuditStatusEnum.class)
     private Integer status;
 
     @Schema(description = "备注", example = "随便")

@@ -40,6 +40,32 @@ public interface ErpPurchaseOrderService {
      * @param id 编号
      * @param status 状态
      */
+
+    /**
+     * 提交采购订单审批
+     *
+     * @param id     编号
+     * @param userId 发起人编号
+     */
+    void submitPurchaseOrderAudit(Long id, Long userId);
+
+    /**
+     * 采购订单反审批
+     *
+     * <p>状态回退到「未提交」，并回滚审批通过时的业务副作用。流程实例历史保留。
+     *
+     * @param id 编号
+     */
+    void cancelPurchaseOrderAudit(Long id);
+
+    /**
+     * 更新采购订单的审批结果（BPM 回调）
+     *
+     * @param id                编号
+     * @param auditStatus       审批结果
+     * @param processInstanceId 流程实例编号
+     */
+    void updatePurchaseOrderAuditStatus(Long id, Integer auditStatus, String processInstanceId);
     void updatePurchaseOrderStatus(Long id, Integer status);
 
     /**

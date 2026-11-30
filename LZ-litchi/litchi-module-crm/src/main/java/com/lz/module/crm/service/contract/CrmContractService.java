@@ -73,6 +73,15 @@ public interface CrmContractService {
     void submitContract(Long id, Long userId);
 
     /**
+     * 合同反审批
+     *
+     * <p>审批状态回退到「未提交」。流程实例历史保留，不删除。
+     *
+     * @param id 合同编号
+     */
+    void cancelContractAudit(Long id);
+
+    /**
      * 更新合同流程审批结果
      *
      * @param id        合同编号
@@ -86,7 +95,7 @@ public interface CrmContractService {
      * <p>用于合同与销售订单一体化时，ERP 侧审批结果同步到合同。
      *
      * @param id         合同编号
-     * @param auditStatus 审批状态，取值参考 {@link com.lz.module.crm.enums.common.CrmAuditStatusEnum}
+     * @param auditStatus 审批状态，取值参考 {@link com.lz.framework.common.enums.CommonAuditStatusEnum}
      */
     void updateContractAuditStatusByAuditStatus(Long id, Integer auditStatus);
 

@@ -108,6 +108,26 @@ public class ErpSaleOrderCommonApiImpl implements ErpSaleOrderCommonApi {
         return Collections.singletonList(saleOrder);
     }
 
+    @Override
+    public void validateSaleOrderCanCancelAuditByContractId(Long crmContractId) {
+        List<ErpSaleOrderCommonVO> saleOrderList = getSaleOrderListByContractId(crmContractId);
+        if (CollUtil.isEmpty(saleOrderList)) {
+            return;
+        }
+        saleOrderService.validateSaleOrderCanCancelAudit(saleOrderList.getFirst().getId());
+    }
+
+    @Override
+    public void updateSaleOrderAuditStatusByContractId(Long crmContractId, Integer auditStatus) {
+        // 1. 找到该合同关联的销售订单
+        List<ErpSaleOrderCommonVO> saleOrderList = getSaleOrderListByContractId(crmContractId);
+        if (CollUtil.isEmpty(saleOrderList)) {
+            return;
+        }
+        // 2. 同步销售订单的审批状态（合同与销售订单是同一个审批）
+        saleOrderService.updateSaleOrderAuditStatus(saleOrderList.getFirst().getId(), auditStatus, null);
+    }
+
     /**
      * 构建销售订单项 VO 列表，填充产品信息
      *
@@ -143,5 +163,7 @@ public class ErpSaleOrderCommonApiImpl implements ErpSaleOrderCommonApi {
         }
         return saveReqVO;
     }
+
+
 
 }

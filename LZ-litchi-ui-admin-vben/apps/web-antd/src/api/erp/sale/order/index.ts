@@ -41,6 +41,7 @@ export namespace ErpSaleOrderApi {
     totalCount: number; // 合计数量
     totalPrice: number; // 合计金额，单位：元
     status: number; // 状态
+    processInstanceId?: string; // 工作流编号
     remark: string; // 备注
     outCount: number; // 销售出库数量
     fileUrl?: string; // 附件地址
@@ -101,22 +102,30 @@ export function updateSaleOrderWithContract(data: ErpSaleOrderApi.SaleOrder) {
   return requestClient.put('/erp/sale-order/update-with-contract', data);
 }
 
-/** 更新销售订单的状态 */
-export function updateSaleOrderStatus(id: number, status: number) {
-  return requestClient.put('/erp/sale-order/update-status', null, {
-    params: { id, status },
-  });
-}
-
 /**
  * 提交销售订单审批
  *
- * 合同与销售订单为一体化数据，销售订单的审批统一走 CRM 合同的审批流程。
+ * 销售订单与 CRM 合同共用同一套审批状态与流程：
+ * 这里直接调用合同的提交审批接口，而不是销售订单自己的 BPM 流程。
  */
-export function submitSaleOrder(id: number) {
-  return requestClient.put('/erp/sale-order/submit', null, {
-    params: { id },
-  });
+export function submitSaleOrder(row: ErpSaleOrderApi.SaleOrder) {
+  if (!row.crmContractId) {
+    throw new Error('销售订单未关联 CRM 合同，无法提交审批');
+  }
+  return requestClient.put(`/crm/contract/submit?id=${row.crmContractId}`);
+}
+
+/**
+ * 销售订单反审批
+ *
+ * 直接调用合同反审批接口，合同侧会校验关联销售订单是否已出库/退货，
+ * 反审批成功后同步销售订单状态回「未提交」。
+ */
+export function cancelSaleOrderAudit(row: ErpSaleOrderApi.SaleOrder) {
+  if (!row.crmContractId) {
+    throw new Error('销售订单未关联 CRM 合同，无法反审批');
+  }
+  return requestClient.put(`/crm/contract/cancel-audit?id=${row.crmContractId}`);
 }
 
 /** 删除销售订单 */

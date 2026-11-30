@@ -16,8 +16,10 @@ import com.lz.module.erp.dal.dataobject.sale.ErpSaleReturnDO;
 import com.lz.module.erp.dal.mysql.finance.ErpFinanceReceiptItemMapper;
 import com.lz.module.erp.dal.mysql.finance.ErpFinanceReceiptMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
-import com.lz.module.erp.enums.ErpAuditStatus;
+import com.lz.module.erp.enums.ErpAuditConstants;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.module.erp.enums.common.ErpBizTypeEnum;
+import com.lz.module.erp.service.audit.ErpAuditService;
 import com.lz.module.erp.service.sale.ErpSaleOutService;
 import com.lz.module.erp.service.sale.ErpSaleReturnService;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -30,6 +32,7 @@ import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -48,6 +51,8 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
 
     @Resource
     private ErpFinanceReceiptMapper financeReceiptMapper;
+    @Resource
+    private ErpAuditService auditService;
     @Resource
     private ErpFinanceReceiptItemMapper financeReceiptItemMapper;
 
@@ -90,7 +95,7 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
 
         // 2.1 插入收款单
         ErpFinanceReceiptDO receipt = BeanUtils.toBean(createReqVO, ErpFinanceReceiptDO.class, in -> in
-                .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus()));
+                .setNo(no).setStatus(CommonAuditStatusEnum.DRAFT.getStatus()));
         calculateTotalPrice(receipt, receiptItems);
         financeReceiptMapper.insert(receipt);
         // 2.2 插入收款单项
@@ -107,7 +112,7 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
     public void updateFinanceReceipt(ErpFinanceReceiptSaveReqVO updateReqVO) {
         // 1.1 校验存在
         ErpFinanceReceiptDO receipt = validateFinanceReceiptExists(updateReqVO.getId());
-        if (ErpAuditStatus.APPROVE.getStatus().equals(receipt.getStatus())) {
+        if (CommonAuditStatusEnum.APPROVE.getStatus().equals(receipt.getStatus())) {
             throw exception(FINANCE_RECEIPT_UPDATE_FAIL_APPROVE, receipt.getNo());
         }
         // 1.2 校验客户
@@ -137,10 +142,65 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
         receipt.setReceiptPrice(receipt.getTotalPrice().subtract(receipt.getDiscountPrice()));
     }
 
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void submitFinanceReceiptAudit(Long id, Long userId) {
+        // 1.1 校验存在
+        ErpFinanceReceiptDO biz = validateFinanceReceiptExists(id);
+        // 1.2 只有未提交状态，才允许提交审批
+        if (!Objects.equals(biz.getStatus(), CommonAuditStatusEnum.DRAFT.getStatus())
+                && !Objects.equals(biz.getStatus(), CommonAuditStatusEnum.REJECT.getStatus())) {
+            throw exception(FINANCE_RECEIPT_PROCESS_FAIL);
+        }
+        // 2. 创建 BPM 流程实例
+        String processInstanceId = auditService.submitAudit(ErpAuditConstants.FINANCE_RECEIPT, id, userId);
+        // 3. 更新状态为「审批中」，并记录流程实例
+        //    注意：反审批后再次提交，会创建新的流程实例，并追加到流程实例历史中（不覆盖历史记录）
+        String processInstanceRecords = auditService.appendProcessInstance(biz.getProcessInstanceRecords(),
+                processInstanceId, ErpAuditConstants.FINANCE_RECEIPT);
+        financeReceiptMapper.updateById(new ErpFinanceReceiptDO().setId(id)
+                .setProcessInstanceId(processInstanceId).setProcessInstanceRecords(processInstanceRecords)
+                .setStatus(CommonAuditStatusEnum.PROCESS.getStatus()));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelFinanceReceiptAudit(Long id) {
+        // 1.1 校验存在
+        ErpFinanceReceiptDO biz = validateFinanceReceiptExists(id);
+        // 1.2 只有审批中、审核通过，才允许反审批
+        if (!Objects.equals(biz.getStatus(), CommonAuditStatusEnum.PROCESS.getStatus())
+                && !Objects.equals(biz.getStatus(), CommonAuditStatusEnum.APPROVE.getStatus())) {
+            throw exception(FINANCE_RECEIPT_PROCESS_FAIL);
+        }
+        // 2. 反审批：状态回退到「未提交」，并回滚审批通过时的业务副作用
+        //    注意：流程实例历史保留，不删除
+        updateFinanceReceiptStatus(id, CommonAuditStatusEnum.DRAFT.getStatus());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateFinanceReceiptAuditStatus(Long id, Integer auditStatus, String processInstanceId) {
+        // 1.1 校验存在
+        ErpFinanceReceiptDO biz = validateFinanceReceiptExists(id);
+        // 1.2 更新流程实例历史中的审批结果
+        String processInstanceRecords = auditService.updateProcessInstanceStatus(biz.getProcessInstanceRecords(),
+                processInstanceId, auditStatus);
+        // 1.3 审批通过：执行业务副作用（变更库存等）
+        if (Objects.equals(auditStatus, CommonAuditStatusEnum.APPROVE.getStatus())) {
+            updateFinanceReceiptStatus(id, auditStatus);
+            financeReceiptMapper.updateById(new ErpFinanceReceiptDO().setId(id).setProcessInstanceRecords(processInstanceRecords));
+            return;
+        }
+        // 1.4 其他结果：仅更新状态
+        financeReceiptMapper.updateById(new ErpFinanceReceiptDO().setId(id).setStatus(auditStatus)
+                .setProcessInstanceRecords(processInstanceRecords));
+    }
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateFinanceReceiptStatus(Long id, Integer status) {
-        boolean approve = ErpAuditStatus.APPROVE.getStatus().equals(status);
+        boolean approve = CommonAuditStatusEnum.APPROVE.getStatus().equals(status);
         // 1.1 校验存在
         ErpFinanceReceiptDO receipt = validateFinanceReceiptExists(id);
         // 1.2 校验状态
@@ -219,7 +279,7 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
             return;
         }
         receipts.forEach(receipt -> {
-            if (ErpAuditStatus.APPROVE.getStatus().equals(receipt.getStatus())) {
+            if (CommonAuditStatusEnum.APPROVE.getStatus().equals(receipt.getStatus())) {
                 throw exception(FINANCE_RECEIPT_DELETE_FAIL_APPROVE, receipt.getNo());
             }
         });

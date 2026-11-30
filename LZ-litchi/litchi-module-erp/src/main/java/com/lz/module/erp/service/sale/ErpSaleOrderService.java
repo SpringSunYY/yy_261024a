@@ -54,6 +54,25 @@ public interface ErpSaleOrderService {
     void updateSaleOrderStatusOnly(Long id, Integer status);
 
     /**
+     * 校验销售订单是否可以反审批
+     *
+     * <p>存在销售出库单或销售退货单时，不允许反审批。
+     * 合同反审批前会调用该方法进行校验，确保合同与销售订单状态一致。
+     *
+     * @param id 编号
+     */
+    void validateSaleOrderCanCancelAudit(Long id);
+
+    /**
+     * 更新销售订单的审批状态
+     *
+     * @param id                编号
+     * @param auditStatus       审批状态
+     * @param processInstanceId 流程实例编号
+     */
+    void updateSaleOrderAuditStatus(Long id, Integer auditStatus, String processInstanceId);
+
+    /**
      * 更新销售订单的出库数量
      *
      * <p>同时会重新计算销售订单项的「出库状态」：

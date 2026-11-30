@@ -3,6 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpSaleOutApi } from '#/api/erp/sale/out';
 
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
@@ -11,18 +12,23 @@ import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  cancelSaleOutAudit,
   deleteSaleOut,
   exportSaleOut,
   getSaleOutPage,
-  updateSaleOutStatus,
+  submitSaleOutAudit,
 } from '#/api/erp/sale/out';
 import { $t } from '#/locales';
+import { setPendingExtraTitle } from '#/router/state';
+import { CommonAuditStatusEnum } from '#/utils/constants/common';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
-/** ERP 销售出库列表 */
 defineOptions({ name: 'ErpSaleOut' });
+
+/** ERP 销售出库列表 */
+const { push } = useRouter();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -38,7 +44,7 @@ function handleRefresh() {
 async function handleExport() {
   const data = await exportSaleOut(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({
-    fileName: $t('erp.saleOut.saleOut') + '.xls',
+    fileName: `${$t('erp.saleOut.saleOut')}.xls`,
     source: data,
   });
 }
@@ -68,33 +74,44 @@ async function handleDelete(ids: number[]) {
   }
 }
 
-/** 审批/反审批操作 */
-async function handleUpdateStatus(row: ErpSaleOutApi.SaleOut, status: number) {
+/** 提交审批 */
+async function handleSubmit(row: ErpSaleOutApi.SaleOut) {
   const hideLoading = message.loading({
-    content:
-      row.status === 10
-        ? $t('erp.saleOut.message.confirmAudit', [
-            $t('erp.saleOut.message.audit'),
-          ])
-        : $t('erp.saleOut.message.confirmAntiAudit', [
-            $t('erp.saleOut.message.antiAudit'),
-            row.no,
-          ]),
+    content: $t('ui.actionMessage.submittingAudit', [row.no]),
     duration: 0,
   });
   try {
-    await updateSaleOutStatus(row.id!, status);
-    message.success(
-      $t('erp.saleOut.message.auditSuccess', [
-        row.status === 10
-          ? $t('erp.saleOut.message.audit')
-          : $t('erp.saleOut.message.antiAudit'),
-      ]),
-    );
+    await submitSaleOutAudit(row.id!);
+    message.success($t('ui.actionMessage.submitAuditSuccess', [row.no]));
     handleRefresh();
   } finally {
     hideLoading();
   }
+}
+
+/** 反审批 */
+async function handleAntiAudit(row: ErpSaleOutApi.SaleOut) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.antiAuditing', [row.no]),
+    duration: 0,
+  });
+  try {
+    // 反审批：回到「未提交」状态
+    await cancelSaleOutAudit(row.id!);
+    message.success($t('ui.actionMessage.antiAuditSuccess', [row.no]));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 查看审批详情 */
+function handleProcessDetail(row: ErpSaleOutApi.SaleOut) {
+  setPendingExtraTitle(row.no ?? row.processInstanceId);
+  push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: row.processInstanceId },
+  });
 }
 
 const checkedIds = ref<number[]>([]);
@@ -204,31 +221,41 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['erp:sale-out:update'],
-              ifShow: () => row.status !== 20,
+              ifShow:
+                row.status === CommonAuditStatusEnum.DRAFT ||
+                row.status === CommonAuditStatusEnum.REJECT,
               onClick: handleEdit.bind(null, row),
             },
+          ]"
+          :drop-down-actions="[
             {
-              label:
-                row.status === 10
-                  ? $t('erp.saleOut.message.audit')
-                  : $t('erp.saleOut.message.antiAudit'),
+              label: $t('crm.contract.action.submit'),
               type: 'link',
-              icon: ACTION_ICON.AUDIT,
+              auth: ['erp:sale-out:update-status'],
+              onClick: handleSubmit.bind(null, row),
+              ifShow:
+                row.status === CommonAuditStatusEnum.DRAFT ||
+                row.status === CommonAuditStatusEnum.REJECT,
+            },
+            {
+              label: $t('crm.backlog.action.viewApproval'),
+              type: 'link',
+              auth: ['erp:sale-out:update-status'],
+              onClick: handleProcessDetail.bind(null, row),
+              ifShow: row.status !== CommonAuditStatusEnum.DRAFT,
+            },
+            {
+              label: $t('crm.contract.action.antiAudit'),
+              type: 'link',
               auth: ['erp:sale-out:update-status'],
               popConfirm: {
-                title:
-                  row.status === 10
-                    ? $t('erp.saleOut.message.confirmAudit', [row.no])
-                    : $t('erp.saleOut.message.confirmAntiAudit', [
-                        $t('erp.saleOut.message.antiAudit'),
-                        row.no,
-                      ]),
-                confirm: handleUpdateStatus.bind(
-                  null,
-                  row,
-                  row.status === 10 ? 20 : 10,
-                ),
+                title: $t('erp.saleOut.message.confirmAntiAudit', [
+                  $t('crm.contract.action.antiAudit'),
+                  row.no,
+                ]),
+                confirm: handleAntiAudit.bind(null, row),
               },
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
             },
             {
               label: $t('common.delete'),

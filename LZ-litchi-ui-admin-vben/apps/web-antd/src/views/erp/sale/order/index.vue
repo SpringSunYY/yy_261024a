@@ -3,6 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
 
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
@@ -11,19 +12,23 @@ import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  cancelSaleOrderAudit,
   deleteSaleOrder,
   exportSaleOrder,
   getSaleOrderPage,
   submitSaleOrder,
-  updateSaleOrderStatus,
 } from '#/api/erp/sale/order';
 import { $t } from '#/locales';
+import { setPendingExtraTitle } from '#/router/state';
+import { CommonAuditStatusEnum } from '#/utils/constants/common';
 
-import ContractSaleOrderForm from './modules/contract-sale-order-form.vue';
 import { useGridColumns, useGridFormSchema } from './data';
+import ContractSaleOrderForm from './modules/contract-sale-order-form.vue';
 
 /** ERP 销售订单列表 */
 defineOptions({ name: 'ErpSaleOrder' });
+
+const { push } = useRouter();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: ContractSaleOrderForm,
@@ -72,18 +77,12 @@ async function handleDelete(ids: number[]) {
 /** 提交审批（走 CRM 合同的审批流程） */
 async function handleSubmit(row: ErpSaleOrderApi.SaleOrder) {
   const hideLoading = message.loading({
-    content: $t('erp.saleOrder.message.confirmAudit', [
-      $t('erp.saleOrder.message.audit'),
-    ]),
+    content: $t('ui.actionMessage.submittingAudit', [row.no]),
     duration: 0,
   });
   try {
-    await submitSaleOrder(row.id!);
-    message.success(
-      $t('erp.saleOrder.message.auditSuccess', [
-        $t('erp.saleOrder.message.audit'),
-      ]),
-    );
+    await submitSaleOrder(row);
+    message.success($t('ui.actionMessage.submitAuditSuccess', [row.no]));
     handleRefresh();
   } finally {
     hideLoading();
@@ -93,24 +92,26 @@ async function handleSubmit(row: ErpSaleOrderApi.SaleOrder) {
 /** 反审批 */
 async function handleAntiAudit(row: ErpSaleOrderApi.SaleOrder) {
   const hideLoading = message.loading({
-    content: $t('erp.saleOrder.message.confirmAntiAudit', [
-      $t('erp.saleOrder.message.antiAudit'),
-      row.no,
-    ]),
+    content: $t('ui.actionMessage.antiAuditing', [row.no]),
     duration: 0,
   });
   try {
-    // 反审批：回到「未提交」状态，与合同的审批状态保持一致
-    await updateSaleOrderStatus(row.id!, 0);
-    message.success(
-      $t('erp.saleOrder.message.auditSuccess', [
-        $t('erp.saleOrder.message.antiAudit'),
-      ]),
-    );
+    // 反审批：直接走合同反审批，合同侧会校验销售订单是否已出库/退货
+    await cancelSaleOrderAudit(row);
+    message.success($t('ui.actionMessage.antiAuditSuccess', [row.no]));
     handleRefresh();
   } finally {
     hideLoading();
   }
+}
+
+/** 查看审批详情 */
+function handleProcessDetail(row: ErpSaleOrderApi.SaleOrder) {
+  setPendingExtraTitle(row.no ?? row.crmContractProcessInstanceId);
+  push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: row.crmContractProcessInstanceId },
+  });
 }
 
 const checkedIds = ref<number[]>([]);
@@ -222,30 +223,41 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['erp:sale-order:update'],
-              ifShow: () => row.status !== 20,
+              ifShow: () =>
+                row.status === CommonAuditStatusEnum.DRAFT ||
+                row.status === CommonAuditStatusEnum.REJECT,
               onClick: handleEdit.bind(null, row),
             },
+          ]"
+          :drop-down-actions="[
             {
-              label:
-                row.status === 20
-                  ? $t('erp.saleOrder.message.antiAudit')
-                  : $t('erp.saleOrder.message.audit'),
+              label: $t('crm.contract.action.submit'),
               type: 'link',
-              icon: ACTION_ICON.AUDIT,
+              auth: ['erp:sale-order:update-status'],
+              onClick: handleSubmit.bind(null, row),
+              ifShow:
+                row.status === CommonAuditStatusEnum.DRAFT ||
+                row.status === CommonAuditStatusEnum.REJECT,
+            },
+            {
+              label: $t('crm.backlog.action.viewApproval'),
+              type: 'link',
+              auth: ['erp:sale-order:update-status'],
+              onClick: handleProcessDetail.bind(null, row),
+              ifShow: row.status !== CommonAuditStatusEnum.DRAFT,
+            },
+            {
+              label: $t('crm.contract.action.antiAudit'),
+              type: 'link',
               auth: ['erp:sale-order:update-status'],
               popConfirm: {
-                title:
-                  row.status === 20
-                    ? $t('erp.saleOrder.message.confirmAntiAudit', [
-                        $t('erp.saleOrder.message.antiAudit'),
-                        row.no,
-                      ])
-                    : $t('erp.saleOrder.message.confirmAudit', [row.no]),
-                confirm:
-                  row.status === 20
-                    ? handleAntiAudit.bind(null, row)
-                    : handleSubmit.bind(null, row),
+                title: $t('erp.saleOrder.message.confirmAntiAudit', [
+                  $t('crm.contract.action.antiAudit'),
+                  row.no,
+                ]),
+                confirm: handleAntiAudit.bind(null, row),
               },
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
             },
             {
               label: $t('common.delete'),

@@ -8,7 +8,7 @@ import com.lz.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnPageReqVO
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOutDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleReturnDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleReturnItemDO;
-import com.lz.module.erp.enums.ErpAuditStatus;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
@@ -44,7 +44,7 @@ public interface ErpSaleReturnMapper extends BaseMapperX<ErpSaleReturnDO> {
             query.apply("t.refund_price = t.total_price");
         }
         if (Boolean.TRUE.equals(reqVO.getRefundEnable())) {
-            query.eq(ErpSaleOutDO::getStatus, ErpAuditStatus.APPROVE.getStatus())
+            query.eq(ErpSaleOutDO::getStatus, CommonAuditStatusEnum.APPROVE.getStatus())
                     .apply("t.refund_price < t.total_price");
         }
         if (reqVO.getWarehouseId() != null || reqVO.getProductId() != null) {

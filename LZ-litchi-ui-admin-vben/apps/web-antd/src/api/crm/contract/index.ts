@@ -192,6 +192,11 @@ export function submitContract(id: number) {
   return requestClient.put(`/crm/contract/submit?id=${id}`);
 }
 
+/** 取消审核（反审批） */
+export function cancelContractAudit(id: number) {
+  return requestClient.put(`/crm/contract/cancel-audit?id=${id}`);
+}
+
 /** 合同转移 */
 export function transferContract(data: CrmPermissionApi.TransferReq) {
   return requestClient.put('/crm/contract/transfer', data);

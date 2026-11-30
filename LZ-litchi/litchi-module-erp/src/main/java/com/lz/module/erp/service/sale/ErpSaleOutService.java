@@ -42,6 +42,32 @@ public interface ErpSaleOutService {
     void updateSaleOutStatus(Long id, Integer status);
 
     /**
+     * 提交销售出库审批
+     *
+     * @param id     编号
+     * @param userId 发起人编号
+     */
+    void submitSaleOutAudit(Long id, Long userId);
+
+    /**
+     * 销售出库反审批
+     *
+     * <p>状态回退到「未提交」，并回滚审批通过时的业务副作用。流程实例历史保留。
+     *
+     * @param id 编号
+     */
+    void cancelSaleOutAudit(Long id);
+
+    /**
+     * 更新销售出库的审批结果（BPM 回调）
+     *
+     * @param id                编号
+     * @param auditStatus       审批结果
+     * @param processInstanceId 流程实例编号
+     */
+    void updateSaleOutAuditStatus(Long id, Integer auditStatus, String processInstanceId);
+
+    /**
      * 更新销售出库的收款金额
      *
      * @param id 编号

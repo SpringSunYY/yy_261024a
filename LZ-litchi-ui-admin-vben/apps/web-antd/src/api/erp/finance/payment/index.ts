@@ -3,29 +3,6 @@ import type { PageParam, PageResult } from '@vben/request';
 import { requestClient } from '#/api/request';
 
 export namespace ErpFinancePaymentApi {
-  /** 付款单信息 */
-  export interface FinancePayment {
-    id?: number; // 付款单编号
-    no: string; // 付款单号
-    supplierId?: number; // 供应商编号
-    supplierName?: string; // 供应商名称
-    paymentTime?: Date; // 付款时间
-    totalPrice: number; // 合计金额，单位：元
-    discountPrice: number; // 优惠金额
-    paymentPrice: number; // 实际付款金额
-    status: number; // 状态
-    remark: string; // 备注
-    fileUrl?: string; // 附件
-    accountId?: number; // 付款账户
-    accountName?: string; // 账户名称
-    financeUserId?: number; // 财务人员
-    financeUserName?: string; // 财务人员姓名
-    creator?: string; // 创建人
-    creatorName?: string; // 创建人姓名
-    items?: FinancePaymentItem[]; // 付款明细
-    bizNo?: string; // 业务单号
-  }
-
   /** 付款单项 */
   export interface FinancePaymentItem {
     id?: number;
@@ -37,6 +14,30 @@ export namespace ErpFinancePaymentApi {
     paidPrice: number; // 已付金额
     paymentPrice: number; // 本次付款
     remark?: string; // 备注
+  }
+
+  /** 付款单信息 */
+  export interface FinancePayment {
+    id?: number; // 付款单编号
+    no: string; // 付款单号
+    supplierId?: number; // 供应商编号
+    supplierName?: string; // 供应商名称
+    paymentTime?: Date; // 付款时间
+    totalPrice: number; // 合计金额，单位：元
+    discountPrice: number; // 优惠金额
+    paymentPrice: number; // 实际付款金额
+    status: number; // 状态
+    processInstanceId?: string; // 工作流编号
+    remark: string; // 备注
+    fileUrl?: string; // 附件
+    accountId?: number; // 付款账户
+    accountName?: string; // 账户名称
+    financeUserId?: number; // 财务人员
+    financeUserName?: string; // 财务人员姓名
+    creator?: string; // 创建人
+    creatorName?: string; // 创建人姓名
+    items?: FinancePaymentItem[]; // 付款明细
+    bizNo?: string; // 业务单号
   }
 }
 
@@ -75,6 +76,20 @@ export function updateFinancePayment(
 export function updateFinancePaymentStatus(id: number, status: number) {
   return requestClient.put('/erp/finance-payment/update-status', null, {
     params: { id, status },
+  });
+}
+
+/** 提交FinancePayment审批 */
+export function submitFinancePaymentAudit(id: number) {
+  return requestClient.put('/erp/finance-payment/submit', null, {
+    params: { id },
+  });
+}
+
+/** 财务付款反审批 */
+export function cancelFinancePaymentAudit(id: number) {
+  return requestClient.put('/erp/finance-payment/cancel-audit', null, {
+    params: { id },
   });
 }
 

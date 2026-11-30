@@ -32,6 +32,9 @@ public class ErpPurchaseInRespVO {
     @ExcelI18n(i18nKey = "erp.purchaseIn.field.status")
     private Integer status;
 
+    @Schema(description = "工作流编号", example = "1234")
+    private String processInstanceId;
+
     @Schema(description = "供应商编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1724")
     private Long supplierId;
     @Schema(description = "供应商名称", example = "荔枝")

@@ -195,6 +195,15 @@ public class CrmContractController {
         return success(true);
     }
 
+    @PutMapping("/cancel-audit")
+    @Operation(summary = "合同反审批",
+            description = "审批状态回退到未提交，流程实例历史保留")
+    @PreAuthorize("@ss.hasPermission('crm:contract:update')")
+    public CommonResult<Boolean> cancelContractAudit(@RequestParam("id") Long id) {
+        contractService.cancelContractAudit(id);
+        return success(true);
+    }
+
     private List<CrmContractRespVO> buildContractDetailList(List<CrmContractDO> contractList) {
         if (CollUtil.isEmpty(contractList)) {
             return Collections.emptyList();

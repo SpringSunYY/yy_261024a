@@ -349,7 +349,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: $t('erp.saleOrder.field.auditStatus'),
       component: 'I18nSelect',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.ERP_AUDIT_STATUS, 'number'),
+        options: getDictOptions(DICT_TYPE.COMMON_AUDIT_STATUS, 'number'),
         placeholder: $t('ui.placeholder.select', [
           $t('erp.saleOrder.field.auditStatus'),
         ]),
@@ -490,10 +490,11 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'status',
       title: $t('erp.saleOrder.field.auditStatus'),
       minWidth: 120,
+      fixed: 'right',
       cellRender: {
         name: 'CellI18nDict',
         // 合同与销售订单一体化，订单的审核状态即合同的审批状态
-        props: { type: DICT_TYPE.CRM_AUDIT_STATUS },
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
       },
     },
     {

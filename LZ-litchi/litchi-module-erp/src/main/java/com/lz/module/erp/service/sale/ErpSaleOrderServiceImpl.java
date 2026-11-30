@@ -2,8 +2,7 @@ package com.lz.module.erp.service.sale;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
-import com.lz.framework.common.biz.crm.contract.CrmContractCommonApi;
-import com.lz.framework.common.biz.crm.contract.enums.CrmContractAuditStatusEnum;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.framework.common.biz.crm.customer.CrmCustomerCommonApi;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.common.util.number.MoneyUtils;
@@ -16,7 +15,6 @@ import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemsDO;
 import com.lz.module.erp.dal.mysql.sale.ErpSaleOrderItemMapper;
 import com.lz.module.erp.dal.mysql.sale.ErpSaleOrderMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
-import com.lz.module.erp.enums.ErpAuditStatus;
 import com.lz.module.erp.enums.sale.ErpSaleOrderItemsOutStatusEnum;
 import com.lz.module.erp.enums.sale.ErpSaleOrderItemsReturnStatusEnum;
 import com.lz.module.erp.service.finance.ErpAccountService;
@@ -62,8 +60,6 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     @Resource
     private CrmCustomerCommonApi crmCustomerApi;
     @Resource
-    private CrmContractCommonApi crmContractApi;
-    @Resource
     private ErpAccountService accountService;
 
     @Resource
@@ -94,7 +90,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         //     注意：合同与销售订单一体化，订单的审核状态即合同的审批状态，
         //     所以初始状态为「未提交」（草稿），与合同保持一致
         ErpSaleOrderDO saleOrder = BeanUtils.toBean(createReqVO, ErpSaleOrderDO.class, in -> in
-                .setNo(no).setStatus(CrmContractAuditStatusEnum.DRAFT.getStatus()));
+                .setNo(no).setStatus(CommonAuditStatusEnum.DRAFT.getStatus()));
         calculateTotalPrice(saleOrder, saleOrderItems);
         saleOrderMapper.insert(saleOrder);
         // 2.2 插入订单项
@@ -108,7 +104,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     public void updateSaleOrder(ErpSaleOrderSaveReqVO updateReqVO) {
         // 1.1 校验存在
         ErpSaleOrderDO saleOrder = validateSaleOrderExists(updateReqVO.getId());
-        if (ErpAuditStatus.APPROVE.getStatus().equals(saleOrder.getStatus())) {
+        if (CommonAuditStatusEnum.APPROVE.getStatus().equals(saleOrder.getStatus())) {
             throw exception(SALE_ORDER_UPDATE_FAIL_APPROVE, saleOrder.getNo());
         }
         // 1.2 校验客户
@@ -146,9 +142,35 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     }
 
     @Override
+    public void validateSaleOrderCanCancelAudit(Long id) {
+        ErpSaleOrderDO saleOrder = validateSaleOrderExists(id);
+        // 存在销售出库单，无法反审批
+        if (saleOrder.getOutCount() != null
+                && saleOrder.getOutCount().compareTo(BigDecimal.ZERO) > 0) {
+            throw exception(SALE_ORDER_PROCESS_FAIL_EXISTS_OUT);
+        }
+        // 存在销售退货单，无法反审批
+        if (saleOrder.getReturnCount() != null
+                && saleOrder.getReturnCount().compareTo(BigDecimal.ZERO) > 0) {
+            throw exception(SALE_ORDER_PROCESS_FAIL_EXISTS_RETURN);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSaleOrderAuditStatus(Long id, Integer auditStatus, String processInstanceId) {
+        // 1.1 校验存在
+        ErpSaleOrderDO saleOrder = validateSaleOrderExists(id);
+        // 1.2 更新订单状态
+        //     注意：合同的审批结果由 CRM 侧统一同步过来（合同与销售订单一体化），
+        //     这里不再反向回调合同，避免循环调用
+        saleOrderMapper.updateById(new ErpSaleOrderDO().setId(id).setStatus(auditStatus));
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateSaleOrderStatus(Long id, Integer status) {
-        boolean approve = ErpAuditStatus.APPROVE.getStatus().equals(status);
+        boolean approve = CommonAuditStatusEnum.APPROVE.getStatus().equals(status);
         // 1.1 校验存在
         ErpSaleOrderDO saleOrder = validateSaleOrderExists(id);
         // 1.2 校验状态
@@ -170,16 +192,10 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         if (updateCount == 0) {
             throw exception(approve ? SALE_ORDER_APPROVE_FAIL : SALE_ORDER_PROCESS_FAIL);
         }
-        // 3. 同步合同的审批状态（合同与销售订单一体化，订单的审核状态即合同的审批状态）
-        //    - 订单「审核通过」(20) → 合同「审核通过」(20)
-        //    - 订单其他状态 → 合同「未提交」(0)，即回到草稿状态
-        if (saleOrder.getCrmContractId() != null) {
-            Integer contractAuditStatus = approve
-                    ? CrmContractAuditStatusEnum.APPROVE.getStatus()
-                    : CrmContractAuditStatusEnum.DRAFT.getStatus();
-            crmContractApi.updateContractAuditStatus(saleOrder.getCrmContractId(), contractAuditStatus);
-        }
+        // 3. 注意：合同与销售订单共用同一审批状态，该状态由合同侧统一同步。
+        //    这里不再反向回调合同，避免出现循环调用或两个审批入口。
     }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateSaleOrderStatusOnly(Long id, Integer status) {
@@ -188,6 +204,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         // 2. 更新状态
         saleOrderMapper.updateById(new ErpSaleOrderDO().setId(id).setStatus(status));
     }
+
 
     private List<ErpSaleOrderItemsDO> validateSaleOrderItems(List<ErpSaleOrderSaveReqVO.Item> list) {
         // 1. 校验产品存在
@@ -348,7 +365,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
             return;
         }
         saleOrders.forEach(saleOrder -> {
-            if (ErpAuditStatus.APPROVE.getStatus().equals(saleOrder.getStatus())) {
+            if (CommonAuditStatusEnum.APPROVE.getStatus().equals(saleOrder.getStatus())) {
                 throw exception(SALE_ORDER_DELETE_FAIL_APPROVE, saleOrder.getNo());
             }
         });
@@ -378,7 +395,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     @Override
     public ErpSaleOrderDO validateSaleOrder(Long id) {
         ErpSaleOrderDO saleOrder = validateSaleOrderExists(id);
-        if (ObjectUtil.notEqual(saleOrder.getStatus(), ErpAuditStatus.APPROVE.getStatus())) {
+        if (ObjectUtil.notEqual(saleOrder.getStatus(), CommonAuditStatusEnum.APPROVE.getStatus())) {
             throw exception(SALE_ORDER_NOT_APPROVE);
         }
         return saleOrder;

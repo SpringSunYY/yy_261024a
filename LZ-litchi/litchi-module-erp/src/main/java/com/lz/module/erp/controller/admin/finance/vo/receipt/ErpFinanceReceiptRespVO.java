@@ -25,6 +25,9 @@ public class ErpFinanceReceiptRespVO {
     @Schema(description = "收款状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Integer status;
 
+    @Schema(description = "工作流编号", example = "1234")
+    private String processInstanceId;
+
     @Schema(description = "收款时间", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDateTime receiptTime;
 

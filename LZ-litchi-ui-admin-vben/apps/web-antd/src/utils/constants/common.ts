@@ -5,6 +5,20 @@ export const CommonStatusEnum = {
   DISABLE: 1, // 禁用
 };
 
+// 全局审批状态枚举（CRM 与 ERP 共用，对应后端 CommonAuditStatusEnum）
+export const CommonAuditStatusEnum = {
+  /** 未提交（草稿） */
+  DRAFT: 0,
+  /** 审批中 */
+  PROCESS: 1,
+  /** 审核通过 */
+  APPROVE: 2,
+  /** 审核不通过 */
+  REJECT: 3,
+  /** 已取消 */
+  CANCEL: 4,
+} as const;
+
 // 全局是否枚举
 export const CommonWhether = {
   /** 是 */

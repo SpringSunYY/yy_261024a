@@ -7,7 +7,7 @@ import com.lz.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.lz.module.erp.controller.admin.sale.vo.out.ErpSaleOutPageReqVO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOutDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOutItemDO;
-import com.lz.module.erp.enums.ErpAuditStatus;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
@@ -43,7 +43,7 @@ public interface ErpSaleOutMapper extends BaseMapperX<ErpSaleOutDO> {
             query.apply("t.receipt_price = t.total_price");
         }
         if (Boolean.TRUE.equals(reqVO.getReceiptEnable())) {
-            query.eq(ErpSaleOutDO::getStatus, ErpAuditStatus.APPROVE.getStatus())
+            query.eq(ErpSaleOutDO::getStatus, CommonAuditStatusEnum.APPROVE.getStatus())
                     .apply("t.receipt_price < t.total_price");
         }
         if (reqVO.getWarehouseId() != null || reqVO.getProductId() != null) {

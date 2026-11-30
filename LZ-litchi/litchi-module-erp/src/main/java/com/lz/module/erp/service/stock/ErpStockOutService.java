@@ -38,6 +38,32 @@ public interface ErpStockOutService {
      * @param id 编号
      * @param status 状态
      */
+
+    /**
+     * 提交库存出库审批
+     *
+     * @param id     编号
+     * @param userId 发起人编号
+     */
+    void submitStockOutAudit(Long id, Long userId);
+
+    /**
+     * 库存出库反审批
+     *
+     * <p>状态回退到「未提交」，并回滚审批通过时的业务副作用。流程实例历史保留。
+     *
+     * @param id 编号
+     */
+    void cancelStockOutAudit(Long id);
+
+    /**
+     * 更新库存出库的审批结果（BPM 回调）
+     *
+     * @param id                编号
+     * @param auditStatus       审批结果
+     * @param processInstanceId 流程实例编号
+     */
+    void updateStockOutAuditStatus(Long id, Integer auditStatus, String processInstanceId);
     void updateStockOutStatus(Long id, Integer status);
 
     /**

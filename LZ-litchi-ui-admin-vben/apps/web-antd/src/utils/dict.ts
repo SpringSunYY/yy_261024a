@@ -162,6 +162,7 @@ enum DICT_TYPE {
   BPM_PROCESS_LISTENER_VALUE_TYPE = 'bpm_process_listener_value_type',
   BPM_TASK_CANDIDATE_STRATEGY = 'bpm_task_candidate_strategy',
   BPM_TASK_STATUS = 'bpm_task_status',
+  COMMON_AUDIT_STATUS = 'common_audit_status',
   COMMON_STATUS = 'common_status',
   COMMON_WHETHER = 'common_whether', // 通用是或否
   CRM_AUDIT_STATUS = 'crm_audit_status', // CRM 审批状态

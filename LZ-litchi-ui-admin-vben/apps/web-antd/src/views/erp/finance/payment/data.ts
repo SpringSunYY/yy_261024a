@@ -315,7 +315,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: $t('erp.payment.field.status'),
       component: 'I18nSelect',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.ERP_AUDIT_STATUS, 'number'),
+        options: getDictOptions(DICT_TYPE.COMMON_AUDIT_STATUS, 'number'),
         placeholder: $t('ui.placeholder.select', [
           $t('erp.payment.field.status'),
         ]),
@@ -409,9 +409,10 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'status',
       title: $t('erp.payment.field.status'),
       minWidth: 90,
+      fixed: 'right',
       cellRender: {
         name: 'CellI18nDict',
-        props: { type: DICT_TYPE.ERP_AUDIT_STATUS },
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
       },
     },
     {
@@ -516,7 +517,7 @@ export function usePurchaseInGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 100,
       cellRender: {
         name: 'CellI18nDict',
-        props: { type: DICT_TYPE.ERP_AUDIT_STATUS },
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
       },
     },
   ];
@@ -615,7 +616,7 @@ export function useSaleReturnGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 100,
       cellRender: {
         name: 'CellI18nDict',
-        props: { type: DICT_TYPE.ERP_AUDIT_STATUS },
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
       },
     },
   ];

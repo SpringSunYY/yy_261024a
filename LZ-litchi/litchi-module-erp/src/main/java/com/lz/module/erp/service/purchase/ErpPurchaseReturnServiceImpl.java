@@ -14,8 +14,10 @@ import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseReturnItemDO;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseReturnItemMapper;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseReturnMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
-import com.lz.module.erp.enums.ErpAuditStatus;
+import com.lz.module.erp.enums.ErpAuditConstants;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.module.erp.enums.stock.ErpStockRecordBizTypeEnum;
+import com.lz.module.erp.service.audit.ErpAuditService;
 import com.lz.module.erp.service.finance.ErpAccountService;
 import com.lz.module.erp.service.product.ErpProductService;
 import com.lz.module.erp.service.stock.ErpStockRecordService;
@@ -31,6 +33,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -49,6 +52,8 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
 
     @Resource
     private ErpPurchaseReturnMapper purchaseReturnMapper;
+    @Resource
+    private ErpAuditService auditService;
     @Resource
     private ErpPurchaseReturnItemMapper purchaseReturnItemMapper;
 
@@ -82,7 +87,7 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
 
         // 2.1 插入退货
         ErpPurchaseReturnDO purchaseReturn = BeanUtils.toBean(createReqVO, ErpPurchaseReturnDO.class, in -> in
-                .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus()))
+                .setNo(no).setStatus(CommonAuditStatusEnum.DRAFT.getStatus()))
                 .setOrderNo(purchaseOrder.getNo()).setSupplierId(purchaseOrder.getSupplierId());
         calculateTotalPrice(purchaseReturn, purchaseReturnItems);
         purchaseReturnMapper.insert(purchaseReturn);
@@ -100,7 +105,7 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
     public void updatePurchaseReturn(ErpPurchaseReturnSaveReqVO updateReqVO) {
         // 1.1 校验存在
         ErpPurchaseReturnDO purchaseReturn = validatePurchaseReturnExists(updateReqVO.getId());
-        if (ErpAuditStatus.APPROVE.getStatus().equals(purchaseReturn.getStatus())) {
+        if (CommonAuditStatusEnum.APPROVE.getStatus().equals(purchaseReturn.getStatus())) {
             throw exception(PURCHASE_RETURN_UPDATE_FAIL_APPROVE, purchaseReturn.getNo());
         }
         // 1.2 校验采购订单已审核
@@ -149,10 +154,65 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
         purchaseOrderService.updatePurchaseOrderReturnCount(orderId, returnCountMap);
     }
 
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void submitPurchaseReturnAudit(Long id, Long userId) {
+        // 1.1 校验存在
+        ErpPurchaseReturnDO biz = validatePurchaseReturnExists(id);
+        // 1.2 只有未提交状态，才允许提交审批
+        if (!Objects.equals(biz.getStatus(), CommonAuditStatusEnum.DRAFT.getStatus())
+                && !Objects.equals(biz.getStatus(), CommonAuditStatusEnum.REJECT.getStatus())) {
+            throw exception(PURCHASE_RETURN_PROCESS_FAIL);
+        }
+        // 2. 创建 BPM 流程实例
+        String processInstanceId = auditService.submitAudit(ErpAuditConstants.PURCHASE_RETURN, id, userId);
+        // 3. 更新状态为「审批中」，并记录流程实例
+        //    注意：反审批后再次提交，会创建新的流程实例，并追加到流程实例历史中（不覆盖历史记录）
+        String processInstanceRecords = auditService.appendProcessInstance(biz.getProcessInstanceRecords(),
+                processInstanceId, ErpAuditConstants.PURCHASE_RETURN);
+        purchaseReturnMapper.updateById(new ErpPurchaseReturnDO().setId(id)
+                .setProcessInstanceId(processInstanceId).setProcessInstanceRecords(processInstanceRecords)
+                .setStatus(CommonAuditStatusEnum.PROCESS.getStatus()));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelPurchaseReturnAudit(Long id) {
+        // 1.1 校验存在
+        ErpPurchaseReturnDO biz = validatePurchaseReturnExists(id);
+        // 1.2 只有审批中、审核通过，才允许反审批
+        if (!Objects.equals(biz.getStatus(), CommonAuditStatusEnum.PROCESS.getStatus())
+                && !Objects.equals(biz.getStatus(), CommonAuditStatusEnum.APPROVE.getStatus())) {
+            throw exception(PURCHASE_RETURN_PROCESS_FAIL);
+        }
+        // 2. 反审批：状态回退到「未提交」，并回滚审批通过时的业务副作用
+        //    注意：流程实例历史保留，不删除
+        updatePurchaseReturnStatus(id, CommonAuditStatusEnum.DRAFT.getStatus());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updatePurchaseReturnAuditStatus(Long id, Integer auditStatus, String processInstanceId) {
+        // 1.1 校验存在
+        ErpPurchaseReturnDO biz = validatePurchaseReturnExists(id);
+        // 1.2 更新流程实例历史中的审批结果
+        String processInstanceRecords = auditService.updateProcessInstanceStatus(biz.getProcessInstanceRecords(),
+                processInstanceId, auditStatus);
+        // 1.3 审批通过：执行业务副作用（变更库存等）
+        if (Objects.equals(auditStatus, CommonAuditStatusEnum.APPROVE.getStatus())) {
+            updatePurchaseReturnStatus(id, auditStatus);
+            purchaseReturnMapper.updateById(new ErpPurchaseReturnDO().setId(id).setProcessInstanceRecords(processInstanceRecords));
+            return;
+        }
+        // 1.4 其他结果：仅更新状态
+        purchaseReturnMapper.updateById(new ErpPurchaseReturnDO().setId(id).setStatus(auditStatus)
+                .setProcessInstanceRecords(processInstanceRecords));
+    }
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updatePurchaseReturnStatus(Long id, Integer status) {
-        boolean approve = ErpAuditStatus.APPROVE.getStatus().equals(status);
+        boolean approve = CommonAuditStatusEnum.APPROVE.getStatus().equals(status);
         // 1.1 校验存在
         ErpPurchaseReturnDO purchaseReturn = validatePurchaseReturnExists(id);
         // 1.2 校验状态
@@ -241,7 +301,7 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
             return;
         }
         purchaseReturns.forEach(purchaseReturn -> {
-            if (ErpAuditStatus.APPROVE.getStatus().equals(purchaseReturn.getStatus())) {
+            if (CommonAuditStatusEnum.APPROVE.getStatus().equals(purchaseReturn.getStatus())) {
                 throw exception(PURCHASE_RETURN_DELETE_FAIL_APPROVE, purchaseReturn.getNo());
             }
         });
@@ -275,7 +335,7 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
     @Override
     public ErpPurchaseReturnDO validatePurchaseReturn(Long id) {
         ErpPurchaseReturnDO purchaseReturn = getPurchaseReturn(id);
-        if (ObjectUtil.notEqual(purchaseReturn.getStatus(), ErpAuditStatus.APPROVE.getStatus())) {
+        if (ObjectUtil.notEqual(purchaseReturn.getStatus(), CommonAuditStatusEnum.APPROVE.getStatus())) {
             throw exception(PURCHASE_RETURN_NOT_APPROVE);
         }
         return purchaseReturn;

@@ -15,6 +15,7 @@ import {
   getFinanceReceipt,
   updateFinanceReceipt,
 } from '#/api/erp/finance/receipt';
+import { CommonAuditStatusEnum } from '#/utils/constants/common';
 
 import { useFormSchema } from '../data';
 import ItemForm from './item-form.vue';
@@ -37,7 +38,7 @@ const formData = ref<
   discountPrice: 0,
   receiptPrice: 0,
   items: [],
-  status: 0,
+  status: CommonAuditStatusEnum.DRAFT,
 });
 
 const formType = ref(''); // 表单类型：'create' | 'edit' | 'detail'
@@ -154,7 +155,7 @@ const [Modal, modalApi] = useVbenModal({
         totalPrice: 0,
         discountPrice: 0,
         receiptPrice: 0,
-        status: 0,
+        status: CommonAuditStatusEnum.DRAFT,
         items: [],
         bizNo: '',
       };

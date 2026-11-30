@@ -15,6 +15,7 @@ import {
   getFinancePayment,
   updateFinancePayment,
 } from '#/api/erp/finance/payment';
+import { CommonAuditStatusEnum } from '#/utils/constants/common';
 
 import { useFormSchema } from '../data';
 import ItemForm from './item-form.vue';
@@ -37,7 +38,7 @@ const formData = ref<
   discountPrice: 0,
   paymentPrice: 0,
   items: [],
-  status: 0,
+  status: CommonAuditStatusEnum.DRAFT,
 });
 
 const formType = ref(''); // 表单类型：'create' | 'edit' | 'detail'

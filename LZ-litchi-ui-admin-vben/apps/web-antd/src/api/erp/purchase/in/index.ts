@@ -1,29 +1,8 @@
-import type { PageParam, PageResult } from '@vben/request';
+﻿import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
 export namespace ErpPurchaseInApi {
-  /** 采购入库信息 */
-  export interface PurchaseIn {
-    id?: number; // 入库工单编号
-    no?: string; // 采购入库号
-    supplierId?: number; // 供应商编号
-    inTime?: Date; // 入库时间
-    totalCount?: number; // 合计数量
-    totalPrice?: number; // 合计金额，单位：元
-    status?: number; // 状态
-    remark?: string; // 备注
-    outCount?: number; // 采购出库数量
-    returnCount?: number; // 采购退货数量
-    discountPercent?: number; // 折扣百分比
-    discountPrice?: number; // 折扣金额
-    paymentPrice?: number; // 实际支付金额
-    otherPrice?: number; // 其他费用
-    totalProductPrice?: number; // 合计商品金额
-    taxPrice?: number; // 合计税额
-    items?: PurchaseInItem[]; // 采购入库明细
-  }
-
   /** 采购项信息 */
   export interface PurchaseInItem {
     count?: number;
@@ -44,6 +23,27 @@ export namespace ErpPurchaseInApi {
     totalPrice?: number;
     warehouseId?: number;
     inCount?: number;
+  }
+  /** 采购入库信息 */
+  export interface PurchaseIn {
+    id?: number; // 入库工单编号
+    no?: string; // 采购入库号
+    supplierId?: number; // 供应商编号
+    inTime?: Date; // 入库时间
+    totalCount?: number; // 合计数量
+    totalPrice?: number; // 合计金额，单位：元
+    status?: number; // 状态
+    processInstanceId?: string; // 工作流编号
+    remark?: string; // 备注
+    outCount?: number; // 采购出库数量
+    returnCount?: number; // 采购退货数量
+    discountPercent?: number; // 折扣百分比
+    discountPrice?: number; // 折扣金额
+    paymentPrice?: number; // 实际支付金额
+    otherPrice?: number; // 其他费用
+    totalProductPrice?: number; // 合计商品金额
+    taxPrice?: number; // 合计税额
+    items?: PurchaseInItem[]; // 采购入库明细
   }
 }
 
@@ -81,6 +81,20 @@ export function updatePurchaseInStatus(id: number, status: number) {
       id,
       status,
     },
+  });
+}
+
+/** 提交PurchaseIn审批 */
+export function submitPurchaseInAudit(id: number) {
+  return requestClient.put('/erp/purchase-in/submit', null, {
+    params: { id },
+  });
+}
+
+/** 采购入库反审批 */
+export function cancelPurchaseInAudit(id: number) {
+  return requestClient.put('/erp/purchase-in/cancel-audit', null, {
+    params: { id },
   });
 }
 

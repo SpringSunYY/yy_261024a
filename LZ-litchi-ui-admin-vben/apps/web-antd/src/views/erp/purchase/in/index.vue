@@ -3,6 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpPurchaseInApi } from '#/api/erp/purchase/in';
 
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
@@ -11,18 +12,23 @@ import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  cancelPurchaseInAudit,
   deletePurchaseIn,
   exportPurchaseIn,
   getPurchaseInPage,
-  updatePurchaseInStatus,
+  submitPurchaseInAudit,
 } from '#/api/erp/purchase/in';
 import { $t } from '#/locales';
+import { setPendingExtraTitle } from '#/router/state';
+import { CommonAuditStatusEnum } from '#/utils/constants/common';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
-/** ERP 采购入库列表 */
 defineOptions({ name: 'ErpPurchaseIn' });
+
+/** ERP 采购入库列表 */
+const { push } = useRouter();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -68,32 +74,44 @@ async function handleDelete(ids: number[]) {
   }
 }
 
-/** 审批/反审批操作 */
-async function handleUpdateStatus(
-  row: ErpPurchaseInApi.PurchaseIn,
-  status: number,
-) {
+/** 提交审批 */
+async function handleSubmit(row: ErpPurchaseInApi.PurchaseIn) {
   const hideLoading = message.loading({
-    content: $t('erp.purchaseIn.message.confirmAudit', [
-      status === 20
-        ? $t('erp.purchaseIn.message.audit')
-        : $t('erp.purchaseIn.message.antiAudit'),
-    ]),
+    content: $t('ui.actionMessage.submittingAudit', [row.no]),
     duration: 0,
   });
   try {
-    await updatePurchaseInStatus(row.id!, status);
-    message.success(
-      $t('erp.purchaseIn.message.auditSuccess', [
-        status === 20
-          ? $t('erp.purchaseIn.message.audit')
-          : $t('erp.purchaseIn.message.antiAudit'),
-      ]),
-    );
+    await submitPurchaseInAudit(row.id!);
+    message.success($t('ui.actionMessage.submitAuditSuccess', [row.no]));
     handleRefresh();
   } finally {
     hideLoading();
   }
+}
+
+/** 反审批 */
+async function handleAntiAudit(row: ErpPurchaseInApi.PurchaseIn) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.antiAuditing', [row.no]),
+    duration: 0,
+  });
+  try {
+    // 反审批：回到「未提交」状态
+    await cancelPurchaseInAudit(row.id!);
+    message.success($t('ui.actionMessage.antiAuditSuccess', [row.no]));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 查看审批详情 */
+function handleProcessDetail(row: ErpPurchaseInApi.PurchaseIn) {
+  setPendingExtraTitle(row.no ?? row.processInstanceId);
+  push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: row.processInstanceId },
+  });
 }
 
 const checkedIds = ref<number[]>([]);
@@ -205,29 +223,41 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['erp:purchase-in:update'],
-              ifShow: () => row.status !== 20,
+              ifShow:
+                row.status === CommonAuditStatusEnum.DRAFT ||
+                row.status === CommonAuditStatusEnum.REJECT,
               onClick: handleEdit.bind(null, row),
             },
+          ]"
+          :drop-down-actions="[
             {
-              label:
-                row.status === 10
-                  ? $t('erp.purchaseIn.message.audit')
-                  : $t('erp.purchaseIn.message.antiAudit'),
+              label: $t('crm.contract.action.submit'),
               type: 'link',
-              icon: ACTION_ICON.AUDIT,
+              auth: ['erp:purchase-in:update-status'],
+              onClick: handleSubmit.bind(null, row),
+              ifShow:
+                row.status === CommonAuditStatusEnum.DRAFT ||
+                row.status === CommonAuditStatusEnum.REJECT,
+            },
+            {
+              label: $t('crm.backlog.action.viewApproval'),
+              type: 'link',
+              auth: ['erp:purchase-in:update-status'],
+              onClick: handleProcessDetail.bind(null, row),
+              ifShow: row.status !== CommonAuditStatusEnum.DRAFT,
+            },
+            {
+              label: $t('crm.contract.action.antiAudit'),
+              type: 'link',
               auth: ['erp:purchase-in:update-status'],
               popConfirm: {
-                title: $t('erp.purchaseIn.message.confirmAudit', [
-                  row.status === 10
-                    ? $t('erp.purchaseIn.message.audit')
-                    : $t('erp.purchaseIn.message.antiAudit'),
+                title: $t('erp.purchaseIn.message.confirmAntiAudit', [
+                  $t('crm.contract.action.antiAudit'),
+                  row.no,
                 ]),
-                confirm: handleUpdateStatus.bind(
-                  null,
-                  row,
-                  row.status === 10 ? 20 : 10,
-                ),
+                confirm: handleAntiAudit.bind(null, row),
               },
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
             },
             {
               label: $t('common.delete'),

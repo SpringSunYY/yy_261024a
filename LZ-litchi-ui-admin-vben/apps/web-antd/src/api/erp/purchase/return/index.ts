@@ -1,26 +1,8 @@
-import type { PageResult } from '@vben/request';
+﻿import type { PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
 export namespace ErpPurchaseReturnApi {
-  /** 采购退货信息 */
-  export interface PurchaseReturn {
-    id?: number; // 采购退货编号
-    no?: string; // 采购退货号
-    supplierId?: number; // 供应商编号
-    returnTime?: Date; // 退货时间
-    totalCount?: number; // 合计数量
-    totalPrice: number; // 合计金额，单位：元
-    discountPercent?: number; // 折扣百分比
-    refundPrice?: number; // 退款金额
-    discountPrice?: number; // 折扣金额
-    status?: number; // 状态
-    remark?: string; // 备注
-    totalTaxPrice?: number; // 合计税额
-    otherPrice?: number; // 其他费用
-    items?: PurchaseReturnItem[];
-  }
-
   /** 采购退货项 */
   export interface PurchaseReturnItem {
     count?: number;
@@ -41,6 +23,24 @@ export namespace ErpPurchaseReturnApi {
     totalPrice?: number;
     warehouseId?: number;
     req?: any;
+  }
+  /** 采购退货信息 */
+  export interface PurchaseReturn {
+    id?: number; // 采购退货编号
+    no?: string; // 采购退货号
+    supplierId?: number; // 供应商编号
+    returnTime?: Date; // 退货时间
+    totalCount?: number; // 合计数量
+    totalPrice: number; // 合计金额，单位：元
+    discountPercent?: number; // 折扣百分比
+    refundPrice?: number; // 退款金额
+    discountPrice?: number; // 折扣金额
+    status?: number; // 状态
+    processInstanceId?: string; // 工作流编号
+    remark?: string; // 备注
+    totalTaxPrice?: number; // 合计税额
+    otherPrice?: number; // 其他费用
+    items?: PurchaseReturnItem[];
   }
 }
 
@@ -79,6 +79,20 @@ export function updatePurchaseReturn(
 export function updatePurchaseReturnStatus(id: number, status: number) {
   return requestClient.put('/erp/purchase-return/update-status', null, {
     params: { id, status },
+  });
+}
+
+/** 提交PurchaseReturn审批 */
+export function submitPurchaseReturnAudit(id: number) {
+  return requestClient.put('/erp/purchase-return/submit', null, {
+    params: { id },
+  });
+}
+
+/** 采购退货反审批 */
+export function cancelPurchaseReturnAudit(id: number) {
+  return requestClient.put('/erp/purchase-return/cancel-audit', null, {
+    params: { id },
   });
 }
 

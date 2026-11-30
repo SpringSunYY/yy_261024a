@@ -1,4 +1,4 @@
-import type { PageParam, PageResult } from '@vben/request';
+﻿import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
@@ -11,6 +11,7 @@ export namespace ErpStockMoveApi {
     totalCount: number; // 合计数量
     totalPrice: number; // 合计金额，单位：元
     status: number; // 状态
+    processInstanceId?: string; // 工作流编号
     remark: string; // 备注
     fileUrl?: string; // 附件
     fromWarehouseId?: number; // 来源仓库编号
@@ -70,6 +71,20 @@ export function updateStockMove(data: ErpStockMoveApi.StockMove) {
 export function updateStockMoveStatus(id: number, status: number) {
   return requestClient.put('/erp/stock-move/update-status', null, {
     params: { id, status },
+  });
+}
+
+/** 提交StockMove审批 */
+export function submitStockMoveAudit(id: number) {
+  return requestClient.put('/erp/stock-move/submit', null, {
+    params: { id },
+  });
+}
+
+/** 库存调拨反审批 */
+export function cancelStockMoveAudit(id: number) {
+  return requestClient.put('/erp/stock-move/cancel-audit', null, {
+    params: { id },
   });
 }
 

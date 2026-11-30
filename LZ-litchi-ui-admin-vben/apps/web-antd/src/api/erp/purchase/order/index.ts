@@ -1,36 +1,8 @@
-import type { PageParam, PageResult } from '@vben/request';
+﻿import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
 export namespace ErpPurchaseOrderApi {
-  /** 采购订单信息 */
-  export interface PurchaseOrder {
-    id?: number; // 订单工单编号
-    no?: string; // 采购订单号
-    supplierId?: number; // 供应商编号
-    supplierName?: string; // 供应商名称
-    orderTime?: Date | string; // 订单时间
-    totalCount?: number; // 合计数量
-    totalPrice?: number; // 合计金额，单位：元
-    totalProductPrice?: number; // 产品金额，单位：元
-    discountPercent?: number; // 优惠率，百分比
-    discountPrice?: number; // 优惠金额，单位：元
-    depositPrice?: number; // 定金金额，单位：元
-    accountId?: number; // 结算账户编号
-    status?: number; // 状态
-    remark?: string; // 备注
-    fileUrl?: string; // 附件地址
-    inCount?: number; // 采购入库数量
-    count?: number; // 数量
-    returnCount?: number; // 采购退货数量
-    inStatus?: number; // 入库状态
-    returnStatus?: number; // 退货状态
-    productNames?: string; // 产品名称列表
-    creatorName?: string; // 创建人名称
-    createTime?: Date; // 创建时间
-    items?: PurchaseOrderItem[]; // 订单项列表
-  }
-
   /** 采购订单项信息 */
   export interface PurchaseOrderItem {
     id?: number; // 订单项编号
@@ -50,6 +22,35 @@ export namespace ErpPurchaseOrderApi {
     totalTaxPrice?: number; // 含税总价，单位：元
     remark?: string; // 备注
     stockCount?: number; // 库存数量（显示字段）
+  }
+
+  /** 采购订单信息 */
+  export interface PurchaseOrder {
+    id?: number; // 订单工单编号
+    no?: string; // 采购订单号
+    supplierId?: number; // 供应商编号
+    supplierName?: string; // 供应商名称
+    orderTime?: Date | string; // 订单时间
+    totalCount?: number; // 合计数量
+    totalPrice?: number; // 合计金额，单位：元
+    totalProductPrice?: number; // 产品金额，单位：元
+    discountPercent?: number; // 优惠率，百分比
+    discountPrice?: number; // 优惠金额，单位：元
+    depositPrice?: number; // 定金金额，单位：元
+    accountId?: number; // 结算账户编号
+    status?: number; // 状态
+    processInstanceId?: string; // 工作流编号
+    remark?: string; // 备注
+    fileUrl?: string; // 附件地址
+    inCount?: number; // 采购入库数量
+    count?: number; // 数量
+    returnCount?: number; // 采购退货数量
+    inStatus?: number; // 入库状态
+    returnStatus?: number; // 退货状态
+    productNames?: string; // 产品名称列表
+    creatorName?: string; // 创建人名称
+    createTime?: Date; // 创建时间
+    items?: PurchaseOrderItem[]; // 订单项列表
   }
 }
 
@@ -82,6 +83,20 @@ export function updatePurchaseOrder(data: ErpPurchaseOrderApi.PurchaseOrder) {
 export function updatePurchaseOrderStatus(id: number, status: number) {
   return requestClient.put('/erp/purchase-order/update-status', null, {
     params: { id, status },
+  });
+}
+
+/** 提交PurchaseOrder审批 */
+export function submitPurchaseOrderAudit(id: number) {
+  return requestClient.put('/erp/purchase-order/submit', null, {
+    params: { id },
+  });
+}
+
+/** 采购订单反审批 */
+export function cancelPurchaseOrderAudit(id: number) {
+  return requestClient.put('/erp/purchase-order/cancel-audit', null, {
+    params: { id },
   });
 }
 

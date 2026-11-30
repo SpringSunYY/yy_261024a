@@ -37,9 +37,22 @@ public class ErpPurchaseOrderDO extends BaseDO {
     /**
      * 采购状态
      *
-     * 枚举 {@link com.lz.module.erp.enums.ErpAuditStatus}
+     * 枚举 {@link com.lz.framework.common.enums.CommonAuditStatusEnum}
      */
     private Integer status;
+    /**
+     * 工作流编号
+     * <p>
+     * 当前生效的流程实例（最新提交的那一个）
+     */
+    private String processInstanceId;
+    /**
+     * 审批流程实例历史记录
+     * <p>
+     * 以 JSON 数组的形式保存历次提交的流程实例记录，结构参考
+     * {@link com.lz.framework.common.biz.audit.dto.AuditProcessInstanceRecord}。
+     */
+    private String processInstanceRecords;
     /**
      * 供应商编号
      *

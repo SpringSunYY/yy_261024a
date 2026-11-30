@@ -371,7 +371,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 100,
       cellRender: {
         name: 'CellI18nDict',
-        props: { type: DICT_TYPE.CRM_AUDIT_STATUS },
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
       },
     },
     {

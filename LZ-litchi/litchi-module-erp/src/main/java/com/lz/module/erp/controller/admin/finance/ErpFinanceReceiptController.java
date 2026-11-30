@@ -17,7 +17,6 @@ import com.lz.module.erp.controller.admin.finance.vo.receipt.ErpFinanceReceiptSa
 import com.lz.module.erp.dal.dataobject.finance.ErpAccountDO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptDO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptItemDO;
-import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptItemDO;
 import com.lz.module.erp.service.finance.ErpAccountService;
 import com.lz.module.erp.service.finance.ErpFinanceReceiptService;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -39,6 +38,7 @@ import java.util.stream.Stream;
 
 import static com.lz.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.lz.framework.common.pojo.CommonResult.success;
+import static com.lz.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
 
 @Tag(name = "管理后台 - ERP 收款单")
@@ -78,6 +78,23 @@ public class ErpFinanceReceiptController {
     public CommonResult<Boolean> updateFinanceReceiptStatus(@RequestParam("id") Long id,
                                                            @RequestParam("status") Integer status) {
         financeReceiptService.updateFinanceReceiptStatus(id, status);
+        return success(true);
+    }
+
+    @PutMapping("/submit")
+    @Operation(summary = "提交审批")
+    @PreAuthorize("@ss.hasPermission('erp:finance-receipt:update-status')")
+    public CommonResult<Boolean> submitFinanceReceiptAudit(@RequestParam("id") Long id) {
+        financeReceiptService.submitFinanceReceiptAudit(id, getLoginUserId());
+        return success(true);
+    }
+
+    @PutMapping("/cancel-audit")
+    @Operation(summary = "反审批",
+            description = "审批状态回退到未提交，并回滚审批通过时的业务副作用")
+    @PreAuthorize("@ss.hasPermission('erp:finance-receipt:update-status')")
+    public CommonResult<Boolean> cancelFinanceReceiptAudit(@RequestParam("id") Long id) {
+        financeReceiptService.cancelFinanceReceiptAudit(id);
         return success(true);
     }
 

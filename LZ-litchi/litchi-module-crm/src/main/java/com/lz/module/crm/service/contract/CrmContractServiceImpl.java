@@ -4,10 +4,12 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjUtil;
+import com.lz.framework.common.biz.audit.AuditProcessInstanceUtils;
 import com.lz.framework.common.biz.erp.product.ErpProductCommonApi;
 import com.lz.framework.common.biz.erp.sale.ErpSaleOrderCommonApi;
 import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderCommonVO;
 import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderSaveCommonDTO;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.common.util.number.MoneyUtils;
 import com.lz.framework.common.util.object.BeanUtils;
@@ -25,7 +27,6 @@ import com.lz.module.crm.dal.dataobject.contract.CrmContractDO;
 import com.lz.module.crm.dal.dataobject.customer.CrmCustomerDO;
 import com.lz.module.crm.dal.mysql.contract.CrmContractMapper;
 import com.lz.module.crm.dal.redis.no.CrmNoRedisDAO;
-import com.lz.module.crm.enums.common.CrmAuditStatusEnum;
 import com.lz.module.crm.enums.common.CrmBizTypeEnum;
 import com.lz.module.crm.enums.permission.CrmPermissionLevelEnum;
 import com.lz.module.crm.framework.permission.core.annotations.CrmPermission;
@@ -56,7 +57,6 @@ import static com.lz.framework.common.exception.util.ServiceExceptionUtil.except
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
 import static com.lz.module.crm.enums.ErrorCodeConstants.*;
 import static com.lz.module.crm.enums.LogRecordConstants.*;
-import static com.lz.module.crm.util.CrmAuditStatusUtils.convertBpmResultToAuditStatus;
 
 /**
  * CRM 合同 Service 实现类
@@ -154,8 +154,8 @@ public class CrmContractServiceImpl implements CrmContractService {
         // 1.1 校验存在
         CrmContractDO contract = validateContractExists(updateReqVO.getId());
         // 1.2 只有草稿、审批中，可以编辑；
-        if (!ObjectUtils.equalsAny(contract.getAuditStatus(), CrmAuditStatusEnum.DRAFT.getStatus(),
-                CrmAuditStatusEnum.PROCESS.getStatus())) {
+        if (!ObjectUtils.equalsAny(contract.getAuditStatus(), CommonAuditStatusEnum.DRAFT.getStatus(),
+                CommonAuditStatusEnum.PROCESS.getStatus())) {
             throw exception(CONTRACT_UPDATE_FAIL_NOT_DRAFT);
         }
         // 1.3 校验产品项的有效性
@@ -438,7 +438,8 @@ public class CrmContractServiceImpl implements CrmContractService {
     public void submitContract(Long id, Long userId) {
         // 1. 校验合同是否在审批
         CrmContractDO contract = validateContractExists(id);
-        if (ObjUtil.notEqual(contract.getAuditStatus(), CrmAuditStatusEnum.DRAFT.getStatus())) {
+        if (!ObjectUtils.equalsAny(contract.getAuditStatus(), CommonAuditStatusEnum.DRAFT.getStatus(),
+                CommonAuditStatusEnum.REJECT.getStatus())) {
             throw exception(CONTRACT_SUBMIT_FAIL_NOT_DRAFT);
         }
 
@@ -447,11 +448,40 @@ public class CrmContractServiceImpl implements CrmContractService {
                 .setProcessDefinitionKey(BPM_PROCESS_DEFINITION_KEY).setBusinessKey(String.valueOf(id)));
 
         // 3. 更新合同工作流编号
+        //    注意：反审批后再次提交，会创建新的流程实例，并追加到流程实例历史中（不覆盖历史记录）
+        String processInstanceRecords = AuditProcessInstanceUtils.appendRecord(contract.getProcessInstanceRecords(),
+                processInstanceId, BPM_PROCESS_DEFINITION_KEY, CommonAuditStatusEnum.PROCESS.getStatus());
         contractMapper.updateById(new CrmContractDO().setId(id).setProcessInstanceId(processInstanceId)
-                .setAuditStatus(CrmAuditStatusEnum.PROCESS.getStatus()));
+                .setProcessInstanceRecords(processInstanceRecords)
+                .setAuditStatus(CommonAuditStatusEnum.PROCESS.getStatus()));
 
-        // 3. 记录日志
+        // 4. 合同与销售订单共用同一审批：提交后同步销售订单状态为「审批中」
+        syncSaleOrderAuditStatus(id, CommonAuditStatusEnum.PROCESS.getStatus());
+
+        // 5. 记录日志
         LogRecordContext.putVariable("contractName", contract.getName());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelContractAudit(Long id) {
+        // 1.1 校验合同是否存在
+        CrmContractDO contract = validateContractExists(id);
+        // 1.2 只有审批中、审核通过，才允许反审批
+        if (!Objects.equals(contract.getAuditStatus(), CommonAuditStatusEnum.PROCESS.getStatus())
+                && !Objects.equals(contract.getAuditStatus(), CommonAuditStatusEnum.APPROVE.getStatus())) {
+            throw exception(CONTRACT_CANCEL_AUDIT_FAIL_STATUS_INVALID);
+        }
+        // 1.3 合同与销售订单共用审批状态，反审批前必须校验关联销售订单是否已出库/退货
+        erpSaleOrderApi.validateSaleOrderCanCancelAuditByContractId(id);
+
+        // 2. 反审批：状态回退到「未提交」
+        //    注意：流程实例历史保留，不删除，方便后续查看审批记录
+        contractMapper.updateById(new CrmContractDO().setId(id)
+                .setAuditStatus(CommonAuditStatusEnum.DRAFT.getStatus()));
+
+        // 3. 同步销售订单的审批状态（合同与销售订单一体化）
+        syncSaleOrderAuditStatus(id, CommonAuditStatusEnum.DRAFT.getStatus());
     }
 
     @Override
@@ -459,20 +489,26 @@ public class CrmContractServiceImpl implements CrmContractService {
         // 1.1 校验合同是否存在
         CrmContractDO contract = validateContractExists(id);
         // 1.2 只有审批中，可以更新审批结果
-        if (ObjUtil.notEqual(contract.getAuditStatus(), CrmAuditStatusEnum.PROCESS.getStatus())) {
+        if (ObjUtil.notEqual(contract.getAuditStatus(), CommonAuditStatusEnum.PROCESS.getStatus())) {
             log.error("[updateContractAuditStatus][contract({}) 不处于审批中，无法更新审批结果({})]",
                     contract.getId(), bpmResult);
             throw exception(CONTRACT_UPDATE_AUDIT_STATUS_FAIL_NOT_PROCESS);
         }
 
         // 2. 更新合同审批结果
-        Integer auditStatus = convertBpmResultToAuditStatus(bpmResult);
-        contractMapper.updateById(new CrmContractDO().setId(id).setAuditStatus(auditStatus));
+        Integer auditStatus = bpmResult;
+        // 2.1 同步更新流程实例历史中对应记录的审批结果
+        String processInstanceRecords = AuditProcessInstanceUtils.updateRecordStatus(contract.getProcessInstanceRecords(),
+                contract.getProcessInstanceId(), auditStatus);
+        contractMapper.updateById(new CrmContractDO().setId(id).setAuditStatus(auditStatus)
+                .setProcessInstanceRecords(processInstanceRecords));
 
         // 3. 审批通过后，更新客户的初次成交时间
-        if (Objects.equals(auditStatus, CrmAuditStatusEnum.APPROVE.getStatus())) {
+        if (Objects.equals(auditStatus, CommonAuditStatusEnum.APPROVE.getStatus())) {
             updateCustomerFirstTransactionTime(contract);
         }
+        // 4. 同步销售订单的审批状态（合同与销售订单一体化，订单的审核状态即合同的审批状态）
+        syncSaleOrderAuditStatus(id, auditStatus);
     }
 
     @Override
@@ -480,11 +516,34 @@ public class CrmContractServiceImpl implements CrmContractService {
         // 1.1 校验合同是否存在
         CrmContractDO contract = validateContractExists(id);
         // 1.2 更新合同审批状态
-        contractMapper.updateById(new CrmContractDO().setId(id).setAuditStatus(auditStatus));
+        String processInstanceRecords = AuditProcessInstanceUtils.updateRecordStatus(contract.getProcessInstanceRecords(),
+                contract.getProcessInstanceId(), auditStatus);
+        contractMapper.updateById(new CrmContractDO().setId(id).setAuditStatus(auditStatus)
+                .setProcessInstanceRecords(processInstanceRecords));
 
         // 2. 审批通过后，更新客户的初次成交时间
-        if (Objects.equals(auditStatus, CrmAuditStatusEnum.APPROVE.getStatus())) {
+        if (Objects.equals(auditStatus, CommonAuditStatusEnum.APPROVE.getStatus())) {
             updateCustomerFirstTransactionTime(contract);
+        }
+        // 3. 同步销售订单的审批状态（合同与销售订单一体化，订单的审核状态即合同的审批状态）
+        syncSaleOrderAuditStatus(id, auditStatus);
+    }
+
+    /**
+     * 同步销售订单的审批状态
+     *
+     * <p>合同与销售订单一体化，销售订单的审核状态即合同的审批状态。
+     *
+     * @param contractId  合同编号
+     * @param auditStatus 审批状态
+     */
+    private void syncSaleOrderAuditStatus(Long contractId, Integer auditStatus) {
+        try {
+            erpSaleOrderApi.updateSaleOrderAuditStatusByContractId(contractId, auditStatus);
+        } catch (Exception e) {
+            // 注意：销售订单不存在或同步失败时，不影响合同的审批流程
+            log.warn("[syncSaleOrderAuditStatus][contract({}) 同步销售订单审批状态({}) 失败]",
+                    contractId, auditStatus, e);
         }
     }
 

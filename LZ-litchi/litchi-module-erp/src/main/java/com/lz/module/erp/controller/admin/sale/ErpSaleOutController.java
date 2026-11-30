@@ -41,6 +41,7 @@ import static com.lz.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.lz.framework.common.pojo.CommonResult.success;
 import static com.lz.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static com.lz.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.lz.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - ERP 销售出库")
 @RestController
@@ -81,6 +82,23 @@ public class ErpSaleOutController {
     public CommonResult<Boolean> updateSaleOutStatus(@RequestParam("id") Long id,
                                                       @RequestParam("status") Integer status) {
         saleOutService.updateSaleOutStatus(id, status);
+        return success(true);
+    }
+
+    @PutMapping("/submit")
+    @Operation(summary = "提交销售出库审批")
+    @PreAuthorize("@ss.hasPermission('erp:sale-out:update-status')")
+    public CommonResult<Boolean> submitSaleOutAudit(@RequestParam("id") Long id) {
+        saleOutService.submitSaleOutAudit(id, getLoginUserId());
+        return success(true);
+    }
+
+    @PutMapping("/cancel-audit")
+    @Operation(summary = "销售出库反审批",
+            description = "审批状态回退到未提交，并回滚审批通过时的业务副作用")
+    @PreAuthorize("@ss.hasPermission('erp:sale-out:update-status')")
+    public CommonResult<Boolean> cancelSaleOutAudit(@RequestParam("id") Long id) {
+        saleOutService.cancelSaleOutAudit(id);
         return success(true);
     }
 

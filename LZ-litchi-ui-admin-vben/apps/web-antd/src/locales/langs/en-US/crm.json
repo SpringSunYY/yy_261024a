@@ -389,7 +389,8 @@
     },
     "action": {
       "transfer": "transfer",
-      "submit": "submit for approval"
+      "submit": "submit for approval",
+      "antiAudit": "reverse approval"
     },
     "tab": {
       "detail": "details",

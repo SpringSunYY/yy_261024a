@@ -1,5 +1,6 @@
 package com.lz.module.crm.dal.mysql.contract;
 
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.mybatis.core.mapper.BaseMapperX;
@@ -8,7 +9,6 @@ import com.lz.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractPageReqVO;
 import com.lz.module.crm.dal.dataobject.contract.CrmContractConfigDO;
 import com.lz.module.crm.dal.dataobject.contract.CrmContractDO;
-import com.lz.module.crm.enums.common.CrmAuditStatusEnum;
 import com.lz.module.crm.enums.common.CrmBizTypeEnum;
 import com.lz.module.crm.enums.common.CrmSceneTypeEnum;
 import com.lz.module.crm.util.CrmPermissionUtils;
@@ -67,10 +67,10 @@ public interface CrmContractMapper extends BaseMapperX<CrmContractDO> {
         LocalDateTime beginOfToday = LocalDateTimeUtil.beginOfDay(LocalDateTime.now());
         LocalDateTime endOfToday = LocalDateTimeUtil.endOfDay(LocalDateTime.now());
         if (CrmContractPageReqVO.EXPIRY_TYPE_ABOUT_TO_EXPIRE.equals(pageReqVO.getExpiryType())) { // 即将到期
-            query.eq(CrmContractDO::getAuditStatus, CrmAuditStatusEnum.APPROVE.getStatus())
+            query.eq(CrmContractDO::getAuditStatus, CommonAuditStatusEnum.APPROVE.getStatus())
                     .between(CrmContractDO::getEndTime, beginOfToday, endOfToday.plusDays(config.getNotifyDays()));
         } else if (CrmContractPageReqVO.EXPIRY_TYPE_EXPIRED.equals(pageReqVO.getExpiryType())) { // 已到期
-            query.eq(CrmContractDO::getAuditStatus, CrmAuditStatusEnum.APPROVE.getStatus())
+            query.eq(CrmContractDO::getAuditStatus, CommonAuditStatusEnum.APPROVE.getStatus())
                     .lt(CrmContractDO::getEndTime, endOfToday);
         }
         return selectJoinPage(pageReqVO, CrmContractDO.class, query);
@@ -90,7 +90,7 @@ public interface CrmContractMapper extends BaseMapperX<CrmContractDO> {
         CrmPermissionUtils.appendPermissionCondition(query, CrmBizTypeEnum.CRM_CONTRACT.getType(),
                 CrmContractDO::getId, userId, CrmSceneTypeEnum.OWNER.getType());
         // 未审核
-        query.eq(CrmContractDO::getAuditStatus, CrmAuditStatusEnum.PROCESS.getStatus());
+        query.eq(CrmContractDO::getAuditStatus, CommonAuditStatusEnum.PROCESS.getStatus());
         return selectCount(query);
     }
 
@@ -102,7 +102,7 @@ public interface CrmContractMapper extends BaseMapperX<CrmContractDO> {
         // 即将到期
         LocalDateTime beginOfToday = LocalDateTimeUtil.beginOfDay(LocalDateTime.now());
         LocalDateTime endOfToday = LocalDateTimeUtil.endOfDay(LocalDateTime.now());
-        query.eq(CrmContractDO::getAuditStatus, CrmAuditStatusEnum.APPROVE.getStatus()) // 必须审批通过！
+        query.eq(CrmContractDO::getAuditStatus, CommonAuditStatusEnum.APPROVE.getStatus()) // 必须审批通过！
                 .between(CrmContractDO::getEndTime, beginOfToday, endOfToday.plusDays(config.getNotifyDays()));
         return selectCount(query);
     }

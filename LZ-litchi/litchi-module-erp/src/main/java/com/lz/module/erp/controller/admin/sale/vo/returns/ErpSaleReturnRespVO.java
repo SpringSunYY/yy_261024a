@@ -32,6 +32,9 @@ public class ErpSaleReturnRespVO {
     @ExcelI18n(i18nKey = "erp.saleReturn.field.status")
     private Integer status;
 
+    @Schema(description = "工作流编号", example = "1234")
+    private String processInstanceId;
+
     @Schema(description = "客户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1724")
     private Long customerId;
     @Schema(description = "客户名称", example = "荔枝")
