@@ -23,7 +23,7 @@ import { setPendingExtraTitle } from '#/router/state';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
 
 import { useGridColumns, useGridFormSchema } from './data';
-import Detail from './modules/detail-info.vue';
+import DetailInfo from './modules/detail-info.vue';
 import Form from './modules/form.vue';
 
 defineOptions({ name: 'ErpStockMove' });
@@ -37,9 +37,10 @@ const [FormModal, formModalApi] = useVbenModal({
 });
 
 /** 只读详情弹窗 */
-const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+const [DetailInfoModal, detailInfoModalApi] = useVbenModal({
+  connectedComponent: DetailInfo,
   destroyOnClose: true,
+  externalCloseConfirm: false,
 });
 
 /** 刷新表格 */
@@ -132,7 +133,7 @@ function handleRowCheckboxChange({
 
 /** 查看详情 */
 function handleDetail(row: ErpStockMoveApi.StockMove) {
-  detailModalApi.setData({ id: row.id }).open();
+  detailInfoModalApi.setData({ id: row.id }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -180,6 +181,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
     </template>
 
     <FormModal @success="handleRefresh" />
+    <DetailInfoModal />
+
     <Grid :table-title="$t('erp.stockMove.list')">
       <template #toolbar-tools>
         <TableAction
@@ -283,6 +286,5 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
-    <DetailModal />
   </Page>
 </template>

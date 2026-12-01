@@ -23,7 +23,7 @@ import { setPendingExtraTitle } from '#/router/state';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
 
 import { useGridColumns, useGridFormSchema } from './data';
-import Detail from './modules/detail-info.vue';
+import DetailInfo from './modules/detail-info.vue';
 import Form from './modules/form.vue';
 
 defineOptions({ name: 'ErpPurchaseReturn' });
@@ -37,9 +37,10 @@ const [FormModal, formModalApi] = useVbenModal({
 });
 
 /** 只读详情弹窗 */
-const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+const [DetailInfoModal, detailInfoModalApi] = useVbenModal({
+  connectedComponent: DetailInfo,
   destroyOnClose: true,
+  externalCloseConfirm: false,
 });
 
 /** 刷新表格 */
@@ -68,7 +69,7 @@ function handleEdit(row: ErpPurchaseReturnApi.PurchaseReturn) {
 
 /** 查看详情 */
 function handleDetail(row: ErpPurchaseReturnApi.PurchaseReturn) {
-  detailModalApi.setData({ id: row.id }).open();
+  detailInfoModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除采购退货 */
@@ -179,6 +180,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
     <FormModal @success="handleRefresh" />
+    <DetailInfoModal />
 
     <Grid :table-title="$t('erp.purchaseReturn.list')">
       <template #toolbar-tools>
@@ -281,6 +283,5 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
-    <DetailModal />
   </Page>
 </template>
