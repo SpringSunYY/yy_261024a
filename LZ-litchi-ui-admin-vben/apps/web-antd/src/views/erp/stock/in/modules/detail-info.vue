@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { TableColumnsType } from 'ant-design-vue';
+
 /**
  * 其它入库单 - 详情
  *
@@ -15,7 +17,6 @@ import { computed, h, ref, watch } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
 
-import type { TableColumnsType } from 'ant-design-vue';
 import { Spin, Table } from 'ant-design-vue';
 
 import { getStockIn } from '#/api/erp/stock/in';
@@ -43,9 +44,7 @@ const bizId = ref(0);
 
 const [DetailModal, modalApi] = useVbenModal({
   onOpened: () => {
-    bizId.value = Number(
-      modalApi.getData<{ id?: number | string }>()?.id ?? 0,
-    );
+    bizId.value = Number(modalApi.getData<{ id?: number | string }>()?.id ?? 0);
   },
 });
 
@@ -135,7 +134,7 @@ const itemColumns: TableColumnsType = [
     align: 'center',
     // 序号由前端按行索引生成，后台不返回该字段
     customRender: ({ index }: { index: number }) => index + 1,
-    },
+  },
   {
     title: $t('erp.stockIn.field.productName'),
     dataIndex: 'productName',

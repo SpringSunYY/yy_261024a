@@ -100,6 +100,9 @@ public class ErpStockMoveRespVO {
         @Schema(description = "产品数量", requiredMode = Schema.RequiredMode.REQUIRED, example = "100.00")
         private BigDecimal count;
 
+        @Schema(description = "总价", requiredMode = Schema.RequiredMode.REQUIRED, example = "24906")
+        private BigDecimal totalPrice;
+
         @Schema(description = "备注", example = "随便")
         private String remark;
 

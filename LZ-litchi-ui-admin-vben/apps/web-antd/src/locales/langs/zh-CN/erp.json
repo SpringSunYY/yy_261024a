@@ -535,6 +535,7 @@
     "list": "发货通知单列表",
     "field": {
       "id": "编号",
+      "status": "状态",
       "outStatus": "出库状态",
       "returnStatus": "退货状态",
       "crmContractId": "合同编号",

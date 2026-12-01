@@ -9,6 +9,7 @@ import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderSaveReqVO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemsDO;
 import com.lz.module.erp.service.product.ErpProductService;
+import com.lz.module.erp.service.sale.ErpSaleOrderItemsService;
 import com.lz.module.erp.service.sale.ErpSaleOrderService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,8 @@ public class ErpSaleOrderCommonApiImpl implements ErpSaleOrderCommonApi {
     @Resource
     private ErpSaleOrderService saleOrderService;
     @Resource
+    private ErpSaleOrderItemsService saleOrderItemsService;
+    @Resource
     private ErpProductService productService;
 
     @Override
@@ -49,13 +52,13 @@ public class ErpSaleOrderCommonApiImpl implements ErpSaleOrderCommonApi {
         if (saleOrder == null) {
             return null;
         }
-        saleOrder.setItems(buildItemVOList(saleOrderService.getSaleOrderItemListByOrderId(id)));
+        saleOrder.setItems(buildItemVOList(saleOrderItemsService.getSaleOrderItemsListByOrderId(id)));
         return saleOrder;
     }
 
     @Override
     public List<ErpSaleOrderCommonVO.Item> getSaleOrderItemListByOrderId(Long orderId) {
-        return buildItemVOList(saleOrderService.getSaleOrderItemListByOrderId(orderId));
+        return buildItemVOList(saleOrderItemsService.getSaleOrderItemsListByOrderId(orderId));
     }
 
     @Override
@@ -78,7 +81,7 @@ public class ErpSaleOrderCommonApiImpl implements ErpSaleOrderCommonApi {
             return null;
         }
         // 1. 查询该合同关联的销售订单
-        List<ErpSaleOrderItemsDO> items = saleOrderService.getSaleOrderItemListByContractId(crmContractId);
+        List<ErpSaleOrderItemsDO> items = saleOrderItemsService.getSaleOrderItemsListByContractId(crmContractId);
         if (CollUtil.isEmpty(items)) {
             return null;
         }
@@ -91,7 +94,7 @@ public class ErpSaleOrderCommonApiImpl implements ErpSaleOrderCommonApi {
         if (saleOrder == null) {
             return null;
         }
-        saleOrder.setItems(buildItemVOList(saleOrderService.getSaleOrderItemListByOrderId(orderId)));
+        saleOrder.setItems(buildItemVOList(saleOrderItemsService.getSaleOrderItemsListByOrderId(orderId)));
         return saleOrder;
     }
 

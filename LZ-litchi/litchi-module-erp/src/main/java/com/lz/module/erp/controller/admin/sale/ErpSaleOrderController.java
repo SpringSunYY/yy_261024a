@@ -21,6 +21,7 @@ import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderSaveReqVO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemsDO;
 import com.lz.module.erp.service.product.ErpProductService;
+import com.lz.module.erp.service.sale.ErpSaleOrderItemsService;
 import com.lz.module.erp.service.sale.ErpSaleOrderService;
 import com.lz.module.erp.service.stock.ErpStockService;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -55,6 +56,8 @@ public class ErpSaleOrderController {
 
     @Resource
     private ErpSaleOrderService saleOrderService;
+    @Resource
+    private ErpSaleOrderItemsService saleOrderItemsService;
     @Resource
     private ErpStockService stockService;
     @Resource
@@ -120,7 +123,7 @@ public class ErpSaleOrderController {
         if (saleOrder == null) {
             return success(null);
         }
-        List<ErpSaleOrderItemsDO> saleOrderItemList = saleOrderService.getSaleOrderItemListByOrderId(id);
+        List<ErpSaleOrderItemsDO> saleOrderItemList = saleOrderItemsService.getSaleOrderItemsListByOrderId(id);
         Map<Long, ErpProductRespVO> productMap = productService.getProductVOMap(
                 convertSet(saleOrderItemList, ErpSaleOrderItemsDO::getProductId));
         // 合同信息（合同与销售订单一体化）
@@ -182,7 +185,7 @@ public class ErpSaleOrderController {
             return PageResult.empty(pageResult.getTotal());
         }
         // 1.1 订单项
-        List<ErpSaleOrderItemsDO> saleOrderItemList = saleOrderService.getSaleOrderItemListByOrderIds(
+        List<ErpSaleOrderItemsDO> saleOrderItemList = saleOrderItemsService.getSaleOrderItemsListByOrderIds(
                 convertSet(pageResult.getList(), ErpSaleOrderDO::getId));
         Map<Long, List<ErpSaleOrderItemsDO>> saleOrderItemMap = convertMultiMap(saleOrderItemList, ErpSaleOrderItemsDO::getOrderId);
         // 1.2 产品信息

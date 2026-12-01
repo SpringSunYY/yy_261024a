@@ -88,6 +88,7 @@ public class ErpSaleOrderRespVO {
     @ExcelProperty("合计数量")
     @ExcelI18n(i18nKey = "erp.saleOrder.field.totalCount")
     private BigDecimal totalCount;
+
     @Schema(description = "最终合计价格", requiredMode = Schema.RequiredMode.REQUIRED, example = "24906")
     @ExcelProperty("最终合计价格")
     @ExcelI18n(i18nKey = "erp.saleOrder.field.totalPrice")
@@ -170,6 +171,9 @@ public class ErpSaleOrderRespVO {
 
         @Schema(description = "税额，单位：元", example = "100.00")
         private BigDecimal taxPrice;
+
+        @Schema(description = "总价", requiredMode = Schema.RequiredMode.REQUIRED, example = "24906")
+        private BigDecimal totalPrice;
 
         @Schema(description = "备注", example = "随便")
         private String remark;

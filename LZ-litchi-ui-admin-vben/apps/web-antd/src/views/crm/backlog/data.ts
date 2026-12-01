@@ -1,6 +1,7 @@
 import type { Ref } from 'vue';
 
 import { $t } from '#/locales';
+import { CommonAuditStatusEnum } from '#/utils';
 
 export interface LeftSideItem {
   name: string;
@@ -26,15 +27,18 @@ export const useContactStatusOptions = () => [
 ];
 
 export const useAuditStatusOptions = () => [
-  { label: $t('crm.backlog.option.pendingApproval'), value: 10 },
-  { label: $t('crm.backlog.option.approvalPassed'), value: 20 },
-  { label: $t('crm.backlog.option.approvalRejected'), value: 30 },
-];
-
-export const useReceivableRemindTypeOptions = () => [
-  { label: $t('crm.backlog.option.pendingReceivable'), value: 1 },
-  { label: $t('crm.backlog.option.overdue'), value: 2 },
-  { label: $t('crm.backlog.option.received'), value: 3 },
+  {
+    label: $t('crm.backlog.option.pendingApproval'),
+    value: CommonAuditStatusEnum.PROCESS,
+  },
+  {
+    label: $t('crm.backlog.option.approvalPassed'),
+    value: CommonAuditStatusEnum.APPROVE,
+  },
+  {
+    label: $t('crm.backlog.option.approvalRejected'),
+    value: CommonAuditStatusEnum.REJECT,
+  },
 ];
 
 export const useContractExpiryTypeOptions = () => [
@@ -49,8 +53,6 @@ export const useLeftSides = (
   customerPutPoolRemindCount: Ref<number>,
   contractAuditCount: Ref<number>,
   contractRemindCount: Ref<number>,
-  receivableAuditCount: Ref<number>,
-  receivablePlanRemindCount: Ref<number>,
 ): LeftSideItem[] => {
   return [
     {
@@ -77,16 +79,6 @@ export const useLeftSides = (
       name: $t('crm.backlog.menu.contractAudit'),
       menu: 'contractAudit',
       count: contractAuditCount,
-    },
-    {
-      name: $t('crm.backlog.menu.receivableAudit'),
-      menu: 'receivableAudit',
-      count: receivableAuditCount,
-    },
-    {
-      name: $t('crm.backlog.menu.receivablePlanRemind'),
-      menu: 'receivablePlanRemind',
-      count: receivablePlanRemindCount,
     },
     {
       name: $t('crm.backlog.menu.contractRemind'),

@@ -8,8 +8,6 @@ import { Badge, Card, List } from 'ant-design-vue';
 import * as ClueApi from '#/api/crm/clue';
 import * as ContractApi from '#/api/crm/contract';
 import * as CustomerApi from '#/api/crm/customer';
-import * as ReceivableApi from '#/api/crm/receivable';
-import * as ReceivablePlanApi from '#/api/crm/receivable/plan';
 
 import { useLeftSides } from './data';
 import ClueFollowList from './modules/clue-follow-list.vue';
@@ -18,8 +16,6 @@ import ContractRemindList from './modules/contract-remind-list.vue';
 import CustomerFollowList from './modules/customer-follow-list.vue';
 import CustomerPutPoolRemindList from './modules/customer-put-pool-remind-list.vue';
 import CustomerTodayContactList from './modules/customer-today-contact-list.vue';
-import ReceivableAuditList from './modules/receivable-audit-list.vue';
-import ReceivablePlanRemindList from './modules/receivable-plan-remind-list.vue';
 
 const leftMenu = ref('customerTodayContact');
 
@@ -29,8 +25,6 @@ const customerPutPoolRemindCount = ref(0);
 const customerTodayContactCount = ref(0);
 const contractAuditCount = ref(0);
 const contractRemindCount = ref(0);
-const receivableAuditCount = ref(0);
-const receivablePlanRemindCount = ref(0);
 
 const leftSides = useLeftSides(
   customerTodayContactCount,
@@ -39,8 +33,6 @@ const leftSides = useLeftSides(
   customerPutPoolRemindCount,
   contractAuditCount,
   contractRemindCount,
-  receivableAuditCount,
-  receivablePlanRemindCount,
 );
 
 const currentComponent = computed(() => {
@@ -48,11 +40,9 @@ const currentComponent = computed(() => {
     customerTodayContact: CustomerTodayContactList,
     clueFollow: ClueFollowList,
     contractAudit: ContractAuditList,
-    receivableAudit: ReceivableAuditList,
     contractRemind: ContractRemindList,
     customerFollow: CustomerFollowList,
     customerPutPoolRemind: CustomerPutPoolRemindList,
-    receivablePlanRemind: ReceivablePlanRemindList,
   } as const;
   return components[leftMenu.value as keyof typeof components];
 });
@@ -70,9 +60,6 @@ async function getCount() {
   clueFollowCount.value = await ClueApi.getFollowClueCount();
   contractAuditCount.value = await ContractApi.getAuditContractCount();
   contractRemindCount.value = await ContractApi.getRemindContractCount();
-  receivableAuditCount.value = await ReceivableApi.getAuditReceivableCount();
-  receivablePlanRemindCount.value =
-    await ReceivablePlanApi.getReceivablePlanRemindCount();
 }
 
 onActivated(async () => {

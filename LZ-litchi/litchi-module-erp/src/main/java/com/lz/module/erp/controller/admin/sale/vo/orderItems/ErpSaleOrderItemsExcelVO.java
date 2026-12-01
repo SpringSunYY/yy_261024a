@@ -27,7 +27,7 @@ import java.math.BigDecimal;
 public class ErpSaleOrderItemsExcelVO {
     /**
      * 出库状态
-    */
+     */
     @ExcelProperty(value = "出库状态", converter = DictConvert.class)
     @ExcelColumnSelect(dictType = "erp_sale_order_items_out_status", i18n = true)
     @ExcelI18n(i18nKey = "erp.saleOrderItems.field.outStatus")
@@ -41,6 +41,23 @@ public class ErpSaleOrderItemsExcelVO {
     @ExcelColumnSelect(dictType = "erp_sale_order_items_return_status", i18n = true)
     @ExcelI18n(i18nKey = "erp.saleOrderItems.field.returnStatus")
     private Integer returnStatus;
+
+
+    /**
+     * 销售出库数量
+     */
+    @ExcelProperty("销售出库数量")
+    @ExcelI18n(i18nKey = "erp.saleOrderItems.field.outCount")
+    @I18nNotNull(i18nKey = "erp.saleOrderItems.back.outCount.notNull", message = "销售出库数量不能为空")
+    private BigDecimal outCount;
+
+    /**
+     * 销售退货数量
+     */
+    @ExcelProperty("销售退货数量")
+    @ExcelI18n(i18nKey = "erp.saleOrderItems.field.returnCount")
+    @I18nNotNull(i18nKey = "erp.saleOrderItems.back.returnCount.notNull", message = "销售退货数量不能为空")
+    private BigDecimal returnCount;
 
     /**
      * CRM 合同号
@@ -107,21 +124,5 @@ public class ErpSaleOrderItemsExcelVO {
     @ExcelProperty("备注")
     @ExcelI18n(i18nKey = "erp.saleOrderItems.field.remark")
     private String remark;
-
-    /**
-     * 销售出库数量
-     */
-    @ExcelProperty("销售出库数量")
-    @ExcelI18n(i18nKey = "erp.saleOrderItems.field.outCount")
-    @I18nNotNull(i18nKey = "erp.saleOrderItems.back.outCount.notNull", message = "销售出库数量不能为空")
-    private BigDecimal outCount;
-
-    /**
-     * 销售退货数量
-     */
-    @ExcelProperty("销售退货数量")
-    @ExcelI18n(i18nKey = "erp.saleOrderItems.field.returnCount")
-    @I18nNotNull(i18nKey = "erp.saleOrderItems.back.returnCount.notNull", message = "销售退货数量不能为空")
-    private BigDecimal returnCount;
 
 }

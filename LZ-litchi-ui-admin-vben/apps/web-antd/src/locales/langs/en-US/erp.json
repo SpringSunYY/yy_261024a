@@ -535,6 +535,7 @@
     "list": "delivery notice list",
     "field": {
       "id": "id",
+      "status": "status",
       "outStatus": "out status",
       "returnStatus": "return status",
       "crmContractId": "contract id",

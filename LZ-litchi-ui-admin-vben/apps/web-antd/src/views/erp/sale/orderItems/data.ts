@@ -4,7 +4,12 @@ import type { SaleOrderItemsApi } from '#/api/erp/sale/oderItems';
 
 import { $t } from '@vben/locales';
 
-import { DICT_TYPE, getDictOptions, getRangePickerDefaultProps } from '#/utils';
+import {
+  DICT_TYPE,
+  ErpSaleOrderItemsOutStatus,
+  getDictOptions,
+  getRangePickerDefaultProps,
+} from '#/utils';
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
@@ -166,8 +171,13 @@ export function useGridFormSchema(): VbenFormSchema[] {
       fieldName: 'outStatus',
       label: $t('erp.saleOrderItems.field.outStatus'),
       component: 'I18nSelect',
+      defaultValue: [
+        ErpSaleOrderItemsOutStatus.OUT_STATUS_1,
+        ErpSaleOrderItemsOutStatus.OUT_STATUS_2,
+      ],
       componentProps: {
         allowClear: true,
+        mode: 'multiple',
         options: getDictOptions(
           DICT_TYPE.ERP_SALE_ORDER_ITEMS_OUT_STATUS,
           'number',
@@ -184,6 +194,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'I18nSelect',
       componentProps: {
         allowClear: true,
+        mode: 'multiple',
         options: getDictOptions(
           DICT_TYPE.ERP_SALE_ORDER_ITEMS_RETURN_STATUS,
           'number',
@@ -247,7 +258,6 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions<SaleOrderItemsApi.SaleOrderItems>['columns'] {
   return [
-    { type: 'checkbox', width: 40 },
     /** 编号 */
     {
       field: 'id',
@@ -273,6 +283,20 @@ export function useGridColumns(): VxeTableGridOptions<SaleOrderItemsApi.SaleOrde
         name: 'CellI18nDict',
         props: { type: DICT_TYPE.ERP_SALE_ORDER_ITEMS_RETURN_STATUS },
       },
+    },
+    /** 销售出库数量 */
+    {
+      field: 'outCount',
+      title: $t('erp.saleOrderItems.field.outCount'),
+      minWidth: 120,
+      sortable: true,
+    },
+    /** 销售退货数量 */
+    {
+      field: 'returnCount',
+      title: $t('erp.saleOrderItems.field.returnCount'),
+      minWidth: 120,
+      sortable: true,
     },
     /** CRM 合同号 */
     {
@@ -316,20 +340,6 @@ export function useGridColumns(): VxeTableGridOptions<SaleOrderItemsApi.SaleOrde
       field: 'remark',
       title: $t('erp.saleOrderItems.field.remark'),
       minWidth: 120,
-    },
-    /** 销售出库数量 */
-    {
-      field: 'outCount',
-      title: $t('erp.saleOrderItems.field.outCount'),
-      minWidth: 120,
-      sortable: true,
-    },
-    /** 销售退货数量 */
-    {
-      field: 'returnCount',
-      title: $t('erp.saleOrderItems.field.returnCount'),
-      minWidth: 120,
-      sortable: true,
     },
     /** 创建时间 */
     {

@@ -18,9 +18,28 @@ const props = withDefaults(defineProps<I18nSelectProps>(), {
 });
 
 const emit = defineEmits<{
-  change: [value: boolean | number | string | undefined];
-  'update:modelValue': [value: boolean | number | string | undefined];
+  change: [
+    value:
+      | (boolean | number | string)[]
+      | boolean
+      | number
+      | string
+      | undefined,
+  ];
+  'update:modelValue': [
+    value:
+      | (boolean | number | string)[]
+      | boolean
+      | number
+      | string
+      | undefined,
+  ];
 }>();
+
+/** 是否多选模式 */
+const isMultiple = computed(
+  () => props.mode === 'multiple' || props.mode === 'tags',
+);
 
 const placeholderText = computed(
   () => props.placeholder || $t('ui.placeholder.select'),
@@ -49,6 +68,11 @@ const normalizedValue = computed(() => {
   if (props.modelValue === undefined || props.modelValue === null) {
     return undefined;
   }
+  if (Array.isArray(props.modelValue)) {
+    return props.modelValue.map((item) =>
+      typeof item === 'boolean' ? (item ? 'true' : 'false') : String(item),
+    );
+  }
   if (typeof props.modelValue === 'boolean') {
     return props.modelValue ? 'true' : 'false';
   }
@@ -61,6 +85,23 @@ function handleChange(value: any) {
     emit('change', undefined);
     return;
   }
+  // 多选模式：始终返回数组
+  if (isMultiple.value) {
+    const list: any[] = Array.isArray(value) ? value : [];
+    // 保持原始值类型（number / string）
+    const normalized = list.map((item) => {
+      const matched = props.options.find(
+        (option) => String(option.value) === String(item),
+      );
+      if (matched) {
+        return matched.value;
+      }
+      return item;
+    });
+    emit('update:modelValue', normalized);
+    emit('change', normalized);
+    return;
+  }
   // 如果原始 modelValue 是 number，保持 number；如果是 boolean，保持 boolean
   const valueType =
     props.modelValue !== undefined && props.modelValue !== null
@@ -70,7 +111,13 @@ function handleChange(value: any) {
   if (valueType === 'number') {
     finalValue = Number(value);
   } else if (valueType === 'boolean') {
-    finalValue = value === 'true' ? true : value === 'false' ? false : value;
+    if (value === 'true') {
+      finalValue = true;
+    } else if (value === 'false') {
+      finalValue = false;
+    } else {
+      finalValue = value as boolean;
+    }
   } else {
     finalValue = value;
   }
@@ -83,6 +130,7 @@ function handleChange(value: any) {
   <Select
     :value="normalizedValue"
     :disabled="props.disabled"
+    :mode="isMultiple ? props.mode : undefined"
     :options="i18nOptions"
     :placeholder="placeholderText"
     :allow-clear="allowClear"

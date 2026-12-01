@@ -202,8 +202,8 @@ const itemColumns: TableColumnsType = [
   },
   {
     title: $t('erp.saleOut.field.productAmount'),
-    dataIndex: 'totalProductPrice',
-    key: 'totalProductPrice',
+    dataIndex: 'totalPrice',
+    key: 'totalPrice',
   },
   {
     title: $t('erp.saleOut.field.remark'),

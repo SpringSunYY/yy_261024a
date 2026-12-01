@@ -7,6 +7,7 @@ import com.lz.framework.common.annotation.Sortable;
 import com.lz.framework.common.validation.i18n.I18nSize;
 
 import java.math.BigDecimal;
+import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 
@@ -22,16 +23,22 @@ import static com.lz.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_
 public class ErpSaleOrderItemsPageReqVO extends PageParam {
 
     /**
+     * 状态
+     */
+    @Schema(description = "状态", example = "2")
+    private Integer status;
+
+    /**
      * 出库状态
      */
-    @Schema(description = "出库状态", example = "2")
-    private Integer outStatus;
+    @Schema(description = "出库状态", example = "1,2")
+    private List<Integer> outStatus;
 
     /**
      * 退货状态
      */
-    @Schema(description = "退货状态", example = "2")
-    private Integer returnStatus;
+    @Schema(description = "退货状态", example = "1,2")
+    private List<Integer> returnStatus;
 
     /**
     * CRM 合同编号

@@ -10,6 +10,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getContractPage } from '#/api/crm/contract';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
+import { CommonAuditStatusEnum } from '#/utils';
 import { useGridColumns } from '#/views/crm/contract/data';
 
 import { useAuditStatusOptions } from '../data';
@@ -54,7 +55,7 @@ const [Grid] = useVbenVxeGrid({
           allowClear: true,
           options: useAuditStatusOptions(),
         },
-        defaultValue: 10,
+        defaultValue: CommonAuditStatusEnum.PROCESS,
       },
     ],
   },

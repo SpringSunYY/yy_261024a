@@ -22,6 +22,14 @@ public class ErpSaleOrderItemsRespVO {
     private Long id;
 
     /**
+     * 状态
+     *
+     * <p>与所属销售订单的审核状态保持一致。
+     */
+    @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    private Integer status;
+
+    /**
      * 出库状态
      */
     @Schema(description = "出库状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")

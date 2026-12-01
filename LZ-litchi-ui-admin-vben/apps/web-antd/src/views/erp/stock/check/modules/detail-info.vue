@@ -133,8 +133,7 @@ const itemColumns: TableColumnsType = [
     width: 60,
     align: 'center',
     // 序号由前端按行索引生成，后台不返回该字段
-    customRender: ({ index }: { index: number }) => index + 1,
-    },
+    customRender: ({ index }: { index: number }) => index + 1,},
   {
     title: $t('erp.stockCheck.field.productName'),
     dataIndex: 'productName',

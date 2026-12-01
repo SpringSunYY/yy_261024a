@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { TableColumnsType } from 'ant-design-vue';
+
 /**
  * 库存调拨单 - 详情
  *
@@ -15,7 +17,6 @@ import { computed, h, ref, watch } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
 
-import type { TableColumnsType } from 'ant-design-vue';
 import { Spin, Table } from 'ant-design-vue';
 
 import { getStockMove } from '#/api/erp/stock/move';
@@ -43,9 +44,7 @@ const bizId = ref(0);
 
 const [DetailModal, modalApi] = useVbenModal({
   onOpened: () => {
-    bizId.value = Number(
-      modalApi.getData<{ id?: number | string }>()?.id ?? 0,
-    );
+    bizId.value = Number(modalApi.getData<{ id?: number | string }>()?.id ?? 0);
   },
 });
 
@@ -134,7 +133,7 @@ const itemColumns: TableColumnsType = [
     align: 'center',
     // 序号由前端按行索引生成，后台不返回该字段
     customRender: ({ index }: { index: number }) => index + 1,
-    },
+  },
   {
     title: $t('erp.stockMove.field.productName'),
     dataIndex: 'productName',
@@ -165,11 +164,11 @@ const itemColumns: TableColumnsType = [
     dataIndex: 'productPrice',
     key: 'productPrice',
   },
-  // {
-  //   title: $t('erp.stockMove.field.productAmount'),
-  //   dataIndex: 'totalPrice',
-  //   key: 'totalPrice',
-  // },
+  {
+    title: $t('erp.stockMove.field.productAmount'),
+    dataIndex: 'totalPrice',
+    key: 'totalPrice',
+  },
   {
     title: $t('erp.stockMove.field.remark'),
     dataIndex: 'remark',

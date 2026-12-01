@@ -4,11 +4,9 @@ import com.lz.framework.common.pojo.PageResult;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderPageReqVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderSaveReqVO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
-import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemsDO;
 import jakarta.validation.Valid;
 
 import java.math.BigDecimal;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -135,31 +133,5 @@ public interface ErpSaleOrderService {
      * @return 销售订单分页
      */
     PageResult<ErpSaleOrderDO> getSaleOrderPage(ErpSaleOrderPageReqVO pageReqVO);
-
-    // ==================== 销售订单项 ====================
-
-    /**
-     * 获得销售订单项列表
-     *
-     * @param orderId 销售订单编号
-     * @return 销售订单项列表
-     */
-    List<ErpSaleOrderItemsDO> getSaleOrderItemListByOrderId(Long orderId);
-
-    /**
-     * 获得销售订单项 List
-     *
-     * @param orderIds 销售订单编号数组
-     * @return 销售订单项 List
-     */
-    List<ErpSaleOrderItemsDO> getSaleOrderItemListByOrderIds(Collection<Long> orderIds);
-
-    /**
-     * 获得销售订单项 List，基于 CRM 合同编号
-     *
-     * @param crmContractId CRM 合同编号
-     * @return 销售订单项 List
-     */
-    List<ErpSaleOrderItemsDO> getSaleOrderItemListByContractId(Long crmContractId);
 
 }

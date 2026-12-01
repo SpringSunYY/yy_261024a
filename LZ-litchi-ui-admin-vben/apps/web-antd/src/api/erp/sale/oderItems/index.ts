@@ -1,5 +1,4 @@
-import type { PageParam, PageResult } from '@vben/request';
-import type { Dayjs } from 'dayjs';
+import type { PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
@@ -7,6 +6,7 @@ export namespace SaleOrderItemsApi {
   /** 发货通知单信息 */
   export interface SaleOrderItems {
     id: number; // 编号
+    status?: number; // 状态（与销售订单审核状态一致）
     outStatus?: number; // 出库状态
     returnStatus?: number; // 退货状态
     crmContractId?: number; // CRM 合同编号
@@ -27,16 +27,39 @@ export namespace SaleOrderItemsApi {
     outCount?: number; // 销售出库数量
     returnCount?: number; // 销售退货数量
   }
+
+  /** 发货通知单分页 Request */
+  export interface SaleOrderItemsPageReq {
+    pageNo?: number;
+    pageSize?: number;
+    status?: number;
+    /** 出库状态（多选，IN 查询） */
+    outStatus?: number[];
+    /** 退货状态（多选，IN 查询） */
+    returnStatus?: number[];
+    crmContractId?: number;
+    remark?: string;
+    outCount?: number[];
+    returnCount?: number[];
+    createTime?: string[];
+  }
 }
 
 /** 查询发货通知单分页 */
-export function getSaleOrderItemsPage(params: PageParam) {
-  return requestClient.get<PageResult<SaleOrderItemsApi.SaleOrderItems>>('/erp/sale-order-items/page', { params });
+export function getSaleOrderItemsPage(
+  params: SaleOrderItemsApi.SaleOrderItemsPageReq,
+) {
+  return requestClient.get<PageResult<SaleOrderItemsApi.SaleOrderItems>>(
+    '/erp/sale-order-items/page',
+    { params },
+  );
 }
 
 /** 查询发货通知单详情 */
 export function getSaleOrderItems(id: number) {
-  return requestClient.get<SaleOrderItemsApi.SaleOrderItems>(`/erp/sale-order-items/get?id=${id}`);
+  return requestClient.get<SaleOrderItemsApi.SaleOrderItems>(
+    `/erp/sale-order-items/get?id=${id}`,
+  );
 }
 
 /** 新增发货通知单 */
@@ -56,14 +79,17 @@ export function deleteSaleOrderItems(id: number) {
 
 /** 批量删除发货通知单 */
 export function deleteSaleOrderItemsList(ids: number[]) {
-  return requestClient.delete(`/erp/sale-order-items/delete-list?ids=${ids.join(',')}`)
+  return requestClient.delete(
+    `/erp/sale-order-items/delete-list?ids=${ids.join(',')}`,
+  );
 }
 
 /** 导出发货通知单 */
-export function exportSaleOrderItems(params: SaleOrderItemsApi.SaleOrderItems) {
-  return requestClient.download('/erp/sale-order-items/export-excel',
-          {
-            params,
-            timeout:300_00
-          });
+export function exportSaleOrderItems(
+  params: SaleOrderItemsApi.SaleOrderItemsPageReq,
+) {
+  return requestClient.download('/erp/sale-order-items/export-excel', {
+    params,
+    timeout: 30_000,
+  });
 }

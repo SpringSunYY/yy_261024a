@@ -142,6 +142,9 @@ public class ErpPurchaseReturnRespVO {
         @Schema(description = "税额，单位：元", example = "100.00")
         private BigDecimal taxPrice;
 
+        @Schema(description = "总价", requiredMode = Schema.RequiredMode.REQUIRED, example = "24906")
+        private BigDecimal totalPrice;
+
         @Schema(description = "备注", example = "随便")
         private String remark;
 

@@ -4,7 +4,7 @@ import type { SaleOrderItemsApi } from '#/api/erp/sale/oderItems';
 
 import { ref } from 'vue';
 
-import { Page, useVbenModelDrawer } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
@@ -18,22 +18,18 @@ import { $t } from '#/locales';
 import { pickSort } from '#/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
+import DetailInfo from './modules/detail-info.vue';
 
-const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
-  connectedComponent: Form,
+/** 只读详情弹窗 */
+const [DetailModal, detailModalApi] = useVbenModal({
+  connectedComponent: DetailInfo,
   destroyOnClose: true,
-  type: 'modal',
+  externalCloseConfirm: false,
 });
 
-/** 刷新表格 */
-function onRefresh() {
-  gridApi.query();
-}
-
-/** 编辑发货通知单 */
-function handleView(row: SaleOrderItemsApi.SaleOrderItems) {
-  formModalDrawerApi.setData(row).open();
+/** 查看详情 */
+function handleDetail(row: SaleOrderItemsApi.SaleOrderItems) {
+  detailModalApi.setData({ id: row.id }).open();
 }
 
 const checkedIds = ref<number[]>([]);
@@ -111,7 +107,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-    <FormModalDrawer @success="onRefresh" />
+    <DetailModal />
 
     <Grid :table-title="$t('erp.saleOrderItems.list')">
       <template #toolbar-tools>
@@ -138,7 +134,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.VIEW,
               auth: ['erp:sale-order-items:query'],
-              onClick: handleView.bind(null, row),
+              onClick: handleDetail.bind(null, row),
             },
           ]"
         />

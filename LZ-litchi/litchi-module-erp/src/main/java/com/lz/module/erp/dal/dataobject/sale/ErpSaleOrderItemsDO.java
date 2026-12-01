@@ -29,6 +29,13 @@ public class ErpSaleOrderItemsDO extends BaseDO {
      */
     @TableId
     private Long id;
+
+    /**
+     * 状态
+     *
+     * 枚举 {@link com.lz.framework.common.enums.CommonAuditStatusEnum}
+     */
+    private Integer status;
     /**
      * 出库状态
      *

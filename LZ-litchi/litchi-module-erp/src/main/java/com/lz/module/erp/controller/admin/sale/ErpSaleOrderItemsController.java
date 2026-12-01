@@ -1,5 +1,6 @@
 package com.lz.module.erp.controller.admin.sale;
 
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.module.erp.controller.admin.sale.vo.orderItems.ErpSaleOrderItemsExcelVO;
 import com.lz.module.erp.controller.admin.sale.vo.orderItems.ErpSaleOrderItemsPageReqVO;
 import com.lz.module.erp.controller.admin.sale.vo.orderItems.ErpSaleOrderItemsRespVO;
@@ -64,6 +65,7 @@ public class ErpSaleOrderItemsController {
     @Operation(summary = "获得发货通知单分页")
     @PreAuthorize("@ss.hasPermission('erp:sale-order-items:query')")
     public CommonResult<PageResult<ErpSaleOrderItemsRespVO>> getSaleOrderItemsPage(@Valid ErpSaleOrderItemsPageReqVO pageReqVO) {
+        pageReqVO.setStatus(CommonAuditStatusEnum.APPROVE.getStatus());//设置为审核通过
         PageResult<ErpSaleOrderItemsDO> pageResult = saleOrderItemsService.getSaleOrderItemsPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, ErpSaleOrderItemsRespVO.class));
     }
