@@ -187,6 +187,8 @@ enum DICT_TYPE {
 
   // ========== ERP - 企业资源计划模块  ==========
   ERP_AUDIT_STATUS = 'erp_audit_status', // ERP 审批状态
+  ERP_FINANCE_SOURCE_TYPE = 'erp_finance_source_type', // ERP 财务来源类型
+  ERP_FINANCE_TYPE = 'erp_finance_type', // ERP 财务类型
   ERP_SALE_ORDER_ITEMS_OUT_STATUS = 'erp_sale_order_items_out_status', // 发货通知单出库状态
   ERP_SALE_ORDER_ITEMS_RETURN_STATUS = 'erp_sale_order_items_return_status', // 发货通知单退货状态
   ERP_STOCK_RECORD_BIZ_TYPE = 'erp_stock_record_biz_type', // 库存明细的业务类型

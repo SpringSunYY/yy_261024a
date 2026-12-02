@@ -167,4 +167,10 @@ public interface ErrorCodeConstants {
     ErrorCode FINANCE_RECEIPT_NO_EXISTS = new ErrorCode(1_030_602_004, "erp.financeReceipt.back.codeGenerateFail", "failed to generate receipt order number, please resubmit");
     ErrorCode FINANCE_RECEIPT_UPDATE_FAIL_APPROVE = new ErrorCode(1_030_602_005, "erp.financeReceipt.back.approveProhibitUpdate", "receipt order ({}) already approved, cannot modify");
 
+    // ========== 应付单 1-030-603-000 ==========
+    ErrorCode FINANCE_PAYABLE_NOT_EXISTS = new ErrorCode(1_030_603_001, "erp.financePayable.back.notExists", "应付单不存在");
+
+    // ========== 应收单 1-030-604-000 ==========
+    ErrorCode FINANCE_RECEIVABLE_NOT_EXISTS = new ErrorCode(1_030_604_000, "erp.financeReceivable.back.notExists", "应收单不存在");
+
 }
