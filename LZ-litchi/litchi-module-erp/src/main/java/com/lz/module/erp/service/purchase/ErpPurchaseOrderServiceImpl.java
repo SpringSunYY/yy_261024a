@@ -8,15 +8,21 @@ import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderPageReqVO;
 import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderSaveReqVO;
 import com.lz.module.erp.dal.dataobject.product.ErpProductDO;
+import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseInDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseOrderDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseOrderItemDO;
+import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseReturnDO;
+import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseInMapper;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseOrderItemMapper;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseOrderMapper;
+import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseReturnMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
 import com.lz.module.erp.enums.ErpAuditConstants;
 import com.lz.framework.common.enums.CommonAuditStatusEnum;
+import com.lz.module.erp.enums.finance.ErpFinancePayableBizTypeEnum;
 import com.lz.module.erp.service.audit.ErpAuditService;
 import com.lz.module.erp.service.finance.ErpAccountService;
+import com.lz.module.erp.service.finance.ErpFinancePayableService;
 import com.lz.module.erp.service.product.ErpProductService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -48,6 +54,10 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
     @Resource
     private ErpPurchaseOrderMapper purchaseOrderMapper;
     @Resource
+    private ErpPurchaseInMapper purchaseInMapper;
+    @Resource
+    private ErpPurchaseReturnMapper purchaseReturnMapper;
+    @Resource
     private ErpAuditService auditService;
     @Resource
     private ErpPurchaseOrderItemMapper purchaseOrderItemMapper;
@@ -57,6 +67,8 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
 
     @Resource
     private ErpProductService productService;
+    @Resource
+    private ErpFinancePayableService financePayableService;
     @Resource
     private ErpSupplierService supplierService;
     @Resource
@@ -162,6 +174,7 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
         }
         // 2. 反审批：状态回退到「未提交」，并回滚审批通过时的业务副作用
         //    注意：流程实例历史保留，不删除
+        //    注意：反审批时直接删除审批通过时生成的「定金」应付单
         updatePurchaseOrderStatus(id, CommonAuditStatusEnum.DRAFT.getStatus());
     }
 
@@ -177,6 +190,12 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
         if (Objects.equals(auditStatus, CommonAuditStatusEnum.APPROVE.getStatus())) {
             updatePurchaseOrderStatus(id, auditStatus);
             purchaseOrderMapper.updateById(new ErpPurchaseOrderDO().setId(id).setProcessInstanceRecords(processInstanceRecords));
+            // 1.3.1 审批通过后，自动生成「定金」应付单
+            //     注意：反审批时已经把应付单删除了，所以这里无条件重新创建即可，
+            //          不需要判断是不是第一次审批
+            //     定金应付单的金额 = 订单上的定金金额。入库单生成的应付单会按入库顺序（FIFO）
+            //     自动扣减这笔定金，避免重复计款（订单总额 = 定金 + Σ入库应付）
+            financePayableService.createByPurchaseOrder(id);
             return;
         }
         // 1.4 其他结果：仅更新状态
@@ -207,6 +226,11 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
                 new ErpPurchaseOrderDO().setStatus(status));
         if (updateCount == 0) {
             throw exception(approve ? PURCHASE_ORDER_APPROVE_FAIL : PURCHASE_ORDER_PROCESS_FAIL);
+        }
+        // 3. 反审批：直接删除审批通过时生成的「定金」应付单
+        //    注意：审批通过时会无条件重新创建，所以这里删除即可，不需要判断是不是第一次审批
+        if (!approve) {
+            financePayableService.deleteByPurchaseOrder(id);
         }
     }
 
@@ -268,6 +292,52 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
     }
 
     @Override
+    public void updatePurchaseOrderPaymentPrice(Long id, BigDecimal paymentPrice) {
+        ErpPurchaseOrderDO purchaseOrder = purchaseOrderMapper.selectById(id);
+        if (purchaseOrder == null) {
+            return;
+        }
+        if (paymentPrice != null && paymentPrice.equals(purchaseOrder.getPaymentPrice())) {
+            return;
+        }
+        purchaseOrderMapper.updateById(new ErpPurchaseOrderDO().setId(id).setPaymentPrice(paymentPrice));
+    }
+
+    @Override
+    public void refreshPurchaseOrderPaymentPrice(Long id) {
+        ErpPurchaseOrderDO purchaseOrder = purchaseOrderMapper.selectById(id);
+        if (purchaseOrder == null) {
+            return;
+        }
+        // 1. 入库单：实际付出的现金（Σ 已核销应付单的 actualPrice，不含定金抵扣）
+        BigDecimal inPaymentPrice = BigDecimal.ZERO;
+        for (ErpPurchaseInDO purchaseIn : purchaseInMapper.selectListByOrderIdAndStatus(id,
+                CommonAuditStatusEnum.APPROVE.getStatus())) {
+            inPaymentPrice = inPaymentPrice.add(financePayableService.getVerifiedCashPaid(
+                    ErpFinancePayableBizTypeEnum.PAYABLE_BIZ_TYPE_2.getStatus(), purchaseIn.getId()));
+        }
+        // 2. 订单直绑的应付单（含「定金」应付单）：实际付出的现金
+        BigDecimal orderPaymentPrice = financePayableService.getVerifiedCashPaid(
+                ErpFinancePayableBizTypeEnum.PAYABLE_BIZ_TYPE_1.getStatus(), id);
+        // 3. 减去退货单的退款金额之和（只统计已审核通过的退货单）
+        BigDecimal returnRefundPrice = BigDecimal.ZERO;
+        for (ErpPurchaseReturnDO purchaseReturn : purchaseReturnMapper.selectListByOrderIdAndStatus(id,
+                CommonAuditStatusEnum.APPROVE.getStatus())) {
+            returnRefundPrice = returnRefundPrice.add(
+                    purchaseReturn.getRefundPrice() == null ? BigDecimal.ZERO : purchaseReturn.getRefundPrice());
+        }
+        // 4. 回写
+        //    口径：订单的已付金额 = Σ 实际收付款（入库单 + 订单直绑应付单） - 退货退款。
+        //         注意：订单 / 退货单用的是「实际应付金额」(actualPrice)，
+        //              与出入库单（用「本次付款」paymentPrice）的口径不同。
+        BigDecimal totalPaymentPrice = inPaymentPrice.add(orderPaymentPrice).subtract(returnRefundPrice);
+        if (totalPaymentPrice.equals(purchaseOrder.getPaymentPrice())) {
+            return;
+        }
+        purchaseOrderMapper.updateById(new ErpPurchaseOrderDO().setId(id).setPaymentPrice(totalPaymentPrice));
+    }
+
+    @Override
     public void updatePurchaseOrderReturnCount(Long orderId, Map<Long, BigDecimal> returnCountMap) {
         List<ErpPurchaseOrderItemDO> orderItems = purchaseOrderItemMapper.selectListByOrderId(orderId);
         // 1. 更新每个采购订单项
@@ -303,9 +373,11 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
 
         // 2. 遍历删除，并记录操作日志
         purchaseOrders.forEach(purchaseOrder -> {
-            // 2.1 删除订单
+            // 2.1 删除自动生成的「定金」应付单
+            financePayableService.deleteByPurchaseOrder(purchaseOrder.getId());
+            // 2.2 删除订单
             purchaseOrderMapper.deleteById(purchaseOrder.getId());
-            // 2.2 删除订单项
+            // 2.3 删除订单项
             purchaseOrderItemMapper.deleteByOrderId(purchaseOrder.getId());
         });
     }

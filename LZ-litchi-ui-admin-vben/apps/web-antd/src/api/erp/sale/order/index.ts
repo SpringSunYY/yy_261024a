@@ -38,6 +38,7 @@ export namespace ErpSaleOrderApi {
     customerId: number; // 客户编号（CRM 客户）
     customerName?: string; // 客户名称
     accountId?: number; // 收款账户编号
+    saleUserId?: number; // 销售员编号
     orderTime: Date; // 订单时间
     totalCount: number; // 合计数量
     totalPrice: number; // 合计金额，单位：元
@@ -52,6 +53,7 @@ export namespace ErpSaleOrderApi {
     discountPercent?: number; // 优惠率，百分比
     discountPrice?: number; // 优惠金额，单位：元
     depositPrice?: number; // 定金金额，单位：元
+    receiptPrice?: number; // 累计已收金额，单位：元
     totalTaxPrice?: number; // 合计税额，单位：元
     creator?: string; // 创建人
     creatorName?: string; // 创建人名称
@@ -129,7 +131,9 @@ export function cancelSaleOrderAudit(row: ErpSaleOrderApi.SaleOrder) {
   if (!row.crmContractId) {
     throw new Error('销售订单未关联 CRM 合同，无法反审批');
   }
-  return requestClient.put(`/crm/contract/cancel-audit?id=${row.crmContractId}`);
+  return requestClient.put(
+    `/crm/contract/cancel-audit?id=${row.crmContractId}`,
+  );
 }
 
 /** 删除销售订单 */

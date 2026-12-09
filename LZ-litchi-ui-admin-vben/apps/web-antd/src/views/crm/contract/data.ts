@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { erpPriceMultiply, floatToFixed2 } from '@vben/utils';
+import { erpPriceMultiply } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleBusinessList } from '#/api/crm/business';
@@ -293,13 +293,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: $t('crm.contract.field.startTime'),
       field: 'startTime',
       minWidth: 150,
-      formatter: 'formatDateTime',
+      formatter: 'formatDate',
     },
     {
       title: $t('crm.contract.field.endTime'),
       field: 'endTime',
       minWidth: 150,
-      formatter: 'formatDateTime',
+      formatter: 'formatDate',
     },
     {
       title: $t('crm.contract.field.signContactName'),
@@ -322,9 +322,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: $t('crm.contract.field.unpaidPrice'),
       field: 'unpaidPrice',
       minWidth: 150,
-      formatter: ({ row }) => {
-        return floatToFixed2(row.totalPrice - row.totalReceivablePrice);
-      },
+      formatter: 'formatAmount2',
     },
     {
       title: $t('crm.contract.field.contactLastTime'),

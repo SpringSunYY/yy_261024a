@@ -1,57 +1,49 @@
 <script lang="ts" setup>
 import type { ErpFinanceReceiptApi } from '#/api/erp/finance/receipt';
-import type { ErpSaleOutApi } from '#/api/erp/sale/out';
-import type { ErpSaleReturnApi } from '#/api/erp/sale/return';
+import type { FinanceReceivableApi } from '#/api/erp/finance/receivable';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { erpPriceInputFormatter } from '@vben/utils';
 
-import { Input, InputNumber, message } from 'ant-design-vue';
+import { Input, message } from 'ant-design-vue';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { $t } from '#/locales';
-import { ErpBizType } from '#/utils';
 
 import { useFormItemColumns } from '../data';
-import SaleOutSelect from './sale-out-select.vue';
-import SaleReturnSelect from './sale-return-select.vue';
+import ReceivableSelect from './receivable-select.vue';
 
 interface Props {
-  items?: ErpFinanceReceiptApi.FinanceReceiptItem[];
+  receivables?: ErpFinanceReceiptApi.FinanceReceiptReceivable[];
   customerId?: number;
+  /** 当前收款单编号（编辑场景），用于查询出已绑定的应收单 */
+  receiptId?: number;
   disabled?: boolean;
   discountPrice?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  items: () => [],
+  receivables: () => [],
   customerId: undefined,
+  receiptId: undefined,
   disabled: false,
   discountPrice: 0,
 });
 
 const emit = defineEmits([
-  'update:items',
+  'update:receivables',
   'update:total-price',
   'update:receipt-price',
 ]);
 
-const tableData = ref<ErpFinanceReceiptApi.FinanceReceiptItem[]>([]); // 表格数据
+const tableData = ref<ErpFinanceReceiptApi.FinanceReceiptReceivable[]>([]); // 表格数据
 
 /** 获取表格合计数据 */
 const summaries = computed(() => {
   return {
     totalPrice: tableData.value.reduce(
       (sum, item) => sum + (item.totalPrice || 0),
-      0,
-    ),
-    receiptedPrice: tableData.value.reduce(
-      (sum, item) => sum + (item.receiptedPrice || 0),
-      0,
-    ),
-    receiptPrice: tableData.value.reduce(
-      (sum, item) => sum + (item.receiptPrice || 0),
       0,
     ),
   };
@@ -66,7 +58,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     autoResize: true,
     border: true,
     rowConfig: {
-      keyField: 'seq',
+      keyField: 'id',
       isHover: true,
     },
     pagerConfig: {
@@ -78,14 +70,38 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的列数据 */
+/**
+ * 监听外部传入的应收单数据
+ *
+ * <p>只在「应收单集合发生变化」（增删）时整体重建表格数据，
+ * 避免用户正在编辑的行被父组件回传的数据覆盖。
+ */
 watch(
-  () => props.items,
-  async (items) => {
-    if (!items) {
+  () => props.receivables,
+  async (receivables) => {
+    if (!receivables) {
       return;
     }
-    tableData.value = [...items];
+    const newIds = receivables.map((item) => item.id).join(',');
+    const oldIds = tableData.value.map((item) => item.id).join(',');
+    if (newIds === oldIds) {
+      // 集合未变，只同步金额等可变字段，不重建表格（避免打断正在编辑的行）
+      receivables.forEach((item) => {
+        const exist = tableData.value.find((row) => row.id === item.id);
+        if (exist) {
+          // 「本次收款」= 应收单的实际应收金额，用户不可修改
+          exist.receiptPrice = item.receiptPrice ?? exist.receiptPrice;
+          exist.actualPrice = item.actualPrice ?? exist.actualPrice;
+          exist.no = item.no ?? exist.no;
+          exist.bizNo = item.bizNo ?? exist.bizNo;
+          exist.remark = item.remark;
+          exist.verificationRemark =
+            item.verificationRemark ?? exist.verificationRemark;
+        }
+      });
+      return;
+    }
+    tableData.value = [...receivables];
     await nextTick(); // 特殊：保证 gridApi 已经初始化
     await gridApi.grid.reloadData(tableData.value);
   },
@@ -105,11 +121,7 @@ watch(
       (prev, curr) => prev + (curr.totalPrice || 0),
       0,
     );
-    const receiptPrice = tableData.value.reduce(
-      (prev, curr) => prev + (curr.receiptPrice || 0),
-      0,
-    );
-    const finalReceiptPrice = receiptPrice - (props.discountPrice || 0);
+    const finalReceiptPrice = totalPrice - (props.discountPrice || 0);
     // 通知父组件更新
     emit('update:total-price', totalPrice);
     emit('update:receipt-price', finalReceiptPrice);
@@ -117,83 +129,90 @@ watch(
   { deep: true },
 );
 
-/** 添加销售出库单 */
-const saleOutSelectRef = ref();
-function handleOpenSaleOut() {
+/** 添加应收单 */
+const receivableSelectRef = ref();
+function handleOpenReceivable() {
+  // 必须先选择客户，才能选择应收单
   if (!props.customerId) {
-    message.error($t('erp.receipt.message.pleaseSelectCustomer'));
+    message.warning($t('erp.receipt.message.pleaseSelectCustomer'));
     return;
   }
-  saleOutSelectRef.value?.open(props.customerId);
+  // 传入当前已选中的应收单，弹窗打开时回显勾选状态
+  receivableSelectRef.value?.open(
+    props.customerId,
+    tableData.value.map((item) => item.id),
+    props.receiptId,
+  );
 }
 
-function handleAddSaleOut(rows: ErpSaleOutApi.SaleOut[]) {
+/**
+ * 同步选中的应收单
+ *
+ * <p>弹窗返回的是「当前勾选的完整集合」（打开时会回显之前已选中的行），
+ * 因此这里做的是全量同步，而不是追加：被取消勾选的行需要从表格中移除。
+ */
+async function handleAddReceivable(
+  rows: FinanceReceivableApi.FinanceReceivable[],
+) {
+  const selectedIds = new Set(rows.map((row) => row.id));
+  // 移除未被勾选的行
+  tableData.value = tableData.value.filter((item) => selectedIds.has(item.id));
   rows.forEach((row) => {
-    // TODO YY
-    const newItem: ErpFinanceReceiptApi.FinanceReceiptItem = {
-      bizId: row.id,
-      bizType: ErpBizType.SALE_OUT,
-      bizNo: row.no,
-      totalPrice: row.totalPrice,
-      receiptedPrice: row.receiptPrice,
-      receiptPrice: row.totalPrice - row.receiptPrice,
+    const exist = tableData.value.find((item) => item.id === row.id);
+    if (exist) {
+      // 已存在的行，只更新金额（备注保持用户填写的内容）
+      exist.receiptPrice = row.receiptPrice ?? exist.receiptPrice;
+      exist.actualPrice = row.actualPrice ?? exist.actualPrice;
+      exist.totalPrice = row.actualPrice ?? exist.totalPrice;
+      exist.no = row.no ?? exist.no;
+      exist.bizType = row.bizType ?? exist.bizType;
+      exist.bizNo = row.bizNo ?? exist.bizNo;
+      exist.verificationRemark =
+        row.actualPriceRemark ?? exist.verificationRemark;
+      return;
+    }
+    tableData.value.push({
+      id: row.id,
+      no: row.no ?? '',
+      bizType: row.bizType,
+      bizNo: row.bizNo,
+      // 应收单的应收金额（账单口径）
+      receiptPrice: row.receiptPrice ?? 0,
+      // 实际应收金额（已扣除订单定金抵扣部分）
+      actualPrice: row.actualPrice ?? 0,
+      // 本次收款 = 实际应收金额（不可修改）
+      totalPrice: row.actualPrice ?? 0,
       remark: undefined,
-    };
-    tableData.value.push(newItem);
+      // 系统自动生成的说明（定金抵扣说明），只读展示
+      verificationRemark: row.actualPriceRemark,
+    });
   });
-  emit('update:items', [...tableData.value]);
-}
-
-/** 添加销售退货单 */
-const saleReturnSelectRef = ref();
-function handleOpenSaleReturn() {
-  if (!props.customerId) {
-    message.error($t('erp.receipt.message.pleaseSelectCustomer'));
-    return;
-  }
-  saleReturnSelectRef.value?.open(props.customerId);
-}
-
-function handleAddSaleReturn(rows: ErpSaleReturnApi.SaleReturn[]) {
-  // TODO YY
-  rows.forEach((row) => {
-    const newItem: ErpFinanceReceiptApi.FinanceReceiptItem = {
-      bizId: row.id,
-      bizType: ErpBizType.SALE_RETURN,
-      bizNo: row.no,
-      totalPrice: -row.totalPrice,
-      receiptedPrice: -row.refundPrice,
-      receiptPrice: -row.totalPrice + row.refundPrice,
-      remark: undefined,
-    };
-    tableData.value.push(newItem);
-  });
-  emit('update:items', [...tableData.value]);
+  // 注意：此处必须显式刷新表格，否则 VxeGrid 不会感知到行数变化
+  await gridApi.grid?.reloadData(tableData.value);
+  emit('update:receivables', [...tableData.value]);
 }
 
 /** 删除行 */
-function handleDelete(row: any) {
-  const index = tableData.value.findIndex(
-    (item) => item.bizId === row.bizId && item.bizType === row.bizType,
-  );
+async function handleDelete(row: any) {
+  const index = tableData.value.findIndex((item) => item.id === row.id);
   if (index !== -1) {
     tableData.value.splice(index, 1);
   }
+  // 注意：此处必须显式刷新表格，否则 VxeGrid 不会感知到行数变化
+  await gridApi.grid?.reloadData(tableData.value);
   // 通知父组件更新
-  emit('update:items', [...tableData.value]);
+  emit('update:receivables', [...tableData.value]);
 }
 
-/** 处理行数据变更 */
+/** 处理行数据变化 */
 function handleRowChange(row: any) {
-  const index = tableData.value.findIndex(
-    (item) => item.bizId === row.bizId && item.bizType === row.bizType,
-  );
+  const index = tableData.value.findIndex((item) => item.id === row.id);
   if (index === -1) {
     tableData.value.push(row);
   } else {
     tableData.value[index] = row;
   }
-  emit('update:items', [...tableData.value]);
+  emit('update:receivables', [...tableData.value]);
 }
 
 /** 表单校验 */
@@ -201,15 +220,6 @@ function validate() {
   // 检查是否有明细
   if (tableData.value.length === 0) {
     throw new Error($t('erp.receipt.message.pleaseAddReceiptDetail'));
-  }
-  // 检查每行的收款金额
-  for (let i = 0; i < tableData.value.length; i++) {
-    const item = tableData.value[i];
-    if (!item.receiptPrice || item.receiptPrice <= 0) {
-      throw new Error(
-        $t('erp.receipt.message.receiptAmountMustPositive', [i + 1]),
-      );
-    }
   }
 }
 
@@ -219,19 +229,8 @@ defineExpose({ validate });
 <template>
   <div>
     <Grid class="w-full">
-      <template #receiptPrice="{ row }">
-        <InputNumber
-          v-model:value="row.receiptPrice"
-          :precision="2"
-          :disabled="disabled"
-          :formatter="erpPriceInputFormatter"
-          :placeholder="
-            $t('ui.placeholder.input', [
-              $t('erp.receipt.message.currentReceipt'),
-            ])
-          "
-          @change="handleRowChange(row)"
-        />
+      <template #actualPrice="{ row }">
+        <span>{{ erpPriceInputFormatter(row.actualPrice ?? 0) }}</span>
       </template>
       <template #remark="{ row }">
         <Input
@@ -271,15 +270,6 @@ defineExpose({ validate });
                   erpPriceInputFormatter(summaries.totalPrice)
                 }}
               </span>
-              <span>
-                {{ $t('erp.receipt.field.receiptedPrice') }}：{{
-                  erpPriceInputFormatter(summaries.receiptedPrice)
-                }}
-              </span>
-              <span>
-                {{ $t('erp.receipt.message.currentReceipt') }}：
-                {{ erpPriceInputFormatter(summaries.receiptPrice) }}
-              </span>
             </div>
           </div>
         </div>
@@ -288,26 +278,19 @@ defineExpose({ validate });
           class="mt-2 flex justify-center"
           :actions="[
             {
-              label: $t('erp.receipt.message.addSaleOut'),
+              label: $t('erp.receipt.message.addReceivable'),
               type: 'default',
-              onClick: handleOpenSaleOut,
-            },
-            {
-              label: $t('erp.receipt.message.addSaleReturn'),
-              type: 'default',
-              onClick: handleOpenSaleReturn,
+              onClick: handleOpenReceivable,
             },
           ]"
         />
       </template>
     </Grid>
 
-    <!-- 销售出库单选择组件 -->
-    <SaleOutSelect ref="saleOutSelectRef" @success="handleAddSaleOut" />
-    <!-- 销售退货单选择组件 -->
-    <SaleReturnSelect
-      ref="saleReturnSelectRef"
-      @success="handleAddSaleReturn"
+    <!-- 应收单选择组件 -->
+    <ReceivableSelect
+      ref="receivableSelectRef"
+      @success="handleAddReceivable"
     />
   </div>
 </template>

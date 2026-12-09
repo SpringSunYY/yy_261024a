@@ -64,11 +64,43 @@ public interface ErpSaleOrderService {
     /**
      * 更新销售订单的审批状态
      *
-     * @param id                编号
-     * @param auditStatus       审批状态
-     * @param processInstanceId 流程实例编号
+     * <p>同时同步销售订单的审批流程实例历史（与合同共用同一个审批流程）：
+     * <ul>
+     *     <li>{@code processInstanceId} 与 {@code processInstanceRecords} 不为 null 时，更新审批历史；</li>
+     *     <li>审批通过且为首次审批通过时，自动生成「定金」应收单。</li>
+     * </ul>
+     *
+     * @param id                    编号
+     * @param auditStatus           审批状态
+     * @param processInstanceId     流程实例编号；为 null 时不更新审批历史
+     * @param processInstanceRecords 流程实例历史（JSON 数组）；为 null 时不更新
      */
-    void updateSaleOrderAuditStatus(Long id, Integer auditStatus, String processInstanceId);
+    void updateSaleOrderAuditStatus(Long id, Integer auditStatus, String processInstanceId,
+                                    String processInstanceRecords);
+
+    /**
+     * 更新销售订单的已收金额
+     *
+     * @param id          编号
+     * @param receiptPrice 已收金额，单位：元
+     */
+    void updateSaleOrderReceiptPrice(Long id, BigDecimal receiptPrice);
+
+    /**
+     * 汇总销售订单的已收金额，并回写
+     *
+     * <p>口径说明（与销售出库单、销售退货单保持一致）：
+     * <ul>
+     *     <li>已收金额 = Σ（该订单下所有「已审核通过」的销售出库单的已收金额）
+     *         - Σ（该订单下所有「已审核通过」的销售退货单的退款金额）
+     *         + Σ（直接绑定在该订单上的应收单的已核销金额）；</li>
+     *     <li>这样订单上的已收金额与出库单上的已收金额是同一口径，
+     *         不会出现「订单显示未收、出库单显示已收全额」的对不上问题。</li>
+     * </ul>
+     *
+     * @param id 销售订单编号
+     */
+    void refreshSaleOrderReceiptPrice(Long id);
 
     /**
      * 更新销售订单的出库数量

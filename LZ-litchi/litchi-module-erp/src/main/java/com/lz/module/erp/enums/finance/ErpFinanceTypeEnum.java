@@ -13,7 +13,8 @@ public enum ErpFinanceTypeEnum implements ArrayValuable<Integer> {
     TYPE_0(0, "其他"),
     TYPE_1(1, "尾款"),
     TYPE_2(2, "定金"),
-    TYPE_3(3, "中期款");
+    TYPE_3(3, "中期款"),
+    TYPE_4(4, "退款");
 
     public static final Integer[] ARRAYS =
             Arrays.stream(values()).map(ErpFinanceTypeEnum::getStatus).toArray(Integer[]::new);

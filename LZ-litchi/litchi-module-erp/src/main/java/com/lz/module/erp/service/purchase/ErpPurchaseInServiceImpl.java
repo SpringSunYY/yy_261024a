@@ -16,9 +16,11 @@ import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseInMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
 import com.lz.module.erp.enums.ErpAuditConstants;
 import com.lz.framework.common.enums.CommonAuditStatusEnum;
+import com.lz.module.erp.enums.finance.ErpFinancePayableBizTypeEnum;
 import com.lz.module.erp.enums.stock.ErpStockRecordBizTypeEnum;
 import com.lz.module.erp.service.audit.ErpAuditService;
 import com.lz.module.erp.service.finance.ErpAccountService;
+import com.lz.module.erp.service.finance.ErpFinancePayableService;
 import com.lz.module.erp.service.product.ErpProductService;
 import com.lz.module.erp.service.stock.ErpStockRecordService;
 import com.lz.module.erp.service.stock.bo.ErpStockRecordCreateReqBO;
@@ -68,6 +70,9 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
     private ErpPurchaseOrderService purchaseOrderService;
     @Resource
     private ErpAccountService accountService;
+    @Resource
+    @Lazy // 延迟加载，避免循环依赖（应付单依赖采购入库单）
+    private ErpFinancePayableService financePayableService;
     @Resource
     private ErpStockRecordService stockRecordService;
 
@@ -207,6 +212,13 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
         if (Objects.equals(auditStatus, CommonAuditStatusEnum.APPROVE.getStatus())) {
             updatePurchaseInStatus(id, auditStatus);
             purchaseInMapper.updateById(new ErpPurchaseInDO().setId(id).setProcessInstanceRecords(processInstanceRecords));
+            // 1.3.1 审批通过后，自动生成应付单
+            //     注意：反审批时已经把应付单删除了，所以这里无条件重新创建即可，
+            //          不需要判断是不是第一次审批
+            financePayableService.createByPurchaseIn(id);
+            // 1.3.2 重新分摊订单上的定金：新入库单加入后，
+            //        后续入库单的定金分摊金额需要相应调整
+            financePayableService.refreshPurchaseInPayablePrice(biz.getOrderId());
             return;
         }
         // 1.4 其他结果：仅更新状态
@@ -224,7 +236,12 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
             throw exception(approve ? PURCHASE_IN_APPROVE_FAIL : PURCHASE_IN_PROCESS_FAIL);
         }
         // 1.3 校验已付款
-        if (!approve && purchaseIn.getPaymentPrice().compareTo(BigDecimal.ZERO) > 0) {
+        //     注意：已付金额里包含了「定金抵扣」的部分，
+        //          所以不能用「已付金额 > 0」来判断有没有付过款，
+        //          而是要看有没有真正核销过的现金付款
+        if (!approve && financePayableService.getVerifiedCashPaid(
+                ErpFinancePayableBizTypeEnum.PAYABLE_BIZ_TYPE_2.getStatus(), id)
+                .compareTo(BigDecimal.ZERO) > 0) {
             throw exception(PURCHASE_IN_PROCESS_FAIL_EXISTS_PAYMENT);
         }
 
@@ -245,6 +262,13 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
                     purchaseInItem.getProductId(), purchaseInItem.getWarehouseId(), count,
                     bizType, purchaseInItem.getInId(), purchaseInItem.getId(), purchaseIn.getNo()));
         });
+
+        // 4. 反审批：删除审批通过时生成的应付单，并重新分摊订单上的定金
+        //    注意：审批通过时是先生成应付单，这里再删除，保证反审批后金额回滚
+        if (!approve) {
+            financePayableService.deleteByPurchaseIn(id);
+            financePayableService.refreshPurchaseInPayablePrice(purchaseIn.getOrderId());
+        }
     }
 
     @Override
@@ -312,13 +336,17 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
 
         // 2. 遍历删除，并记录操作日志
         purchaseIns.forEach(purchaseIn -> {
-            // 2.1 删除订单
+            // 2.1 删除自动生成的应付单（未审批的入库单不会有已核销的应付单）
+            financePayableService.deleteByPurchaseIn(purchaseIn.getId());
+            // 2.2 删除订单
             purchaseInMapper.deleteById(purchaseIn.getId());
-            // 2.2 删除订单项
+            // 2.3 删除订单项
             purchaseInItemMapper.deleteByInId(purchaseIn.getId());
 
-            // 2.3 更新采购订单的入库数量
+            // 2.4 更新采购订单的入库数量
             updatePurchaseOrderInCount(purchaseIn.getOrderId());
+            // 2.5 重新分摊订单上的定金
+            financePayableService.refreshPurchaseInPayablePrice(purchaseIn.getOrderId());
         });
 
     }

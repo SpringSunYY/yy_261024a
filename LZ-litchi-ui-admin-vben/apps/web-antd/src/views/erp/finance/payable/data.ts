@@ -4,9 +4,35 @@ import type { FinancePayableApi } from '#/api/erp/finance/payable';
 
 import { $t } from '@vben/locales';
 
+import { getSupplierSimplePage } from '#/api/erp/purchase/supplier';
 import { DICT_TYPE, getDictOptions, getRangePickerDefaultProps } from '#/utils';
-/** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+
+/** 供应商选择器的组件属性 */
+function useSupplierSelectProps() {
+  return {
+    api: (params: any) => getSupplierSimplePage(params),
+    resultField: 'list',
+    labelField: 'name',
+    valueField: 'id',
+    keywordField: 'name',
+    allowClear: true,
+    placeholder: $t('ui.placeholder.select', [
+      $t('erp.financePayable.field.supplierId'),
+    ]),
+  };
+}
+
+/**
+ * 新增/修改的表单
+ *
+ * @param quickCreate 是否为「快捷新增」模式
+ *   快捷新增时，业务单据与往来单位、金额均已由业务单据带出，
+ *   只有「应付类型」与「本次付款」允许用户填写。
+ */
+export function useFormSchema(
+  quickCreate = false,
+  maxPaymentPrice = 1_000_000_000,
+): VbenFormSchema[] {
   return [
     {
       fieldName: 'id',
@@ -16,19 +42,17 @@ export function useFormSchema(): VbenFormSchema[] {
         show: () => false,
       },
     },
-    /** 应付单号 */
+    /** 应付单号：系统自动生成，只读 */
     {
       fieldName: 'no',
       label: $t('erp.financePayable.field.no'),
-      rules: 'required',
       component: 'Input',
       componentProps: {
-        placeholder: $t('ui.placeholder.input', [
-          $t('erp.financePayable.field.no'),
-        ]),
+        disabled: true,
+        placeholder: $t('ui.placeholder.autoGenerate'),
       },
     },
-    /** 付款单号 */
+    /** 付款单号：由付款单核销时回填，只读 */
     {
       fieldName: 'paymentId',
       label: $t('erp.financePayable.field.paymentId'),
@@ -36,6 +60,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         min: 0,
         controlsPosition: 'right',
+        disabled: true,
         placeholder: $t('ui.placeholder.input', [
           $t('erp.financePayable.field.paymentId'),
         ]),
@@ -46,40 +71,49 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'supplierId',
       label: $t('erp.financePayable.field.supplierId'),
       rules: 'required',
-      component: 'InputNumber',
+      component: 'SearchSelect',
       componentProps: {
-        min: 0,
-        controlsPosition: 'right',
-        placeholder: $t('ui.placeholder.input', [
-          $t('erp.financePayable.field.supplierId'),
-        ]),
+        ...useSupplierSelectProps(),
+        // 快捷新增时，供应商已由业务单据确定，不可修改
+        disabled: quickCreate,
       },
     },
-    /** 业务类型 */
+    /** 业务类型：不填表示尚未绑定业务单据 */
     {
       fieldName: 'bizType',
       label: $t('erp.financePayable.field.bizType'),
-      rules: 'required',
       component: 'I18nSelect',
       componentProps: {
-        options: [],
+        allowClear: true,
+        options: getDictOptions(
+          DICT_TYPE.ERP_FINANCE_PAYABLE_BIZ_TYPE,
+          'number',
+        ),
+        // 快捷新增时，业务单据已确定，业务类型固定不可修改
+        disabled: quickCreate,
         placeholder: $t('ui.placeholder.select', [
           $t('erp.financePayable.field.bizType'),
         ]),
       },
     },
-    /** 业务编号 */
+    /** 业务编号：选中业务单据后自动带出，隐藏 */
     {
       fieldName: 'bizId',
       label: $t('erp.financePayable.field.bizId'),
-      rules: 'required',
       component: 'InputNumber',
+      dependencies: {
+        triggerFields: [''],
+        show: () => false,
+      },
+    },
+    /** 业务单号：通过弹窗表格选择业务单据 */
+    {
+      fieldName: 'bizNo',
+      label: $t('erp.financePayable.field.bizNo'),
+      component: 'Input',
       componentProps: {
-        min: 0,
-        controlsPosition: 'right',
-        placeholder: $t('ui.placeholder.input', [
-          $t('erp.financePayable.field.bizId'),
-        ]),
+        readonly: true,
+        placeholder: $t('erp.financePayable.message.selectBizDoc'),
       },
     },
     /** 应付类型 */
@@ -95,19 +129,23 @@ export function useFormSchema(): VbenFormSchema[] {
         ]),
       },
     },
-    /** 应付总额 */
+    /** 应付金额（用户填写；快捷新增时来自业务单据，不可修改） */
     {
-      fieldName: 'totalPrice',
-      label: $t('erp.financePayable.field.totalPrice'),
+      fieldName: 'paymentPrice',
+      label: $t('erp.financePayable.field.paymentPrice'),
       rules: 'required',
       component: 'InputNumber',
+      defaultValue: 0,
       componentProps: {
         min: 0,
+        max: maxPaymentPrice,
         controlsPosition: 'right',
+        precision: 2,
         placeholder: $t('ui.placeholder.input', [
-          $t('erp.financePayable.field.totalPrice'),
+          $t('erp.financePayable.field.paymentPrice'),
         ]),
       },
+      help: $t('erp.financePayable.message.paymentPriceTip'),
     },
     /** 附件 */
     {
@@ -147,17 +185,15 @@ export function useGridFormSchema(): VbenFormSchema[] {
         ]),
       },
     },
-    /** 付款单号 */
+    /** 业务单号 */
     {
-      fieldName: 'paymentId',
-      label: $t('erp.financePayable.field.paymentId'),
-      component: 'InputNumber',
+      fieldName: 'bizNo',
+      label: $t('erp.financePayable.field.bizNo'),
+      component: 'Input',
       componentProps: {
         allowClear: true,
-        min: 0,
-        controlsPosition: 'right',
         placeholder: $t('ui.placeholder.input', [
-          $t('erp.financePayable.field.paymentId'),
+          $t('erp.financePayable.field.bizNo'),
         ]),
       },
     },
@@ -191,14 +227,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'supplierId',
       label: $t('erp.financePayable.field.supplierId'),
-      component: 'InputNumber',
+      component: 'SearchSelect',
       componentProps: {
+        ...useSupplierSelectProps(),
         allowClear: true,
-        min: 0,
-        controlsPosition: 'right',
-        placeholder: $t('ui.placeholder.input', [
-          $t('erp.financePayable.field.supplierId'),
-        ]),
       },
     },
     /** 业务类型 */
@@ -208,21 +240,12 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'I18nSelect',
       componentProps: {
         allowClear: true,
-        options: [],
+        options: getDictOptions(
+          DICT_TYPE.ERP_FINANCE_PAYABLE_BIZ_TYPE,
+          'number',
+        ),
         placeholder: $t('ui.placeholder.select', [
           $t('erp.financePayable.field.bizType'),
-        ]),
-      },
-    },
-    /** 业务单号 */
-    {
-      fieldName: 'bizNo',
-      label: $t('erp.financePayable.field.bizNo'),
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: $t('ui.placeholder.input', [
-          $t('erp.financePayable.field.bizNo'),
         ]),
       },
     },
@@ -266,57 +289,36 @@ export function useGridColumns(): VxeTableGridOptions<FinancePayableApi.FinanceP
     {
       field: 'no',
       title: $t('erp.financePayable.field.no'),
-      minWidth: 120,
+      minWidth: 160,
+      fixed: 'left',
+    },
+    /** 供应商名称*/
+    {
+      field: 'supplierName',
+      title: $t('erp.financePayable.field.supplierName'),
+      minWidth: 140,
     },
     /** 付款单号 */
     {
-      field: 'paymentId',
-      title: $t('erp.financePayable.field.paymentId'),
-      minWidth: 120,
-    },
-    /** 是否核销 */
-    {
-      field: 'isVerification',
-      title: $t('erp.financePayable.field.isVerification'),
-      minWidth: 120,
-      cellRender: {
-        name: 'CellI18nDict',
-        props: { type: DICT_TYPE.COMMON_WHETHER },
-      },
-    },
-    /** 审批状态 */
-    {
-      field: 'status',
-      title: $t('erp.financePayable.field.status'),
-      minWidth: 120,
-      cellRender: {
-        name: 'CellI18nDict',
-        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
-      },
-    },
-    /** 供应商编号 */
-    {
-      field: 'supplierId',
-      title: $t('erp.financePayable.field.supplierId'),
-      minWidth: 120,
+      field: 'paymentNo',
+      title: $t('erp.financePayable.field.paymentNo'),
+      minWidth: 160,
     },
     /** 业务类型 */
     {
       field: 'bizType',
       title: $t('erp.financePayable.field.bizType'),
       minWidth: 120,
-    },
-    /** 业务编号 */
-    {
-      field: 'bizId',
-      title: $t('erp.financePayable.field.bizId'),
-      minWidth: 120,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.ERP_FINANCE_PAYABLE_BIZ_TYPE },
+      },
     },
     /** 业务单号 */
     {
       field: 'bizNo',
       title: $t('erp.financePayable.field.bizNo'),
-      minWidth: 120,
+      minWidth: 160,
     },
     /** 应付类型 */
     {
@@ -328,12 +330,20 @@ export function useGridColumns(): VxeTableGridOptions<FinancePayableApi.FinanceP
         props: { type: DICT_TYPE.ERP_FINANCE_TYPE },
       },
     },
-    /** 应付总额 */
+    /** 应付金额 */
     {
-      field: 'totalPrice',
-      title: $t('erp.financePayable.field.totalPrice'),
+      field: 'paymentPrice',
+      title: $t('erp.financePayable.field.paymentPrice'),
       minWidth: 120,
       sortable: true,
+      formatter: 'formatAmount2',
+    },
+    /** 实际应付金额（应付金额 - 已抵扣定金） */
+    {
+      field: 'actualPrice',
+      title: $t('erp.payment.message.actualPayablePrice'),
+      minWidth: 120,
+      formatter: 'formatAmount2',
     },
     /** 附件 */
     {
@@ -350,6 +360,12 @@ export function useGridColumns(): VxeTableGridOptions<FinancePayableApi.FinanceP
       title: $t('erp.financePayable.field.remark'),
       minWidth: 120,
     },
+    /** 实际应付金额说明（系统自动生成） */
+    {
+      field: 'actualPriceRemark',
+      title: $t('erp.financePayable.field.actualPriceRemark'),
+      minWidth: 180,
+    },
     /** 创建时间 */
     {
       field: 'createTime',
@@ -357,6 +373,39 @@ export function useGridColumns(): VxeTableGridOptions<FinancePayableApi.FinanceP
       minWidth: 120,
       sortable: true,
       formatter: 'formatDateTime',
+    },
+    /** 是否绑定付款单 */
+    {
+      field: 'isBind',
+      title: $t('erp.financePayable.field.isBind'),
+      minWidth: 120,
+      fixed: 'right',
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.COMMON_WHETHER },
+      },
+    },
+    /** 是否核销 */
+    {
+      field: 'isVerification',
+      title: $t('erp.financePayable.field.isVerification'),
+      minWidth: 120,
+      fixed: 'right',
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.COMMON_WHETHER },
+      },
+    },
+    /** 审批状态*/
+    {
+      field: 'status',
+      title: $t('erp.financePayable.field.status'),
+      minWidth: 120,
+      fixed: 'right',
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
+      },
     },
     {
       title: $t('common.operation'),

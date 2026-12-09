@@ -19,6 +19,7 @@ import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.module.erp.enums.stock.ErpStockRecordBizTypeEnum;
 import com.lz.module.erp.service.audit.ErpAuditService;
 import com.lz.module.erp.service.finance.ErpAccountService;
+import com.lz.module.erp.service.finance.ErpFinanceReceivableService;
 import com.lz.module.erp.service.product.ErpProductService;
 import com.lz.module.erp.service.stock.ErpStockRecordService;
 import com.lz.module.erp.service.stock.bo.ErpStockRecordCreateReqBO;
@@ -68,6 +69,9 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
     private ErpSaleOrderService saleOrderService;
     @Resource
     private ErpAccountService accountService;
+    @Resource
+    @Lazy // 延迟加载，避免循环依赖（应收单依赖销售退货单）
+    private ErpFinanceReceivableService financeReceivableService;
     @Resource
     private ErpStockRecordService stockRecordService;
 
@@ -218,6 +222,10 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         if (Objects.equals(auditStatus, CommonAuditStatusEnum.APPROVE.getStatus())) {
             updateSaleReturnStatus(id, auditStatus);
             saleReturnMapper.updateById(new ErpSaleReturnDO().setId(id).setProcessInstanceRecords(processInstanceRecords));
+            // 1.3.1 审批通过后，自动生成应收单（退款，金额为负）
+            //     注意：反审批时已经把应收单删除了，所以这里无条件重新创建即可，
+            //          不需要判断是不是第一次审批
+            financeReceivableService.createBySaleReturn(id);
             return;
         }
         // 1.4 其他结果：仅更新状态
@@ -260,6 +268,11 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         // 4. 更新销售订单项的退货数量与退货状态
         //    注意：退货数量只统计「已审核」的退货单，因此审核、反审核都需要重新计算
         updateSaleOrderReturnCount(saleReturn.getOrderId());
+        // 5. 反审批：直接删除审批通过时生成的应收单（退款）
+        //    注意：审批通过时会无条件重新创建，所以这里删除即可，不需要判断是不是第一次审批
+        if (!approve) {
+            financeReceivableService.deleteBySaleReturn(id);
+        }
     }
 
     @Override
@@ -327,12 +340,14 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
 
         // 2. 遍历删除，并记录操作日志
         saleReturns.forEach(saleReturn -> {
-            // 2.1 删除订单
+            // 2.1 删除自动生成的应收单（未审批的退货单不会有已核销的应收单）
+            financeReceivableService.deleteBySaleReturn(saleReturn.getId());
+            // 2.2 删除订单
             saleReturnMapper.deleteById(saleReturn.getId());
-            // 2.2 删除订单项
+            // 2.3 删除订单项
             saleReturnItemMapper.deleteByReturnId(saleReturn.getId());
 
-            // 2.3 更新销售订单的出库数量
+            // 2.4 更新销售订单的出库数量
             updateSaleOrderReturnCount(saleReturn.getOrderId());
         });
 

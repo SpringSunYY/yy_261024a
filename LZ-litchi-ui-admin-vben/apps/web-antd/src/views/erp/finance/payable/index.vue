@@ -3,29 +3,46 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FinancePayableApi } from '#/api/erp/finance/payable';
 
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 
-import { Page, useVbenModelDrawer } from '@vben/common-ui';
+import { Page, useVbenModal, useVbenModelDrawer } from '@vben/common-ui';
 import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  cancelFinancePayableAudit,
   deleteFinancePayable,
   deleteFinancePayableList,
   exportFinancePayable,
   getFinancePayablePage,
+  submitFinancePayableAudit,
 } from '#/api/erp/finance/payable';
 import { $t } from '#/locales';
+import { setPendingExtraTitle } from '#/router/state';
 import { pickSort } from '#/utils';
+import { CommonAuditStatusEnum } from '#/utils/constants/common';
 
 import { useGridColumns, useGridFormSchema } from './data';
+import DetailInfo from './modules/detail-info.vue';
 import Form from './modules/form.vue';
+
+defineOptions({ name: 'ErpFinancePayable' });
+
+const { push } = useRouter();
 
 const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
   connectedComponent: Form,
   destroyOnClose: true,
-  type: 'modal',
+  type: 'drawer',
+});
+
+/** 只读详情弹窗 */
+const [DetailInfoModal, detailInfoModalApi] = useVbenModal({
+  connectedComponent: DetailInfo,
+  destroyOnClose: true,
+  externalCloseConfirm: false,
 });
 
 /** 刷新表格 */
@@ -41,6 +58,11 @@ function handleCreate() {
 /** 编辑应付单 */
 function handleEdit(row: FinancePayableApi.FinancePayable) {
   formModalDrawerApi.setData(row).open();
+}
+
+/** 查看详情 */
+function handleDetail(row: FinancePayableApi.FinancePayable) {
+  detailInfoModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除应付单 */
@@ -77,6 +99,45 @@ async function handleDeleteBatch() {
   } finally {
     hideLoading();
   }
+}
+
+/** 提交审批 */
+async function handleSubmit(row: FinancePayableApi.FinancePayable) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.submittingAudit', [row.no]),
+    key: 'action_key_msg',
+  });
+  try {
+    await submitFinancePayableAudit(row.id as number);
+    message.success($t('ui.actionMessage.submitAuditSuccess', [row.no]));
+    onRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 反审批 */
+async function handleAntiAudit(row: FinancePayableApi.FinancePayable) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.antiAuditing', [row.no]),
+    key: 'action_key_msg',
+  });
+  try {
+    await cancelFinancePayableAudit(row.id as number);
+    message.success($t('ui.actionMessage.antiAuditSuccess', [row.no]));
+    onRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 查看审批详情 */
+function handleProcessDetail(row: FinancePayableApi.FinancePayable) {
+  setPendingExtraTitle(row.no ?? row.processInstanceId);
+  push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: row.processInstanceId },
+  });
 }
 
 const checkedIds = ref<number[]>([]);
@@ -155,6 +216,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 <template>
   <Page auto-content-height>
     <FormModalDrawer @success="onRefresh" />
+    <DetailInfoModal />
 
     <Grid :table-title="$t('erp.financePayable.list')">
       <template #toolbar-tools>
@@ -197,11 +259,52 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <TableAction
           :actions="[
             {
+              label: $t('common.detail'),
+              type: 'link',
+              icon: ACTION_ICON.VIEW,
+              auth: ['erp:finance-payable:query'],
+              onClick: handleDetail.bind(null, row),
+            },
+            {
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['erp:finance-payable:update'],
+              ifShow: () =>
+                row.status === CommonAuditStatusEnum.DRAFT ||
+                row.status === CommonAuditStatusEnum.REJECT,
               onClick: handleEdit.bind(null, row),
+            },
+          ]"
+          :drop-down-actions="[
+            {
+              label: $t('crm.contract.action.submit'),
+              type: 'link',
+              auth: ['erp:finance-payable:update-status'],
+              onClick: handleSubmit.bind(null, row),
+              ifShow:
+                row.status === CommonAuditStatusEnum.DRAFT ||
+                row.status === CommonAuditStatusEnum.REJECT,
+            },
+            {
+              label: $t('crm.backlog.action.viewApproval'),
+              type: 'link',
+              auth: ['erp:finance-payable:update-status'],
+              onClick: handleProcessDetail.bind(null, row),
+              ifShow: row.status !== CommonAuditStatusEnum.DRAFT,
+            },
+            {
+              label: $t('crm.contract.action.antiAudit'),
+              type: 'link',
+              auth: ['erp:finance-payable:update-status'],
+              popConfirm: {
+                title: $t('erp.saleOrder.message.confirmAntiAudit', [
+                  $t('crm.contract.action.antiAudit'),
+                  row.no,
+                ]),
+                confirm: handleAntiAudit.bind(null, row),
+              },
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
             },
             {
               label: $t('common.delete'),
@@ -210,10 +313,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.DELETE,
               auth: ['erp:finance-payable:delete'],
               popConfirm: {
-                title: $t('ui.actionMessage.deleteConfirm', [
-                  row.id,
-                  $t('erp.financePayable.financePayable'),
-                ]),
+                title: $t('ui.actionMessage.deleteConfirm', [row.no]),
                 confirm: handleDelete.bind(null, row),
               },
             },

@@ -286,25 +286,25 @@ onMounted(async () => {
     <template #bottom>
       <div class="border-border bg-muted mt-2 rounded border p-2">
         <div class="text-muted-foreground flex justify-between text-sm">
-          <span class="text-foreground font-medium">{{
-            $t('erp.saleReturn.message.totalLabel')
-          }}</span>
+          <span class="text-foreground font-medium">
+            {{ $t('erp.saleReturn.message.totalLabel') }}
+          </span>
           <div class="flex space-x-4">
-            <span
-              >{{ $t('erp.saleReturn.message.countLabel')
-              }}{{ erpCountInputFormatter(summaries.count) }}</span
-            >
             <span>
-              {{ $t('erp.saleReturn.message.amountLabel')
-              }}{{ erpPriceInputFormatter(summaries.totalProductPrice) }}
-            </span>
-            <span
-              >{{ $t('erp.saleReturn.message.taxAmountLabel')
-              }}{{ erpPriceInputFormatter(summaries.taxPrice) }}
+              {{ $t('erp.saleReturn.message.countLabel') }}
+              {{ erpCountInputFormatter(summaries.count) }}
             </span>
             <span>
-              {{ $t('erp.saleReturn.message.taxAmountTotalLabel')
-              }}{{ erpPriceInputFormatter(summaries.totalPrice) }}
+              {{ $t('erp.saleReturn.message.amountLabel')}}
+              {{ erpPriceInputFormatter(summaries.totalProductPrice) }}
+            </span>
+            <span>
+              {{ $t('erp.saleReturn.message.taxAmountLabel') }}
+              {{ erpPriceInputFormatter(summaries.taxPrice) }}
+            </span>
+            <span>
+              {{ $t('erp.saleReturn.message.taxAmountTotalLabel') }}
+              {{ erpPriceInputFormatter(summaries.totalPrice) }}
             </span>
           </div>
         </div>

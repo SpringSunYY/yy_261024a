@@ -109,6 +109,11 @@ public class ErpSaleOrderRespVO {
     @Schema(description = "定金金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
     private BigDecimal depositPrice;
 
+    @Schema(description = "累计已收金额，单位：元", example = "7127")
+    @ExcelProperty("累计已收金额")
+    @ExcelI18n(i18nKey = "erp.saleOrder.field.receiptPrice")
+    private BigDecimal receiptPrice;
+
     @Schema(description = "附件地址", example = "https://www.iocoder.cn")
     @ExcelProperty("附件地址")
     @ExcelI18n(i18nKey = "erp.saleOrder.field.fileUrl")

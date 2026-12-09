@@ -73,4 +73,14 @@ public interface ErpAuditConstants {
      */
     String FINANCE_PAYMENT = "erp-finance-payment-audit";
 
+    /**
+     * 财务应付单审批流程
+     */
+    String FINANCE_PAYABLE = "erp-finance-payable-audit";
+
+    /**
+     * 财务应收单审批流程
+     */
+    String FINANCE_RECEIVABLE = "erp-finance-receivable-audit";
+
 }

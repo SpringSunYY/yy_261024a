@@ -50,7 +50,7 @@ public class ErpPurchaseOrderDO extends BaseDO {
      * 审批流程实例历史记录
      * <p>
      * 以 JSON 数组的形式保存历次提交的流程实例记录，结构参考
-     * {@link com.lz.framework.common.biz.audit.dto.AuditProcessInstanceRecord}。
+     * {@link com.lz.module.bpm.api.audit.dto.AuditProcessInstanceRecord}。
      */
     private String processInstanceRecords;
     /**
@@ -103,6 +103,10 @@ public class ErpPurchaseOrderDO extends BaseDO {
      * 定金金额，单位：元
      */
     private BigDecimal depositPrice;
+    /**
+     * 已付金额（定金已付金额），单位：元
+     */
+    private BigDecimal paymentPrice;
 
     /**
      * 附件地址

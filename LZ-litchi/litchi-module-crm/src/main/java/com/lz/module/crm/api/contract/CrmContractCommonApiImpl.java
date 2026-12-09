@@ -12,6 +12,7 @@ import com.lz.module.crm.service.contract.CrmContractService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -86,6 +87,17 @@ public class CrmContractCommonApiImpl implements CrmContractCommonApi {
     @Override
     public void cancelContractAudit(Long id) {
         contractService.cancelContractAudit(id);
+    }
+
+    @Override
+    public void updateContractTotalReceivablePrice(Long id, BigDecimal totalReceivablePrice) {
+        contractService.updateContractTotalReceivablePrice(id, totalReceivablePrice);
+    }
+
+    @Override
+    public void updateContractAmount(Long id, BigDecimal totalProductPrice, BigDecimal discountPercent,
+                                     BigDecimal totalPrice) {
+        contractService.updateContractAmount(id, totalProductPrice, discountPercent, totalPrice);
     }
 
 }

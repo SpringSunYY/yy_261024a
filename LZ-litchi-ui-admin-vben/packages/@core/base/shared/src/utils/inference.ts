@@ -8,7 +8,7 @@ import { isFunction, isObject, isString } from '@vue/shared';
  * @returns {boolean} 如果值是undefined，返回true，否则返回false。
  */
 function isUndefined(value?: unknown): value is undefined {
-  return value === undefined;
+  return value === undefined || value === null || Number.isNaN(value);
 }
 
 /**

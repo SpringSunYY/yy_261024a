@@ -39,32 +39,26 @@ public class ErpFinancePaymentSaveReqVO {
     @Schema(description = "备注", example = "你猜")
     private String remark;
 
-    @Schema(description = "付款项列表", requiredMode = Schema.RequiredMode.REQUIRED)
-    @I18nNotEmpty(i18nKey = "erp.financePayment.back.items.notEmpty", message = "付款项列表不能为空")
+    @Schema(description = "应付单列表")
     @Valid
-    private List<Item> items;
+    private List<Payable> payables;
 
+    /**
+     * 付款单绑定的应付单
+     *
+     * <p>说明：付款单与应付单是「一对多」关系，一张付款单可以绑定多张应付单。
+     * 绑定关系记录在应付单的 {@code paymentId} 上，付款单本身不存储应付单编号。
+     *
+     * <p>注意：应付单列表允许为空。业务上存在「先付定金、后有入库单」的场景，
+     * 此时采购先做付款单（不绑定应付单），等入库单生成应付单后，再通过「一键核销」
+     * 进行匹配。
+     */
     @Data
-    public static class Item {
+    public static class Payable {
 
-        @Schema(description = "付款项编号", example = "11756")
+        @Schema(description = "应付单编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "11756")
+        @I18nNotNull(i18nKey = "erp.financePayment.back.payableId.notNull", message = "应付单编号不能为空")
         private Long id;
-
-        @Schema(description = "业务类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-        @I18nNotNull(i18nKey = "erp.financePaymentItem.back.bizType.notNull", message = "业务类型不能为空")
-        private Integer bizType;
-
-        @Schema(description = "业务编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "11756")
-        @I18nNotNull(i18nKey = "erp.financePaymentItem.back.bizId.notNull", message = "业务编号不能为空")
-        private Long bizId;
-
-        @Schema(description = "已付金额，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
-        @I18nNotNull(i18nKey = "erp.financePaymentItem.back.paidPrice.notNull", message = "已付金额不能为空")
-        private BigDecimal paidPrice;
-
-        @Schema(description = "本次付款，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
-        @I18nNotNull(i18nKey = "erp.financePaymentItem.back.paymentPrice.notNull", message = "本次付款不能为空")
-        private BigDecimal paymentPrice;
 
         @Schema(description = "备注", example = "随便")
         private String remark;

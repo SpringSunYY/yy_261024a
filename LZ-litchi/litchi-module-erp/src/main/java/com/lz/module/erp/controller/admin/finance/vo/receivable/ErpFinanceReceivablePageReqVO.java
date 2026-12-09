@@ -52,24 +52,30 @@ public class ErpFinanceReceivablePageReqVO extends PageParam {
     private Long customerId;
 
     /**
-    * 业务类型
-    */
-    @Schema(description = "业务类型", example = "1")
+     * 业务类型
+     */
+    @Schema(description = "业务类型", example = "21")
     private Integer bizType;
 
     /**
-    * 收款类型
-    */
+     * 业务单号
+     */
+    @Schema(description = "业务单号", example = "XSCK20240213000001")
+    private String bizNo;
+
+    /**
+     * 收款类型
+     */
     @Schema(description = "收款类型", example = "1")
     private Integer type;
 
     /**
-    * 应收总额
-    */
-    @Sortable(value = "total_price")
-    @I18nSize(i18nKey = "erp.financeReceivable.back.totalPrice.size", min = 0, max = 2, message = "应收总额长度不能超过2")
-    @Schema(description = "应收总额", example = "30517")
-    private BigDecimal[] totalPrice;
+     * 实际应收金额
+     */
+    @Sortable(value = "actual_price")
+    @I18nSize(i18nKey = "erp.financeReceivable.back.actualPrice.size", min = 0, max = 2, message = "实际应收金额长度不能超过2")
+    @Schema(description = "实际应收金额", example = "30517")
+    private BigDecimal[] actualPrice;
 
 
     /**

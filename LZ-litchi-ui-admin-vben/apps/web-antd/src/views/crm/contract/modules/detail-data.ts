@@ -68,6 +68,12 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       content: (data) => erpPriceInputFormatter(data?.totalPrice) as string,
     },
     {
+      field: 'totalReceivablePrice',
+      label: $t('crm.contract.field.totalReceivablePrice'),
+      content: (data) =>
+        erpPriceInputFormatter(data?.totalReceivablePrice) as string,
+    },
+    {
       field: 'orderDate',
       label: $t('crm.contract.field.orderDate'),
       content: (data) => formatDateTime(data?.orderDate) as string,

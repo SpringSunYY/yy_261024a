@@ -158,6 +158,10 @@ public interface ErrorCodeConstants {
     ErrorCode FINANCE_PAYMENT_APPROVE_FAIL = new ErrorCode(1_030_601_003, "erp.financePayment.back.notApproved", "approval failed, only unapproved payment order can be approved");
     ErrorCode FINANCE_PAYMENT_NO_EXISTS = new ErrorCode(1_030_601_004, "erp.financePayment.back.codeGenerateFail", "failed to generate payment order number, please resubmit");
     ErrorCode FINANCE_PAYMENT_UPDATE_FAIL_APPROVE = new ErrorCode(1_030_601_005, "erp.financePayment.back.approveProhibitUpdate", "payment order ({}) already approved, cannot modify");
+    ErrorCode FINANCE_PAYMENT_PAYABLE_DUPLICATE = new ErrorCode(1_030_601_006, "erp.financePayment.back.payableDuplicate", "应付单不能重复选择");
+    ErrorCode FINANCE_PAYMENT_SUPPLIER_DIFFERENT = new ErrorCode(1_030_601_007, "erp.financePayment.back.supplierDifferent", "应付单（{}）的供应商必须与付款单的供应商相同");
+    ErrorCode FINANCE_PAYMENT_PAYABLE_TOTAL_PRICE_REQUIRED = new ErrorCode(1_030_601_008, "erp.financePayment.back.payableTotalPriceRequired", "应付单（{}）的应付金额不能为空");
+    ErrorCode FINANCE_PAYMENT_PAYABLE_TOTAL_PRICE_EXCEED = new ErrorCode(1_030_601_009, "erp.financePayment.back.payableTotalPriceExceed", "本次核销金额（{}）不能大于应付单的未核销金额（{}）");
 
     // ========== ERP 收款单 1-030-602-000 ==========
     ErrorCode FINANCE_RECEIPT_NOT_EXISTS = new ErrorCode(1_030_602_000, "erp.financeReceipt.back.notExists", "receipt order not exists");
@@ -166,11 +170,35 @@ public interface ErrorCodeConstants {
     ErrorCode FINANCE_RECEIPT_APPROVE_FAIL = new ErrorCode(1_030_602_003, "erp.financeReceipt.back.notApproved", "approval failed, only unapproved receipt order can be approved");
     ErrorCode FINANCE_RECEIPT_NO_EXISTS = new ErrorCode(1_030_602_004, "erp.financeReceipt.back.codeGenerateFail", "failed to generate receipt order number, please resubmit");
     ErrorCode FINANCE_RECEIPT_UPDATE_FAIL_APPROVE = new ErrorCode(1_030_602_005, "erp.financeReceipt.back.approveProhibitUpdate", "receipt order ({}) already approved, cannot modify");
+    ErrorCode FINANCE_RECEIPT_RECEIVABLE_DUPLICATE = new ErrorCode(1_030_602_006, "erp.financeReceipt.back.receivableDuplicate", "应收单不能重复选择");
+    ErrorCode FINANCE_RECEIPT_CUSTOMER_DIFFERENT = new ErrorCode(1_030_602_007, "erp.financeReceipt.back.customerDifferent", "应收单（{}）的客户必须与收款单的客户相同");
+    ErrorCode FINANCE_RECEIPT_RECEIVABLE_TOTAL_PRICE_REQUIRED = new ErrorCode(1_030_602_008, "erp.financeReceipt.back.receivableTotalPriceRequired", "应收单（{}）的应收金额不能为空");
+    ErrorCode FINANCE_RECEIPT_RECEIVABLE_TOTAL_PRICE_EXCEED = new ErrorCode(1_030_602_009, "erp.financeReceipt.back.receivableTotalPriceExceed", "本次核销金额（{}）不能大于应收单的未核销金额（{}）");
 
     // ========== 应付单 1-030-603-000 ==========
     ErrorCode FINANCE_PAYABLE_NOT_EXISTS = new ErrorCode(1_030_603_001, "erp.financePayable.back.notExists", "应付单不存在");
+    ErrorCode FINANCE_PAYABLE_NO_EXISTS = new ErrorCode(1_030_603_002, "erp.financePayable.back.codeGenerateFail", "生成应付单号失败，请重新提交");
+    ErrorCode FINANCE_PAYABLE_UPDATE_FAIL_APPROVE = new ErrorCode(1_030_603_003, "erp.financePayable.back.approveProhibitUpdate", "应付单（{}）已审核，不允许修改");
+    ErrorCode FINANCE_PAYABLE_DELETE_FAIL_APPROVE = new ErrorCode(1_030_603_004, "erp.financePayable.back.approveProhibitDelete", "应付单（{}）已审核，不允许删除");
+    ErrorCode FINANCE_PAYABLE_PROCESS_FAIL = new ErrorCode(1_030_603_005, "erp.financePayable.back.processed", "应付单状态不允许该操作");
+    ErrorCode FINANCE_PAYABLE_APPROVE_FAIL = new ErrorCode(1_030_603_006, "erp.financePayable.back.notApproved", "应付单审批失败，只有未审批的应付单才能审批");
+    ErrorCode FINANCE_PAYABLE_NOT_APPROVE = new ErrorCode(1_030_603_007, "erp.financePayable.back.notApproved", "应付单未审核通过，不允许操作");
+    ErrorCode FINANCE_PAYABLE_SUPPLIER_DIFFERENT = new ErrorCode(1_030_603_009, "erp.financePayable.back.supplierDifferent", "应付单的供应商必须与业务单据的供应商相同");
+    ErrorCode FINANCE_PAYABLE_BIZ_TYPE_INVALID = new ErrorCode(1_030_603_010, "erp.financePayable.back.bizTypeInvalid", "业务类型不正确：{}");
+    ErrorCode FINANCE_PAYABLE_ALREADY_VERIFICATION = new ErrorCode(1_030_603_011, "erp.financePayable.back.alreadyVerification", "应付单（{}）已被核销，不允许重复核销");
+    ErrorCode FINANCE_PAYABLE_PAYMENT_PRICE_EXCEED = new ErrorCode(1_030_603_012, "erp.financePayable.back.paymentPriceExceed", "本次付款（{}）不能大于待付金额（{}）");
 
     // ========== 应收单 1-030-604-000 ==========
     ErrorCode FINANCE_RECEIVABLE_NOT_EXISTS = new ErrorCode(1_030_604_000, "erp.financeReceivable.back.notExists", "应收单不存在");
+    ErrorCode FINANCE_RECEIVABLE_NO_EXISTS = new ErrorCode(1_030_604_001, "erp.financeReceivable.back.codeGenerateFail", "生成应收单号失败，请重新提交");
+    ErrorCode FINANCE_RECEIVABLE_UPDATE_FAIL_APPROVE = new ErrorCode(1_030_604_002, "erp.financeReceivable.back.approveProhibitUpdate", "应收单（{}）已审核，不允许修改");
+    ErrorCode FINANCE_RECEIVABLE_DELETE_FAIL_APPROVE = new ErrorCode(1_030_604_003, "erp.financeReceivable.back.approveProhibitDelete", "应收单（{}）已审核，不允许删除");
+    ErrorCode FINANCE_RECEIVABLE_PROCESS_FAIL = new ErrorCode(1_030_604_004, "erp.financeReceivable.back.processed", "应收单状态不允许该操作");
+    ErrorCode FINANCE_RECEIVABLE_APPROVE_FAIL = new ErrorCode(1_030_604_005, "erp.financeReceivable.back.notApproved", "应收单审批失败，只有未审批的应收单才能审批");
+    ErrorCode FINANCE_RECEIVABLE_NOT_APPROVE = new ErrorCode(1_030_604_006, "erp.financeReceivable.back.notApproved", "应收单未审核通过，不允许操作");
+    ErrorCode FINANCE_RECEIVABLE_CUSTOMER_DIFFERENT = new ErrorCode(1_030_604_008, "erp.financeReceivable.back.customerDifferent", "应收单的客户必须与业务单据的客户相同");
+    ErrorCode FINANCE_RECEIVABLE_BIZ_TYPE_INVALID = new ErrorCode(1_030_604_009, "erp.financeReceivable.back.bizTypeInvalid", "业务类型不正确：{}");
+    ErrorCode FINANCE_RECEIVABLE_ALREADY_VERIFICATION = new ErrorCode(1_030_604_010, "erp.financeReceivable.back.alreadyVerification", "应收单（{}）已被核销，不允许重复核销");
+    ErrorCode FINANCE_RECEIVABLE_RECEIPT_PRICE_EXCEED = new ErrorCode(1_030_604_011, "erp.financeReceivable.back.receiptPriceExceed", "本次收款（{}）不能大于待收金额（{}）");
 
 }

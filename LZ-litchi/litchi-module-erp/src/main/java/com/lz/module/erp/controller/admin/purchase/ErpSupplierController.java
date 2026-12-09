@@ -86,6 +86,15 @@ public class ErpSupplierController {
         return success(convertList(list, supplier -> new ErpSupplierRespVO().setId(supplier.getId()).setName(supplier.getName())));
     }
 
+    @GetMapping("/simple-page")
+    @Operation(summary = "获得供应商精简分页列表",
+            description = "支持按供应商名称模糊搜索，主要用于前端的选择器")
+    @PreAuthorize("@ss.hasPermission('erp:supplier:query')")
+    public CommonResult<PageResult<ErpSupplierRespVO>> getSupplierSimplePage(@Valid ErpSupplierPageReqVO pageReqVO) {
+        PageResult<ErpSupplierDO> pageResult = supplierService.getSupplierPage(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, ErpSupplierRespVO.class));
+    }
+
     @GetMapping("/export-excel")
     @Operation(summary = "导出供应商 Excel")
     @PreAuthorize("@ss.hasPermission('erp:supplier:export')")

@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { TableColumnsType } from 'ant-design-vue';
+
 /**
  * 财务付款单 - 详情
  *
@@ -15,7 +17,6 @@ import { computed, h, ref, watch } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
 
-import type { TableColumnsType } from 'ant-design-vue';
 import { Spin, Table } from 'ant-design-vue';
 
 import { getFinancePayment } from '#/api/erp/finance/payment';
@@ -43,9 +44,7 @@ const bizId = ref(0);
 
 const [DetailModal, modalApi] = useVbenModal({
   onOpened: () => {
-    bizId.value = Number(
-      modalApi.getData<{ id?: number | string }>()?.id ?? 0,
-    );
+    bizId.value = Number(modalApi.getData<{ id?: number | string }>()?.id ?? 0);
   },
 });
 
@@ -54,9 +53,9 @@ const data = ref<ErpFinancePaymentApi.FinancePayment>(
   {} as ErpFinancePaymentApi.FinancePayment,
 );
 
-/** 明细项 */
-const items = computed<ErpFinancePaymentApi.FinancePaymentItem[]>(
-  () => data.value?.items ?? [],
+/** 绑定的应付单 */
+const payables = computed<ErpFinancePaymentApi.FinancePaymentPayable[]>(
+  () => data.value?.payables ?? [],
 );
 
 /** 加载付款单详情 */
@@ -138,7 +137,7 @@ const [BaseDescription] = useDescription({
   ],
 });
 
-/** 明细表格的列 */
+/** 应付单表格的列 */
 const itemColumns: TableColumnsType = [
   {
     title: $t('erp.payment.field.seq'),
@@ -147,31 +146,57 @@ const itemColumns: TableColumnsType = [
     align: 'center',
     // 序号由前端按行索引生成，后台不返回该字段
     customRender: ({ index }: { index: number }) => index + 1,
-    },
+  },
+  {
+    title: $t('erp.payment.field.payableNo'),
+    dataIndex: 'no',
+    key: 'no',
+  },
+  {
+    title: $t('erp.payment.field.bizType'),
+    dataIndex: 'bizType',
+    key: 'bizType',
+    customRender: ({ value }: { value: number }) =>
+      h(I18nDictTag, {
+        type: DICT_TYPE.ERP_FINANCE_PAYABLE_BIZ_TYPE,
+        value,
+      }),
+  },
   {
     title: $t('erp.payment.field.bizNoName'),
     dataIndex: 'bizNo',
     key: 'bizNo',
   },
   {
-    title: $t('erp.payment.field.totalPrice'),
+    title: $t('erp.payment.message.totalPayablePrice'),
+    dataIndex: 'bizTotalPrice',
+    key: 'bizTotalPrice',
+    customRender: ({ value }: { value: number }) =>
+      erpPriceInputFormatter(value) as string,
+  },
+  {
+    title: $t('erp.payment.message.actualPayablePrice'),
+    dataIndex: 'actualPrice',
+    key: 'actualPrice',
+    customRender: ({ value }: { value: number }) =>
+      erpPriceInputFormatter(value) as string,
+  },
+  {
+    title: $t('erp.payment.message.shouldPayPrice'),
     dataIndex: 'totalPrice',
     key: 'totalPrice',
-  },
-  {
-    title: $t('erp.payment.field.paidPrice'),
-    dataIndex: 'paidPrice',
-    key: 'paidPrice',
-  },
-  {
-    title: $t('erp.payment.field.paymentPrice'),
-    dataIndex: 'paymentPrice',
-    key: 'paymentPrice',
+    customRender: ({ value }: { value: number }) =>
+      erpPriceInputFormatter(value) as string,
   },
   {
     title: $t('erp.payment.field.remark'),
     dataIndex: 'remark',
     key: 'remark',
+  },
+  {
+    title: $t('erp.payment.field.verificationRemark'),
+    dataIndex: 'verificationRemark',
+    key: 'verificationRemark',
   },
 ];
 </script>
@@ -194,11 +219,11 @@ const itemColumns: TableColumnsType = [
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
         <div class="mb-2 mt-4 font-medium">
-          {{ $t('erp.payment.field.items') }}
+          {{ $t('erp.payment.field.payables') }}
         </div>
         <Table
           :columns="itemColumns"
-          :data-source="items"
+          :data-source="payables"
           :pagination="false"
           bordered
           size="small"

@@ -1,12 +1,17 @@
-<script lang="ts" setup>
+﻿<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpPurchaseReturnApi } from '#/api/erp/purchase/return';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import {
+  DocAlert,
+  Page,
+  useVbenModal,
+  useVbenModelDrawer,
+} from '@vben/common-ui';
+import { downloadFileFromBlobPart, formateToYuan, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -21,6 +26,12 @@ import {
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
+import {
+  ErpFinancePaymentBizType,
+  ErpFinanceType,
+} from '#/utils/constants/erp';
+import PayableForm from '#/views/erp/finance/payable/modules/form.vue';
+import PayableBind from '#/views/erp/finance/payable/modules/payable-bind.vue';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import DetailInfo from './modules/detail-info.vue';
@@ -42,6 +53,41 @@ const [DetailInfoModal, detailInfoModalApi] = useVbenModal({
   destroyOnClose: true,
   externalCloseConfirm: false,
 });
+
+/** 绑定应付单弹窗 */
+const payableBindRef = ref();
+
+/** 绑定应付单 */
+function handleBindPayable(row: ErpPurchaseReturnApi.PurchaseReturn) {
+  payableBindRef.value?.open({
+    bizId: row.id!,
+    supplierId: row.supplierId,
+  });
+}
+
+/** 快捷新增应付单弹窗 */
+const [PayableFormModal, payableFormModalApi] = useVbenModelDrawer({
+  connectedComponent: PayableForm,
+  destroyOnClose: true,
+});
+
+/**
+ * 快捷新增应付单：带入业务信息、供应商与金额
+ *
+ * 应付总额 = 入库单总额；已付金额 = 入库单已支付金额；
+ * 本次付款 = 应付总额 - 已付金额，由表单自动计算。
+ */
+function handleQuickCreatePayable(row: ErpPurchaseReturnApi.PurchaseReturn) {
+  // 注意：这里只传业务编号与类型，金额由弹窗回查后端详情获取最新值，
+  // 避免列表页的旧数据被写进应付单（脏数据）
+  payableFormModalApi
+    .setData({
+      bizType: ErpFinancePaymentBizType.PAYMENT_BIZ_TYPE_3,
+      bizId: row.id,
+      type: ErpFinanceType.TYPE_4,
+    })
+    .open();
+}
 
 /** 刷新表格 */
 function handleRefresh() {
@@ -179,8 +225,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/erp/purchase/"
       />
     </template>
+
     <FormModal @success="handleRefresh" />
     <DetailInfoModal />
+    <PayableFormModal @success="handleRefresh" />
+    <PayableBind
+      ref="payableBindRef"
+      :biz-type="ErpFinancePaymentBizType.PAYMENT_BIZ_TYPE_2"
+      @success="handleRefresh"
+    />
 
     <Grid :table-title="$t('erp.purchaseReturn.list')">
       <template #toolbar-tools>
@@ -240,6 +293,20 @@ const [Grid, gridApi] = useVbenVxeGrid({
           ]"
           :drop-down-actions="[
             {
+              label: $t('erp.financePayable.message.quickCreatePayable'),
+              type: 'link',
+              auth: ['erp:finance-payable:create'],
+              onClick: handleQuickCreatePayable.bind(null, row),
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
+            },
+            {
+              label: $t('erp.financePayable.message.bindPayable'),
+              type: 'link',
+              auth: ['erp:finance-payable:update'],
+              onClick: handleBindPayable.bind(null, row),
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
+            },
+            {
               label: $t('crm.contract.action.submit'),
               type: 'link',
               auth: ['erp:purchase-return:update-status'],
@@ -260,7 +327,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               auth: ['erp:purchase-return:update-status'],
               popConfirm: {
-                title: $t('erp.purchaseReturn.message.confirmAntiAudit', [
+                title: $t('erp.purchaseRenturn.message.confirmAntiAudit', [
                   $t('crm.contract.action.antiAudit'),
                   row.no,
                 ]),
@@ -276,11 +343,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
               auth: ['erp:purchase-return:delete'],
               popConfirm: {
                 title: $t('ui.actionMessage.deleteConfirm', [row.no]),
-                confirm: () => handleDelete([row.id!]),
+                confirm: handleDelete.bind(null, [row.id!]),
               },
             },
           ]"
         />
+      </template>
+      <template #unRefundPrice="{ row }">
+        {{ `${formateToYuan(row.totalPrice - (row?.refundPrice || 0), $t)}` }}
       </template>
     </Grid>
   </Page>

@@ -86,7 +86,10 @@ public interface ErpSaleOrderCommonApi {
      *
      * @param crmContractId CRM 合同编号
      * @param auditStatus    审批状态，取值参考 {@link com.lz.framework.common.enums.CommonAuditStatusEnum}
+     * @param processInstanceId      流程实例编号；为 null 时表示不需要更新流程实例历史
+     * @param processInstanceRecords 流程实例历史（JSON 数组）；为 null 时表示不需要更新
      */
-    void updateSaleOrderAuditStatusByContractId(Long crmContractId, Integer auditStatus);
+    void updateSaleOrderAuditStatusByContractId(Long crmContractId, Integer auditStatus,
+                                               String processInstanceId, String processInstanceRecords);
 
 }

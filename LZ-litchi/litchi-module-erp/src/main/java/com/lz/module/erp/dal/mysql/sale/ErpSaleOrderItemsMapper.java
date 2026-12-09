@@ -65,5 +65,4 @@ public interface ErpSaleOrderItemsMapper extends BaseMapperX<ErpSaleOrderItemsDO
                 .set(ErpSaleOrderItemsDO::getStatus, status));
     }
 
-
 }

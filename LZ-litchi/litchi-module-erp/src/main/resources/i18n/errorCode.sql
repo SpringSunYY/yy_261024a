@@ -1951,3 +1951,99 @@ VALUES ('收款单-已审核无法修改', 'erp.financeReceipt.back.approveProhi
 DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.approveProhibitUpdate' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
 VALUES ('收款单-已审核无法修改', 'erp.financeReceipt.back.approveProhibitUpdate', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '收款单({})已审核，无法修改', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 117. 应付单-本次付款超过待付金额
+
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePayable.back.paymentPriceExceed';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应付单-本次付款超过待付金额', 'erp.financePayable.back.paymentPriceExceed', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 117. 应付单-本次付款超过待付金额 - en-US
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayable.back.paymentPriceExceed' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应付单-本次付款超过待付金额', 'erp.financePayable.back.paymentPriceExceed', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'payment amount ({}) cannot exceed the remaining amount to pay ({})', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 117. 应付单-本次付款超过待付金额 - zh-CN
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayable.back.paymentPriceExceed' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应付单-本次付款超过待付金额', 'erp.financePayable.back.paymentPriceExceed', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '本次付款({})不能大于待付金额({})', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 118. 应收单-本次收款超过待收金额
+
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceivable.back.receiptPriceExceed';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应收单-本次收款超过待收金额', 'erp.financeReceivable.back.receiptPriceExceed', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 118. 应收单-本次收款超过待收金额 - en-US
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceivable.back.receiptPriceExceed' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应收单-本次收款超过待收金额', 'erp.financeReceivable.back.receiptPriceExceed', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'receipt amount ({}) cannot exceed the remaining amount to receive ({})', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 118. 应收单-本次收款超过待收金额 - zh-CN
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceivable.back.receiptPriceExceed' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应收单-本次收款超过待收金额', 'erp.financeReceivable.back.receiptPriceExceed', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '本次收款({})不能大于待收金额({})', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 119. 应付单-本次付款不能为空
+
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePayable.back.paymentPrice.notNull';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应付单-本次付款不能为空', 'erp.financePayable.back.paymentPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 119. 应付单-本次付款不能为空 - en-US
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayable.back.paymentPrice.notNull' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应付单-本次付款不能为空', 'erp.financePayable.back.paymentPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'payment amount cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 119. 应付单-本次付款不能为空 - zh-CN
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayable.back.paymentPrice.notNull' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应付单-本次付款不能为空', 'erp.financePayable.back.paymentPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '本次付款不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 120. 应收单-本次收款不能为空
+
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceivable.back.receiptPrice.notNull';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应收单-本次收款不能为空', 'erp.financeReceivable.back.receiptPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 120. 应收单-本次收款不能为空 - en-US
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceivable.back.receiptPrice.notNull' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应收单-本次收款不能为空', 'erp.financeReceivable.back.receiptPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'receipt amount cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 120. 应收单-本次收款不能为空 - zh-CN
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceivable.back.receiptPrice.notNull' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应收单-本次收款不能为空', 'erp.financeReceivable.back.receiptPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '本次收款不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 121. 应付单-已付金额不能为空
+
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePayable.back.paidPrice.notNull';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应付单-已付金额不能为空', 'erp.financePayable.back.paidPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 121. 应付单-已付金额不能为空 - en-US
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayable.back.paidPrice.notNull' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应付单-已付金额不能为空', 'erp.financePayable.back.paidPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'paid amount cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 121. 应付单-已付金额不能为空 - zh-CN
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayable.back.paidPrice.notNull' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应付单-已付金额不能为空', 'erp.financePayable.back.paidPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '已付金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 122. 应收单-已收金额不能为空
+
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceivable.back.receiptedPrice.notNull';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应收单-已收金额不能为空', 'erp.financeReceivable.back.receiptedPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 122. 应收单-已收金额不能为空 - en-US
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceivable.back.receiptedPrice.notNull' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应收单-已收金额不能为空', 'erp.financeReceivable.back.receiptedPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'received amount cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- 122. 应收单-已收金额不能为空 - zh-CN
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceivable.back.receiptedPrice.notNull' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应收单-已收金额不能为空', 'erp.financeReceivable.back.receiptedPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '已收金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);

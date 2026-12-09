@@ -16,9 +16,11 @@ import com.lz.module.erp.dal.mysql.sale.ErpSaleOutItemMapper;
 import com.lz.module.erp.dal.mysql.sale.ErpSaleOutMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
 import com.lz.module.erp.enums.ErpAuditConstants;
+import com.lz.module.erp.enums.finance.ErpFinanceReceivableBizTypeEnum;
 import com.lz.module.erp.enums.stock.ErpStockRecordBizTypeEnum;
 import com.lz.module.erp.service.audit.ErpAuditService;
 import com.lz.module.erp.service.finance.ErpAccountService;
+import com.lz.module.erp.service.finance.ErpFinanceReceivableService;
 import com.lz.module.erp.service.product.ErpProductService;
 import com.lz.module.erp.service.stock.ErpStockRecordService;
 import com.lz.module.erp.service.stock.bo.ErpStockRecordCreateReqBO;
@@ -66,6 +68,9 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
     private ErpSaleOrderService saleOrderService;
     @Resource
     private ErpAccountService accountService;
+    @Resource
+    @Lazy // 延迟加载，避免循环依赖（应收单依赖销售出库单）
+    private ErpFinanceReceivableService financeReceivableService;
     @Resource
     private ErpStockRecordService stockRecordService;
 
@@ -213,8 +218,13 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
         if (saleOut.getStatus().equals(status)) {
             throw exception(approve ? SALE_OUT_APPROVE_FAIL : SALE_OUT_PROCESS_FAIL);
         }
-        // 1.3 校验已退款
-        if (!approve && saleOut.getReceiptPrice().compareTo(BigDecimal.ZERO) > 0) {
+        // 1.3 校验已收款
+        //     注意：已收金额里包含了「定金抵扣」的部分，
+        //          所以不能用「已收金额 > 0」来判断有没有收过款，
+        //          而是要看有没有真正核销过的现金收款
+        if (!approve && financeReceivableService.getVerifiedCashReceived(
+                ErpFinanceReceivableBizTypeEnum.RECEIVABLE_BIZ_TYPE_2.getStatus(), id)
+                .compareTo(BigDecimal.ZERO) > 0) {
             throw exception(SALE_OUT_PROCESS_FAIL_EXISTS_RECEIPT);
         }
 
@@ -239,6 +249,13 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
         // 4. 更新销售订单项的出库数量与出库状态
         //    注意：出库数量只统计「已审核」的出库单，因此审核、反审核都需要重新计算
         updateSaleOrderOutCount(saleOut.getOrderId());
+
+        // 5. 反审批：删除审批通过时生成的应收单，并重新分摊订单上的定金
+        //    注意：审批通过时是先生成应收单，这里再删除，保证反审批后金额回滚
+        if (!approve) {
+            financeReceivableService.deleteBySaleOut(id);
+            financeReceivableService.refreshSaleOutReceivablePrice(saleOut.getOrderId());
+        }
     }
 
     @Override
@@ -253,6 +270,13 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
         if (Objects.equals(auditStatus, CommonAuditStatusEnum.APPROVE.getStatus())) {
             updateSaleOutStatus(id, auditStatus);
             saleOutMapper.updateById(new ErpSaleOutDO().setId(id).setProcessInstanceRecords(processInstanceRecords));
+            // 1.3.1 审批通过后，自动生成应收单
+            //     注意：反审批时已经把应收单删除了，所以这里无条件重新创建即可，
+            //          不需要判断是不是第一次审批
+            financeReceivableService.createBySaleOut(id);
+            // 1.3.2 重新分摊订单上的定金：新出库单加入后，
+            //        后续出库单的定金分摊金额需要相应调整
+            financeReceivableService.refreshSaleOutReceivablePrice(saleOut.getOrderId());
             return;
         }
         // 1.4 其他结果：仅更新状态
@@ -325,13 +349,17 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
 
         // 2. 遍历删除，并记录操作日志
         saleOuts.forEach(saleOut -> {
-            // 2.1 删除订单
+            // 2.1 删除自动生成的应收单（未审批的出库单不会有已核销的应收单）
+            financeReceivableService.deleteBySaleOut(saleOut.getId());
+            // 2.2 删除订单
             saleOutMapper.deleteById(saleOut.getId());
-            // 2.2 删除订单项
+            // 2.3 删除订单项
             saleOutItemMapper.deleteByOutId(saleOut.getId());
 
-            // 2.3 更新销售订单的出库数量
+            // 2.4 更新销售订单的出库数量
             updateSaleOrderOutCount(saleOut.getOrderId());
+            // 2.5 重新分摊订单上的定金
+            financeReceivableService.refreshSaleOutReceivablePrice(saleOut.getOrderId());
         });
 
     }

@@ -24,23 +24,19 @@ public class ErpFinancePayableSaveReqVO {
 
     /**
      * 应付单号
+     *
+     * <p>由系统自动生成，前端无需传递
      */
-    @Schema(description = "应付单号", requiredMode = Schema.RequiredMode.REQUIRED)
-    @I18nNotEmpty(i18nKey = "erp.financePayable.back.no.notEmpty", message = "应付单号不能为空")
+    @Schema(description = "应付单号")
     private String no;
 
     /**
      * 付款单号
+     *
+     * <p>付款单核销时由系统回填，前端无需传递
      */
     @Schema(description = "付款单号", example = "16600")
     private Long paymentId;
-
-    /**
-     * 是否核销
-     */
-    @Schema(description = "是否核销", requiredMode = Schema.RequiredMode.REQUIRED)
-    @I18nNotNull(i18nKey = "erp.financePayable.back.isVerification.notNull", message = "是否核销不能为空")
-    private Integer isVerification;
 
     /**
      * 供应商编号
@@ -51,17 +47,31 @@ public class ErpFinancePayableSaveReqVO {
 
     /**
      * 业务类型
+     *
+     * <p>不填表示该应付单尚未绑定具体业务单据
      */
-    @Schema(description = "业务类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @I18nNotNull(i18nKey = "erp.financePayable.back.bizType.notNull", message = "业务类型不能为空")
+    @Schema(description = "业务类型", example = "11")
     private Integer bizType;
 
     /**
      * 业务编号
      */
-    @Schema(description = "业务编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "8676")
-    @I18nNotNull(i18nKey = "erp.financePayable.back.bizId.notNull", message = "业务编号不能为空")
+    @Schema(description = "业务编号", example = "8676")
     private Long bizId;
+
+    /**
+     * 业务单号
+     */
+    @Schema(description = "业务单号", example = "CGRK20240213000001")
+    private String bizNo;
+
+    /**
+     * 来源
+     *
+     * <p>0=系统生成 1=手动添加，由后端根据场景自动设置，前端无需传递
+     */
+    @Schema(description = "来源", example = "1")
+    private Integer sourceType;
 
     /**
      * 应付类型
@@ -71,11 +81,14 @@ public class ErpFinancePayableSaveReqVO {
     private Integer type;
 
     /**
-     * 应付总额
+     * 本次付款（应付金额），单位：元
+     *
+     * <p>手动新增应付单时，由用户填写的应付金额。
+     * 实际应付金额（扣除定金抵扣后）由系统计算，前端无需传递。
      */
-    @Schema(description = "应付总额", requiredMode = Schema.RequiredMode.REQUIRED, example = "30152")
-    @I18nNotNull(i18nKey = "erp.financePayable.back.totalPrice.notNull", message = "应付总额不能为空")
-    private BigDecimal totalPrice;
+    @Schema(description = "本次付款", requiredMode = Schema.RequiredMode.REQUIRED, example = "30152")
+    @I18nNotNull(i18nKey = "erp.financePayable.back.paymentPrice.notNull", message = "应付金额不能为空")
+    private BigDecimal paymentPrice;
 
     /**
      * 附件

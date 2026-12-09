@@ -1,4 +1,4 @@
--- =============================================
+﻿-- =============================================
 -- erp finance 校验消息国际化 SQL
 -- 生成时间：2026-05-29
 -- 规范版本：v6.1
@@ -102,64 +102,75 @@ DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.disc
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
 VALUES ('付款单-优惠金额不能为空', 'erp.financePayment.back.discountPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '付款单优惠金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
--- 8. items - 不能为空
-DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePayment.back.items.notEmpty';
+-- 8. payables - 不能为空
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePayment.back.payables.notEmpty';
 INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款单-付款项列表不能为空', 'erp.financePayment.back.items.notEmpty', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.items.notEmpty' AND locale = @LOCALE_EN;
+VALUES ('付款单-应付单列表不能为空', 'erp.financePayment.back.payables.notEmpty', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.payables.notEmpty' AND locale = @LOCALE_EN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款单-付款项列表不能为空', 'erp.financePayment.back.items.notEmpty', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance payment items cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.items.notEmpty' AND locale = @LOCALE_ZH_CN;
+VALUES ('付款单-应付单列表不能为空', 'erp.financePayment.back.payables.notEmpty', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance payment payables cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.payables.notEmpty' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款单-付款项列表不能为空', 'erp.financePayment.back.items.notEmpty', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '付款单付款项列表不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('付款单-应付单列表不能为空', 'erp.financePayment.back.payables.notEmpty', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '付款单应付单列表不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
 -- =============================================
--- ErpFinancePaymentSaveReqVO.Item (financePaymentItem)
+-- ErpFinancePaymentSaveReqVO.Payable (financePaymentPayable)
 -- =============================================
 
--- 9. bizType - 不能为空
-DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePaymentItem.back.bizType.notNull';
+-- 9. id - 不能为空
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePayment.back.payableId.notNull';
 INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款项-业务类型不能为空', 'erp.financePaymentItem.back.bizType.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePaymentItem.back.bizType.notNull' AND locale = @LOCALE_EN;
+VALUES ('付款单-应付单编号不能为空', 'erp.financePayment.back.payableId.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.payableId.notNull' AND locale = @LOCALE_EN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款项-业务类型不能为空', 'erp.financePaymentItem.back.bizType.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance payment item biz type cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePaymentItem.back.bizType.notNull' AND locale = @LOCALE_ZH_CN;
+VALUES ('付款单-应付单编号不能为空', 'erp.financePayment.back.payableId.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance payment payable id cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.payableId.notNull' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款项-业务类型不能为空', 'erp.financePaymentItem.back.bizType.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '付款项业务类型不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('付款单-应付单编号不能为空', 'erp.financePayment.back.payableId.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '付款单应付单编号不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
--- 10. bizId - 不能为空
-DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePaymentItem.back.bizId.notNull';
+-- 10. totalPrice - 不能为空
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePayment.back.totalPrice.notNull';
 INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款项-业务编号不能为空', 'erp.financePaymentItem.back.bizId.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePaymentItem.back.bizId.notNull' AND locale = @LOCALE_EN;
+VALUES ('付款单-应付金额不能为空', 'erp.financePayment.back.totalPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.totalPrice.notNull' AND locale = @LOCALE_EN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款项-业务编号不能为空', 'erp.financePaymentItem.back.bizId.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance payment item biz id cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePaymentItem.back.bizId.notNull' AND locale = @LOCALE_ZH_CN;
+VALUES ('付款单-应付金额不能为空', 'erp.financePayment.back.totalPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance payment payable total price cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.totalPrice.notNull' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款项-业务编号不能为空', 'erp.financePaymentItem.back.bizId.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '付款项业务编号不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('付款单-应付金额不能为空', 'erp.financePayment.back.totalPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '付款单应付金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
--- 11. paidPrice - 不能为空
-DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePaymentItem.back.paidPrice.notNull';
+-- =============================================
+-- 错误码文案：付款单
+-- =============================================
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePayment.back.payableDuplicate';
 INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款项-已付金额不能为空', 'erp.financePaymentItem.back.paidPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePaymentItem.back.paidPrice.notNull' AND locale = @LOCALE_EN;
+VALUES ('付款单-应付单不能重复选择', 'erp.financePayment.back.payableDuplicate', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.payableDuplicate' AND locale = @LOCALE_EN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款项-已付金额不能为空', 'erp.financePaymentItem.back.paidPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance payment item paid price cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePaymentItem.back.paidPrice.notNull' AND locale = @LOCALE_ZH_CN;
+VALUES ('付款单-应付单不能重复选择', 'erp.financePayment.back.payableDuplicate', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'payable cannot be selected repeatedly', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.payableDuplicate' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款项-已付金额不能为空', 'erp.financePaymentItem.back.paidPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '付款项已付金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('付款单-应付单不能重复选择', 'erp.financePayment.back.payableDuplicate', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '应付单不能重复选择', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
--- 12. paymentPrice - 不能为空
-DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePaymentItem.back.paymentPrice.notNull';
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePayment.back.supplierDifferent';
 INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款项-本次付款不能为空', 'erp.financePaymentItem.back.paymentPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePaymentItem.back.paymentPrice.notNull' AND locale = @LOCALE_EN;
+VALUES ('付款单-应付单供应商必须相同', 'erp.financePayment.back.supplierDifferent', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.supplierDifferent' AND locale = @LOCALE_EN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款项-本次付款不能为空', 'erp.financePaymentItem.back.paymentPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance payment item payment price cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePaymentItem.back.paymentPrice.notNull' AND locale = @LOCALE_ZH_CN;
+VALUES ('付款单-应付单供应商必须相同', 'erp.financePayment.back.supplierDifferent', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'the supplier of payable ({}) must be the same as the payment order', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.supplierDifferent' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款项-本次付款不能为空', 'erp.financePaymentItem.back.paymentPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '付款项本次付款不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('付款单-应付单供应商必须相同', 'erp.financePayment.back.supplierDifferent', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '应付单（{}）的供应商必须与付款单的供应商相同', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePayment.back.payableTotalPriceRequired';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('付款单-应付金额不能为空', 'erp.financePayment.back.payableTotalPriceRequired', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.payableTotalPriceRequired' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('付款单-应付金额不能为空', 'erp.financePayment.back.payableTotalPriceRequired', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'the total price of payable ({}) cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.payableTotalPriceRequired' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('付款单-应付金额不能为空', 'erp.financePayment.back.payableTotalPriceRequired', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '应付单（{}）的应付金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
 -- =============================================
 -- ErpFinanceReceiptSaveReqVO (financeReceipt)
@@ -208,62 +219,100 @@ VALUES ('收款单-优惠金额不能为空', 'erp.financeReceipt.back.discountP
 DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.discountPrice.notNull' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
 VALUES ('收款单-优惠金额不能为空', 'erp.financeReceipt.back.discountPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '收款单优惠金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-
--- 17. items - 不能为空
-DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceipt.back.items.notEmpty';
+-- 17. receivables - 不能为空
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceipt.back.receivables.notEmpty';
 INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款单-收款项列表不能为空', 'erp.financeReceipt.back.items.notEmpty', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.items.notEmpty' AND locale = @LOCALE_EN;
+VALUES ('收款单-应收单列表不能为空', 'erp.financeReceipt.back.receivables.notEmpty', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.receivables.notEmpty' AND locale = @LOCALE_EN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款单-收款项列表不能为空', 'erp.financeReceipt.back.items.notEmpty', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance receipt items cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.items.notEmpty' AND locale = @LOCALE_ZH_CN;
+VALUES ('收款单-应收单列表不能为空', 'erp.financeReceipt.back.receivables.notEmpty', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance receipt receivables cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.receivables.notEmpty' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款单-收款项列表不能为空', 'erp.financeReceipt.back.items.notEmpty', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '收款单收款项列表不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('收款单-应收单列表不能为空', 'erp.financeReceipt.back.receivables.notEmpty', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '收款单应收单列表不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
 -- =============================================
--- ErpFinanceReceiptSaveReqVO.Item (financeReceiptItem)
+-- ErpFinanceReceiptSaveReqVO.Receivable (financeReceiptReceivable)
 -- =============================================
 
--- 18. bizType - 不能为空
-DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceiptItem.back.bizType.notNull';
+-- 18. id - 不能为空
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceipt.back.receivableId.notNull';
 INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款项-业务类型不能为空', 'erp.financeReceiptItem.back.bizType.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceiptItem.back.bizType.notNull' AND locale = @LOCALE_EN;
+VALUES ('收款单-应收单编号不能为空', 'erp.financeReceipt.back.receivableId.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.receivableId.notNull' AND locale = @LOCALE_EN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款项-业务类型不能为空', 'erp.financeReceiptItem.back.bizType.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance receipt item biz type cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceiptItem.back.bizType.notNull' AND locale = @LOCALE_ZH_CN;
+VALUES ('收款单-应收单编号不能为空', 'erp.financeReceipt.back.receivableId.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance receipt receivable id cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.receivableId.notNull' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款项-业务类型不能为空', 'erp.financeReceiptItem.back.bizType.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '收款项业务类型不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('收款单-应收单编号不能为空', 'erp.financeReceipt.back.receivableId.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '收款单应收单编号不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
--- 19. bizId - 不能为空
-DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceiptItem.back.bizId.notNull';
+-- 19. totalPrice - 不能为空
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceipt.back.totalPrice.notNull';
 INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款项-业务编号不能为空', 'erp.financeReceiptItem.back.bizId.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceiptItem.back.bizId.notNull' AND locale = @LOCALE_EN;
+VALUES ('收款单-应收金额不能为空', 'erp.financeReceipt.back.totalPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.totalPrice.notNull' AND locale = @LOCALE_EN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款项-业务编号不能为空', 'erp.financeReceiptItem.back.bizId.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance receipt item biz id cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceiptItem.back.bizId.notNull' AND locale = @LOCALE_ZH_CN;
+VALUES ('收款单-应收金额不能为空', 'erp.financeReceipt.back.totalPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance receipt receivable total price cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.totalPrice.notNull' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款项-业务编号不能为空', 'erp.financeReceiptItem.back.bizId.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '收款项业务编号不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('收款单-应收金额不能为空', 'erp.financeReceipt.back.totalPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '收款单应收金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
--- 20. receiptedPrice - 不能为空
-DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceiptItem.back.receiptedPrice.notNull';
+-- =============================================
+-- 错误码文案：收款单
+-- =============================================
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceipt.back.receivableDuplicate';
 INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款项-已收金额不能为空', 'erp.financeReceiptItem.back.receiptedPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceiptItem.back.receiptedPrice.notNull' AND locale = @LOCALE_EN;
+VALUES ('收款单-应收单不能重复选择', 'erp.financeReceipt.back.receivableDuplicate', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.receivableDuplicate' AND locale = @LOCALE_EN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款项-已收金额不能为空', 'erp.financeReceiptItem.back.receiptedPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance receipt item receipted price cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceiptItem.back.receiptedPrice.notNull' AND locale = @LOCALE_ZH_CN;
+VALUES ('收款单-应收单不能重复选择', 'erp.financeReceipt.back.receivableDuplicate', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'receivable cannot be selected repeatedly', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.receivableDuplicate' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款项-已收金额不能为空', 'erp.financeReceiptItem.back.receiptedPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '收款项已收金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('收款单-应收单不能重复选择', 'erp.financeReceipt.back.receivableDuplicate', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '应收单不能重复选择', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
--- 21. receiptPrice - 不能为空
-DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceiptItem.back.receiptPrice.notNull';
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceipt.back.customerDifferent';
 INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款项-本次收款不能为空', 'erp.financeReceiptItem.back.receiptPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceiptItem.back.receiptPrice.notNull' AND locale = @LOCALE_EN;
+VALUES ('收款单-应收单客户必须相同', 'erp.financeReceipt.back.customerDifferent', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.customerDifferent' AND locale = @LOCALE_EN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款项-本次收款不能为空', 'erp.financeReceiptItem.back.receiptPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance receipt item receipt price cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
-DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceiptItem.back.receiptPrice.notNull' AND locale = @LOCALE_ZH_CN;
+VALUES ('收款单-应收单客户必须相同', 'erp.financeReceipt.back.customerDifferent', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'the customer of receivable ({}) must be the same as the receipt order', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.customerDifferent' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款项-本次收款不能为空', 'erp.financeReceiptItem.back.receiptPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '收款项本次收款不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('收款单-应收单客户必须相同', 'erp.financeReceipt.back.customerDifferent', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '应收单（{}）的客户必须与收款单的客户相同', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceipt.back.receivableTotalPriceRequired';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('收款单-应收金额不能为空', 'erp.financeReceipt.back.receivableTotalPriceRequired', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.receivableTotalPriceRequired' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('收款单-应收金额不能为空', 'erp.financeReceipt.back.receivableTotalPriceRequired', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'the total price of receivable ({}) cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.receivableTotalPriceRequired' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('收款单-应收金额不能为空', 'erp.financeReceipt.back.receivableTotalPriceRequired', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '应收单（{}）的应收金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+-- =============================================
+-- 「定金抵扣说明」文案（应收单 / 应付单）
+-- 说明：系统在出库单/入库单生成应收单/应付单时，按 FIFO 顺序分摊订单定金，
+--      并把分摊结果写入单据的 actual_price_remark（实际金额说明）字段。
+--      注意：它与 remark（用户自己填写的备注）完全无关，两者分开存放。
+--      占位符：{} 依次为「应收/应付总额」、「已抵扣定金」、「实际应收/应付金额」
+-- =============================================
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceivable.back.depositRemark';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应收单-定金抵扣说明', 'erp.financeReceivable.back.depositRemark', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceivable.back.depositRemark' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应收单-定金抵扣说明', 'erp.financeReceivable.back.depositRemark', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'Total receivable {} yuan, deposit {} yuan deducted, actual receivable {} yuan', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceivable.back.depositRemark' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应收单-定金抵扣说明', 'erp.financeReceivable.back.depositRemark', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '应收总额 {} 元，已抵扣定金 {} 元，实际应收 {} 元', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
+DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePayable.back.depositRemark';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应付单-定金抵扣说明', 'erp.financePayable.back.depositRemark', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayable.back.depositRemark' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应付单-定金抵扣说明', 'erp.financePayable.back.depositRemark', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'Total payable {} yuan, deposit {} yuan deducted, actual payable {} yuan', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayable.back.depositRemark' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('应付单-定金抵扣说明', 'erp.financePayable.back.depositRemark', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '应付总额 {} 元，已抵扣定金 {} 元，实际应付 {} 元', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+

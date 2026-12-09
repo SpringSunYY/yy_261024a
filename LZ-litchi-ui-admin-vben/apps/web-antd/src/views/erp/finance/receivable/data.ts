@@ -5,8 +5,17 @@ import type { FinanceReceivableApi } from '#/api/erp/finance/receivable';
 import { $t } from '@vben/locales';
 
 import { DICT_TYPE, getDictOptions, getRangePickerDefaultProps } from '#/utils';
+import { useCustomerSelectProps } from '#/views/crm/customer/data';
+
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+/**
+ * 新增/修改的表单
+ *
+ * @param quickCreate 是否为「快捷新增」模式
+ *   快捷新增时，业务单据与往来单位、金额均已由业务单据带出，
+ *   只有「应收类型」与「本次收款」允许用户填写。
+ */
+export function useFormSchema(quickCreate = false): VbenFormSchema[] {
   return [
     {
       fieldName: 'id',
@@ -16,19 +25,17 @@ export function useFormSchema(): VbenFormSchema[] {
         show: () => false,
       },
     },
-    /** 应收单号 */
+    /** 应收单号：系统自动生成，只读 */
     {
       fieldName: 'no',
       label: $t('erp.financeReceivable.field.no'),
-      rules: 'required',
       component: 'Input',
       componentProps: {
-        placeholder: $t('ui.placeholder.input', [
-          $t('erp.financeReceivable.field.no'),
-        ]),
+        disabled: true,
+        placeholder: $t('ui.placeholder.autoGenerate'),
       },
     },
-    /** 收款单编号 */
+    /** 收款单编号：由收款单核销时回填，只读 */
     {
       fieldName: 'receiptId',
       label: $t('erp.financeReceivable.field.receiptId'),
@@ -36,6 +43,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         min: 0,
         controlsPosition: 'right',
+        disabled: true,
         placeholder: $t('ui.placeholder.input', [
           $t('erp.financeReceivable.field.receiptId'),
         ]),
@@ -46,54 +54,71 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'customerId',
       label: $t('erp.financeReceivable.field.customerId'),
       rules: 'required',
-      component: 'InputNumber',
+      component: 'SearchSelect',
       componentProps: {
-        min: 0,
-        controlsPosition: 'right',
-        placeholder: $t('ui.placeholder.input', [
+        ...useCustomerSelectProps(),
+        // 快捷新增时，客户已由业务单据确定，不可修改
+        disabled: quickCreate,
+        placeholder: $t('ui.placeholder.select', [
           $t('erp.financeReceivable.field.customerId'),
         ]),
       },
     },
-    /** 业务类型 */
+    /** 业务类型：不填表示尚未绑定业务单据 */
     {
       fieldName: 'bizType',
       label: $t('erp.financeReceivable.field.bizType'),
-      rules: 'required',
       component: 'I18nSelect',
       componentProps: {
-        options: [],
+        allowClear: true,
+        options: getDictOptions(
+          DICT_TYPE.ERP_FINANCE_RECEIVABLE_BIZ_TYPE,
+          'number',
+        ),
+        // 快捷新增时，业务单据已确定，业务类型固定不可修改
+        disabled: quickCreate,
         placeholder: $t('ui.placeholder.select', [
           $t('erp.financeReceivable.field.bizType'),
         ]),
       },
     },
-    /** 业务编号 */
+    /** 业务编号：选中业务单据后自动带出，隐藏 */
     {
       fieldName: 'bizId',
       label: $t('erp.financeReceivable.field.bizId'),
+      component: 'InputNumber',
+      dependencies: {
+        triggerFields: [''],
+        show: () => false,
+      },
+    },
+    /** 业务单号：通过弹窗表格选择业务单据 */
+    {
+      fieldName: 'bizNo',
+      label: $t('erp.financeReceivable.field.bizNo'),
+      component: 'Input',
+      componentProps: {
+        readonly: true,
+        placeholder: $t('erp.financeReceivable.message.selectBizDoc'),
+      },
+    },
+    /** 应收金额（用户填写；快捷新增时来自业务单据，不可修改） */
+    {
+      fieldName: 'receiptPrice',
+      label: $t('erp.financeReceivable.field.receiptPrice'),
       rules: 'required',
       component: 'InputNumber',
+      defaultValue: 0,
       componentProps: {
         min: 0,
         controlsPosition: 'right',
+        precision: 2,
+        // 快捷新增时金额来自业务单据，不可修改
         placeholder: $t('ui.placeholder.input', [
-          $t('erp.financeReceivable.field.bizId'),
+          $t('erp.financeReceivable.field.receiptPrice'),
         ]),
       },
-    },
-    /** 来源 */
-    {
-      fieldName: 'sourceType',
-      label: $t('erp.financeReceivable.field.sourceType'),
-      rules: 'required',
-      component: 'I18nSelect',
-      componentProps: {
-        options: getDictOptions(DICT_TYPE.ERP_FINANCE_SOURCE_TYPE, 'number'),
-        placeholder: $t('ui.placeholder.select', [
-          $t('erp.financeReceivable.field.sourceType'),
-        ]),
-      },
+      help: $t('erp.financeReceivable.message.receiptPriceTip'),
     },
     /** 收款类型 */
     {
@@ -105,20 +130,6 @@ export function useFormSchema(): VbenFormSchema[] {
         options: getDictOptions(DICT_TYPE.ERP_FINANCE_TYPE, 'number'),
         placeholder: $t('ui.placeholder.select', [
           $t('erp.financeReceivable.field.type'),
-        ]),
-      },
-    },
-    /** 应收总额 */
-    {
-      fieldName: 'totalPrice',
-      label: $t('erp.financeReceivable.field.totalPrice'),
-      rules: 'required',
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-        controlsPosition: 'right',
-        placeholder: $t('ui.placeholder.input', [
-          $t('erp.financeReceivable.field.totalPrice'),
         ]),
       },
     },
@@ -160,17 +171,15 @@ export function useGridFormSchema(): VbenFormSchema[] {
         ]),
       },
     },
-    /** 收款单编号 */
+    /** 业务单号 */
     {
-      fieldName: 'receiptId',
-      label: $t('erp.financeReceivable.field.receiptId'),
-      component: 'InputNumber',
+      fieldName: 'bizNo',
+      label: $t('erp.financeReceivable.field.bizNo'),
+      component: 'Input',
       componentProps: {
         allowClear: true,
-        min: 0,
-        controlsPosition: 'right',
         placeholder: $t('ui.placeholder.input', [
-          $t('erp.financeReceivable.field.receiptId'),
+          $t('erp.financeReceivable.field.bizNo'),
         ]),
       },
     },
@@ -204,12 +213,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: $t('erp.financeReceivable.field.customerId'),
-      component: 'InputNumber',
+      component: 'SearchSelect',
       componentProps: {
+        ...useCustomerSelectProps(),
         allowClear: true,
-        min: 0,
-        controlsPosition: 'right',
-        placeholder: $t('ui.placeholder.input', [
+        placeholder: $t('ui.placeholder.select', [
           $t('erp.financeReceivable.field.customerId'),
         ]),
       },
@@ -221,7 +229,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'I18nSelect',
       componentProps: {
         allowClear: true,
-        options: [],
+        options: getDictOptions(
+          DICT_TYPE.ERP_FINANCE_RECEIVABLE_BIZ_TYPE,
+          'number',
+        ),
         placeholder: $t('ui.placeholder.select', [
           $t('erp.financeReceivable.field.bizType'),
         ]),
@@ -240,10 +251,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
         ]),
       },
     },
-    /** 应收总额 */
+    /** 实际应收金额 */
     {
-      fieldName: 'totalPrice',
-      label: $t('erp.financeReceivable.field.totalPrice'),
+      fieldName: 'actualPrice',
+      label: $t('erp.financeReceivable.field.actualPrice'),
       component: 'NumberRange',
     },
     /** 创建时间 */
@@ -273,51 +284,36 @@ export function useGridColumns(): VxeTableGridOptions<FinanceReceivableApi.Finan
     {
       field: 'no',
       title: $t('erp.financeReceivable.field.no'),
-      minWidth: 120,
+      minWidth: 160,
+      fixed: 'left',
     },
-    /** 收款单编号 */
+    /** 客户名称 */
     {
-      field: 'receiptId',
-      title: $t('erp.financeReceivable.field.receiptId'),
-      minWidth: 120,
+      field: 'customerName',
+      title: $t('erp.financeReceivable.field.customerName'),
+      minWidth: 140,
     },
-    /** 是否核销 */
+    /** 收款单号 */
     {
-      field: 'isVerification',
-      title: $t('erp.financeReceivable.field.isVerification'),
-      minWidth: 120,
-      cellRender: {
-        name: 'CellI18nDict',
-        props: { type: DICT_TYPE.COMMON_WHETHER },
-      },
-    },
-    /** 审批状态 */
-    {
-      field: 'status',
-      title: $t('erp.financeReceivable.field.status'),
-      minWidth: 120,
-      cellRender: {
-        name: 'CellI18nDict',
-        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
-      },
-    },
-    /** 客户编号 */
-    {
-      field: 'customerId',
-      title: $t('erp.financeReceivable.field.customerId'),
-      minWidth: 120,
+      field: 'receiptNo',
+      title: $t('erp.financeReceivable.field.receiptNo'),
+      minWidth: 160,
     },
     /** 业务类型 */
     {
       field: 'bizType',
       title: $t('erp.financeReceivable.field.bizType'),
       minWidth: 120,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.ERP_FINANCE_RECEIVABLE_BIZ_TYPE },
+      },
     },
-    /** 业务编号 */
+    /** 业务单号 */
     {
-      field: 'bizId',
-      title: $t('erp.financeReceivable.field.bizId'),
-      minWidth: 120,
+      field: 'bizNo',
+      title: $t('erp.financeReceivable.field.bizNo'),
+      minWidth: 160,
     },
     /** 来源 */
     {
@@ -339,12 +335,20 @@ export function useGridColumns(): VxeTableGridOptions<FinanceReceivableApi.Finan
         props: { type: DICT_TYPE.ERP_FINANCE_TYPE },
       },
     },
-    /** 应收总额 */
+    /** 应收金额 */
     {
-      field: 'totalPrice',
-      title: $t('erp.financeReceivable.field.totalPrice'),
+      field: 'receiptPrice',
+      title: $t('erp.financeReceivable.field.receiptPrice'),
       minWidth: 120,
       sortable: true,
+      formatter: 'formatAmount2',
+    },
+    /** 实际应收金额（应收金额 - 已抵扣定金） */
+    {
+      field: 'actualPrice',
+      title: $t('erp.receipt.message.actualReceivablePrice'),
+      minWidth: 120,
+      formatter: 'formatAmount2',
     },
     /** 附件 */
     {
@@ -361,6 +365,12 @@ export function useGridColumns(): VxeTableGridOptions<FinanceReceivableApi.Finan
       title: $t('erp.financeReceivable.field.remark'),
       minWidth: 120,
     },
+    /** 实际应收金额说明（系统自动生成） */
+    {
+      field: 'actualPriceRemark',
+      title: $t('erp.financeReceivable.field.actualPriceRemark'),
+      minWidth: 180,
+    },
     /** 创建时间 */
     {
       field: 'createTime',
@@ -368,6 +378,39 @@ export function useGridColumns(): VxeTableGridOptions<FinanceReceivableApi.Finan
       minWidth: 120,
       sortable: true,
       formatter: 'formatDateTime',
+    },
+    /** 是否绑定收款单 */
+    {
+      field: 'isBind',
+      title: $t('erp.financeReceivable.field.isBind'),
+      minWidth: 120,
+      fixed: 'right',
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.COMMON_WHETHER },
+      },
+    },
+    /** 是否核销 */
+    {
+      field: 'isVerification',
+      title: $t('erp.financeReceivable.field.isVerification'),
+      minWidth: 120,
+      fixed: 'right',
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.COMMON_WHETHER },
+      },
+    },
+    /** 审批状态 */
+    {
+      field: 'status',
+      title: $t('erp.financeReceivable.field.status'),
+      minWidth: 120,
+      fixed: 'right',
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
+      },
     },
     {
       title: $t('common.operation'),

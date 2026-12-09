@@ -223,6 +223,8 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
         min: 0,
       },
       rules: z.number().min(0).optional(),
+      // 说明订金的作用：审批通过后自动生成定金应收单
+      help: $t('erp.saleOrder.message.depositPriceTip'),
     },
     // ========== 金额与产品 ==========
     {

@@ -39,7 +39,7 @@ const [Grid] = useVbenVxeGrid({
   },
   gridOptions: {
     columns: useOrderGridColumns(),
-    height: 'auto',
+    height: '500px',
     keepSource: true,
     proxyConfig: {
       ajax: {
@@ -109,7 +109,7 @@ function handleOk() {
       </template>
     </Input>
     <Modal
-      class="!w-[50vw]"
+      class="!w-[60vw]"
       v-model:open="open"
       :title="$t('erp.saleOut.message.selectSaleOrderTitle')"
       @ok="handleOk"

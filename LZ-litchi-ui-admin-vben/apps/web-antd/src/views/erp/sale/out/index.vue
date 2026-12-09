@@ -5,7 +5,12 @@ import type { ErpSaleOutApi } from '#/api/erp/sale/out';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import {
+  DocAlert,
+  Page,
+  useVbenModal,
+  useVbenModelDrawer,
+} from '@vben/common-ui';
 import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
@@ -21,6 +26,9 @@ import {
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
+import {ErpFinanceReceiptBizType, ErpFinanceType} from '#/utils/constants/erp';
+import ReceivableForm from '#/views/erp/finance/receivable/modules/form.vue';
+import ReceivableBind from '#/views/erp/finance/receivable/modules/receivable-bind.vue';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import DetailInfo from './modules/detail-info.vue';
@@ -28,7 +36,7 @@ import Form from './modules/form.vue';
 
 defineOptions({ name: 'ErpSaleOut' });
 
-/** ERP 销售出库列表 */
+/** ERP 销售出库列表*/
 const { push } = useRouter();
 
 const [FormModal, formModalApi] = useVbenModal({
@@ -42,6 +50,36 @@ const [DetailInfoModal, detailInfoModalApi] = useVbenModal({
   destroyOnClose: true,
   externalCloseConfirm: false,
 });
+
+/** 快捷新增应收单弹窗 */
+const [ReceivableFormModal, receivableFormModalApi] = useVbenModelDrawer({
+  connectedComponent: ReceivableForm,
+  destroyOnClose: true,
+});
+
+/** 绑定应收单弹窗*/
+const receivableBindRef = ref();
+
+/** 快捷新增应收单：带入业务信息与客户，其余（类型、金额等）用户自行填写 */
+function handleQuickCreateReceivable(row: ErpSaleOutApi.SaleOut) {
+  // 注意：这里只传业务编号与类型，金额由弹窗回查后端详情获取最新值，
+  // 避免列表页的旧数据被写进应收单（脏数据）
+  receivableFormModalApi
+    .setData({
+      bizType: ErpFinanceReceiptBizType.RECEIPT_BIZ_TYPE_2,
+      bizId: row.id,
+      type: ErpFinanceType.TYPE_3,
+    })
+    .open();
+}
+
+/** 绑定应收单*/
+function handleBindReceivable(row: ErpSaleOutApi.SaleOut) {
+  receivableBindRef.value?.open({
+    bizId: row.id!,
+    customerId: row.customerId,
+  });
+}
 
 /** 刷新表格 */
 function handleRefresh() {
@@ -57,17 +95,17 @@ async function handleExport() {
   });
 }
 
-/** 新增销售出库 */
+/** 新增销售出库*/
 function handleCreate() {
   formModalApi.setData({ type: 'create' }).open();
 }
 
-/** 编辑销售出库 */
+/** 编辑销售出库*/
 function handleEdit(row: ErpSaleOutApi.SaleOut) {
   formModalApi.setData({ type: 'edit', id: row.id }).open();
 }
 
-/** 删除销售出库 */
+/** 删除销售出库*/
 async function handleDelete(ids: number[]) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting'),
@@ -97,7 +135,7 @@ async function handleSubmit(row: ErpSaleOutApi.SaleOut) {
   }
 }
 
-/** 反审批 */
+/** fansheng*/
 async function handleAntiAudit(row: ErpSaleOutApi.SaleOut) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.antiAuditing', [row.no]),
@@ -182,6 +220,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
     <FormModal @success="handleRefresh" />
     <DetailInfoModal />
+    <ReceivableFormModal @success="handleRefresh" />
+    <ReceivableBind
+      ref="receivableBindRef"
+      :biz-type="ErpFinanceReceiptBizType.RECEIPT_BIZ_TYPE_2"
+      @success="handleRefresh"
+    />
 
     <Grid :table-title="$t('erp.saleOut.list')">
       <template #toolbar-tools>
@@ -238,6 +282,20 @@ const [Grid, gridApi] = useVbenVxeGrid({
             },
           ]"
           :drop-down-actions="[
+            {
+              label: $t('erp.financeReceivable.message.quickCreateReceivable'),
+              type: 'link',
+              auth: ['erp:finance-receivable:create'],
+              onClick: handleQuickCreateReceivable.bind(null, row),
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
+            },
+            {
+              label: $t('erp.financeReceivable.message.bindReceivable'),
+              type: 'link',
+              auth: ['erp:finance-receivable:update'],
+              onClick: handleBindReceivable.bind(null, row),
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
+            },
             {
               label: $t('crm.contract.action.submit'),
               type: 'link',

@@ -39,32 +39,26 @@ public class ErpFinanceReceiptSaveReqVO {
     @Schema(description = "备注", example = "你猜")
     private String remark;
 
-    @Schema(description = "收款项列表", requiredMode = Schema.RequiredMode.REQUIRED)
-    @I18nNotEmpty(i18nKey = "erp.financeReceipt.back.items.notEmpty", message = "收款项列表不能为空")
+    @Schema(description = "应收单列表")
     @Valid
-    private List<Item> items;
+    private List<Receivable> receivables;
 
+    /**
+     * 收款单绑定的应收单
+     *
+     * <p>说明：收款单与应收单是「一对多」关系，一张收款单可以绑定多张应收单。
+     * 绑定关系记录在应收单的 {@code receiptId} 上，收款单本身不存储应收单编号。
+     *
+     * <p>注意：应收单列表允许为空。业务上存在「先收定金、后有出库单」的场景，
+     * 此时财务先做收款单（不绑定应收单），等出库单生成应收单后，再通过「一键核销」
+     * 进行匹配。
+     */
     @Data
-    public static class Item {
+    public static class Receivable {
 
-        @Schema(description = "收款项编号", example = "11756")
+        @Schema(description = "应收单编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "11756")
+        @I18nNotNull(i18nKey = "erp.financeReceipt.back.receivableId.notNull", message = "应收单编号不能为空")
         private Long id;
-
-        @Schema(description = "业务类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-        @I18nNotNull(i18nKey = "erp.financeReceiptItem.back.bizType.notNull", message = "业务类型不能为空")
-        private Integer bizType;
-
-        @Schema(description = "业务编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "11756")
-        @I18nNotNull(i18nKey = "erp.financeReceiptItem.back.bizId.notNull", message = "业务编号不能为空")
-        private Long bizId;
-
-        @Schema(description = "已收金额，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
-        @I18nNotNull(i18nKey = "erp.financeReceiptItem.back.receiptedPrice.notNull", message = "已收金额不能为空")
-        private BigDecimal receiptedPrice;
-
-        @Schema(description = "本次收款，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
-        @I18nNotNull(i18nKey = "erp.financeReceiptItem.back.receiptPrice.notNull", message = "本次收款不能为空")
-        private BigDecimal receiptPrice;
 
         @Schema(description = "备注", example = "随便")
         private String remark;

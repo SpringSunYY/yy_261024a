@@ -183,6 +183,8 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
       fieldName: 'depositPrice',
       label: $t('erp.saleOrder.field.depositPrice'),
       rules: z.number().min(0).optional(),
+      // 说明订金的作用：审批通过后自动生成定金应收单
+      help: $t('erp.saleOrder.message.depositPriceTip'),
     },
   ];
 }
@@ -264,6 +266,13 @@ export function useFormItemColumns(
     {
       field: 'totalPrice',
       title: $t('erp.saleOrder.field.taxAmountTotal'),
+      minWidth: 120,
+      fixed: 'right',
+      formatter: 'formatAmount2',
+    },
+    {
+      field: 'receiptPrice',
+      title: $t('erp.saleOrder.field.receiptPrice'),
       minWidth: 120,
       fixed: 'right',
       formatter: 'formatAmount2',
@@ -483,6 +492,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'depositPrice',
       title: $t('erp.saleOrder.field.depositPrice'),
+      formatter: 'formatAmount2',
+      minWidth: 120,
+    },
+    {
+      field: 'receiptPrice',
+      title: $t('erp.saleOrder.field.receiptPrice'),
       formatter: 'formatAmount2',
       minWidth: 120,
     },

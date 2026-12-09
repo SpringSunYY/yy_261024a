@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { TableColumnsType } from 'ant-design-vue';
+
 /**
  * 财务收款单 - 详情
  *
@@ -15,7 +17,6 @@ import { computed, h, ref, watch } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
 
-import type { TableColumnsType } from 'ant-design-vue';
 import { Spin, Table } from 'ant-design-vue';
 
 import { getFinanceReceipt } from '#/api/erp/finance/receipt';
@@ -43,9 +44,7 @@ const bizId = ref(0);
 
 const [DetailModal, modalApi] = useVbenModal({
   onOpened: () => {
-    bizId.value = Number(
-      modalApi.getData<{ id?: number | string }>()?.id ?? 0,
-    );
+    bizId.value = Number(modalApi.getData<{ id?: number | string }>()?.id ?? 0);
   },
 });
 
@@ -54,9 +53,9 @@ const data = ref<ErpFinanceReceiptApi.FinanceReceipt>(
   {} as ErpFinanceReceiptApi.FinanceReceipt,
 );
 
-/** 明细项 */
-const items = computed<ErpFinanceReceiptApi.FinanceReceiptItem[]>(
-  () => data.value?.items ?? [],
+/** 绑定的应收单 */
+const receivables = computed<ErpFinanceReceiptApi.FinanceReceiptReceivable[]>(
+  () => data.value?.receivables ?? [],
 );
 
 /** 加载收款单详情 */
@@ -141,7 +140,7 @@ const [BaseDescription] = useDescription({
   ],
 });
 
-/** 明细表格的列 */
+/** 应收单表格的列 */
 const itemColumns: TableColumnsType = [
   {
     title: $t('erp.receipt.field.seq'),
@@ -150,31 +149,57 @@ const itemColumns: TableColumnsType = [
     align: 'center',
     // 序号由前端按行索引生成，后台不返回该字段
     customRender: ({ index }: { index: number }) => index + 1,
-    },
+  },
+  {
+    title: $t('erp.receipt.field.receivableNo'),
+    dataIndex: 'no',
+    key: 'no',
+  },
+  {
+    title: $t('erp.receipt.field.bizType'),
+    dataIndex: 'bizType',
+    key: 'bizType',
+    customRender: ({ value }: { value: number }) =>
+      h(I18nDictTag, {
+        type: DICT_TYPE.ERP_FINANCE_RECEIVABLE_BIZ_TYPE,
+        value,
+      }),
+  },
   {
     title: $t('erp.receipt.field.bizNoName'),
     dataIndex: 'bizNo',
     key: 'bizNo',
   },
   {
-    title: $t('erp.receipt.field.totalPrice'),
+    title: $t('erp.receipt.message.totalReceivablePrice'),
+    dataIndex: 'bizTotalPrice',
+    key: 'bizTotalPrice',
+    customRender: ({ value }: { value: number }) =>
+      erpPriceInputFormatter(value) as string,
+  },
+  {
+    title: $t('erp.receipt.message.actualReceivablePrice'),
+    dataIndex: 'actualPrice',
+    key: 'actualPrice',
+    customRender: ({ value }: { value: number }) =>
+      erpPriceInputFormatter(value) as string,
+  },
+  {
+    title: $t('erp.receipt.message.shouldReceivePrice'),
     dataIndex: 'totalPrice',
     key: 'totalPrice',
-  },
-  {
-    title: $t('erp.receipt.field.receiptedPrice'),
-    dataIndex: 'receiptedPrice',
-    key: 'receiptedPrice',
-  },
-  {
-    title: $t('erp.receipt.field.receiptPrice'),
-    dataIndex: 'receiptPrice',
-    key: 'receiptPrice',
+    customRender: ({ value }: { value: number }) =>
+      erpPriceInputFormatter(value) as string,
   },
   {
     title: $t('erp.receipt.field.remark'),
     dataIndex: 'remark',
     key: 'remark',
+  },
+  {
+    title: $t('erp.receipt.field.verificationRemark'),
+    dataIndex: 'verificationRemark',
+    key: 'verificationRemark',
   },
 ];
 </script>
@@ -197,11 +222,11 @@ const itemColumns: TableColumnsType = [
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
         <div class="mb-2 mt-4 font-medium">
-          {{ $t('erp.receipt.field.items') }}
+          {{ $t('erp.receipt.field.receivables') }}
         </div>
         <Table
           :columns="itemColumns"
-          :data-source="items"
+          :data-source="receivables"
           :pagination="false"
           bordered
           size="small"

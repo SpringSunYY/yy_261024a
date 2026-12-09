@@ -69,11 +69,18 @@ public class ErpFinancePayableExcelVO {
     private Long supplierId;
 
     /**
-    * 业务类型
-    */
+     * 供应商名称
+     */
+    @ExcelProperty("供应商名称")
+    @ExcelI18n(i18nKey = "erp.financePayable.field.supplierName")
+    private String supplierName;
+
+    /**
+     * 业务类型
+     */
     @ExcelProperty("业务类型")
     @ExcelI18n(i18nKey = "erp.financePayable.field.bizType")
-    @I18nNotNull(i18nKey = "erp.financePayable.back.bizType.notNull", message = "业务类型不能为空")
+    @ExcelColumnSelect(dictType = "erp_finance_payable_biz_type", i18n = true)
     private Integer bizType;
 
     /**
@@ -81,8 +88,22 @@ public class ErpFinancePayableExcelVO {
     */
     @ExcelProperty("业务编号")
     @ExcelI18n(i18nKey = "erp.financePayable.field.bizId")
-    @I18nNotNull(i18nKey = "erp.financePayable.back.bizId.notNull", message = "业务编号不能为空")
     private Long bizId;
+
+    /**
+     * 业务单号
+     */
+    @ExcelProperty("业务单号")
+    @ExcelI18n(i18nKey = "erp.financePayable.field.bizNo")
+    private String bizNo;
+
+    /**
+     * 来源
+     */
+    @ExcelProperty(value = "来源", converter = DictConvert.class)
+    @ExcelColumnSelect(dictType = "erp_finance_source_type", i18n = true)
+    @ExcelI18n(i18nKey = "erp.financePayable.field.sourceType")
+    private Integer sourceType;
 
     /**
     * 应付类型
@@ -94,16 +115,22 @@ public class ErpFinancePayableExcelVO {
     private Integer type;
 
     /**
-    * 应付总额
-    */
-    @ExcelProperty("应付总额")
-    @ExcelI18n(i18nKey = "erp.financePayable.field.totalPrice")
-    @I18nNotNull(i18nKey = "erp.financePayable.back.totalPrice.notNull", message = "应付总额不能为空")
-    private BigDecimal totalPrice;
+     * 实际应付金额，单位：元
+     */
+    @ExcelProperty("实际应付金额")
+    @ExcelI18n(i18nKey = "erp.financePayable.field.actualPrice")
+    private BigDecimal actualPrice;
 
     /**
-    * 附件
-    */
+     * 本次付款（应付金额），单位：元
+     */
+    @ExcelProperty("应付金额")
+    @ExcelI18n(i18nKey = "erp.financePayable.field.paymentPrice")
+    private BigDecimal paymentPrice;
+
+    /**
+     * 附件
+     */
     @ExcelProperty("附件")
     @ExcelI18n(i18nKey = "erp.financePayable.field.fileUrl")
     private String fileUrl;

@@ -1,26 +1,26 @@
-﻿import type { PageParam, PageResult } from '@vben/request';
+import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
 export namespace ErpFinanceReceiptApi {
-  /** 收款单项 */
-  export interface FinanceReceiptItem {
-    id?: number;
-    row_id?: number; // 前端使用的临时 ID
-    bizId: number; // 业务ID
-    bizType: number; // 业务类型
-    bizNo: string; // 业务编号
-    totalPrice: number; // 应收金额
-    receiptedPrice: number; // 已收金额
-    receiptPrice: number; // 本次收款
-    remark?: string; // 备注
+  /** 收款单绑定的应收单 */
+  export interface FinanceReceiptReceivable {
+    id: number; // 应收单编号
+    no?: string; // 应收单号
+    bizType?: number; // 业务类型（取应收单绑定的业务类型，未绑定时为空）
+    bizNo?: string; // 业务单号
+    receiptPrice?: number; // 应收单的应收金额（账单口径）
+    totalPrice: number; // 本次收款金额 = 实际应收金额（不可修改）
+    actualPrice?: number; // 实际应收金额（应收金额 - 已抵扣定金）
+    verificationRemark?: string; // 实际应收金额说明（系统自动生成，如定金抵扣说明）
+    remark?: string; // 应收单自己备注（用户填写的）
   }
 
   /** 收款单信息 */
   export interface FinanceReceipt {
     id?: number; // 收款单编号
     no: string; // 收款单号
-    customerId: number; // 客户编号
+    customerId?: number; // 客户编号
     customerName?: string; // 客户名称
     receiptTime: Date; // 收款时间
     totalPrice: number; // 合计金额，单位：元
@@ -36,7 +36,7 @@ export namespace ErpFinanceReceiptApi {
     financeUserName?: string; // 财务人员姓名
     creator?: string; // 创建人
     creatorName?: string; // 创建人姓名
-    items?: FinanceReceiptItem[]; // 收款明细
+    receivables?: FinanceReceiptReceivable[]; // 绑定的应收单列表
     bizNo?: string; // 业务单号
   }
 }

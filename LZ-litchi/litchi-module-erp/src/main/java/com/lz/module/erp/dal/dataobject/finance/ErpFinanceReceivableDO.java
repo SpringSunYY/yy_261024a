@@ -1,5 +1,6 @@
 package com.lz.module.erp.dal.dataobject.finance;
 
+import com.lz.module.erp.enums.finance.ErpFinanceReceivableBizTypeEnum;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -36,15 +37,21 @@ public class ErpFinanceReceivableDO extends BaseDO {
      */
     private Long receiptId;
     /**
+     * 是否绑定收款单
+     *
+     * 枚举 {@link com.lz.framework.common.enums.CommonWhetherEnum 对应的类}
+     */
+    private Integer isBind;
+    /**
      * 是否核销
      *
-     * 枚举 {@link TODO common_whether 对应的类}
+     * 枚举 {@link com.lz.framework.common.enums.CommonWhetherEnum 对应的类}
      */
     private Integer isVerification;
     /**
      * 审批状态
      *
-     * 枚举 {@link TODO common_audit_status 对应的类}
+     * 枚举 {@link com.lz.framework.common.enums.CommonAuditStatusEnum 对应的类}
      */
     private Integer status;
     /**
@@ -61,6 +68,8 @@ public class ErpFinanceReceivableDO extends BaseDO {
     private Long customerId;
     /**
      * 业务类型
+     *
+     * 枚举 {@link ErpFinanceReceivableBizTypeEnum}：销售订单、销售出库、销售退货
      */
     private Integer bizType;
     /**
@@ -84,17 +93,39 @@ public class ErpFinanceReceivableDO extends BaseDO {
      */
     private Integer type;
     /**
-     * 应收总额
+     * 实际应收金额，单位：元
+     *
+     * <p>口径：实际应收金额 = 业务单据的应收金额 - 已分摊抵扣的订单定金。
+     *
+     * <p>例如：订单定金 10000，第一批出库 3000，这张出库单的应收金额为 3000，
+     * 但定金已将其全额抵扣，所以实际应收金额为 0，本次收款为 0。
+     *
+     * <p>该字段由系统计算与维护：生成应收单时按出库顺序（FIFO）分摊定金得到。
      */
-    private BigDecimal totalPrice;
+    private BigDecimal actualPrice;
+    /**
+     * 本次收款，单位：元
+     *
+     * <p>说明：手动新增应收单时，由用户填写的应收金额；
+     * 系统生成的应收单（出库 / 退货），等于业务单据的金额。
+     */
+    private BigDecimal receiptPrice;
+    /**
+     * 实际应收金额说明（系统自动生成）
+     *
+     * <p>说明本次为什么实际只收了这些金额，例如订单定金抵扣了多少。
+     * 与 {@link #remark}（用户自己填写的备注）完全无关，两者分开存放。
+     */
+    private String actualPriceRemark;
     /**
      * 附件
      */
     private String fileUrl;
     /**
      * 备注
+     *
+     * <p>用户自己填写的备注。与 {@link #actualPriceRemark}（系统自动生成的说明）无关。
      */
     private String remark;
-
 
 }

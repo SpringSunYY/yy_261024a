@@ -14,9 +14,10 @@ import com.lz.module.erp.controller.admin.finance.vo.payment.ErpFinancePaymentRe
 import com.lz.module.erp.controller.admin.finance.vo.payment.ErpFinancePaymentSaveReqVO;
 import com.lz.module.erp.dal.dataobject.finance.ErpAccountDO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinancePaymentDO;
-import com.lz.module.erp.dal.dataobject.finance.ErpFinancePaymentItemDO;
+import com.lz.module.erp.dal.dataobject.finance.ErpFinancePayableDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpSupplierDO;
 import com.lz.module.erp.service.finance.ErpAccountService;
+import com.lz.module.erp.service.finance.ErpFinanceDepositUtil;
 import com.lz.module.erp.service.finance.ErpFinancePaymentService;
 import com.lz.module.erp.service.purchase.ErpSupplierService;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -117,7 +118,7 @@ public class ErpFinancePaymentController {
         if (payment == null) {
             return success(null);
         }
-        List<ErpFinancePaymentItemDO> paymentItemList = financePaymentService.getFinancePaymentItemListByPaymentId(id);
+        List<ErpFinancePayableDO> payableList = financePaymentService.getFinancePayableListByPaymentId(id);
         // 供应商信息
         Map<Long, ErpSupplierDO> supplierMap = supplierService.getSupplierMap(
                 Collections.singleton(payment.getSupplierId()));
@@ -131,7 +132,7 @@ public class ErpFinancePaymentController {
             MapUtils.findAndThen(supplierMap, payment.getSupplierId(), supplier -> financePaymentVO.setSupplierName(supplier.getName()));
             MapUtils.findAndThen(accountMap, payment.getAccountId(), account -> financePaymentVO.setAccountName(account.getName()));
             MapUtils.findAndThen(userMap, payment.getFinanceUserId(), user -> financePaymentVO.setFinanceUserName(user.getNickname()));
-            financePaymentVO.setItems(BeanUtils.toBean(paymentItemList, ErpFinancePaymentRespVO.Item.class));
+            financePaymentVO.setPayables(buildPayableVOs(payableList));
         }));
     }
 
@@ -155,14 +156,46 @@ public class ErpFinancePaymentController {
         ExcelUtils.write(response, "付款单.xls", "数据", ErpFinancePaymentRespVO.class, list);
     }
 
+    /**
+     * 构造付款单绑定的应付单列表
+     *
+     * <p>说明：
+     * <ul>
+     *     <li>{@code bizTotalPrice} = 应付单的应付金额（账单口径）；</li>
+     *     <li>{@code actualPrice} = 实际应付金额（已扣除订单定金抵扣部分）；</li>
+     *     <li>{@code totalPrice} = 本次付款金额，等于实际应付金额，不可修改。</li>
+     * </ul>
+     */
+    private List<ErpFinancePaymentRespVO.Payable> buildPayableVOs(List<ErpFinancePayableDO> payables) {
+        if (CollUtil.isEmpty(payables)) {
+            return List.of();
+        }
+        return convertList(payables, payable -> {
+            ErpFinancePaymentRespVO.Payable vo = new ErpFinancePaymentRespVO.Payable();
+            vo.setId(payable.getId());
+            vo.setNo(payable.getNo());
+            vo.setBizType(payable.getBizType());
+            vo.setBizNo(payable.getBizNo());
+            vo.setBizTotalPrice(payable.getPaymentPrice());
+            vo.setActualPrice(payable.getActualPrice());
+            // 本次付款金额 = 实际应付金额（用户在明细行不可修改）
+            vo.setTotalPrice(payable.getActualPrice());
+            // actualPriceRemark：系统自动生成的说明（定金抵扣说明）
+            vo.setVerificationRemark(payable.getActualPriceRemark());
+            // remark：应付单自己备注（用户填写的）
+            vo.setRemark(payable.getRemark());
+            return vo;
+        });
+    }
+
     private PageResult<ErpFinancePaymentRespVO> buildFinancePaymentVOPageResult(PageResult<ErpFinancePaymentDO> pageResult) {
         if (CollUtil.isEmpty(pageResult.getList())) {
             return PageResult.empty(pageResult.getTotal());
         }
-        // 1.1 付款项
-        List<ErpFinancePaymentItemDO> paymentItemList = financePaymentService.getFinancePaymentItemListByPaymentIds(
+        // 1.1 应付单
+        List<ErpFinancePayableDO> payableList = financePaymentService.getFinancePayableListByPaymentIds(
                 convertSet(pageResult.getList(), ErpFinancePaymentDO::getId));
-        Map<Long, List<ErpFinancePaymentItemDO>> financePaymentItemMap = convertMultiMap(paymentItemList, ErpFinancePaymentItemDO::getPaymentId);
+        Map<Long, List<ErpFinancePayableDO>> financePayableMap = convertMultiMap(payableList, ErpFinancePayableDO::getPaymentId);
         // 1.2 供应商信息
         Map<Long, ErpSupplierDO> supplierMap = supplierService.getSupplierMap(
                 convertSet(pageResult.getList(), ErpFinancePaymentDO::getSupplierId));
@@ -174,7 +207,7 @@ public class ErpFinancePaymentController {
                 contact -> Stream.of(NumberUtils.parseLong(contact.getCreator()), contact.getFinanceUserId())));
         // 2. 开始拼接
         return BeanUtils.toBean(pageResult, ErpFinancePaymentRespVO.class, payment -> {
-            payment.setItems(BeanUtils.toBean(financePaymentItemMap.get(payment.getId()), ErpFinancePaymentRespVO.Item.class));
+            payment.setPayables(buildPayableVOs(financePayableMap.get(payment.getId())));
             MapUtils.findAndThen(supplierMap, payment.getSupplierId(), supplier -> payment.setSupplierName(supplier.getName()));
             MapUtils.findAndThen(accountMap, payment.getAccountId(), account -> payment.setAccountName(account.getName()));
             MapUtils.findAndThen(userMap, Long.parseLong(payment.getCreator()), user -> payment.setCreatorName(user.getNickname()));

@@ -37,7 +37,7 @@ const formData = ref<
   totalPrice: 0,
   discountPrice: 0,
   paymentPrice: 0,
-  items: [],
+  payables: [],
   status: CommonAuditStatusEnum.DRAFT,
 });
 
@@ -68,7 +68,14 @@ const [Form, formApi] = useVbenForm({
   handleValuesChange: (values, changedFields) => {
     if (formData.value) {
       if (changedFields.includes('supplierId')) {
-        formData.value.supplierId = values.supplierId;
+        // 注意：打开弹窗时通过 setValues 回填数据，同样会触发本回调，
+        //       此时供应商没有真正发生变化，不能清空已绑定的应付单
+        const supplierChanged = values.supplierId !== formData.value.supplierId;
+        if (supplierChanged) {
+          formData.value.supplierId = values.supplierId;
+          // 供应商变了，已选中的应付单（属于原供应商）必须清空
+          formData.value.payables = [];
+        }
       }
       // 目的：同步到 item-form 组件，触发整体的价格计算
       if (changedFields.includes('discountPrice')) {
@@ -83,12 +90,11 @@ const [Form, formApi] = useVbenForm({
   },
 });
 
-/** 更新付款项 */
-function handleUpdateItems(items: ErpFinancePaymentApi.FinancePaymentItem[]) {
-  formData.value.items = items;
-  formApi.setValues({
-    items,
-  });
+/** 更新应付单 */
+function handleUpdatePayables(
+  payables: ErpFinancePaymentApi.FinancePaymentPayable[],
+) {
+  formData.value.payables = payables;
 }
 
 /** 更新总金额 */
@@ -130,6 +136,8 @@ const [Modal, modalApi] = useVbenModal({
     // 提交表单
     const data =
       (await formApi.getValues()) as ErpFinancePaymentApi.FinancePayment;
+    // 应付单明细以 formData 为准（明细表格组件维护的数据）
+    data.payables = formData.value.payables ?? [];
     try {
       await (formType.value === 'create'
         ? createFinancePayment(data)
@@ -163,9 +171,12 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getFinancePayment(data.id);
+      const detail = await getFinancePayment(data.id);
+      // 应付单明细由 item-form 组件维护，不能塞进表单值（payables 是 Input 组件）
+      const { payables, ...rest } = detail;
+      formData.value = { ...detail, payables: payables ?? [] };
       // 设置到 values
-      await formApi.setValues(formData.value, false);
+      await formApi.setValues(rest, false);
     } finally {
       modalApi.unlock();
     }
@@ -180,14 +191,15 @@ const [Modal, modalApi] = useVbenModal({
     :show-confirm-button="formType !== 'detail'"
   >
     <Form class="mx-3">
-      <template #items>
+      <template #payables>
         <ItemForm
           ref="itemFormRef"
-          :items="formData?.items ?? []"
+          :payables="formData?.payables ?? []"
           :supplier-id="formData?.supplierId"
+          :payment-id="formData?.id"
           :disabled="formType === 'detail'"
           :discount-price="formData?.discountPrice ?? 0"
-          @update:items="handleUpdateItems"
+          @update:payables="handleUpdatePayables"
           @update:total-price="handleUpdateTotalPrice"
           @update:payment-price="handleUpdatePaymentPrice"
           class="w-full"

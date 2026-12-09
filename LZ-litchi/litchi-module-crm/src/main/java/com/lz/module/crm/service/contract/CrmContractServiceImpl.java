@@ -4,18 +4,18 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjUtil;
-import com.lz.framework.common.biz.audit.AuditProcessInstanceUtils;
 import com.lz.framework.common.biz.erp.product.ErpProductCommonApi;
 import com.lz.framework.common.biz.erp.sale.ErpSaleOrderCommonApi;
 import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderCommonVO;
 import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderSaveCommonDTO;
 import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.framework.common.pojo.PageResult;
-import com.lz.framework.common.util.number.MoneyUtils;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.framework.common.util.object.ObjectUtils;
+import com.lz.module.bpm.api.audit.AuditProcessInstanceUtils;
 import com.lz.module.bpm.api.task.BpmProcessInstanceApi;
 import com.lz.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
+import com.lz.module.bpm.enums.task.BpmProcessInstanceStatusEnum;
 import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractPageReqVO;
 import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractSaveReqVO;
 import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractTransferReqVO;
@@ -128,10 +128,8 @@ public class CrmContractServiceImpl implements CrmContractService {
         Long saleOrderId = createOrUpdateSaleOrder(createReqVO, contract.getId(), null);
         contractMapper.updateById(new CrmContractDO().setId(contract.getId()).setErpSaleOrderId(saleOrderId));
         contract.setErpSaleOrderId(saleOrderId);
-        // 2.3 计算合同金额
-        calculateTotalPrice(contract, createReqVO.getProducts());
-        contractMapper.updateById(new CrmContractDO().setId(contract.getId())
-                .setTotalProductPrice(contract.getTotalProductPrice()).setTotalPrice(contract.getTotalPrice()));
+        // 2.3 同步合同金额（以 ERP 销售订单的金额为准，保证两者口径一致）
+        syncContractAmount(contract, saleOrderId);
 
         // 3. 创建数据权限
         crmPermissionService.createPermission(new CrmPermissionCreateReqBO().setUserId(contract.getOwnerUserId())
@@ -167,8 +165,10 @@ public class CrmContractServiceImpl implements CrmContractService {
         createOrUpdateSaleOrder(updateReqVO, contract.getId(), contract.getErpSaleOrderId());
         // 2.2 更新合同
         CrmContractDO updateObj = BeanUtils.toBean(updateReqVO, CrmContractDO.class);
-        calculateTotalPrice(updateObj, updateReqVO.getProducts());
         contractMapper.updateById(updateObj);
+        // 2.3 同步合同金额（以 ERP 销售订单的金额为准，保证两者口径一致）
+        //     注意：必须在更新合同之后同步，避免请求里的金额覆盖订单算出的金额
+        syncContractAmount(contract, contract.getErpSaleOrderId());
 
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(contract, CrmContractSaveReqVO.class));
@@ -347,28 +347,25 @@ public class CrmContractServiceImpl implements CrmContractService {
     }
 
     /**
-     * 计算合同金额
+     * 同步合同金额
      *
-     * <p>合同金额 = 产品总额 - 折扣金额，与 ERP 销售订单保持一致的口径
+     * <p>合同与销售订单为一体化数据，合同的金额以 ERP 销售订单的金额为准，
+     * 保证合同金额与订单金额（含税、扣折后）口径一致。
      *
-     * @param contract 合同
-     * @param products 产品列表
+     * @param contract       合同
+     * @param erpSaleOrderId ERP 销售订单编号
      */
-    private void calculateTotalPrice(CrmContractDO contract, List<CrmContractSaveReqVO.Product> products) {
-        if (CollUtil.isEmpty(products)) {
-            contract.setTotalProductPrice(BigDecimal.ZERO);
-            contract.setTotalPrice(BigDecimal.ZERO);
+    private void syncContractAmount(CrmContractDO contract, Long erpSaleOrderId) {
+        if (erpSaleOrderId == null) {
             return;
         }
-        // 1. 产品总金额
-        BigDecimal totalProductPrice = getSumValue(products, product ->
-                MoneyUtils.priceMultiply(product.getProductPrice(), product.getCount()), BigDecimal::add, BigDecimal.ZERO);
-        contract.setTotalProductPrice(totalProductPrice);
-        // 2. 折扣金额
-        BigDecimal discountPrice = contract.getDiscountPercent() == null ? BigDecimal.ZERO
-                : MoneyUtils.priceMultiplyPercent(totalProductPrice, contract.getDiscountPercent());
-        // 3. 合同金额
-        contract.setTotalPrice(totalProductPrice.subtract(discountPrice));
+        ErpSaleOrderCommonVO saleOrder = erpSaleOrderApi.getSaleOrder(erpSaleOrderId);
+        if (saleOrder == null) {
+            return;
+        }
+        contractMapper.updateById(new CrmContractDO().setId(contract.getId())
+                .setTotalProductPrice(saleOrder.getTotalProductPrice())
+                .setTotalPrice(saleOrder.getTotalPrice()));
     }
 
     @Override
@@ -450,13 +447,15 @@ public class CrmContractServiceImpl implements CrmContractService {
         // 3. 更新合同工作流编号
         //    注意：反审批后再次提交，会创建新的流程实例，并追加到流程实例历史中（不覆盖历史记录）
         String processInstanceRecords = AuditProcessInstanceUtils.appendRecord(contract.getProcessInstanceRecords(),
-                processInstanceId, BPM_PROCESS_DEFINITION_KEY, CommonAuditStatusEnum.PROCESS.getStatus());
+                processInstanceId, BPM_PROCESS_DEFINITION_KEY, BpmProcessInstanceStatusEnum.RUNNING.getStatus());
         contractMapper.updateById(new CrmContractDO().setId(id).setProcessInstanceId(processInstanceId)
                 .setProcessInstanceRecords(processInstanceRecords)
                 .setAuditStatus(CommonAuditStatusEnum.PROCESS.getStatus()));
 
         // 4. 合同与销售订单共用同一审批：提交后同步销售订单状态为「审批中」
-        syncSaleOrderAuditStatus(id, CommonAuditStatusEnum.PROCESS.getStatus());
+        //    注意：同时把流程实例编号与审批历史同步过去，销售订单自身也保留一份审批记录
+        syncSaleOrderAuditStatus(id, CommonAuditStatusEnum.PROCESS.getStatus(),
+                processInstanceId, processInstanceRecords);
 
         // 5. 记录日志
         LogRecordContext.putVariable("contractName", contract.getName());
@@ -481,7 +480,9 @@ public class CrmContractServiceImpl implements CrmContractService {
                 .setAuditStatus(CommonAuditStatusEnum.DRAFT.getStatus()));
 
         // 3. 同步销售订单的审批状态（合同与销售订单一体化）
-        syncSaleOrderAuditStatus(id, CommonAuditStatusEnum.DRAFT.getStatus());
+        //    注意：反审批不删除审批历史，只把状态回退，因此审批历史原样同步过去
+        syncSaleOrderAuditStatus(id, CommonAuditStatusEnum.DRAFT.getStatus(),
+                contract.getProcessInstanceId(), contract.getProcessInstanceRecords());
     }
 
     @Override
@@ -508,7 +509,7 @@ public class CrmContractServiceImpl implements CrmContractService {
             updateCustomerFirstTransactionTime(contract);
         }
         // 4. 同步销售订单的审批状态（合同与销售订单一体化，订单的审核状态即合同的审批状态）
-        syncSaleOrderAuditStatus(id, auditStatus);
+        syncSaleOrderAuditStatus(id, auditStatus, contract.getProcessInstanceId(), processInstanceRecords);
     }
 
     @Override
@@ -526,7 +527,35 @@ public class CrmContractServiceImpl implements CrmContractService {
             updateCustomerFirstTransactionTime(contract);
         }
         // 3. 同步销售订单的审批状态（合同与销售订单一体化，订单的审核状态即合同的审批状态）
-        syncSaleOrderAuditStatus(id, auditStatus);
+        syncSaleOrderAuditStatus(id, auditStatus, contract.getProcessInstanceId(), processInstanceRecords);
+    }
+
+    /**
+     * 更新合同的已回款金额
+     *
+     * <p>合同与销售订单一体化，销售订单的已收金额变化时，需要同步到合同的已回款金额。
+     *
+     * @param id                   合同编号
+     * @param totalReceivablePrice 已回款金额，单位：元
+     */
+    @Override
+    public void updateContractTotalReceivablePrice(Long id, BigDecimal totalReceivablePrice) {
+        if (id == null) {
+            return;
+        }
+        contractMapper.updateById(new CrmContractDO().setId(id).setTotalReceivablePrice(totalReceivablePrice));
+    }
+
+    @Override
+    public void updateContractAmount(Long id, BigDecimal totalProductPrice, BigDecimal discountPercent,
+                                     BigDecimal totalPrice) {
+        if (id == null) {
+            return;
+        }
+        contractMapper.updateById(new CrmContractDO().setId(id)
+                .setTotalProductPrice(totalProductPrice)
+                .setDiscountPercent(discountPercent)
+                .setTotalPrice(totalPrice));
     }
 
     /**
@@ -534,12 +563,19 @@ public class CrmContractServiceImpl implements CrmContractService {
      *
      * <p>合同与销售订单一体化，销售订单的审核状态即合同的审批状态。
      *
-     * @param contractId  合同编号
-     * @param auditStatus 审批状态
+     * <p>注意：同时会把审批流程实例编号与审批历史一起同步过去，
+     * 这样销售订单自身也有一份审批记录，可以用于判断「是不是首次审批通过」。
+     *
+     * @param contractId            合同编号
+     * @param auditStatus           审批状态
+     * @param processInstanceId     流程实例编号
+     * @param processInstanceRecords 流程实例历史（JSON 数组）
      */
-    private void syncSaleOrderAuditStatus(Long contractId, Integer auditStatus) {
+    private void syncSaleOrderAuditStatus(Long contractId, Integer auditStatus,
+                                         String processInstanceId, String processInstanceRecords) {
         try {
-            erpSaleOrderApi.updateSaleOrderAuditStatusByContractId(contractId, auditStatus);
+            erpSaleOrderApi.updateSaleOrderAuditStatusByContractId(contractId, auditStatus,
+                    processInstanceId, processInstanceRecords);
         } catch (Exception e) {
             // 注意：销售订单不存在或同步失败时，不影响合同的审批流程
             log.warn("[syncSaleOrderAuditStatus][contract({}) 同步销售订单审批状态({}) 失败]",

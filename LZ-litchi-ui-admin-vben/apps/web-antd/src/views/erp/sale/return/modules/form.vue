@@ -113,9 +113,11 @@ function handleUpdateTotalPrice(totalPrice: number) {
 }
 
 /** 选择销售订单 */
-function handleUpdateOrder(order: ErpSaleOrderApi.SaleOrder) {
+async function handleUpdateOrder(order: ErpSaleOrderApi.SaleOrder) {
+  // 以表单当前实际值作为基底，避免覆盖用户已填写的出库时间等字段
+  const currentValues = await formApi.getValues();
   formData.value = {
-    ...formData.value,
+    ...currentValues,
     orderId: order.id,
     orderNo: order.no!,
     customerId: order.customerId!,
@@ -123,6 +125,7 @@ function handleUpdateOrder(order: ErpSaleOrderApi.SaleOrder) {
     remark: order.remark!,
     discountPercent: order.discountPercent!,
     fileUrl: order.fileUrl!,
+    saleUserId: order.saleUserId!,
   };
   // 将订单项设置到退货单项
   order.items!.forEach((item: any) => {

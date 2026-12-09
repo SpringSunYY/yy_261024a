@@ -3,27 +3,6 @@
 import { requestClient } from '#/api/request';
 
 export namespace ErpSaleReturnApi {
-  /** 销售退货信息 */
-  export interface SaleReturn {
-    id?: number; // 销售退货编号
-    no?: string; // 销售退货号
-    customerId?: number; // 客户编号
-    returnTime?: Date; // 退货时间
-    totalCount?: number; // 合计数量
-    totalPrice?: number; // 合计金额，单位：元
-    status?: number; // 状态
-    processInstanceId?: string; // 工作流编号
-    remark?: string; // 备注
-    discountPercent?: number; // 折扣百分比
-    discountPrice?: number; // 折扣金额
-    otherPrice?: number; // 其他费用
-    totalProductPrice?: number; // 合计商品金额
-    taxPrice?: number; // 合计税额
-    totalTaxPrice?: number; // 合计税额
-    fileUrl?: string; // 附件地址
-    items?: SaleReturnItem[];
-  }
-
   /** 销售退货项 */
   export interface SaleReturnItem {
     count?: number;
@@ -44,6 +23,28 @@ export namespace ErpSaleReturnApi {
     totalPrice?: number;
     warehouseId?: number;
     returnCount?: number;
+  }
+  /** 销售退货信息 */
+  export interface SaleReturn {
+    id?: number; // 销售退货编号
+    no?: string; // 销售退货号
+    customerId?: number; // 客户编号
+    saleUserId?: number; // 销售员编号
+    returnTime?: Date; // 退货时间
+    totalCount?: number; // 合计数量
+    totalPrice?: number; // 合计金额，单位：元
+    status?: number; // 状态
+    processInstanceId?: string; // 工作流编号
+    remark?: string; // 备注
+    discountPercent?: number; // 折扣百分比
+    discountPrice?: number; // 折扣金额
+    otherPrice?: number; // 其他费用
+    totalProductPrice?: number; // 合计商品金额
+    taxPrice?: number; // 合计税额
+    totalTaxPrice?: number; // 合计税额
+    refundPrice?: number; // 已退款金额，单位：元
+    fileUrl?: string; // 附件地址
+    items?: SaleReturnItem[];
   }
 }
 

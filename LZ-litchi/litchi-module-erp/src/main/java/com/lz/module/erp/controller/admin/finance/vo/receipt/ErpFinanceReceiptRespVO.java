@@ -68,33 +68,40 @@ public class ErpFinanceReceiptRespVO {
     @ExcelI18n(i18nKey = "erp.financeReceipt.field.createTime")
     private LocalDateTime createTime;
 
-    @Schema(description = "收款项列表", requiredMode = Schema.RequiredMode.REQUIRED)
-    private List<Item> items;
+    @Schema(description = "应收单列表", requiredMode = Schema.RequiredMode.REQUIRED)
+    private List<Receivable> receivables;
 
+    /**
+     * 收款单绑定的应收单
+     *
+     * <p>说明：绑定关系记录在应收单的 {@code receiptId} 上，收款单本身不存储应收单编号。
+     */
     @Data
-    public static class Item {
+    public static class Receivable {
 
-        @Schema(description = "收款项编号", example = "11756")
+        @Schema(description = "应收单编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "11756")
         private Long id;
+
+        @Schema(description = "应收单号", requiredMode = Schema.RequiredMode.REQUIRED, example = "YSKD20240213000001")
+        private String no;
 
         @Schema(description = "业务类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
         private Integer bizType;
 
-        @Schema(description = "业务编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "11756")
-        private Long bizId;
-
-        @Schema(description = "业务单号", requiredMode = Schema.RequiredMode.REQUIRED, example = "11756")
+        @Schema(description = "业务单号", requiredMode = Schema.RequiredMode.REQUIRED, example = "XSCK20240213000001")
         private String bizNo;
 
-        @Schema(description = "应收金额，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
+        @Schema(description = "应收金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
         private BigDecimal totalPrice;
 
-        @Schema(description = "已收金额，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
-        private BigDecimal receiptedPrice;
+        @Schema(description = "应收单金额（应收金额），单位：元", example = "10000")
+        private BigDecimal bizTotalPrice;
 
-        @Schema(description = "本次收款，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
-        @I18nNotNull(i18nKey = "erp.financeReceiptItem.back.receiptPrice.notNull", message = "本次收款不能为空")
-        private BigDecimal receiptPrice;
+        @Schema(description = "实际应收金额，单位：元", example = "5000")
+        private BigDecimal actualPrice;
+
+        @Schema(description = "实际应收金额说明（系统自动生成）", example = "随便")
+        private String verificationRemark;
 
         @Schema(description = "备注", example = "随便")
         private String remark;

@@ -5,7 +5,12 @@ import type { ErpPurchaseInApi } from '#/api/erp/purchase/in';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import {
+  DocAlert,
+  Page,
+  useVbenModal,
+  useVbenModelDrawer,
+} from '@vben/common-ui';
 import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
@@ -21,6 +26,12 @@ import {
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
+import {
+  ErpFinancePaymentBizType,
+  ErpFinanceType,
+} from '#/utils/constants/erp';
+import PayableForm from '#/views/erp/finance/payable/modules/form.vue';
+import PayableBind from '#/views/erp/finance/payable/modules/payable-bind.vue';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import DetailInfo from './modules/detail-info.vue';
@@ -36,12 +47,47 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 快捷新增应付单弹窗 */
+const [PayableFormModal, payableFormModalApi] = useVbenModelDrawer({
+  connectedComponent: PayableForm,
+  destroyOnClose: true,
+});
+
 /** 只读详情弹窗 */
 const [DetailInfoModal, detailInfoModalApi] = useVbenModal({
   connectedComponent: DetailInfo,
   destroyOnClose: true,
   externalCloseConfirm: false,
 });
+
+/** 绑定应付单弹窗 */
+const payableBindRef = ref();
+
+/**
+ * 快捷新增应付单：带入业务信息、供应商与金额
+ *
+ * 应付总额 = 入库单总额；已付金额 = 入库单已支付金额；
+ * 本次付款 = 应付总额 - 已付金额，由表单自动计算。
+ */
+function handleQuickCreatePayable(row: ErpPurchaseInApi.PurchaseIn) {
+  // 注意：这里只传业务编号与类型，金额由弹窗回查后端详情获取最新值，
+  // 避免列表页的旧数据被写进应付单（脏数据）
+  payableFormModalApi
+    .setData({
+      bizType: ErpFinancePaymentBizType.PAYMENT_BIZ_TYPE_2,
+      bizId: row.id,
+      type: ErpFinanceType.TYPE_3,
+    })
+    .open();
+}
+
+/** 绑定应付单 */
+function handleBindPayable(row: ErpPurchaseInApi.PurchaseIn) {
+  payableBindRef.value?.open({
+    bizId: row.id!,
+    supplierId: row.supplierId,
+  });
+}
 
 /** 刷新表格 */
 function handleRefresh() {
@@ -182,6 +228,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
     <FormModal @success="handleRefresh" />
     <DetailInfoModal />
+    <PayableFormModal @success="handleRefresh" />
+    <PayableBind
+      ref="payableBindRef"
+      :biz-type="ErpFinancePaymentBizType.PAYMENT_BIZ_TYPE_2"
+      @success="handleRefresh"
+    />
 
     <Grid :table-title="$t('erp.purchaseIn.list')">
       <template #toolbar-tools>
@@ -240,6 +292,20 @@ const [Grid, gridApi] = useVbenVxeGrid({
             },
           ]"
           :drop-down-actions="[
+            {
+              label: $t('erp.financePayable.message.quickCreatePayable'),
+              type: 'link',
+              auth: ['erp:finance-payable:create'],
+              onClick: handleQuickCreatePayable.bind(null, row),
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
+            },
+            {
+              label: $t('erp.financePayable.message.bindPayable'),
+              type: 'link',
+              auth: ['erp:finance-payable:update'],
+              onClick: handleBindPayable.bind(null, row),
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
+            },
             {
               label: $t('crm.contract.action.submit'),
               type: 'link',

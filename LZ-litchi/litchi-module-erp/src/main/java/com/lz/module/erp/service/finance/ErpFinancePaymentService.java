@@ -4,11 +4,12 @@ import com.lz.framework.common.pojo.PageResult;
 import com.lz.module.erp.controller.admin.finance.vo.payment.ErpFinancePaymentPageReqVO;
 import com.lz.module.erp.controller.admin.finance.vo.payment.ErpFinancePaymentSaveReqVO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinancePaymentDO;
-import com.lz.module.erp.dal.dataobject.finance.ErpFinancePaymentItemDO;
+import com.lz.module.erp.dal.dataobject.finance.ErpFinancePayableDO;
 import jakarta.validation.Valid;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * ERP 付款单 Service 接口
@@ -89,22 +90,30 @@ public interface ErpFinancePaymentService {
      */
     PageResult<ErpFinancePaymentDO> getFinancePaymentPage(ErpFinancePaymentPageReqVO pageReqVO);
 
-    // ==================== 付款单项 ====================
+    // ==================== 应付单 ====================
 
     /**
-     * 获得付款单项列表
+     * 获得付款单绑定的应付单列表
      *
      * @param paymentId 付款单编号
-     * @return 付款单项列表
+     * @return 应付单列表
      */
-    List<ErpFinancePaymentItemDO> getFinancePaymentItemListByPaymentId(Long paymentId);
+    List<ErpFinancePayableDO> getFinancePayableListByPaymentId(Long paymentId);
 
     /**
-     * 获得付款单项 List
+     * 获得付款单绑定的应付单 List
      *
      * @param paymentIds 付款单编号数组
-     * @return 付款单项 List
+     * @return 应付单 List
      */
-    List<ErpFinancePaymentItemDO> getFinancePaymentItemListByPaymentIds(Collection<Long> paymentIds);
+    List<ErpFinancePayableDO> getFinancePayableListByPaymentIds(Collection<Long> paymentIds);
+
+    /**
+     * 获得付款单编号 Map
+     *
+     * @param paymentIds 付款单编号数组
+     * @return 付款单编号 Map：key 付款单编号；value 付款单号
+     */
+    Map<Long, String> getFinancePaymentNoMap(Collection<Long> paymentIds);
 
 }

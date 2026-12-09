@@ -21,6 +21,7 @@ export namespace ErpSaleOutApi {
     totalProductPrice?: number; // 合计商品金额
     taxPrice?: number; // 合计税额
     totalTaxPrice?: number; // 合计税额
+    receiptPrice?: number; // 已收款金额，单位：元
     fileUrl?: string; // 附件地址
     items?: SaleOutItem[];
   }

@@ -3,17 +3,17 @@ import type { PageParam, PageResult } from '@vben/request';
 import { requestClient } from '#/api/request';
 
 export namespace ErpFinancePaymentApi {
-  /** 付款单项 */
-  export interface FinancePaymentItem {
-    id?: number;
-    row_id?: number; // 前端使用的临时 ID
-    bizId: number; // 业务ID
-    bizType: number; // 业务类型
-    bizNo: string; // 业务编号
-    totalPrice: number; // 应付金额
-    paidPrice: number; // 已付金额
-    paymentPrice: number; // 本次付款
-    remark?: string; // 备注
+  /** 付款单绑定的应付单 */
+  export interface FinancePaymentPayable {
+    id: number; // 应付单编号
+    no?: string; // 应付单号
+    bizType?: number; // 业务类型（取应付单绑定的业务类型，未绑定时为空）
+    bizNo?: string; // 业务单号
+    bizTotalPrice?: number; // 应付单的应付金额（账单口径）
+    totalPrice: number; // 本次付款金额 = 实际应付金额（不可修改）
+    actualPrice?: number; // 实际应付金额（应付金额 - 已抵扣定金）
+    verificationRemark?: string; // 实际应付金额说明（系统自动生成，如定金抵扣说明）
+    remark?: string; // 应付单自己备注（用户填写的）
   }
 
   /** 付款单信息 */
@@ -36,7 +36,7 @@ export namespace ErpFinancePaymentApi {
     financeUserName?: string; // 财务人员姓名
     creator?: string; // 创建人
     creatorName?: string; // 创建人姓名
-    items?: FinancePaymentItem[]; // 付款明细
+    payables?: FinancePaymentPayable[]; // 绑定的应付单列表
     bizNo?: string; // 业务单号
   }
 }

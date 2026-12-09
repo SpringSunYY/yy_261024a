@@ -69,6 +69,30 @@ public interface ErpPurchaseOrderService {
     void updatePurchaseOrderStatus(Long id, Integer status);
 
     /**
+     * 更新采购订单的已付金额
+     *
+     * @param id           编号
+     * @param paymentPrice 已付金额，单位：元
+     */
+    void updatePurchaseOrderPaymentPrice(Long id, BigDecimal paymentPrice);
+
+    /**
+     * 汇总采购订单的已付金额，并回写
+     *
+     * <p>口径说明（与采购入库单、采购退货单保持一致）：
+     * <ul>
+     *     <li>已付金额 = Σ（该订单下所有「已审核通过」的采购入库单的已付金额）
+     *         - Σ（该订单下所有「已审核通过」的采购退货单的退款金额）
+     *         + Σ（直接绑定在该订单上的应付单的已核销金额）；</li>
+     *     <li>这样订单上的已付金额与入库单上的已付金额是同一口径，
+     *         不会出现「订单显示未付、入库单显示已付全额」的对不上问题。</li>
+     * </ul>
+     *
+     * @param id 采购订单编号
+     */
+    void refreshPurchaseOrderPaymentPrice(Long id);
+
+    /**
      * 更新采购订单的入库数量
      *
      * @param id 编号

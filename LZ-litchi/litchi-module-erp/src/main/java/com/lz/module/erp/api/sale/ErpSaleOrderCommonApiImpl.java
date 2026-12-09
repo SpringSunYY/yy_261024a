@@ -121,14 +121,16 @@ public class ErpSaleOrderCommonApiImpl implements ErpSaleOrderCommonApi {
     }
 
     @Override
-    public void updateSaleOrderAuditStatusByContractId(Long crmContractId, Integer auditStatus) {
+    public void updateSaleOrderAuditStatusByContractId(Long crmContractId, Integer auditStatus,
+                                                      String processInstanceId, String processInstanceRecords) {
         // 1. 找到该合同关联的销售订单
         List<ErpSaleOrderCommonVO> saleOrderList = getSaleOrderListByContractId(crmContractId);
         if (CollUtil.isEmpty(saleOrderList)) {
             return;
         }
         // 2. 同步销售订单的审批状态（合同与销售订单是同一个审批）
-        saleOrderService.updateSaleOrderAuditStatus(saleOrderList.getFirst().getId(), auditStatus, null);
+        saleOrderService.updateSaleOrderAuditStatus(saleOrderList.getFirst().getId(), auditStatus,
+                processInstanceId, processInstanceRecords);
     }
 
     /**

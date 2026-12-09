@@ -37,6 +37,7 @@ export namespace ErpPurchaseOrderApi {
     discountPercent?: number; // 优惠率，百分比
     discountPrice?: number; // 优惠金额，单位：元
     depositPrice?: number; // 定金金额，单位：元
+    paymentPrice?: number; // 累计已付金额，单位：元
     accountId?: number; // 结算账户编号
     status?: number; // 状态
     processInstanceId?: string; // 工作流编号

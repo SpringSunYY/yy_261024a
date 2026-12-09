@@ -5,7 +5,7 @@ import com.lz.framework.mybatis.core.mapper.BaseMapperX;
 import com.lz.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.lz.module.erp.controller.admin.finance.vo.payment.ErpFinancePaymentPageReqVO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinancePaymentDO;
-import com.lz.module.erp.dal.dataobject.finance.ErpFinancePaymentItemDO;
+import com.lz.module.erp.dal.dataobject.finance.ErpFinancePayableDO;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -29,8 +29,8 @@ public interface ErpFinancePaymentMapper extends BaseMapperX<ErpFinancePaymentDO
                 .likeIfPresent(ErpFinancePaymentDO::getRemark, reqVO.getRemark())
                 .orderByDesc(ErpFinancePaymentDO::getId);
         if (reqVO.getBizNo() != null) {
-            query.leftJoin(ErpFinancePaymentItemDO.class, ErpFinancePaymentItemDO::getPaymentId, ErpFinancePaymentDO::getId)
-                    .eq(reqVO.getBizNo() != null, ErpFinancePaymentItemDO::getBizNo, reqVO.getBizNo())
+            query.leftJoin(ErpFinancePayableDO.class, ErpFinancePayableDO::getPaymentId, ErpFinancePaymentDO::getId)
+                    .eq(reqVO.getBizNo() != null, ErpFinancePayableDO::getBizNo, reqVO.getBizNo())
                     .groupBy(ErpFinancePaymentDO::getId); // 避免 1 对多查询，产生相同的 1
         }
         return selectJoinPage(reqVO, ErpFinancePaymentDO.class, query);

@@ -5,7 +5,7 @@ import com.lz.framework.mybatis.core.mapper.BaseMapperX;
 import com.lz.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.lz.module.erp.controller.admin.finance.vo.receipt.ErpFinanceReceiptPageReqVO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptDO;
-import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptItemDO;
+import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceivableDO;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -29,8 +29,8 @@ public interface ErpFinanceReceiptMapper extends BaseMapperX<ErpFinanceReceiptDO
                 .likeIfPresent(ErpFinanceReceiptDO::getRemark, reqVO.getRemark())
                 .orderByDesc(ErpFinanceReceiptDO::getId);
         if (reqVO.getBizNo() != null) {
-            query.leftJoin(ErpFinanceReceiptItemDO.class, ErpFinanceReceiptItemDO::getReceiptId, ErpFinanceReceiptDO::getId)
-                    .eq(reqVO.getBizNo() != null, ErpFinanceReceiptItemDO::getBizNo, reqVO.getBizNo())
+            query.leftJoin(ErpFinanceReceivableDO.class, ErpFinanceReceivableDO::getReceiptId, ErpFinanceReceiptDO::getId)
+                    .eq(reqVO.getBizNo() != null, ErpFinanceReceivableDO::getBizNo, reqVO.getBizNo())
                     .groupBy(ErpFinanceReceiptDO::getId); // 避免 1 对多查询，产生相同的 1
         }
         return selectJoinPage(reqVO, ErpFinanceReceiptDO.class, query);

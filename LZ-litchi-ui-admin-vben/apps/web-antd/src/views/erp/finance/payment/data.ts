@@ -3,11 +3,54 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { erpPriceInputFormatter } from '@vben/utils';
 
-import { getAccountSimpleList } from '#/api/erp/finance/account';
-import { getSupplierSimpleList } from '#/api/erp/purchase/supplier';
-import { getSimpleUserList } from '#/api/system/user';
+import { getAccountSimplePage } from '#/api/erp/finance/account';
+import { getSupplierSimplePage } from '#/api/erp/purchase/supplier';
+import { getSimpleUserPage } from '#/api/system/user';
 import { $t } from '#/locales';
 import { DICT_TYPE, getDictOptions, getRangePickerDefaultProps } from '#/utils';
+
+/** 结算账户选择器的组件属性 */
+function useAccountSelectProps() {
+  return {
+    api: (params: any) => getAccountSimplePage(params),
+    resultField: 'list',
+    labelField: 'name',
+    valueField: 'id',
+    keywordField: 'name',
+    allowClear: true,
+    placeholder: $t('ui.placeholder.select', [
+      $t('erp.payment.field.accountIdName'),
+    ]),
+  };
+}
+
+/** 供应商选择器的组件属性 */
+function useSupplierSelectProps() {
+  return {
+    api: (params: any) => getSupplierSimplePage(params),
+    resultField: 'list',
+    labelField: 'name',
+    valueField: 'id',
+    keywordField: 'name',
+    allowClear: true,
+    placeholder: $t('ui.placeholder.select', [
+      $t('erp.payment.field.supplierIdName'),
+    ]),
+  };
+}
+
+/** 人员选择器的组件属性 */
+function useUserSelectProps(placeholder: string) {
+  return {
+    api: (params: any) => getSimpleUserPage(params),
+    resultField: 'list',
+    labelField: 'nickname',
+    valueField: 'id',
+    keywordField: 'nickname',
+    allowClear: true,
+    placeholder,
+  };
+}
 
 /** 表单的配置项 */
 export function useFormSchema(formType: string): VbenFormSchema[] {
@@ -46,33 +89,22 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     {
       fieldName: 'supplierId',
       label: $t('erp.payment.field.supplierIdName'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
+        ...useSupplierSelectProps(),
         disabled: formType === 'detail',
-        placeholder: $t('ui.placeholder.select', [
-          $t('erp.payment.field.supplierIdName'),
-        ]),
-        allowClear: true,
-        showSearch: true,
-        api: getSupplierSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
-      rules: 'required',
     },
     {
       fieldName: 'financeUserId',
       label: $t('erp.payment.field.financeUserIdName'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
-        placeholder: $t('ui.placeholder.select', [
-          $t('erp.payment.field.financeUserIdName'),
-        ]),
-        allowClear: true,
-        showSearch: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
+        ...useUserSelectProps(
+          $t('ui.placeholder.select', [
+            $t('erp.payment.field.financeUserIdName'),
+          ]),
+        ),
       },
     },
     {
@@ -112,25 +144,16 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
       formItemClass: 'col-span-3',
     },
     {
-      fieldName: 'items',
-      label: $t('erp.payment.field.items'),
+      fieldName: 'payables',
+      label: $t('erp.payment.field.payables'),
       component: 'Input',
       formItemClass: 'col-span-3',
     },
     {
       fieldName: 'accountId',
       label: $t('erp.payment.field.accountIdName'),
-      component: 'ApiSelect',
-      componentProps: {
-        placeholder: $t('ui.placeholder.select', [
-          $t('erp.payment.field.accountIdName'),
-        ]),
-        allowClear: true,
-        showSearch: true,
-        api: getAccountSimpleList,
-        labelField: 'name',
-        valueField: 'id',
-      },
+      component: 'SearchSelect',
+      componentProps: useAccountSelectProps(),
     },
     {
       fieldName: 'totalPrice',
@@ -153,8 +176,8 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
           $t('erp.payment.field.discountPrice'),
         ]),
         precision: 2,
-        formatter: erpPriceInputFormatter,
       },
+      defaultValue: 0,
     },
     {
       fieldName: 'paymentPrice',
@@ -178,7 +201,7 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
   ];
 }
 
-/** 表单的明细表格列 */
+/** 表单的明细表格列（应付单） */
 export function useFormItemColumns(
   disabled: boolean,
 ): VxeTableGridOptions['columns'] {
@@ -190,34 +213,53 @@ export function useFormItemColumns(
       fixed: 'left',
     },
     {
+      field: 'no',
+      title: $t('erp.payment.field.payableNo'),
+      minWidth: 180,
+    },
+    {
+      field: 'bizType',
+      title: $t('erp.financePayable.field.bizType'),
+      minWidth: 120,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.ERP_FINANCE_PAYABLE_BIZ_TYPE },
+      },
+    },
+    {
       field: 'bizNo',
-      title: $t('erp.payment.field.bizNoName'),
-      minWidth: 200,
+      title: $t('erp.financePayable.field.bizNo'),
+      minWidth: 160,
+    },
+    {
+      field: 'bizTotalPrice',
+      title: $t('erp.payment.message.totalPayablePrice'),
+      minWidth: 110,
+      formatter: 'formatAmount2',
+    },
+    {
+      field: 'actualPrice',
+      title: $t('erp.payment.message.actualPayablePrice'),
+      minWidth: 110,
+      formatter: 'formatAmount2',
     },
     {
       field: 'totalPrice',
       title: $t('erp.payment.message.shouldPayPrice'),
       minWidth: 100,
-      formatter: 'formatAmount2',
-    },
-    {
-      field: 'paidPrice',
-      title: $t('erp.payment.field.paidPrice'),
-      minWidth: 100,
-      formatter: 'formatAmount2',
-    },
-    {
-      field: 'paymentPrice',
-      title: $t('erp.payment.message.currentPayment'),
-      minWidth: 115,
       fixed: 'right',
-      slots: { default: 'paymentPrice' },
+      slots: { default: 'totalPrice' },
     },
     {
       field: 'remark',
       title: $t('erp.payment.field.remark'),
       minWidth: 150,
       slots: { default: 'remark' },
+    },
+    {
+      field: 'verificationRemark',
+      title: $t('erp.payment.field.verificationRemark'),
+      minWidth: 180,
     },
     {
       title: $t('common.operation'),
@@ -253,61 +295,39 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'supplierId',
       label: $t('erp.payment.field.supplierIdName'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
-        placeholder: $t('ui.placeholder.select', [
-          $t('erp.payment.field.supplierIdName'),
-        ]),
-        allowClear: true,
-        showSearch: true,
-        api: getSupplierSimpleList,
-        labelField: 'name',
-        valueField: 'id',
+        ...useSupplierSelectProps(),
       },
     },
     {
       fieldName: 'creator',
       label: $t('erp.payment.field.creatorName'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
-        placeholder: $t('ui.placeholder.select', [
-          $t('erp.payment.field.creatorName'),
-        ]),
-        allowClear: true,
-        showSearch: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
+        ...useUserSelectProps(
+          $t('ui.placeholder.select', [$t('erp.payment.field.creatorName')]),
+        ),
       },
     },
     {
       fieldName: 'financeUserId',
       label: $t('erp.payment.field.financeUserIdName'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
-        placeholder: $t('ui.placeholder.select', [
-          $t('erp.payment.field.financeUserIdName'),
-        ]),
-        allowClear: true,
-        showSearch: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
+        ...useUserSelectProps(
+          $t('ui.placeholder.select', [
+            $t('erp.payment.field.financeUserIdName'),
+          ]),
+        ),
       },
     },
     {
       fieldName: 'accountId',
       label: $t('erp.payment.field.accountIdName'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
-        placeholder: $t('ui.placeholder.select', [
-          $t('erp.payment.field.accountIdName'),
-        ]),
-        allowClear: true,
-        showSearch: true,
-        api: getAccountSimpleList,
-        labelField: 'name',
-        valueField: 'id',
+        ...useAccountSelectProps(),
       },
     },
     {
@@ -424,41 +444,21 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 采购入库单选择表单的配置项 */
-export function usePurchaseInGridFormSchema(): VbenFormSchema[] {
+/** 应付单选择表单的配置项 */
+/**
+ * 应付单选择列表的搜索表单
+ *
+ * <p>说明：供应商已由付款单表单确定，此处不再提供供应商搜索条件。
+ */
+export function usePayableGridFormSchema(): VbenFormSchema[] {
   return [
     {
       fieldName: 'no',
-      label: $t('erp.payment.field.purchaseInNo'),
+      label: $t('erp.payment.field.payableNo'),
       component: 'Input',
       componentProps: {
         placeholder: $t('ui.placeholder.input', [
-          $t('erp.payment.field.purchaseInNo'),
-        ]),
-        allowClear: true,
-      },
-    },
-    {
-      fieldName: 'supplierId',
-      label: $t('erp.payment.field.supplierIdName'),
-      component: 'Input',
-      componentProps: {
-        disabled: true,
-        placeholder: $t('erp.payment.message.autoSelectedSupplier'),
-      },
-    },
-    {
-      fieldName: 'paymentStatus',
-      label: $t('erp.payment.field.paymentStatus'),
-      component: 'I18nSelect',
-      componentProps: {
-        options: [
-          { label: $t('erp.payment.message.unpaid'), value: 0 },
-          { label: $t('erp.payment.message.partialPayment'), value: 1 },
-          { label: $t('erp.payment.message.paid'), value: 2 },
-        ],
-        placeholder: $t('ui.placeholder.select', [
-          $t('erp.payment.field.paymentStatus'),
+          $t('erp.payment.field.payableNo'),
         ]),
         allowClear: true,
       },
@@ -466,8 +466,8 @@ export function usePurchaseInGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 采购入库单选择列表的字段 */
-export function usePurchaseInGridColumns(): VxeTableGridOptions['columns'] {
+/** 应付单选择列表的字段 */
+export function usePayableGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
@@ -476,8 +476,8 @@ export function usePurchaseInGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'no',
-      title: $t('erp.payment.field.purchaseInNo'),
-      width: 200,
+      title: $t('erp.payment.field.payableNo'),
+      width: 180,
       fixed: 'left',
     },
     {
@@ -486,129 +486,30 @@ export function usePurchaseInGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 120,
     },
     {
-      field: 'inTime',
-      title: $t('erp.payment.field.inTime'),
-      width: 160,
-      formatter: 'formatDate',
-    },
-    {
-      field: 'totalPrice',
-      title: $t('erp.payment.message.shouldPayPrice'),
-      formatter: 'formatAmount2',
-      minWidth: 120,
+      field: 'bizNo',
+      title: $t('erp.financePayable.field.bizNo'),
+      minWidth: 160,
     },
     {
       field: 'paymentPrice',
-      title: $t('erp.payment.field.paidPrice'),
+      title: $t('erp.payment.message.totalPayablePrice'),
       formatter: 'formatAmount2',
       minWidth: 120,
     },
     {
-      field: 'unPaymentPrice',
-      title: $t('erp.payment.message.unpaidPrice'),
-      formatter: ({ row }) => {
-        return erpPriceInputFormatter(row.totalPrice - row.paymentPrice || 0);
-      },
+      field: 'actualPrice',
+      title: $t('erp.payment.message.actualPayablePrice'),
+      formatter: 'formatAmount2',
       minWidth: 120,
     },
     {
-      field: 'status',
-      title: $t('erp.payment.field.status'),
+      field: 'type',
+      title: $t('erp.payment.field.payableType'),
       minWidth: 100,
       cellRender: {
         name: 'CellI18nDict',
-        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
+        props: { type: DICT_TYPE.ERP_FINANCE_TYPE },
       },
-    },
-  ];
-}
-
-/** 采购退货单选择表单的配置项 */
-export function useSaleReturnGridFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'no',
-      label: $t('erp.payment.field.purchaseReturnNo'),
-      component: 'Input',
-      componentProps: {
-        placeholder: $t('ui.placeholder.input', [
-          $t('erp.payment.field.purchaseReturnNo'),
-        ]),
-        allowClear: true,
-      },
-    },
-    {
-      fieldName: 'supplierId',
-      label: $t('erp.payment.field.supplierIdName'),
-      component: 'Input',
-      componentProps: {
-        disabled: true,
-        placeholder: $t('erp.payment.message.autoSelectedSupplier'),
-      },
-    },
-    {
-      fieldName: 'refundStatus',
-      label: $t('erp.payment.field.refundStatus'),
-      component: 'I18nSelect',
-      componentProps: {
-        options: [
-          { label: $t('erp.payment.message.unpaid'), value: 0 },
-          { label: $t('erp.payment.message.partialPayment'), value: 1 },
-          { label: $t('erp.payment.message.paid'), value: 2 },
-        ],
-        placeholder: $t('ui.placeholder.select', [
-          $t('erp.payment.field.refundStatus'),
-        ]),
-        allowClear: true,
-      },
-    },
-  ];
-}
-
-/** 采购退货单选择列表的字段 */
-export function useSaleReturnGridColumns(): VxeTableGridOptions['columns'] {
-  return [
-    {
-      type: 'checkbox',
-      width: 50,
-      fixed: 'left',
-    },
-    {
-      field: 'no',
-      title: $t('erp.payment.field.purchaseReturnNo'),
-      width: 200,
-      fixed: 'left',
-    },
-    {
-      field: 'supplierName',
-      title: $t('erp.payment.field.supplierIdName'),
-      minWidth: 120,
-    },
-    {
-      field: 'returnTime',
-      title: $t('erp.payment.field.returnTime'),
-      width: 160,
-      formatter: 'formatDate',
-    },
-    {
-      field: 'totalPrice',
-      title: $t('erp.payment.message.shouldReturnPrice'),
-      formatter: 'formatAmount2',
-      minWidth: 120,
-    },
-    {
-      field: 'refundPrice',
-      title: $t('erp.payment.message.refundedPrice'),
-      formatter: 'formatAmount2',
-      minWidth: 120,
-    },
-    {
-      field: 'unRefundPrice',
-      title: $t('erp.payment.message.unRefundPrice'),
-      formatter: ({ row }) => {
-        return erpPriceInputFormatter(row.totalPrice - row.refundPrice || 0);
-      },
-      minWidth: 120,
     },
     {
       field: 'status',

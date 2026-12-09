@@ -1,8 +1,8 @@
 package com.lz.module.erp.service.audit;
 
-import com.lz.framework.common.biz.audit.AuditProcessInstanceUtils;
-import com.lz.framework.common.enums.CommonAuditStatusEnum;
+import com.lz.module.bpm.api.audit.AuditProcessInstanceUtils;
 import com.lz.module.bpm.api.task.BpmProcessInstanceApi;
+import com.lz.module.bpm.enums.task.BpmProcessInstanceStatusEnum;
 import com.lz.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -49,7 +49,7 @@ public class ErpAuditService {
     public String appendProcessInstance(String processInstanceRecords, String processInstanceId,
                                         String processDefinitionKey) {
         return AuditProcessInstanceUtils.appendRecord(processInstanceRecords, processInstanceId,
-                processDefinitionKey, CommonAuditStatusEnum.PROCESS.getStatus());
+                processDefinitionKey, BpmProcessInstanceStatusEnum.RUNNING.getStatus());
     }
 
     /**
@@ -72,6 +72,19 @@ public class ErpAuditService {
      */
     public String getCurrentProcessInstanceId(String processInstanceRecords) {
         return AuditProcessInstanceUtils.getCurrentProcessInstanceId(processInstanceRecords);
+    }
+
+    /**
+     * 判断是否为「首次审批通过」
+     *
+     * <p>用于自动生成应付单 / 应收单等业务副作用的场景：
+     * 反审批后再次审批通过，历史记录里会有 2 条「通过」，此时不再重复生成。
+     *
+     * @param processInstanceRecords 流程实例历史（JSON 数组）
+     * @return 是否为首次审批通过
+     */
+    public boolean isFirstApprove(String processInstanceRecords) {
+        return AuditProcessInstanceUtils.isFirstApprove(processInstanceRecords);
     }
 
 }

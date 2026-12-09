@@ -8,6 +8,7 @@ import com.lz.module.erp.controller.admin.purchase.vo.in.ErpPurchaseInPageReqVO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseInDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseInItemDO;
 import com.lz.framework.common.enums.CommonAuditStatusEnum;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -65,6 +66,19 @@ public interface ErpPurchaseInMapper extends BaseMapperX<ErpPurchaseInDO> {
 
     default List<ErpPurchaseInDO> selectListByOrderId(Long orderId) {
         return selectList(ErpPurchaseInDO::getOrderId, orderId);
+    }
+
+    /**
+     * 基于采购订单编号，查询指定状态的采购入库单列表
+     *
+     * @param orderId 采购订单编号
+     * @param status  入库状态
+     * @return 采购入库单列表
+     */
+    default List<ErpPurchaseInDO> selectListByOrderIdAndStatus(Long orderId, Integer status) {
+        return selectList(new LambdaQueryWrapper<ErpPurchaseInDO>()
+                .eq(ErpPurchaseInDO::getOrderId, orderId)
+                .eq(ErpPurchaseInDO::getStatus, status));
     }
 
 }

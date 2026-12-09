@@ -168,6 +168,8 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
       fieldName: 'depositPrice',
       label: $t('erp.purchaseOrder.field.depositPrice'),
       rules: z.number().min(0).optional(),
+      // 说明订金的作用：审批通过后自动生成定金应付单
+      help: $t('erp.purchaseOrder.message.depositPriceTip'),
     },
   ];
 }
@@ -457,6 +459,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'depositPrice',
       title: $t('erp.purchaseOrder.field.depositPrice'),
+      formatter: 'formatAmount2',
+      minWidth: 120,
+    },
+    {
+      field: 'paymentPrice',
+      title: $t('erp.purchaseOrder.field.paymentPrice'),
       formatter: 'formatAmount2',
       minWidth: 120,
     },

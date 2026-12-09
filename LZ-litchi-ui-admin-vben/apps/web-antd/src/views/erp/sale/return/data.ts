@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { erpNumberFormatter, erpPriceInputFormatter } from '@vben/utils';
+import { erpPriceInputFormatter } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getCustomerSimpleList } from '#/api/crm/customer';
@@ -132,7 +132,7 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'items',
-      label: $t('erp.saleReturn.field.oderItems'),
+      label: $t('erp.saleReturn.field.items'),
       component: 'Input',
       formItemClass: 'col-span-3',
     },
@@ -531,10 +531,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'unRefundPrice',
       title: $t('erp.saleReturn.field.unRefundPrice'),
-      formatter: ({ row }) => {
-        return `${erpNumberFormatter(row.totalPrice - row.refundPrice, 2)}${$t('erp.saleReturn.field.unRefundPrice').replace('未退金额', '').replace('unrefunded amount', '')}`;
-      },
       minWidth: 120,
+      slots: { default: 'unRefundPrice' },
     },
     {
       field: 'status',

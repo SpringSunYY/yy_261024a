@@ -28,8 +28,8 @@ const formData = ref<
 >({
   id: undefined,
   no: '',
-  customerId: 0,
-  accountId: 0,
+  customerId: undefined,
+  accountId: undefined,
   financeUserId: 0,
   receiptTime: new Date(),
   remark: '',
@@ -37,7 +37,7 @@ const formData = ref<
   totalPrice: 0,
   discountPrice: 0,
   receiptPrice: 0,
-  items: [],
+  receivables: [],
   status: CommonAuditStatusEnum.DRAFT,
 });
 
@@ -68,7 +68,14 @@ const [Form, formApi] = useVbenForm({
   handleValuesChange: (values, changedFields) => {
     if (formData.value) {
       if (changedFields.includes('customerId')) {
-        formData.value.customerId = values.customerId;
+        // 注意：打开弹窗时通过 setValues 回填数据，同样会触发本回调，
+        //       此时客户没有真正发生变化，不能清空已绑定的应收单
+        const customerChanged = values.customerId !== formData.value.customerId;
+        if (customerChanged) {
+          formData.value.customerId = values.customerId;
+          // 客户变了，已选中的应收单（属于原客户）必须清空
+          formData.value.receivables = [];
+        }
       }
       // 目的：同步到 item-form 组件，触发整体的价格计算
       if (changedFields.includes('discountPrice')) {
@@ -83,12 +90,11 @@ const [Form, formApi] = useVbenForm({
   },
 });
 
-/** 更新收款项 */
-function handleUpdateItems(items: ErpFinanceReceiptApi.FinanceReceiptItem[]) {
-  formData.value.items = items;
-  formApi.setValues({
-    items,
-  });
+/** 更新应收单 */
+function handleUpdateReceivables(
+  receivables: ErpFinanceReceiptApi.FinanceReceiptReceivable[],
+) {
+  formData.value.receivables = receivables;
 }
 
 /** 更新总金额 */
@@ -130,6 +136,8 @@ const [Modal, modalApi] = useVbenModal({
     // 提交表单
     const data =
       (await formApi.getValues()) as ErpFinanceReceiptApi.FinanceReceipt;
+    // 应收单明细以 formData 为准（明细表格组件维护的数据）
+    data.receivables = formData.value.receivables ?? [];
     try {
       await (formType.value === 'create'
         ? createFinanceReceipt(data)
@@ -147,16 +155,16 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = {
         id: undefined,
         no: '',
-        customerId: 0,
-        accountId: 0,
-        financeUserId: 0,
+        customerId: undefined,
+        accountId: undefined,
+        financeUserId: undefined,
         receiptTime: new Date(),
         remark: '',
         totalPrice: 0,
         discountPrice: 0,
         receiptPrice: 0,
         status: CommonAuditStatusEnum.DRAFT,
-        items: [],
+        receivables: [],
         bizNo: '',
       };
       return;
@@ -177,9 +185,12 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getFinanceReceipt(data.id);
+      const detail = await getFinanceReceipt(data.id);
+      // 应收单明细由 item-form 组件维护，不能塞进表单值（receivables 是 Input 组件）
+      const { receivables, ...rest } = detail;
+      formData.value = { ...detail, receivables: receivables ?? [] };
       // 设置到 values
-      await formApi.setValues(formData.value, false);
+      await formApi.setValues(rest, false);
     } finally {
       modalApi.unlock();
     }
@@ -194,14 +205,15 @@ const [Modal, modalApi] = useVbenModal({
     :show-confirm-button="formType !== 'detail'"
   >
     <Form class="mx-3">
-      <template #items>
+      <template #receivables>
         <ItemForm
           ref="itemFormRef"
-          :items="formData?.items ?? []"
+          :receivables="formData?.receivables ?? []"
           :customer-id="formData?.customerId"
+          :receipt-id="formData?.id"
           :disabled="formType === 'detail'"
           :discount-price="formData?.discountPrice ?? 0"
-          @update:items="handleUpdateItems"
+          @update:receivables="handleUpdateReceivables"
           @update:total-price="handleUpdateTotalPrice"
           @update:receipt-price="handleUpdateReceiptPrice"
           class="w-full"

@@ -1,28 +1,28 @@
 package com.lz.module.erp.service.finance;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.lang.Assert;
-import cn.hutool.core.util.ObjectUtil;
 import com.lz.framework.common.biz.crm.customer.CrmCustomerCommonApi;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
+import com.lz.framework.common.enums.CommonWhetherEnum;
 import com.lz.framework.common.pojo.PageResult;
-import com.lz.framework.common.util.collection.CollectionUtils;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.module.erp.controller.admin.finance.vo.receipt.ErpFinanceReceiptPageReqVO;
 import com.lz.module.erp.controller.admin.finance.vo.receipt.ErpFinanceReceiptSaveReqVO;
+import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceivableDO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptDO;
-import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptItemDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOutDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleReturnDO;
-import com.lz.module.erp.dal.mysql.finance.ErpFinanceReceiptItemMapper;
+import com.lz.module.erp.dal.mysql.finance.ErpFinanceReceivableMapper;
 import com.lz.module.erp.dal.mysql.finance.ErpFinanceReceiptMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
 import com.lz.module.erp.enums.ErpAuditConstants;
-import com.lz.framework.common.enums.CommonAuditStatusEnum;
-import com.lz.module.erp.enums.common.ErpBizTypeEnum;
+import com.lz.module.erp.enums.finance.ErpFinanceReceivableBizTypeEnum;
 import com.lz.module.erp.service.audit.ErpAuditService;
+import com.lz.module.erp.service.sale.ErpSaleOrderService;
 import com.lz.module.erp.service.sale.ErpSaleOutService;
 import com.lz.module.erp.service.sale.ErpSaleReturnService;
 import com.lz.module.system.api.user.AdminUserApi;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,8 +31,11 @@ import org.springframework.validation.annotation.Validated;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -42,6 +45,9 @@ import static com.lz.module.erp.enums.ErrorCodeConstants.*;
 
 /**
  * ERP 收款单 Service 实现类
+ *
+ * <p>收款单与应收单（{@link ErpFinanceReceivableDO}）是 1 对多关系：一张收款单可以绑定多张应收单。
+ * 绑定关系记录在应收单的 {@code receiptId} 上，收款单本身不存储应收单编号。
  *
  * @author 荔枝源码
  */
@@ -54,7 +60,7 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
     @Resource
     private ErpAuditService auditService;
     @Resource
-    private ErpFinanceReceiptItemMapper financeReceiptItemMapper;
+    private ErpFinanceReceivableMapper financeReceivableMapper;
 
     @Resource
     private ErpNoRedisDAO noRedisDAO;
@@ -64,9 +70,13 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
     @Resource
     private ErpAccountService accountService;
     @Resource
+    private ErpSaleOrderService saleOrderService;
+    @Resource
     private ErpSaleOutService saleOutService;
     @Resource
     private ErpSaleReturnService saleReturnService;
+    @Resource
+    private ErpFinanceReceivableService financeReceivableService;
 
     @Resource
     private AdminUserApi adminUserApi;
@@ -74,19 +84,17 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createFinanceReceipt(ErpFinanceReceiptSaveReqVO createReqVO) {
-        // 1.1 校验订单项的有效性
-        List<ErpFinanceReceiptItemDO> receiptItems = validateFinanceReceiptItems(
-                createReqVO.getCustomerId(), createReqVO.getItems());
-        // 1.2 校验客户
+        // 1.1 校验客户
         crmCustomerApi.validateCustomer(createReqVO.getCustomerId());
-        // 1.3 校验结算账户
-        if (createReqVO.getAccountId() != null) {
-            accountService.validateAccount(createReqVO.getAccountId());
-        }
-        // 1.4 校验财务人员
+        // 1.2 校验结算账户
+        accountService.validateAccount(createReqVO.getAccountId());
+        // 1.3 校验财务人员
         if (createReqVO.getFinanceUserId() != null) {
             adminUserApi.validateUser(createReqVO.getFinanceUserId());
         }
+        // 1.4 校验应收单的有效性，并返回校验通过的应收单
+        List<ErpFinanceReceivableDO> receivables = validateFinanceReceivables(
+                createReqVO.getCustomerId(), createReqVO.getReceivables(), null);
         // 1.5 生成收款单号，并校验唯一性
         String no = noRedisDAO.generate(ErpNoRedisDAO.FINANCE_RECEIPT_NO_PREFIX);
         if (financeReceiptMapper.selectByNo(no) != null) {
@@ -96,14 +104,13 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
         // 2.1 插入收款单
         ErpFinanceReceiptDO receipt = BeanUtils.toBean(createReqVO, ErpFinanceReceiptDO.class, in -> in
                 .setNo(no).setStatus(CommonAuditStatusEnum.DRAFT.getStatus()));
-        calculateTotalPrice(receipt, receiptItems);
+        calculateTotalPrice(receipt, receivables);
         financeReceiptMapper.insert(receipt);
-        // 2.2 插入收款单项
-        receiptItems.forEach(o -> o.setReceiptId(receipt.getId()));
-        financeReceiptItemMapper.insertBatch(receiptItems);
+        // 2.2 绑定应收单：更新应收单的收款单编号、应收金额、备注
+        bindReceivables(receipt.getId(), receivables, createReqVO.getReceivables());
 
-        // 3. 更新销售出库、退货的收款金额情况
-        updateSalePrice(receiptItems);
+        // 注意：收款单为「未提交」状态，此时不核销应收单。
+        //       只有收款单审批通过后，才会核销对应的应收单。
         return receipt.getId();
     }
 
@@ -118,30 +125,49 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
         // 1.2 校验客户
         crmCustomerApi.validateCustomer(updateReqVO.getCustomerId());
         // 1.3 校验结算账户
-        if (updateReqVO.getAccountId() != null) {
-            accountService.validateAccount(updateReqVO.getAccountId());
-        }
+        accountService.validateAccount(updateReqVO.getAccountId());
         // 1.4 校验财务人员
         if (updateReqVO.getFinanceUserId() != null) {
             adminUserApi.validateUser(updateReqVO.getFinanceUserId());
         }
-        // 1.5 校验收款单项的有效性
-        List<ErpFinanceReceiptItemDO> receiptItems = validateFinanceReceiptItems(
-                updateReqVO.getCustomerId(), updateReqVO.getItems());
+        // 1.5 校验应收单的有效性，并返回校验通过的应收单
+        List<ErpFinanceReceivableDO> receivables = validateFinanceReceivables(
+                updateReqVO.getCustomerId(), updateReqVO.getReceivables(), updateReqVO.getId());
 
         // 2.1 更新收款单
         ErpFinanceReceiptDO updateObj = BeanUtils.toBean(updateReqVO, ErpFinanceReceiptDO.class);
-        calculateTotalPrice(updateObj, receiptItems);
+        calculateTotalPrice(updateObj, receivables);
         financeReceiptMapper.updateById(updateObj);
-        // 2.2 更新收款单项
-        updateFinanceReceiptItemList(updateReqVO.getId(), receiptItems);
+        // 2.2 重新绑定应收单：先解绑原有应收单，再绑定新的应收单
+        unbindReceivables(receipt.getId());
+        bindReceivables(receipt.getId(), receivables, updateReqVO.getReceivables());
     }
 
-    private void calculateTotalPrice(ErpFinanceReceiptDO receipt, List<ErpFinanceReceiptItemDO> receiptItems) {
-        receipt.setTotalPrice(getSumValue(receiptItems, ErpFinanceReceiptItemDO::getReceiptPrice, BigDecimal::add, BigDecimal.ZERO));
-        receipt.setReceiptPrice(receipt.getTotalPrice().subtract(receipt.getDiscountPrice()));
+    /**
+     * 计算收款单的合计金额、实际收款金额
+     *
+     * <p>口径：
+     * <ul>
+     *     <li>合计金额 = 绑定应收单的「实际应收金额」之和；</li>
+     *     <li>实际收款 = 合计金额 - 优惠金额。</li>
+     * </ul>
+     *
+     * <p>说明：应收单的「实际应收金额」（{@code actualPrice}）已经是现金口径了。
+     * 它在生成应收单时就已经扣除了订单定金抵扣的部分，
+     * 所以用户看到的、本次需要收到的钱，天然就是实际应收金额。
+     */
+    private void calculateTotalPrice(ErpFinanceReceiptDO receipt, List<ErpFinanceReceivableDO> receivables) {
+        BigDecimal totalPrice = BigDecimal.ZERO;
+        for (ErpFinanceReceivableDO receivable : receivables) {
+            BigDecimal actualPrice = receivable.getActualPrice() != null
+                    ? receivable.getActualPrice() : BigDecimal.ZERO;
+            totalPrice = totalPrice.add(actualPrice);
+        }
+        receipt.setTotalPrice(totalPrice);
+        BigDecimal discountPrice = receipt.getDiscountPrice() == null
+                ? BigDecimal.ZERO : receipt.getDiscountPrice();
+        receipt.setReceiptPrice(totalPrice.subtract(discountPrice));
     }
-
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -187,7 +213,7 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
         // 1.2 更新流程实例历史中的审批结果
         String processInstanceRecords = auditService.updateProcessInstanceStatus(biz.getProcessInstanceRecords(),
                 processInstanceId, auditStatus);
-        // 1.3 审批通过：执行业务副作用（变更库存等）
+        // 1.3 审批通过：执行业务副作用（核销应收单等）
         if (Objects.equals(auditStatus, CommonAuditStatusEnum.APPROVE.getStatus())) {
             updateFinanceReceiptStatus(id, auditStatus);
             financeReceiptMapper.updateById(new ErpFinanceReceiptDO().setId(id).setProcessInstanceRecords(processInstanceRecords));
@@ -197,6 +223,7 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
         financeReceiptMapper.updateById(new ErpFinanceReceiptDO().setId(id).setStatus(auditStatus)
                 .setProcessInstanceRecords(processInstanceRecords));
     }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateFinanceReceiptStatus(Long id, Integer status) {
@@ -214,60 +241,194 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
         if (updateCount == 0) {
             throw exception(approve ? FINANCE_RECEIPT_APPROVE_FAIL : FINANCE_RECEIPT_PROCESS_FAIL);
         }
+
+        // 3. 审批通过：核销对应的应收单，并更新销售出库、退货的收款金额情况
+        //    反审批（回到未提交）：取消核销，并回写收款金额
+        List<ErpFinanceReceivableDO> receivables = financeReceivableMapper.selectListByReceiptId(id);
+        if (approve) {
+            verificationReceivable(receivables);
+        } else {
+            unVerificationReceivable(receivables);
+        }
+        updateSalePrice(receivables);
     }
 
-    private List<ErpFinanceReceiptItemDO> validateFinanceReceiptItems(
+    /**
+     * 校验应收单的有效性
+     *
+     * <p>校验点：
+     * <ol>
+     *     <li>应收单存在；</li>
+     *     <li>应收单已审核通过；</li>
+     *     <li>应收单尚未被核销（{@code receiptId IS NULL}），
+     *         或已被当前正在编辑的收款单绑定；</li>
+     *     <li>应收单的客户与收款单的客户相同。</li>
+     * </ol>
+     *
+     * @param customerId 客户编号
+     * @param list       收款单绑定的应收单列表
+     * @param currentReceiptId 当前收款单编号，为空表示新增
+     * @return 校验通过的应收单列表
+     */
+    private List<ErpFinanceReceivableDO> validateFinanceReceivables(
             Long customerId,
-            List<ErpFinanceReceiptSaveReqVO.Item> list) {
-        return convertList(list, o -> BeanUtils.toBean(o, ErpFinanceReceiptItemDO.class, item -> {
-            if (ObjectUtil.equal(item.getBizType(), ErpBizTypeEnum.SALE_OUT.getType())) {
-                ErpSaleOutDO saleOut = saleOutService.validateSaleOut(item.getBizId());
-                Assert.equals(saleOut.getCustomerId(), customerId, "客户必须相同");
-                item.setTotalPrice(saleOut.getTotalPrice()).setBizNo(saleOut.getNo());
-            } else if (ObjectUtil.equal(item.getBizType(), ErpBizTypeEnum.SALE_RETURN.getType())) {
-                ErpSaleReturnDO saleReturn = saleReturnService.validateSaleReturn(item.getBizId());
-                Assert.equals(saleReturn.getCustomerId(), customerId, "客户必须相同");
-                item.setTotalPrice(saleReturn.getTotalPrice().negate()).setBizNo(saleReturn.getNo());
-            } else {
-                throw new IllegalArgumentException("业务类型不正确：" + item.getBizType());
+            List<ErpFinanceReceiptSaveReqVO.Receivable> list,
+            Long currentReceiptId) {
+        // 0. 应收单列表允许为空（先收款、后补应收单的场景）
+        if (CollUtil.isEmpty(list)) {
+            return List.of();
+        }
+        // 1. 应收单编号不能重复
+        List<Long> receivableIds = convertList(list, ErpFinanceReceiptSaveReqVO.Receivable::getId);
+        if (new HashSet<>(receivableIds).size() != receivableIds.size()) {
+            throw exception(FINANCE_RECEIPT_RECEIVABLE_DUPLICATE);
+        }
+        // 2. 逐个校验应收单
+        return convertList(list, o -> {
+            ErpFinanceReceivableDO receivable = financeReceivableMapper.selectById(o.getId());
+            if (receivable == null) {
+                throw exception(FINANCE_RECEIVABLE_NOT_EXISTS);
             }
-        }));
+            if (!CommonAuditStatusEnum.APPROVE.getStatus().equals(receivable.getStatus())) {
+                throw exception(FINANCE_RECEIVABLE_NOT_APPROVE);
+            }
+            // 已绑定到其他收款单的应收单，不允许重复绑定；
+            // 已绑定到当前收款单的应收单（编辑场景），允许继续保留
+            if (receivable.getReceiptId() != null
+                    && !Objects.equals(receivable.getReceiptId(), currentReceiptId)) {
+                throw exception(FINANCE_RECEIVABLE_ALREADY_VERIFICATION, receivable.getNo());
+            }
+            if (!Objects.equals(receivable.getCustomerId(), customerId)) {
+                throw exception(FINANCE_RECEIPT_CUSTOMER_DIFFERENT, receivable.getNo());
+            }
+            return receivable;
+        });
     }
 
-    private void updateFinanceReceiptItemList(Long id, List<ErpFinanceReceiptItemDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
-        List<ErpFinanceReceiptItemDO> oldList = financeReceiptItemMapper.selectListByReceiptId(id);
-        List<List<ErpFinanceReceiptItemDO>> diffList = diffList(oldList, newList, // id 不同，就认为是不同的记录
-                (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));
-
-        // 第二步，批量添加、修改、删除
-        if (CollUtil.isNotEmpty(diffList.get(0))) {
-            diffList.get(0).forEach(o -> o.setReceiptId(id));
-            financeReceiptItemMapper.insertBatch(diffList.get(0));
+    /**
+     * 绑定应收单到收款单
+     *
+     * <p>绑定关系记录在应收单的 {@code receiptId} 上。
+     *
+     * <p>说明：明细行上的「本次收款」就是应收单的实际应收金额（{@code actualPrice}），
+     * 由系统在生成应收单时算好，用户不可修改，所以这里不需要回写金额。
+     * 明细行上的备注直接写入应收单自己的 {@code remark}（用户自己填的备注），
+     * 与应收单的 {@code actualPriceRemark}（系统生成的实际金额说明）互不影响。
+     *
+     * @param receiptId   收款单编号
+     * @param receivables 应收单列表
+     * @param reqList     前端提交的应收单明细（含备注）
+     */
+    private void bindReceivables(Long receiptId, List<ErpFinanceReceivableDO> receivables,
+                                 List<ErpFinanceReceiptSaveReqVO.Receivable> reqList) {
+        Map<Long, ErpFinanceReceiptSaveReqVO.Receivable> reqMap = convertMap(reqList,
+                ErpFinanceReceiptSaveReqVO.Receivable::getId);
+        for (ErpFinanceReceivableDO receivable : receivables) {
+            ErpFinanceReceiptSaveReqVO.Receivable req = reqMap.get(receivable.getId());
+            // 回写绑定关系、备注
+            // 注意：这里用 update + set 显式赋值，因为 updateById 会忽略 null 字段，
+            //      导致「清空备注」时不生效
+            financeReceivableMapper.update(null, new LambdaUpdateWrapper<ErpFinanceReceivableDO>()
+                    .eq(ErpFinanceReceivableDO::getId, receivable.getId())
+                    .set(ErpFinanceReceivableDO::getReceiptId, receiptId)
+                    .set(ErpFinanceReceivableDO::getIsBind, CommonWhetherEnum.WHETHER_1.getStatus())
+                    .set(ErpFinanceReceivableDO::getRemark, req != null ? req.getRemark() : null));
         }
-        if (CollUtil.isNotEmpty(diffList.get(1))) {
-            financeReceiptItemMapper.updateBatch(diffList.get(1));
-        }
-        if (CollUtil.isNotEmpty(diffList.get(2))) {
-            financeReceiptItemMapper.deleteByIds(convertList(diffList.get(2), ErpFinanceReceiptItemDO::getId));
-        }
-
-        // 第三步，更新销售出库、退货的收款金额情况
-        updateSalePrice(CollectionUtils.newArrayList(diffList));
     }
 
-    private void updateSalePrice(List<ErpFinanceReceiptItemDO> receiptItems) {
-        receiptItems.forEach(receiptItem -> {
-            BigDecimal totalReceiptPrice = financeReceiptItemMapper.selectReceiptPriceSumByBizIdAndBizType(
-                    receiptItem.getBizId(), receiptItem.getBizType());
-            if (ErpBizTypeEnum.SALE_OUT.getType().equals(receiptItem.getBizType())) {
-                saleOutService.updateSaleInReceiptPrice(receiptItem.getBizId(), totalReceiptPrice);
-            } else if (ErpBizTypeEnum.SALE_RETURN.getType().equals(receiptItem.getBizType())) {
-                saleReturnService.updateSaleReturnRefundPrice(receiptItem.getBizId(), totalReceiptPrice.negate());
-            } else {
-                throw new IllegalArgumentException("业务类型不正确：" + receiptItem.getBizType());
+    /**
+     * 解绑收款单上的所有应收单
+     *
+     * @param receiptId 收款单编号
+     */
+    private void unbindReceivables(Long receiptId) {
+        List<ErpFinanceReceivableDO> receivables = financeReceivableMapper.selectListByReceiptId(receiptId);
+        for (ErpFinanceReceivableDO receivable : receivables) {
+            financeReceivableMapper.unbindReceipt(receivable.getId());
+        }
+    }
+
+    /**
+     * 核销应收单
+     *
+     * <p>核销是「全额」动作：应收单的实际应收金额（{@code actualPrice}）
+     * 一次性计入业务单据的已收金额，所以只需要把「是否核销」置为「是」。
+     */
+    private void verificationReceivable(List<ErpFinanceReceivableDO> receivables) {
+        for (ErpFinanceReceivableDO receivable : receivables) {
+            financeReceivableMapper.verification(receivable.getId());
+        }
+    }
+
+    /**
+     * 取消核销应收单
+     *
+     * <p>收款单反审批时调用。
+     */
+    private void unVerificationReceivable(List<ErpFinanceReceivableDO> receivables) {
+        for (ErpFinanceReceivableDO receivable : receivables) {
+            financeReceivableMapper.unVerification(receivable.getId());
+        }
+    }
+
+    /**
+     * 回写业务单据的已收金额
+     *
+     * <p>口径：
+     * <ul>
+     *     <li>销售出库单：已收金额 = Σ（挂在它上面的应收单的已核销现金金额）
+     *         + Σ（这些应收单被订单定金抵扣的金额）；</li>
+     *     <li>销售退货单：退款金额 = Σ（挂在它上面的应收单的已核销金额，取负）；</li>
+     *     <li>销售订单：汇总其下所有出库单的已收金额 - 退货单的退款金额。</li>
+     * </ul>
+     *
+     * <p>注意：订单直绑的「定金」应收单不再单独累加到订单上，
+     * 因为定金抵扣的部分已经体现在出库单的已收金额里了，再加一次会重复计算。
+     */
+    private void updateSalePrice(List<ErpFinanceReceivableDO> receivables) {
+        // 1. 先回写出库单、退货单的已收金额
+        Set<Long> changedOutIds = new HashSet<>();
+        Set<Long> changedReturnIds = new HashSet<>();
+        Set<Long> changedOrderIds = new HashSet<>();
+        receivables.forEach(receivable -> {
+            if (receivable.getBizId() == null) {
+                // 该应收单没有绑定业务单据，无需回写
+                return;
+            }
+            if (ErpFinanceReceivableBizTypeEnum.RECEIVABLE_BIZ_TYPE_1.getStatus().equals(receivable.getBizType())) {
+                // 销售订单：汇总口径
+                changedOrderIds.add(receivable.getBizId());
+            } else if (ErpFinanceReceivableBizTypeEnum.RECEIVABLE_BIZ_TYPE_2.getStatus().equals(receivable.getBizType())) {
+                changedOutIds.add(receivable.getBizId());
+            } else if (ErpFinanceReceivableBizTypeEnum.RECEIVABLE_BIZ_TYPE_3.getStatus().equals(receivable.getBizType())) {
+                BigDecimal totalReceiptPrice = financeReceivableMapper.selectActualPriceSumByBizTypeAndBizId(
+                        receivable.getBizType(), receivable.getBizId());
+                saleReturnService.updateSaleReturnRefundPrice(receivable.getBizId(), totalReceiptPrice.negate());
+                changedReturnIds.add(receivable.getBizId());
             }
         });
+        // 2. 刷新受影响的销售出库单的已收金额
+        //    注意：出库单的已收金额需要按「已核销现金 + 定金抵扣」重新计算，
+        //         所以统一走 refreshSaleOutReceivablePrice（它内部会回写出库单）
+        changedOutIds.forEach(outId -> {
+            ErpSaleOutDO saleOut = saleOutService.getSaleOut(outId);
+            if (saleOut == null) {
+                return;
+            }
+            if (saleOut.getOrderId() != null) {
+                changedOrderIds.add(saleOut.getOrderId());
+            }
+            financeReceivableService.refreshSaleOutReceivablePrice(saleOut.getOrderId());
+        });
+        // 3. 再刷新受影响的销售订单的已收金额
+        //    注意：出库单 / 退货单上的 orderId 需要回查，因为订单的汇总依赖它们
+        changedReturnIds.forEach(returnId -> {
+            ErpSaleReturnDO saleReturn = saleReturnService.getSaleReturn(returnId);
+            if (saleReturn != null && saleReturn.getOrderId() != null) {
+                changedOrderIds.add(saleReturn.getOrderId());
+            }
+        });
+        changedOrderIds.forEach(saleOrderService::refreshSaleOrderReceiptPrice);
     }
 
     @Override
@@ -288,12 +449,11 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
         receipts.forEach(receipt -> {
             // 2.1 删除收款单
             financeReceiptMapper.deleteById(receipt.getId());
-            // 2.2 删除收款单项
-            List<ErpFinanceReceiptItemDO> receiptItems = financeReceiptItemMapper.selectListByReceiptId(receipt.getId());
-            financeReceiptItemMapper.deleteByIds(convertSet(receiptItems, ErpFinanceReceiptItemDO::getId));
-
-            // 2.3 更新销售出库、退货的收款金额情况
-            updateSalePrice(receiptItems);
+            // 2.2 取消核销应收单，并更新销售出库、退货的收款金额情况
+            List<ErpFinanceReceivableDO> receivables = financeReceivableMapper.selectListByReceiptId(receipt.getId());
+            unVerificationReceivable(receivables);
+            unbindReceivables(receipt.getId());
+            updateSalePrice(receivables);
         });
     }
 
@@ -315,19 +475,28 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
         return financeReceiptMapper.selectPage(pageReqVO);
     }
 
-    // ==================== 收款单项 ====================
+    // ==================== 应收单 ====================
 
     @Override
-    public List<ErpFinanceReceiptItemDO> getFinanceReceiptItemListByReceiptId(Long receiptId) {
-        return financeReceiptItemMapper.selectListByReceiptId(receiptId);
+    public List<ErpFinanceReceivableDO> getFinanceReceivableListByReceiptId(Long receiptId) {
+        return financeReceivableMapper.selectListByReceiptId(receiptId);
     }
 
     @Override
-    public List<ErpFinanceReceiptItemDO> getFinanceReceiptItemListByReceiptIds(Collection<Long> receiptIds) {
+    public List<ErpFinanceReceivableDO> getFinanceReceivableListByReceiptIds(Collection<Long> receiptIds) {
         if (CollUtil.isEmpty(receiptIds)) {
             return Collections.emptyList();
         }
-        return financeReceiptItemMapper.selectListByReceiptIds(receiptIds);
+        return financeReceivableMapper.selectListByReceiptIds(receiptIds);
+    }
+
+    @Override
+    public Map<Long, String> getFinanceReceiptNoMap(Collection<Long> receiptIds) {
+        if (CollUtil.isEmpty(receiptIds)) {
+            return Collections.emptyMap();
+        }
+        List<ErpFinanceReceiptDO> receipts = financeReceiptMapper.selectByIds(receiptIds);
+        return convertMap(receipts, ErpFinanceReceiptDO::getId, ErpFinanceReceiptDO::getNo);
     }
 
 }

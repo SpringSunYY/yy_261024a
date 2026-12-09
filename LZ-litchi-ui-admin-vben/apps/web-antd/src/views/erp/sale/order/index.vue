@@ -21,10 +21,12 @@ import {
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
+import { ErpFinanceReceiptBizType } from '#/utils/constants/erp';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import ContractSaleOrderForm from './modules/contract-sale-order-form.vue';
 import DetailInfo from './modules/detail-info.vue';
+import ReceivableBind from '#/views/erp/finance/receivable/modules/receivable-bind.vue';
 
 /** ERP 销售订单列表 */
 defineOptions({ name: 'ErpSaleOrder' });
@@ -42,6 +44,17 @@ const [DetailInfoModal, detailInfoModalApi] = useVbenModal({
   destroyOnClose: true,
   externalCloseConfirm: false,
 });
+
+/** 绑定应收单弹窗 */
+const receivableBindRef = ref();
+
+/** 绑定应收单 */
+function handleBindReceivable(row: ErpSaleOrderApi.SaleOrder) {
+  receivableBindRef.value?.open({
+    bizId: row.id!,
+    customerId: row.customerId,
+  });
+}
 
 /** 刷新表格 */
 function handleRefresh() {
@@ -182,6 +195,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
     <FormModal entry="erp" @success="handleRefresh" />
     <DetailInfoModal />
+    <ReceivableBind
+      ref="receivableBindRef"
+      :biz-type="ErpFinanceReceiptBizType.RECEIPT_BIZ_TYPE_1"
+      @success="handleRefresh"
+    />
 
     <Grid :table-title="$t('erp.saleOrder.list')">
       <template #toolbar-tools>
@@ -240,6 +258,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
             },
           ]"
           :drop-down-actions="[
+            {
+              label: $t('erp.financeReceivable.message.bindReceivable'),
+              type: 'link',
+              auth: ['erp:finance-receivable:update'],
+              onClick: handleBindReceivable.bind(null, row),
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
+            },
             {
               label: $t('crm.contract.action.submit'),
               type: 'link',

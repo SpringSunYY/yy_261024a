@@ -83,7 +83,7 @@ public class CrmContractDO extends BaseDO {
      * 审批流程实例历史记录
      * <p>
      * 以 JSON 数组的形式保存历次提交的流程实例记录，结构参考
-     * {@link com.lz.framework.common.biz.audit.dto.AuditProcessInstanceRecord}。
+     * {@link com.lz.module.bpm.api.audit.dto.AuditProcessInstanceRecord}。
      * <p>
      * 说明：反审批不会删除历史记录，只是审批状态回退到「未提交」；
      * 反审批后再次提交审批，会创建新的流程实例并追加到数组末尾。
@@ -120,6 +120,13 @@ public class CrmContractDO extends BaseDO {
      * 合同总金额，单位：分
      */
     private BigDecimal totalPrice;
+    /**
+     * 已回款金额，单位：元
+     *
+     * <p>合同对应的销售订单已收到的款项合计（含定金预收款与出库单回款，减去退货退款）。
+     * 由 ERP 侧在销售订单已收金额变化时同步更新。
+     */
+    private BigDecimal totalReceivablePrice;
     /**
      * 客户签约人，非必须
      * <p>

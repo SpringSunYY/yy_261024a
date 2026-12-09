@@ -5,8 +5,13 @@ import type { ErpSaleReturnApi } from '#/api/erp/sale/return';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import {
+  DocAlert,
+  Page,
+  useVbenModal,
+  useVbenModelDrawer,
+} from '@vben/common-ui';
+import { downloadFileFromBlobPart, formateToYuan, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -21,6 +26,12 @@ import {
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
+import {
+  ErpFinanceReceiptBizType,
+  ErpFinanceType,
+} from '#/utils/constants/erp';
+import ReceivableForm from '#/views/erp/finance/receivable/modules/form.vue';
+import ReceivableBind from '#/views/erp/finance/receivable/modules/receivable-bind.vue';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import DetailInfo from './modules/detail-info.vue';
@@ -42,6 +53,41 @@ const [DetailInfoModal, detailInfoModalApi] = useVbenModal({
   destroyOnClose: true,
   externalCloseConfirm: false,
 });
+
+/** 快捷新增应收单弹窗 */
+const [ReceivableFormModal, receivableFormModalApi] = useVbenModelDrawer({
+  connectedComponent: ReceivableForm,
+  destroyOnClose: true,
+});
+
+/** 绑定应收单弹窗 */
+const receivableBindRef = ref();
+
+/**
+ * 快捷新增应收单：带入业务信息、客户与金额
+ *
+ * 应收总额 = 退货单总额（负数）；已收金额 = 退货单已退款金额（负数）；
+ * 本次收款 = 应收总额 - 已收金额。
+ */
+function handleQuickCreateReceivable(row: ErpSaleReturnApi.SaleReturn) {
+  // 注意：这里只传业务编号与类型，金额由弹窗回查后端详情获取最新值，
+  // 避免列表页的旧数据被写进应收单（脏数据）
+  receivableFormModalApi
+    .setData({
+      bizType: ErpFinanceReceiptBizType.RECEIPT_BIZ_TYPE_3,
+      bizId: row.id,
+      type: ErpFinanceType.TYPE_4,
+    })
+    .open();
+}
+
+/** 绑定应收单 */
+function handleBindReceivable(row: ErpSaleReturnApi.SaleReturn) {
+  receivableBindRef.value?.open({
+    bizId: row.id!,
+    customerId: row.customerId,
+  });
+}
 
 /** 刷新表格 */
 function handleRefresh() {
@@ -182,6 +228,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
     <FormModal @success="handleRefresh" />
     <DetailInfoModal />
+    <ReceivableFormModal @success="handleRefresh" />
+    <ReceivableBind
+      ref="receivableBindRef"
+      :biz-type="ErpFinanceReceiptBizType.RECEIPT_BIZ_TYPE_3"
+      @success="handleRefresh"
+    />
     <Grid :table-title="$t('erp.saleReturn.list')">
       <template #toolbar-tools>
         <TableAction
@@ -240,6 +292,20 @@ const [Grid, gridApi] = useVbenVxeGrid({
           ]"
           :drop-down-actions="[
             {
+              label: $t('erp.financeReceivable.message.quickCreateReceivable'),
+              type: 'link',
+              auth: ['erp:finance-receivable:create'],
+              onClick: handleQuickCreateReceivable.bind(null, row),
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
+            },
+            {
+              label: $t('erp.financeReceivable.message.bindReceivable'),
+              type: 'link',
+              auth: ['erp:finance-receivable:update'],
+              onClick: handleBindReceivable.bind(null, row),
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
+            },
+            {
               label: $t('crm.contract.action.submit'),
               type: 'link',
               auth: ['erp:sale-return:update-status'],
@@ -281,6 +347,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
             },
           ]"
         />
+      </template>
+      <template #unRefundPrice="{ row }">
+        {{
+          `${formateToYuan(row.totalPrice || 0 - (row?.refundPrice || 0), $t)}`
+        }}
       </template>
     </Grid>
   </Page>

@@ -68,33 +68,40 @@ public class ErpFinancePaymentRespVO {
     @ExcelI18n(i18nKey = "erp.financePayment.field.createTime")
     private LocalDateTime createTime;
 
-    @Schema(description = "付款项列表", requiredMode = Schema.RequiredMode.REQUIRED)
-    private List<Item> items;
+    @Schema(description = "应付单列表", requiredMode = Schema.RequiredMode.REQUIRED)
+    private List<Payable> payables;
 
+    /**
+     * 付款单绑定的应付单
+     *
+     * <p>说明：绑定关系记录在应付单的 {@code paymentId} 上，付款单本身不存储应付单编号。
+     */
     @Data
-    public static class Item {
+    public static class Payable {
 
-        @Schema(description = "付款项编号", example = "11756")
+        @Schema(description = "应付单编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "11756")
         private Long id;
+
+        @Schema(description = "应付单号", requiredMode = Schema.RequiredMode.REQUIRED, example = "YFD20240213000001")
+        private String no;
 
         @Schema(description = "业务类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
         private Integer bizType;
 
-        @Schema(description = "业务编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "11756")
-        private Long bizId;
-
-        @Schema(description = "业务单号", requiredMode = Schema.RequiredMode.REQUIRED, example = "11756")
+        @Schema(description = "业务单号", requiredMode = Schema.RequiredMode.REQUIRED, example = "CGRK20240213000001")
         private String bizNo;
 
-        @Schema(description = "应付金额，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
+        @Schema(description = "应付金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
         private BigDecimal totalPrice;
 
-        @Schema(description = "已付金额，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
-        private BigDecimal paidPrice;
+        @Schema(description = "应付单金额（应付金额），单位：元", example = "10000")
+        private BigDecimal bizTotalPrice;
 
-        @Schema(description = "本次付款，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
-        @I18nNotNull(i18nKey = "erp.financePaymentItem.back.paymentPrice.notNull", message = "本次付款不能为空")
-        private BigDecimal paymentPrice;
+        @Schema(description = "实际应付金额，单位：元", example = "5000")
+        private BigDecimal actualPrice;
+
+        @Schema(description = "实际应付金额说明（系统自动生成）", example = "随便")
+        private String verificationRemark;
 
         @Schema(description = "备注", example = "随便")
         private String remark;

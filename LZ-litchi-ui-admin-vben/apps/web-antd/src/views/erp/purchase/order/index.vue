@@ -21,6 +21,8 @@ import {
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
+import { ErpFinancePaymentBizType } from '#/utils/constants/erp';
+import PayableBind from '#/views/erp/finance/payable/modules/payable-bind.vue';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import DetailInfo from './modules/detail-info.vue';
@@ -42,6 +44,17 @@ const [DetailInfoModal, detailInfoModalApi] = useVbenModal({
   destroyOnClose: true,
   externalCloseConfirm: false,
 });
+
+/** 绑定应付单弹窗 */
+const payableBindRef = ref();
+
+/** 绑定应付单 */
+function handleBindPayable(row: ErpPurchaseOrderApi.PurchaseOrder) {
+  payableBindRef.value?.open({
+    bizId: row.id!,
+    supplierId: row.supplierId,
+  });
+}
 
 /** 刷新表格 */
 function handleRefresh() {
@@ -182,6 +195,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
     <FormModal @success="handleRefresh" />
     <DetailInfoModal />
+    <PayableBind
+      ref="payableBindRef"
+      :biz-type="ErpFinancePaymentBizType.PAYMENT_BIZ_TYPE_1"
+      @success="handleRefresh"
+    />
 
     <Grid :table-title="$t('erp.purchaseOrder.list')">
       <template #toolbar-tools>
@@ -240,6 +258,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
             },
           ]"
           :drop-down-actions="[
+            {
+              label: $t('erp.financePayable.message.bindPayable'),
+              type: 'link',
+              auth: ['erp:finance-payable:update'],
+              onClick: handleBindPayable.bind(null, row),
+              ifShow: row.status === CommonAuditStatusEnum.APPROVE,
+            },
             {
               label: $t('crm.contract.action.submit'),
               type: 'link',

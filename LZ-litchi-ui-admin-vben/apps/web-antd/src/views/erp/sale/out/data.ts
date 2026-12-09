@@ -1,12 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { erpNumberFormatter, erpPriceInputFormatter } from '@vben/utils';
+import { erpPriceInputFormatter, formateToYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
+import { getCustomerSimpleList } from '#/api/crm/customer';
 import { getAccountSimpleList } from '#/api/erp/finance/account';
 import { getProductSimpleList } from '#/api/erp/product/product';
-import { getCustomerSimpleList } from '#/api/crm/customer';
 import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
 import { getSimpleUserList } from '#/api/system/user';
 import { $t } from '#/locales';
@@ -538,7 +538,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'unReceiptPrice',
       title: $t('erp.saleOut.field.unReceiptPrice'),
       formatter: ({ row }) => {
-        return `${erpNumberFormatter(row.totalPrice - row.receiptPrice, 2)}${$t('erp.saleOut.field.unReceiptPrice').replace('未收金额', '').replace('unreceipt amount', '')}`;
+        return `${formateToYuan(row.totalPrice - row.receiptPrice, $t)}`;
       },
       minWidth: 120,
     },

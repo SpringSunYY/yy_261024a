@@ -4,11 +4,12 @@ import com.lz.framework.common.pojo.PageResult;
 import com.lz.module.erp.controller.admin.finance.vo.receipt.ErpFinanceReceiptPageReqVO;
 import com.lz.module.erp.controller.admin.finance.vo.receipt.ErpFinanceReceiptSaveReqVO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptDO;
-import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptItemDO;
+import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceivableDO;
 import jakarta.validation.Valid;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * ERP 收款单 Service 接口
@@ -89,22 +90,30 @@ public interface ErpFinanceReceiptService {
      */
     PageResult<ErpFinanceReceiptDO> getFinanceReceiptPage(ErpFinanceReceiptPageReqVO pageReqVO);
 
-    // ==================== 收款单项 ====================
+    // ==================== 应收单 ====================
 
     /**
-     * 获得收款单项列表
+     * 获得收款单绑定的应收单列表
      *
      * @param receiptId 收款单编号
-     * @return 收款单项列表
+     * @return 应收单列表
      */
-    List<ErpFinanceReceiptItemDO> getFinanceReceiptItemListByReceiptId(Long receiptId);
+    List<ErpFinanceReceivableDO> getFinanceReceivableListByReceiptId(Long receiptId);
 
     /**
-     * 获得收款单项 List
+     * 获得收款单绑定的应收单 List
      *
      * @param receiptIds 收款单编号数组
-     * @return 收款单项 List
+     * @return 应收单 List
      */
-    List<ErpFinanceReceiptItemDO> getFinanceReceiptItemListByReceiptIds(Collection<Long> receiptIds);
+    List<ErpFinanceReceivableDO> getFinanceReceivableListByReceiptIds(Collection<Long> receiptIds);
+
+    /**
+     * 获得收款单编号 Map
+     *
+     * @param receiptIds 收款单编号数组
+     * @return 收款单编号 Map：key 收款单编号；value 收款单号
+     */
+    Map<Long, String> getFinanceReceiptNoMap(Collection<Long> receiptIds);
 
 }

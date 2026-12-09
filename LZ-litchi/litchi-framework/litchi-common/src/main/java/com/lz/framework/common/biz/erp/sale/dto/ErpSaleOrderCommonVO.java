@@ -61,6 +61,9 @@ public class ErpSaleOrderCommonVO {
     @Schema(description = "定金金额，单位：元", example = "7127")
     private BigDecimal depositPrice;
 
+    @Schema(description = "已收金额，单位：元", example = "7127")
+    private BigDecimal receiptPrice;
+
     @Schema(description = "附件地址")
     private String fileUrl;
 

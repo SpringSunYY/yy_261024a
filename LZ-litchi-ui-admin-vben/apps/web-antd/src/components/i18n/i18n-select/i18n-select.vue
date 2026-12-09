@@ -102,11 +102,22 @@ function handleChange(value: any) {
     emit('change', normalized);
     return;
   }
-  // 如果原始 modelValue 是 number，保持 number；如果是 boolean，保持 boolean
+  // 值类型判定优先级：
+  // 1. 原始 modelValue 的类型（编辑场景，回显的就是原类型）
+  // 2. options 中匹配到的值的类型（新增场景，modelValue 为空）
+  // 3. antd Select 回传的原始类型（兜底）
+  // 注意：antd Select 的 value 一定是字符串，若不按 options 的真实类型还原，
+  // 数值型的字典（如业务类型 1/2/3）会被回传成字符串 '1'，
+  // 导致下游 switch 严格比较落空。
+  const matched = props.options.find(
+    (option) => String(option.value) === String(value),
+  );
   const valueType =
     props.modelValue !== undefined && props.modelValue !== null
       ? typeof props.modelValue
-      : typeof value;
+      : matched
+        ? typeof matched.value
+        : typeof value;
   let finalValue: boolean | number | string;
   if (valueType === 'number') {
     finalValue = Number(value);

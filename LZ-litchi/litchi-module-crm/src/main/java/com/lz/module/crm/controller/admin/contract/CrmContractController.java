@@ -225,6 +225,8 @@ public class CrmContractController {
 //        Map<Long, BigDecimal> receivablePriceMap = receivableService.getReceivablePriceMapByContractId(
 //                convertSet(contractList, CrmContractDO::getId));
         // 2. 拼接数据
+        //     注意：合同的已回款金额（totalReceivablePrice）由 ERP 侧在销售订单
+        //     已收金额变化时同步回写到合同上，这里直接取合同表上的值
         return BeanUtils.toBean(contractList, CrmContractRespVO.class, contractVO -> {
             // 2.1 设置客户信息
             findAndThen(customerMap, contractVO.getCustomerId(), customer -> contractVO.setCustomerName(customer.getName()));
@@ -239,8 +241,6 @@ public class CrmContractController {
             findAndThen(contactMap, contractVO.getSignContactId(), contact -> contractVO.setSignContactName(contact.getName()));
             // 2.4 设置商机信息
             findAndThen(businessMap, contractVO.getBusinessId(), business -> contractVO.setBusinessName(business.getName()));
-            // 2.5 设置已回款金额
-//            contractVO.setTotalReceivablePrice(receivablePriceMap.getOrDefault(contractVO.getId(), BigDecimal.ZERO));
         });
     }
 
@@ -270,12 +270,10 @@ public class CrmContractController {
             return success(Collections.emptyList());
         }
         // 拼接数据
-//        Map<Long, BigDecimal> receivablePriceMap = receivableService.getReceivablePriceMapByContractId(
-//                convertSet(pageResult.getList(), CrmContractDO::getId));
         return success(convertList(pageResult.getList(), contract -> new CrmContractRespVO() // 只返回 id、name 等精简字段
                 .setId(contract.getId()).setName(contract.getName()).setAuditStatus(contract.getAuditStatus())
-                .setTotalPrice(contract.getTotalPrice())));
-//                .setTotalReceivablePrice(receivablePriceMap.getOrDefault(contract.getId(), BigDecimal.ZERO))));
+                .setTotalPrice(contract.getTotalPrice())
+                .setTotalReceivablePrice(contract.getTotalReceivablePrice())));
     }
 
 }

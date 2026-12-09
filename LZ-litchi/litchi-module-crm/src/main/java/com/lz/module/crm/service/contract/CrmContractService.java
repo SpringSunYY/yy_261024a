@@ -10,6 +10,7 @@ import com.lz.module.crm.dal.dataobject.contract.CrmContractDO;
 import com.lz.module.crm.dal.dataobject.customer.CrmCustomerDO;
 import jakarta.validation.Valid;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -98,6 +99,29 @@ public interface CrmContractService {
      * @param auditStatus 审批状态，取值参考 {@link com.lz.framework.common.enums.CommonAuditStatusEnum}
      */
     void updateContractAuditStatusByAuditStatus(Long id, Integer auditStatus);
+
+    /**
+     * 更新合同的已回款金额
+     *
+     * <p>合同与销售订单一体化，销售订单的已收金额变化时，需要同步到合同的已回款金额。
+     *
+     * @param id                   合同编号
+     * @param totalReceivablePrice 已回款金额，单位：元
+     */
+    void updateContractTotalReceivablePrice(Long id, BigDecimal totalReceivablePrice);
+
+    /**
+     * 更新合同的金额
+     *
+     * <p>合同与销售订单一体化，销售订单的金额变化时，需要同步到合同的金额。
+     *
+     * @param id                合同编号
+     * @param totalProductPrice 产品总金额，单位：元
+     * @param discountPercent   整单折扣，百分比
+     * @param totalPrice        合同金额，单位：元
+     */
+    void updateContractAmount(Long id, BigDecimal totalProductPrice, BigDecimal discountPercent,
+                              BigDecimal totalPrice);
 
     /**
      * 获得合同

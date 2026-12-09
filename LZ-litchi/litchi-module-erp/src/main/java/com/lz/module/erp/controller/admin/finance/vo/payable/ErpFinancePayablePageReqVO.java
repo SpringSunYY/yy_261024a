@@ -64,18 +64,18 @@ public class ErpFinancePayablePageReqVO extends PageParam {
     private String bizNo;
 
     /**
-    * 应付类型
-    */
+     * 应付类型
+     */
     @Schema(description = "应付类型", example = "1")
     private Integer type;
 
     /**
-    * 应付总额
-    */
-    @Sortable(value = "total_price")
-    @I18nSize(i18nKey = "erp.financePayable.back.totalPrice.size", min = 0, max = 2, message = "应付总额长度不能超过2")
-    @Schema(description = "应付总额", example = "30152")
-    private BigDecimal[] totalPrice;
+     * 实际应付金额
+     */
+    @Sortable(value = "actual_price")
+    @I18nSize(i18nKey = "erp.financePayable.back.actualPrice.size", min = 0, max = 2, message = "实际应付金额长度不能超过2")
+    @Schema(description = "实际应付金额", example = "30152")
+    private BigDecimal[] actualPrice;
 
     /**
     * 附件

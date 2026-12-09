@@ -38,6 +38,14 @@ export function getSupplierSimpleList() {
   );
 }
 
+/** 查询供应商精简分页列表（支持名称模糊搜索） */
+export function getSupplierSimplePage(params: PageParam) {
+  return requestClient.get<PageResult<ErpSupplierApi.Supplier>>(
+    '/erp/supplier/simple-page',
+    { params },
+  );
+}
+
 /** 查询供应商详情 */
 export function getSupplier(id: number) {
   return requestClient.get<ErpSupplierApi.Supplier>(

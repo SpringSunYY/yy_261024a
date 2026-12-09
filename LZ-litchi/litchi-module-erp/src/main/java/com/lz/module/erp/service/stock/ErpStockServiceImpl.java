@@ -31,7 +31,7 @@ public class ErpStockServiceImpl implements ErpStockService {
      *
      * TODO YY：后续做成 db 配置
      */
-    private static final Boolean NEGATIVE_STOCK_COUNT_ENABLE = false;
+    private static final Boolean NEGATIVE_STOCK_COUNT_ENABLE = true;
 
     @Resource
     private ErpProductService productService;

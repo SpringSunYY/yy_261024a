@@ -10,8 +10,8 @@ import java.util.Arrays;
 @AllArgsConstructor
 public enum CommonWhetherEnum implements ArrayValuable<Integer> {
 
-    WHETHER_0(0, "是"),
-    WHETHER_1(1, "否");
+    WHETHER_0(0, "否"),
+    WHETHER_1(1, "1");
 
     public static final Integer[] ARRAYS =
             Arrays.stream(values()).map(CommonWhetherEnum::getStatus).toArray(Integer[]::new);

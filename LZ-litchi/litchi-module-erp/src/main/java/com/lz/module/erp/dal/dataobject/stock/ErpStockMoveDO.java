@@ -61,7 +61,7 @@ public class ErpStockMoveDO extends BaseDO {
      * 审批流程实例历史记录
      * <p>
      * 以 JSON 数组的形式保存历次提交的流程实例记录，结构参考
-     * {@link com.lz.framework.common.biz.audit.dto.AuditProcessInstanceRecord}。
+     * {@link com.lz.module.bpm.api.audit.dto.AuditProcessInstanceRecord}。
      */
     private String processInstanceRecords;
     /**

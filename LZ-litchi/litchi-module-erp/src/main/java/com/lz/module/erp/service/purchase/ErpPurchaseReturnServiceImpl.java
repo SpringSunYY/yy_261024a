@@ -19,6 +19,7 @@ import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.module.erp.enums.stock.ErpStockRecordBizTypeEnum;
 import com.lz.module.erp.service.audit.ErpAuditService;
 import com.lz.module.erp.service.finance.ErpAccountService;
+import com.lz.module.erp.service.finance.ErpFinancePayableService;
 import com.lz.module.erp.service.product.ErpProductService;
 import com.lz.module.erp.service.stock.ErpStockRecordService;
 import com.lz.module.erp.service.stock.bo.ErpStockRecordCreateReqBO;
@@ -67,6 +68,9 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
     private ErpPurchaseOrderService purchaseOrderService;
     @Resource
     private ErpAccountService accountService;
+    @Resource
+    @Lazy // 延迟加载，避免循环依赖（应付单依赖采购退货单）
+    private ErpFinancePayableService financePayableService;
     @Resource
     private ErpStockRecordService stockRecordService;
 
@@ -203,6 +207,10 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
         if (Objects.equals(auditStatus, CommonAuditStatusEnum.APPROVE.getStatus())) {
             updatePurchaseReturnStatus(id, auditStatus);
             purchaseReturnMapper.updateById(new ErpPurchaseReturnDO().setId(id).setProcessInstanceRecords(processInstanceRecords));
+            // 1.3.1 审批通过后，自动生成应付单（退款，金额为负）
+            //     注意：反审批时已经把应付单删除了，所以这里无条件重新创建即可，
+            //          不需要判断是不是第一次审批
+            financePayableService.createByPurchaseReturn(id);
             return;
         }
         // 1.4 其他结果：仅更新状态
@@ -241,6 +249,11 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
                     purchaseReturnItem.getProductId(), purchaseReturnItem.getWarehouseId(), count,
                     bizType, purchaseReturnItem.getReturnId(), purchaseReturnItem.getId(), purchaseReturn.getNo()));
         });
+        // 4. 反审批：直接删除审批通过时生成的应付单（退款）
+        //    注意：审批通过时会无条件重新创建，所以这里删除即可，不需要判断是不是第一次审批
+        if (!approve) {
+            financePayableService.deleteByPurchaseReturn(id);
+        }
     }
 
     @Override
@@ -308,12 +321,14 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
 
         // 2. 遍历删除，并记录操作日志
         purchaseReturns.forEach(purchaseReturn -> {
-            // 2.1 删除订单
+            // 2.1 删除自动生成的应付单（未审批的退货单不会有已核销的应付单）
+            financePayableService.deleteByPurchaseReturn(purchaseReturn.getId());
+            // 2.2 删除订单
             purchaseReturnMapper.deleteById(purchaseReturn.getId());
-            // 2.2 删除订单项
+            // 2.3 删除订单项
             purchaseReturnItemMapper.deleteByReturnId(purchaseReturn.getId());
 
-            // 2.3 更新采购订单的出库数量
+            // 2.4 更新采购订单的出库数量
             updatePurchaseOrderReturnCount(purchaseReturn.getOrderId());
         });
 

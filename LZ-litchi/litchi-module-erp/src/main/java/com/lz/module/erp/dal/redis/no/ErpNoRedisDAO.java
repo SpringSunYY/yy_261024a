@@ -72,6 +72,14 @@ public class ErpNoRedisDAO {
      * 收款单 {@link com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptDO}
      */
     public static final String FINANCE_RECEIPT_NO_PREFIX = "SKD";
+    /**
+     * 应付单 {@link com.lz.module.erp.dal.dataobject.finance.ErpFinancePayableDO}
+     */
+    public static final String FINANCE_PAYABLE_NO_PREFIX = "YFD";
+    /**
+     * 应收单 {@link com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceivableDO}
+     */
+    public static final String FINANCE_RECEIVABLE_NO_PREFIX = "YSD";
 
     @Resource
     private StringRedisTemplate stringRedisTemplate;

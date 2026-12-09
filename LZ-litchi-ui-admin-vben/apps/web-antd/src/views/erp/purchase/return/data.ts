@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { erpNumberFormatter, erpPriceInputFormatter } from '@vben/utils';
+import { erpPriceInputFormatter } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getAccountSimpleList } from '#/api/erp/finance/account';
@@ -512,10 +512,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'unRefundPrice',
       title: $t('erp.purchaseReturn.field.unRefundPrice'),
-      formatter: ({ row }) => {
-        return `${erpNumberFormatter(row.totalPrice - row.refundPrice, 2)}${$t('ui.amount.yuan')}`;
-      },
       minWidth: 120,
+      slots: { default: 'unRefundPrice' },
     },
     {
       field: 'status',

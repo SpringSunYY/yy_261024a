@@ -1,5 +1,11 @@
 import { isEmpty, isString, isUndefined } from './inference';
 
+export function formateToYuan(value: number, t?: (key: string) => string) {
+  if (isEmpty(value) || isUndefined(value)) return '';
+  // 金额单位为「元」，不做除以 100 的处理
+  return `${erpPriceInputFormatter(value)}${t?.('ui.amount.yuan')}`;
+}
+
 /**
  * 将一个整数转换为分数保留传入的小数
  * @param num
