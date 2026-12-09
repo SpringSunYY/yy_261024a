@@ -151,6 +151,8 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
         }
         purchaseIn.setDiscountPrice(MoneyUtils.priceMultiplyPercent(purchaseIn.getTotalPrice(), purchaseIn.getDiscountPercent()));
         purchaseIn.setTotalPrice(purchaseIn.getTotalPrice().subtract(purchaseIn.getDiscountPrice()).add(purchaseIn.getOtherPrice()));
+        // 重算未付金额 = 合计金额 - 已付金额
+        purchaseIn.setUnPaymentPrice(calculateUnPrice(purchaseIn.getTotalPrice(), purchaseIn.getPaymentPrice()));
     }
 
     private void updatePurchaseOrderInCount(Long orderId) {
@@ -280,7 +282,17 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
         if (paymentPrice.compareTo(purchaseIn.getTotalPrice()) > 0) {
             throw exception(PURCHASE_IN_FAIL_PAYMENT_PRICE_EXCEED, paymentPrice, purchaseIn.getTotalPrice());
         }
-        purchaseInMapper.updateById(new ErpPurchaseInDO().setId(id).setPaymentPrice(paymentPrice));
+        purchaseInMapper.updateById(new ErpPurchaseInDO().setId(id).setPaymentPrice(paymentPrice)
+                .setUnPaymentPrice(calculateUnPrice(purchaseIn.getTotalPrice(), paymentPrice)));
+    }
+
+    /**
+     * 计算未结算金额 = 合计金额 - 已结算金额
+     */
+    private static BigDecimal calculateUnPrice(BigDecimal totalPrice, BigDecimal paidPrice) {
+        BigDecimal total = totalPrice == null ? BigDecimal.ZERO : totalPrice;
+        BigDecimal paid = paidPrice == null ? BigDecimal.ZERO : paidPrice;
+        return total.subtract(paid);
     }
 
     private List<ErpPurchaseInItemDO> validatePurchaseInItems(List<ErpPurchaseInSaveReqVO.Item> list) {

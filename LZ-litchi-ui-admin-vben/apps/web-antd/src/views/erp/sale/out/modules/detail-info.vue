@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { TableColumnsType } from 'ant-design-vue';
+
 /**
  * 销售出库单 - 详情
  *
@@ -13,9 +15,8 @@ import type { ErpSaleOutApi } from '#/api/erp/sale/out';
 import { computed, h, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formateToYuan } from '@vben/utils';
 
-import type { TableColumnsType } from 'ant-design-vue';
 import { Spin, Table } from 'ant-design-vue';
 
 import { getSaleOut } from '#/api/erp/sale/out';
@@ -105,13 +106,12 @@ const [BaseDescription] = useDescription({
     {
       field: 'totalProductPrice',
       label: $t('erp.saleOut.field.productAmount'),
-      content: (row) =>
-        erpPriceInputFormatter(row?.totalProductPrice) as string,
+      content: (row) => formateToYuan(row?.totalProductPrice, $t),
     },
     {
       field: 'totalTaxPrice',
       label: $t('erp.saleOut.field.taxPrice'),
-      content: (row) => erpPriceInputFormatter(row?.totalTaxPrice) as string,
+      content: (row) => formateToYuan(row?.totalTaxPrice, $t),
     },
     {
       field: 'discountPercent',
@@ -121,17 +121,27 @@ const [BaseDescription] = useDescription({
     {
       field: 'discountPrice',
       label: $t('erp.saleOut.field.discountPrice'),
-      content: (row) => erpPriceInputFormatter(row?.discountPrice) as string,
+      content: (row) => formateToYuan(row?.discountPrice, $t),
     },
     {
       field: 'otherPrice',
       label: $t('erp.saleOut.field.otherPrice'),
-      content: (row) => erpPriceInputFormatter(row?.otherPrice) as string,
+      content: (row) => formateToYuan(row?.otherPrice, $t),
     },
     {
       field: 'totalPrice',
       label: $t('erp.saleOut.field.totalPrice'),
-      content: (row) => erpPriceInputFormatter(row?.totalPrice) as string,
+      content: (row) => formateToYuan(row?.totalPrice, $t),
+    },
+    {
+      field: 'receiptPrice',
+      label: $t('erp.saleOut.field.receiptPrice'),
+      content: (row) => formateToYuan(row?.receiptPrice, $t),
+    },
+    {
+      field: 'unReceiptPrice',
+      label: $t('erp.saleOut.field.unReceiptPrice'),
+      content: (row) => formateToYuan(row?.unReceiptPrice, $t),
     },
     {
       field: 'status',
@@ -164,49 +174,60 @@ const itemColumns: TableColumnsType = [
     title: $t('erp.saleOut.field.productIdName'),
     dataIndex: 'productName',
     key: 'productName',
+    align: 'center',
   },
   {
     title: $t('erp.saleOut.field.barCode'),
     dataIndex: 'productBarCode',
     key: 'productBarCode',
+    align: 'center',
   },
   {
     title: $t('erp.saleOut.field.unitName'),
     dataIndex: 'productUnitName',
     key: 'productUnitName',
+    align: 'center',
   },
   {
     title: $t('erp.saleOut.field.stock'),
     dataIndex: 'stockCount',
     key: 'stockCount',
+    align: 'center',
   },
   {
     title: $t('erp.saleOut.field.count'),
     dataIndex: 'count',
     key: 'count',
+    align: 'center',
   },
   {
     title: $t('erp.saleOut.field.productPrice'),
     dataIndex: 'productPrice',
     key: 'productPrice',
+    align: 'center',
+    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
   },
   {
     title: $t('erp.saleOut.field.taxPercent'),
     dataIndex: 'taxPercent',
     key: 'taxPercent',
+    align: 'center',
   },
   {
     title: $t('erp.saleOut.field.taxPrice'),
     dataIndex: 'taxPrice',
     key: 'taxPrice',
+    align: 'center',
   },
   {
     title: $t('erp.saleOut.field.productAmount'),
     dataIndex: 'totalPrice',
+    align: 'center',
     key: 'totalPrice',
   },
   {
     title: $t('erp.saleOut.field.remark'),
+    align: 'center',
     dataIndex: 'remark',
     key: 'remark',
   },

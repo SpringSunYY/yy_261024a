@@ -7,6 +7,7 @@ import com.lz.module.erp.controller.admin.finance.vo.account.ErpAccountPageReqVO
 import com.lz.module.erp.controller.admin.finance.vo.account.ErpAccountSaveReqVO;
 import com.lz.module.erp.dal.dataobject.finance.ErpAccountDO;
 import com.lz.module.erp.dal.mysql.finance.ErpAccountMapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -101,6 +102,34 @@ public class ErpAccountServiceImpl implements ErpAccountService {
     @Override
     public List<ErpAccountDO> getAccountListByStatus(Integer status) {
         return accountMapper.selectListByStatus(status);
+    }
+
+    @Override
+    public void updatePaymentBalance(Long id, BigDecimal paymentPrice) {
+        if (id == null || paymentPrice == null || paymentPrice.compareTo(BigDecimal.ZERO) == 0) {
+            return;
+        }
+        // 校验存在
+        validateAccountExists(id);
+        // 支付金额累加，账户余额扣减（退款时金额为负数，效果相反）
+        accountMapper.update(null, new LambdaUpdateWrapper<ErpAccountDO>()
+                .eq(ErpAccountDO::getId, id)
+                .setSql("payment_balance = COALESCE(payment_balance, 0) + " + paymentPrice.toPlainString())
+                .setSql("account_balance = COALESCE(account_balance, 0) - " + paymentPrice.toPlainString()));
+    }
+
+    @Override
+    public void updateReceiptBalance(Long id, BigDecimal receiptPrice) {
+        if (id == null || receiptPrice == null || receiptPrice.compareTo(BigDecimal.ZERO) == 0) {
+            return;
+        }
+        // 校验存在
+        validateAccountExists(id);
+        // 收款金额累加，账户余额增加（退款时金额为负数，效果相反）
+        accountMapper.update(null, new LambdaUpdateWrapper<ErpAccountDO>()
+                .eq(ErpAccountDO::getId, id)
+                .setSql("receipt_balance = COALESCE(receipt_balance, 0) + " + receiptPrice.toPlainString())
+                .setSql("account_balance = COALESCE(account_balance, 0) + " + receiptPrice.toPlainString()));
     }
 
     @Override

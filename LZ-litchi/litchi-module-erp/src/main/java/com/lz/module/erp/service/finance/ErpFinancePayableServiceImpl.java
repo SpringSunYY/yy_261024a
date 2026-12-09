@@ -560,7 +560,9 @@ public class ErpFinancePayableServiceImpl implements ErpFinancePayableService {
                     payable.getPaymentPrice() == null ? BigDecimal.ZERO : payable.getPaymentPrice());
         }
         purchaseInMapper.updateById(new ErpPurchaseInDO().setId(purchaseIn.getId())
-                .setPaymentPrice(paymentPrice));
+                .setPaymentPrice(paymentPrice)
+                .setUnPaymentPrice(purchaseIn.getTotalPrice() == null
+                        ? paymentPrice.negate() : purchaseIn.getTotalPrice().subtract(paymentPrice)));
     }
 
     @Override

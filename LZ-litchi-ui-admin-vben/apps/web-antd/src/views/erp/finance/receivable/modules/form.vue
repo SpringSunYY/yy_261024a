@@ -51,6 +51,9 @@ const currentCustomerId = ref<number>();
 /** 是否为「快捷新增」模式（业务单据与金额均已带出，不可修改） */
 const quickCreate = ref<boolean>(false);
 
+/** 本次收款的金额上限（未收 / 未退金额） */
+const maxReceiptPrice = ref<number>(1_000_000_000);
+
 const [Form, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
@@ -82,14 +85,16 @@ async function handleBizDocChange(row: any) {
       ? await fetchBizDocDetail('receipt', bizType, row.id)
       : undefined;
   const info = extractBizDocInfo('receipt', bizType, detail ?? row);
-  console.log('info', info);
   await formApi.setValues({
     bizId: info.bizId,
     bizNo: info.bizNo,
     ...(info.customerId ? { customerId: info.customerId } : {}),
-    // 应收金额 = 业务单据的金额（快捷新增时不可修改）
-    receiptPrice: (info.totalPrice || 0) - (info.paidPrice || 0) || 0,
+    // 应收金额 = 业务单据的未收 / 未退金额（快捷新增时不可修改）
+    receiptPrice: info.receiptPrice ?? 0,
   });
+  // 金额上限同步为未收 / 未退金额
+  maxReceiptPrice.value = info.receiptPrice ?? 0;
+  formApi.updateSchema(useFormSchema(quickCreate.value, maxReceiptPrice.value));
 }
 
 const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
@@ -143,8 +148,6 @@ const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
       } as FinanceReceivableApi.FinanceReceivable;
       // 快捷新增：业务单据已带出，金额不可修改，只有类型与本次收款可填
       quickCreate.value = data.bizId !== undefined && data.bizId !== null;
-      // 无论是否快捷新增，都按当前模式刷新表单项的只读状态
-      formApi.updateSchema(useFormSchema(quickCreate.value));
       if (quickCreate.value) {
         // 快捷新增模式下，业务单据已确定，业务类型固定
         // 关键：列表页传来的数据可能已过期（例如金额被别处改过），
@@ -160,13 +163,17 @@ const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
             ...data,
             bizNo: info.bizNo ?? data.bizNo,
             ...(info.customerId ? { customerId: info.customerId } : {}),
-            // 应收金额 = 业务单据的金额
-            receiptPrice: info.totalPrice,
+            // 应收金额 = 业务单据的未收 / 未退金额
+            receiptPrice: info.receiptPrice,
           } as FinanceReceivableApi.FinanceReceivable;
+          // 金额上限 = 未收 / 未退金额
+          maxReceiptPrice.value = info.receiptPrice ?? 0;
         }
         // 业务单号只读展示，不再弹出选择窗口
         formApi.setFieldValue('bizNo', data.bizNo);
       }
+      // 无论是否快捷新增，都按当前模式刷新表单项的只读状态与金额上限
+      formApi.updateSchema(useFormSchema(quickCreate.value, maxReceiptPrice.value));
     }
     // 设置到 values
     formData.value = data;

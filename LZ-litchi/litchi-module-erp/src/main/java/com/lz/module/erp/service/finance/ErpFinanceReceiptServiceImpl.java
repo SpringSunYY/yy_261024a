@@ -251,6 +251,14 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
             unVerificationReceivable(receivables);
         }
         updateSalePrice(receivables);
+
+        // 4. 更新结算账户的收款金额与账户余额：
+        //    审批通过：收款金额 +，账户余额 +；
+        //    反审批：回滚，收款金额 -，账户余额 -
+        BigDecimal receiptPrice = receipt.getReceiptPrice() == null
+                ? BigDecimal.ZERO : receipt.getReceiptPrice();
+        accountService.updateReceiptBalance(receipt.getAccountId(),
+                approve ? receiptPrice : receiptPrice.negate());
     }
 
     /**

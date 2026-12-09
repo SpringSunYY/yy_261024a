@@ -15,7 +15,7 @@ import type { ErpStockMoveApi } from '#/api/erp/stock/move';
 import { computed, h, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formateToYuan } from '@vben/utils';
 
 import { Spin, Table } from 'ant-design-vue';
 
@@ -105,7 +105,7 @@ const [BaseDescription] = useDescription({
     {
       field: 'totalPrice',
       label: $t('erp.stockMove.field.totalAmount'),
-      content: (row) => erpPriceInputFormatter(row?.totalPrice) as string,
+      content: (row) => formateToYuan(row?.totalPrice, $t),
     },
     {
       field: 'status',
@@ -138,41 +138,53 @@ const itemColumns: TableColumnsType = [
     title: $t('erp.stockMove.field.productName'),
     dataIndex: 'productName',
     key: 'productName',
+    align: 'center',
   },
   {
     title: $t('erp.stockMove.field.barCode'),
     dataIndex: 'productBarCode',
     key: 'productBarCode',
+    align: 'center',
   },
   {
     title: $t('erp.stockMove.field.unitName'),
     dataIndex: 'productUnitName',
     key: 'productUnitName',
+    align: 'center',
   },
   {
     title: $t('erp.stockMove.field.stock'),
     dataIndex: 'stockCount',
     key: 'stockCount',
+    align: 'center',
   },
   {
     title: $t('erp.stockMove.field.count'),
     dataIndex: 'count',
+    align: 'center',
     key: 'count',
   },
   {
     title: $t('erp.stockMove.field.productPrice'),
     dataIndex: 'productPrice',
     key: 'productPrice',
+    align: 'center',
+    customRender: ({ value }: { value: number }) =>
+      formateToYuan(value, $t) ,
   },
   {
     title: $t('erp.stockMove.field.productAmount'),
     dataIndex: 'totalPrice',
     key: 'totalPrice',
+    align: 'center',
+    customRender: ({ value }: { value: number }) =>
+      formateToYuan(value, $t) ,
   },
   {
     title: $t('erp.stockMove.field.remark'),
     dataIndex: 'remark',
     key: 'remark',
+    align: 'center',
   },
 ];
 </script>

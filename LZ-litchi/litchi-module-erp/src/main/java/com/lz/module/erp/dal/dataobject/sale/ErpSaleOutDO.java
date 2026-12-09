@@ -105,6 +105,12 @@ public class ErpSaleOutDO extends BaseDO {
      * 目的：和 {@link com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptDO} 结合，记录已收款金额
      */
     private BigDecimal receiptPrice;
+    /**
+     * 未收金额，单位：元
+     *
+     * unReceiptPrice = totalPrice - receiptPrice
+     */
+    private BigDecimal unReceiptPrice;
 
     /**
      * 合计产品价格，单位：元

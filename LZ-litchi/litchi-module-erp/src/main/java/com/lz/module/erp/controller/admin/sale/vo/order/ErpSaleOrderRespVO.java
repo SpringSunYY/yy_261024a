@@ -114,6 +114,11 @@ public class ErpSaleOrderRespVO {
     @ExcelI18n(i18nKey = "erp.saleOrder.field.receiptPrice")
     private BigDecimal receiptPrice;
 
+    @Schema(description = "未收金额，单位：元", example = "7127")
+    @ExcelProperty("未收金额")
+    @ExcelI18n(i18nKey = "erp.saleOrder.field.unReceiptPrice")
+    private BigDecimal unReceiptPrice;
+
     @Schema(description = "附件地址", example = "https://www.iocoder.cn")
     @ExcelProperty("附件地址")
     @ExcelI18n(i18nKey = "erp.saleOrder.field.fileUrl")

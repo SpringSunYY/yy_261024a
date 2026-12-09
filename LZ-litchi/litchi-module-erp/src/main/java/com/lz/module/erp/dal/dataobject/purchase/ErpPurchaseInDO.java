@@ -99,6 +99,12 @@ public class ErpPurchaseInDO extends BaseDO {
      * 目的：和 {@link com.lz.module.erp.dal.dataobject.finance.ErpFinancePaymentDO} 结合，记录已支付金额
      */
     private BigDecimal paymentPrice;
+    /**
+     * 未付金额，单位：元
+     *
+     * unPaymentPrice = totalPrice - paymentPrice
+     */
+    private BigDecimal unPaymentPrice;
 
     /**
      * 合计产品价格，单位：元

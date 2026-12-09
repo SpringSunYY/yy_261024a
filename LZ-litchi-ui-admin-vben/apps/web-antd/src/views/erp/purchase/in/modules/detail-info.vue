@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { TableColumnsType } from 'ant-design-vue';
+
 /**
  * 采购入库单 - 详情
  *
@@ -13,9 +15,8 @@ import type { ErpPurchaseInApi } from '#/api/erp/purchase/in';
 import { computed, h, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formateToYuan } from '@vben/utils';
 
-import type { TableColumnsType } from 'ant-design-vue';
 import { Spin, Table } from 'ant-design-vue';
 
 import { getPurchaseIn } from '#/api/erp/purchase/in';
@@ -43,9 +44,7 @@ const bizId = ref(0);
 
 const [DetailModal, modalApi] = useVbenModal({
   onOpened: () => {
-    bizId.value = Number(
-      modalApi.getData<{ id?: number | string }>()?.id ?? 0,
-    );
+    bizId.value = Number(modalApi.getData<{ id?: number | string }>()?.id ?? 0);
   },
 });
 
@@ -109,13 +108,12 @@ const [BaseDescription] = useDescription({
     {
       field: 'totalProductPrice',
       label: $t('erp.purchaseIn.field.productAmount'),
-      content: (row) =>
-        erpPriceInputFormatter(row?.totalProductPrice) as string,
+      content: (row) => formateToYuan(row?.totalProductPrice, $t) as string,
     },
     {
       field: 'taxPrice',
       label: $t('erp.purchaseIn.field.taxPrice'),
-      content: (row) => erpPriceInputFormatter(row?.taxPrice) as string,
+      content: (row) => formateToYuan(row?.taxPrice, $t) as string,
     },
     {
       field: 'discountPercent',
@@ -125,17 +123,27 @@ const [BaseDescription] = useDescription({
     {
       field: 'discountPrice',
       label: $t('erp.purchaseIn.field.discountPrice'),
-      content: (row) => erpPriceInputFormatter(row?.discountPrice) as string,
+      content: (row) => formateToYuan(row?.discountPrice, $t) as string,
     },
     {
       field: 'otherPrice',
       label: $t('erp.purchaseIn.field.otherPrice'),
-      content: (row) => erpPriceInputFormatter(row?.otherPrice) as string,
+      content: (row) => formateToYuan(row?.otherPrice, $t) as string,
     },
     {
       field: 'totalPrice',
       label: $t('erp.purchaseIn.field.totalPrice'),
-      content: (row) => erpPriceInputFormatter(row?.totalPrice) as string,
+      content: (row) => formateToYuan(row?.totalPrice, $t) as string,
+    },
+    {
+      field: 'paymentPrice',
+      label: $t('erp.purchaseIn.field.paymentPrice'),
+      content: (row) => formateToYuan(row?.paymentPrice, $t) as string,
+    },
+    {
+      field: 'unPaymentPrice',
+      label: $t('erp.purchaseIn.field.unPaymentPrice'),
+      content: (row) => formateToYuan(row?.unPaymentPrice, $t) as string,
     },
     {
       field: 'status',
@@ -163,55 +171,71 @@ const itemColumns: TableColumnsType = [
     align: 'center',
     // 序号由前端按行索引生成，后台不返回该字段
     customRender: ({ index }: { index: number }) => index + 1,
-    },
+  },
   {
     title: $t('erp.purchaseIn.field.productName'),
     dataIndex: 'productName',
+    align: 'center',
     key: 'productName',
   },
   {
     title: $t('erp.purchaseIn.field.barCode'),
     dataIndex: 'productBarCode',
+    align: 'center',
     key: 'productBarCode',
   },
   {
     title: $t('erp.purchaseIn.field.unitName'),
     dataIndex: 'productUnitName',
+    align: 'center',
     key: 'productUnitName',
   },
   {
     title: $t('erp.purchaseIn.field.stock'),
     dataIndex: 'stockCount',
+    align: 'center',
     key: 'stockCount',
   },
   {
     title: $t('erp.purchaseIn.field.count'),
     dataIndex: 'count',
+    align: 'center',
     key: 'count',
   },
   {
     title: $t('erp.purchaseIn.field.productPrice'),
     dataIndex: 'productPrice',
+    align: 'center',
     key: 'productPrice',
+    customRender: ({ value }: { value: number }) =>
+      formateToYuan(value, $t) as string,
   },
   {
     title: $t('erp.purchaseIn.field.taxPercent'),
     dataIndex: 'taxPercent',
+    align: 'center',
     key: 'taxPercent',
   },
   {
     title: $t('erp.purchaseIn.field.taxPrice'),
     dataIndex: 'taxPrice',
+    align: 'center',
     key: 'taxPrice',
+    customRender: ({ value }: { value: number }) =>
+      formateToYuan(value, $t) as string,
   },
   {
     title: $t('erp.purchaseIn.field.productAmount'),
     dataIndex: 'totalPrice',
+    align: 'center',
     key: 'totalPrice',
+    customRender: ({ value }: { value: number }) =>
+      formateToYuan(value, $t) as string,
   },
   {
     title: $t('erp.purchaseIn.field.remark'),
     dataIndex: 'remark',
+    align: 'center',
     key: 'remark',
   },
 ];

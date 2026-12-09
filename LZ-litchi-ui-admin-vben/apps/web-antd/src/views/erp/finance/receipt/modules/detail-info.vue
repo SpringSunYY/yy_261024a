@@ -15,7 +15,7 @@ import type { ErpFinanceReceiptApi } from '#/api/erp/finance/receipt';
 import { computed, h, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formateToYuan } from '@vben/utils';
 
 import { Spin, Table } from 'ant-design-vue';
 
@@ -111,17 +111,17 @@ const [BaseDescription] = useDescription({
     {
       field: 'totalPrice',
       label: $t('erp.receipt.field.totalPrice'),
-      content: (row) => erpPriceInputFormatter(row?.totalPrice) as string,
+      content: (row) => formateToYuan(row?.totalPrice, $t) as string,
     },
     {
       field: 'discountPrice',
       label: $t('erp.receipt.field.discountPrice'),
-      content: (row) => erpPriceInputFormatter(row?.discountPrice) as string,
+      content: (row) => formateToYuan(row?.discountPrice, $t) as string,
     },
     {
       field: 'receiptPrice',
       label: $t('erp.receipt.field.receiptPrice'),
-      content: (row) => erpPriceInputFormatter(row?.receiptPrice) as string,
+      content: (row) => formateToYuan(row?.receiptPrice, $t) as string,
     },
     {
       field: 'status',
@@ -153,11 +153,13 @@ const itemColumns: TableColumnsType = [
   {
     title: $t('erp.receipt.field.receivableNo'),
     dataIndex: 'no',
+    align: 'center',
     key: 'no',
   },
   {
     title: $t('erp.receipt.field.bizType'),
     dataIndex: 'bizType',
+    align: 'center',
     key: 'bizType',
     customRender: ({ value }: { value: number }) =>
       h(I18nDictTag, {
@@ -168,37 +170,43 @@ const itemColumns: TableColumnsType = [
   {
     title: $t('erp.receipt.field.bizNoName'),
     dataIndex: 'bizNo',
+    align: 'center',
     key: 'bizNo',
   },
   {
     title: $t('erp.receipt.message.totalReceivablePrice'),
     dataIndex: 'bizTotalPrice',
+    align: 'center',
     key: 'bizTotalPrice',
     customRender: ({ value }: { value: number }) =>
-      erpPriceInputFormatter(value) as string,
+      formateToYuan(value, $t) as string,
   },
   {
     title: $t('erp.receipt.message.actualReceivablePrice'),
     dataIndex: 'actualPrice',
+    align: 'center',
     key: 'actualPrice',
     customRender: ({ value }: { value: number }) =>
-      erpPriceInputFormatter(value) as string,
+      formateToYuan(value, $t) as string,
   },
   {
     title: $t('erp.receipt.message.shouldReceivePrice'),
     dataIndex: 'totalPrice',
+    align: 'center',
     key: 'totalPrice',
     customRender: ({ value }: { value: number }) =>
-      erpPriceInputFormatter(value) as string,
+      formateToYuan(value, $t) as string,
   },
   {
     title: $t('erp.receipt.field.remark'),
     dataIndex: 'remark',
+    align: 'center',
     key: 'remark',
   },
   {
     title: $t('erp.receipt.field.verificationRemark'),
     dataIndex: 'verificationRemark',
+    align: 'center',
     key: 'verificationRemark',
   },
 ];

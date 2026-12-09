@@ -105,6 +105,12 @@ public class ErpSaleReturnDO extends BaseDO {
      * 目的：和 {@link com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptDO} 结合，记录已退款金额
      */
     private BigDecimal refundPrice;
+    /**
+     * 未退金额，单位：元
+     *
+     * unRefundPrice = totalPrice - refundPrice
+     */
+    private BigDecimal unRefundPrice;
 
     /**
      * 合计产品价格，单位：元

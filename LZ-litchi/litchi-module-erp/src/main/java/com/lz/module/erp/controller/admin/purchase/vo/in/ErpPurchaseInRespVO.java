@@ -68,6 +68,11 @@ public class ErpPurchaseInRespVO {
     @Schema(description = "已付款金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
     private BigDecimal paymentPrice;
 
+    @Schema(description = "未付金额，单位：元", example = "7127")
+    @ExcelProperty("未付金额")
+    @ExcelI18n(i18nKey = "erp.purchaseIn.field.unPaymentPrice")
+    private BigDecimal unPaymentPrice;
+
     @Schema(description = "合计产品价格，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
     private BigDecimal totalProductPrice;
 

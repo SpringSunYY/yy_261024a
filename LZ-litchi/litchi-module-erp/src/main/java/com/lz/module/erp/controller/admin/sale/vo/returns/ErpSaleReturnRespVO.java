@@ -71,6 +71,11 @@ public class ErpSaleReturnRespVO {
     @Schema(description = "已退款金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
     private BigDecimal refundPrice;
 
+    @Schema(description = "未退金额，单位：元", example = "7127")
+    @ExcelProperty("未退金额")
+    @ExcelI18n(i18nKey = "erp.saleReturn.field.unRefundPrice")
+    private BigDecimal unRefundPrice;
+
     @Schema(description = "合计产品价格，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
     private BigDecimal totalProductPrice;
 

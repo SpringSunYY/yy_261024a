@@ -146,7 +146,7 @@ defineExpose({ open: openModal });
 
 <template>
   <Modal
-    class="!w-[60vw]"
+    class="!w-[70vw]"
     v-model:open="open"
     :title="$t('erp.payment.message.selectPayable')"
     :styles="{ body: { height: '560px', overflow: 'hidden' } }"

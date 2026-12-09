@@ -296,9 +296,19 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         if (receiptPrice != null && receiptPrice.equals(saleOrder.getReceiptPrice())) {
             return;
         }
-        saleOrderMapper.updateById(new ErpSaleOrderDO().setId(id).setReceiptPrice(receiptPrice));
+        saleOrderMapper.updateById(new ErpSaleOrderDO().setId(id).setReceiptPrice(receiptPrice)
+                .setUnReceiptPrice(calculateUnPrice(saleOrder.getTotalPrice(), receiptPrice)));
         // 同步合同的已回款金额（合同与销售订单一体化），注意用的是更新后的金额
         syncContractTotalReceivablePrice(saleOrder, receiptPrice);
+    }
+
+    /**
+     * 计算未结算金额 = 合计金额 - 已结算金额
+     */
+    private static BigDecimal calculateUnPrice(BigDecimal totalPrice, BigDecimal paidPrice) {
+        BigDecimal total = totalPrice == null ? BigDecimal.ZERO : totalPrice;
+        BigDecimal paid = paidPrice == null ? BigDecimal.ZERO : paidPrice;
+        return total.subtract(paid);
     }
 
     @Override
@@ -329,10 +339,13 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         //         注意：订单 / 退货单用的是「实际应收金额」(actualPrice)，
         //              与出入库单（用「本次收款」receiptPrice）的口径不同。
         BigDecimal totalReceiptPrice = outReceiptPrice.add(orderReceiptPrice).subtract(returnRefundPrice);
-        if (totalReceiptPrice.equals(saleOrder.getReceiptPrice())) {
+        if (totalReceiptPrice.equals(saleOrder.getReceiptPrice())
+                && calculateUnPrice(saleOrder.getTotalPrice(), totalReceiptPrice)
+                        .equals(saleOrder.getUnReceiptPrice())) {
             return;
         }
-        saleOrderMapper.updateById(new ErpSaleOrderDO().setId(id).setReceiptPrice(totalReceiptPrice));
+        saleOrderMapper.updateById(new ErpSaleOrderDO().setId(id).setReceiptPrice(totalReceiptPrice)
+                .setUnReceiptPrice(calculateUnPrice(saleOrder.getTotalPrice(), totalReceiptPrice)));
         // 同步合同的已回款金额（合同与销售订单一体化），注意用的是重新计算后的金额
         syncContractTotalReceivablePrice(saleOrder, totalReceiptPrice);
     }

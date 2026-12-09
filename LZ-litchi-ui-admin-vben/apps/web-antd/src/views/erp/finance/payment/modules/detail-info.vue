@@ -15,7 +15,7 @@ import type { ErpFinancePaymentApi } from '#/api/erp/finance/payment';
 import { computed, h, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formateToYuan } from '@vben/utils';
 
 import { Spin, Table } from 'ant-design-vue';
 
@@ -108,17 +108,17 @@ const [BaseDescription] = useDescription({
     {
       field: 'totalPrice',
       label: $t('erp.payment.field.totalPrice'),
-      content: (row) => erpPriceInputFormatter(row?.totalPrice) as string,
+      content: (row) => formateToYuan(row?.totalPrice, $t) as string,
     },
     {
       field: 'discountPrice',
       label: $t('erp.payment.field.discountPrice'),
-      content: (row) => erpPriceInputFormatter(row?.discountPrice) as string,
+      content: (row) => formateToYuan(row?.discountPrice, $t) as string,
     },
     {
       field: 'paymentPrice',
       label: $t('erp.payment.field.paymentPrice'),
-      content: (row) => erpPriceInputFormatter(row?.paymentPrice) as string,
+      content: (row) => formateToYuan(row?.paymentPrice, $t) as string,
     },
     {
       field: 'status',
@@ -151,11 +151,13 @@ const itemColumns: TableColumnsType = [
     title: $t('erp.payment.field.payableNo'),
     dataIndex: 'no',
     key: 'no',
+    align: 'center',
   },
   {
     title: $t('erp.payment.field.bizType'),
     dataIndex: 'bizType',
     key: 'bizType',
+    align: 'center',
     customRender: ({ value }: { value: number }) =>
       h(I18nDictTag, {
         type: DICT_TYPE.ERP_FINANCE_PAYABLE_BIZ_TYPE,
@@ -165,37 +167,43 @@ const itemColumns: TableColumnsType = [
   {
     title: $t('erp.payment.field.bizNoName'),
     dataIndex: 'bizNo',
+    align: 'center',
     key: 'bizNo',
   },
   {
     title: $t('erp.payment.message.totalPayablePrice'),
     dataIndex: 'bizTotalPrice',
+    align: 'center',
     key: 'bizTotalPrice',
     customRender: ({ value }: { value: number }) =>
-      erpPriceInputFormatter(value) as string,
+      formateToYuan(value, $t) as string,
   },
   {
     title: $t('erp.payment.message.actualPayablePrice'),
     dataIndex: 'actualPrice',
+    align: 'center',
     key: 'actualPrice',
     customRender: ({ value }: { value: number }) =>
-      erpPriceInputFormatter(value) as string,
+      formateToYuan(value, $t) as string,
   },
   {
     title: $t('erp.payment.message.shouldPayPrice'),
     dataIndex: 'totalPrice',
+    align: 'center',
     key: 'totalPrice',
     customRender: ({ value }: { value: number }) =>
-      erpPriceInputFormatter(value) as string,
+      formateToYuan(value, $t) as string,
   },
   {
     title: $t('erp.payment.field.remark'),
     dataIndex: 'remark',
+    align: 'center',
     key: 'remark',
   },
   {
     title: $t('erp.payment.field.verificationRemark'),
     dataIndex: 'verificationRemark',
+    align: 'center',
     key: 'verificationRemark',
   },
 ];

@@ -15,7 +15,7 @@ import type { ErpSaleReturnApi } from '#/api/erp/sale/return';
 import { computed, h, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formateToYuan } from '@vben/utils';
 
 import { Spin, Table } from 'ant-design-vue';
 
@@ -108,13 +108,12 @@ const [BaseDescription] = useDescription({
     {
       field: 'totalProductPrice',
       label: $t('erp.saleReturn.field.productAmount'),
-      content: (row) =>
-        erpPriceInputFormatter(row?.totalProductPrice) as string,
+      content: (row) => formateToYuan(row?.totalProductPrice, $t),
     },
     {
       field: 'totalTaxPrice',
       label: $t('erp.saleReturn.field.taxPrice'),
-      content: (row) => erpPriceInputFormatter(row?.totalTaxPrice) as string,
+      content: (row) => formateToYuan(row?.totalTaxPrice, $t),
     },
     {
       field: 'discountPercent',
@@ -124,17 +123,27 @@ const [BaseDescription] = useDescription({
     {
       field: 'discountPrice',
       label: $t('erp.saleReturn.field.discountPrice'),
-      content: (row) => erpPriceInputFormatter(row?.discountPrice) as string,
+      content: (row) => formateToYuan(row?.discountPrice, $t),
     },
     {
       field: 'otherPrice',
       label: $t('erp.saleReturn.field.otherPrice'),
-      content: (row) => erpPriceInputFormatter(row?.otherPrice) as string,
+      content: (row) => formateToYuan(row?.otherPrice, $t),
     },
     {
       field: 'totalPrice',
       label: $t('erp.saleReturn.field.totalPrice'),
-      content: (row) => erpPriceInputFormatter(row?.totalPrice) as string,
+      content: (row) => formateToYuan(row?.totalPrice, $t),
+    },
+    {
+      field: 'refundPrice',
+      label: $t('erp.saleReturn.field.refundPrice'),
+      content: (row) => formateToYuan(row?.refundPrice, $t),
+    },
+    {
+      field: 'unRefundPrice',
+      label: $t('erp.saleReturn.field.unRefundPrice'),
+      content: (row) => formateToYuan(row?.unRefundPrice, $t),
     },
     {
       field: 'status',
@@ -167,24 +176,29 @@ const itemColumns: TableColumnsType = [
     title: $t('erp.saleReturn.field.productIdName'),
     dataIndex: 'productName',
     key: 'productName',
+    align: 'center',
   },
   {
     title: $t('erp.saleReturn.field.barCode'),
     dataIndex: 'productBarCode',
     key: 'productBarCode',
+    align: 'center',
   },
   {
     title: $t('erp.saleReturn.field.unitName'),
     dataIndex: 'productUnitName',
     key: 'productUnitName',
+    align: 'center',
   },
   {
     title: $t('erp.saleReturn.field.stock'),
     dataIndex: 'stockCount',
+    align: 'center',
     key: 'stockCount',
   },
   {
     title: $t('erp.saleReturn.field.count'),
+    align: 'center',
     dataIndex: 'count',
     key: 'count',
   },
@@ -192,26 +206,34 @@ const itemColumns: TableColumnsType = [
     title: $t('erp.saleReturn.field.productPrice'),
     dataIndex: 'productPrice',
     key: 'productPrice',
+    align: 'center',
+    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
   },
   {
     title: $t('erp.saleReturn.field.taxPercent'),
     dataIndex: 'taxPercent',
     key: 'taxPercent',
+    align: 'center',
   },
   {
     title: $t('erp.saleReturn.field.taxPrice'),
     dataIndex: 'taxPrice',
     key: 'taxPrice',
+    align: 'center',
+    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
   },
   {
     title: $t('erp.saleReturn.field.productAmount'),
     dataIndex: 'totalPrice',
     key: 'totalPrice',
+    align: 'center',
+    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
   },
   {
     title: $t('erp.saleReturn.field.remark'),
     dataIndex: 'remark',
     key: 'remark',
+    align: 'center',
   },
 ];
 </script>

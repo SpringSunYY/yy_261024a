@@ -469,6 +469,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 120,
     },
     {
+      field: 'unPaymentPrice',
+      title: $t('erp.purchaseOrder.field.unPaymentPrice'),
+      formatter: 'formatAmount2',
+      minWidth: 120,
+    },
+    {
       field: 'status',
       title: $t('erp.purchaseOrder.field.auditStatus'),
       minWidth: 120,

@@ -146,7 +146,7 @@ defineExpose({ open: openModal });
 
 <template>
   <Modal
-    class="!w-[50vw]"
+    class="!w-[70vw]"
     v-model:open="open"
     :title="$t('erp.receipt.message.selectReceivable')"
     :styles="{ body: { height: '560px', overflow: 'hidden' } }"

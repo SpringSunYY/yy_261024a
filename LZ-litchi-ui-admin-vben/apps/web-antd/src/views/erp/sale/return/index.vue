@@ -11,7 +11,7 @@ import {
   useVbenModal,
   useVbenModelDrawer,
 } from '@vben/common-ui';
-import { downloadFileFromBlobPart, formateToYuan, isEmpty } from '@vben/utils';
+import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -347,11 +347,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             },
           ]"
         />
-      </template>
-      <template #unRefundPrice="{ row }">
-        {{
-          `${formateToYuan(row.totalPrice || 0 - (row?.refundPrice || 0), $t)}`
-        }}
       </template>
     </Grid>
   </Page>

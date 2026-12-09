@@ -550,7 +550,9 @@ public class ErpFinanceReceivableServiceImpl implements ErpFinanceReceivableServ
                     receivable.getReceiptPrice() == null ? BigDecimal.ZERO : receivable.getReceiptPrice());
         }
         saleOutMapper.updateById(new ErpSaleOutDO().setId(saleOut.getId())
-                .setReceiptPrice(receiptPrice));
+                .setReceiptPrice(receiptPrice)
+                .setUnReceiptPrice(saleOut.getTotalPrice() == null
+                        ? receiptPrice.negate() : saleOut.getTotalPrice().subtract(receiptPrice)));
     }
 
     @Override

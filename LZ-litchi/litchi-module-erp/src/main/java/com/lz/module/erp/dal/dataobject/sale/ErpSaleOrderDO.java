@@ -118,6 +118,12 @@ public class ErpSaleOrderDO extends BaseDO {
      * 已收金额（定金已收金额），单位：元
      */
     private BigDecimal receiptPrice;
+    /**
+     * 未收金额，单位：元
+     *
+     * unReceiptPrice = totalPrice - receiptPrice
+     */
+    private BigDecimal unReceiptPrice;
 
     /**
      * 附件地址

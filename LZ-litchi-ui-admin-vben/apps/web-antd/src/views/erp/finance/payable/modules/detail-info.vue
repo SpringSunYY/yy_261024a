@@ -13,7 +13,7 @@ import type { FinancePayableApi } from '#/api/erp/finance/payable';
 import { computed, h, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formateToYuan } from '@vben/utils';
 
 import { Spin } from 'ant-design-vue';
 
@@ -113,12 +113,12 @@ const [BaseDescription] = useDescription({
     {
       field: 'paymentPrice',
       label: $t('erp.financePayable.field.paymentPrice'),
-      content: (row) => erpPriceInputFormatter(row?.paymentPrice) as string,
+      content: (row) => formateToYuan(row?.paymentPrice, $t) as string,
     },
     {
       field: 'actualPrice',
       label: $t('erp.payment.message.actualPayablePrice'),
-      content: (row) => erpPriceInputFormatter(row?.actualPrice) as string,
+      content: (row) => formateToYuan(row?.actualPrice, $t) as string,
     },
     {
       field: 'type',

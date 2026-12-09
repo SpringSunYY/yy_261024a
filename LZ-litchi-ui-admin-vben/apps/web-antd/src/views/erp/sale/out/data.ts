@@ -537,9 +537,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'unReceiptPrice',
       title: $t('erp.saleOut.field.unReceiptPrice'),
-      formatter: ({ row }) => {
-        return `${formateToYuan(row.totalPrice - row.receiptPrice, $t)}`;
-      },
+      formatter: 'formatAmount2',
       minWidth: 120,
     },
     {

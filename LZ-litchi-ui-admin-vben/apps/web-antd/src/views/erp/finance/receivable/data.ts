@@ -15,7 +15,10 @@ import { useCustomerSelectProps } from '#/views/crm/customer/data';
  *   快捷新增时，业务单据与往来单位、金额均已由业务单据带出，
  *   只有「应收类型」与「本次收款」允许用户填写。
  */
-export function useFormSchema(quickCreate = false): VbenFormSchema[] {
+export function useFormSchema(
+  quickCreate = false,
+  maxReceiptPrice = 1_000_000_000,
+): VbenFormSchema[] {
   return [
     {
       fieldName: 'id',
@@ -111,6 +114,7 @@ export function useFormSchema(quickCreate = false): VbenFormSchema[] {
       defaultValue: 0,
       componentProps: {
         min: 0,
+        max: maxReceiptPrice,
         controlsPosition: 'right',
         precision: 2,
         // 快捷新增时金额来自业务单据，不可修改

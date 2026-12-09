@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { TableColumnsType } from 'ant-design-vue';
+
 /**
  * 其它出库单 - 详情
  *
@@ -13,9 +15,8 @@ import type { ErpStockOutApi } from '#/api/erp/stock/out';
 import { computed, h, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formateToYuan } from '@vben/utils';
 
-import type { TableColumnsType } from 'ant-design-vue';
 import { Spin, Table } from 'ant-design-vue';
 
 import { getStockOut } from '#/api/erp/stock/out';
@@ -43,9 +44,7 @@ const bizId = ref(0);
 
 const [DetailModal, modalApi] = useVbenModal({
   onOpened: () => {
-    bizId.value = Number(
-      modalApi.getData<{ id?: number | string }>()?.id ?? 0,
-    );
+    bizId.value = Number(modalApi.getData<{ id?: number | string }>()?.id ?? 0);
   },
 });
 
@@ -98,7 +97,7 @@ const [BaseDescription] = useDescription({
       label: $t('erp.stockOut.field.outTime'),
       content: (row) => formatDateTime(row?.outTime) as string,
     },
-    { field: 'customerId', label: $t('erp.stockOut.field.customerIdName') },
+    { field: 'customerName', label: $t('erp.stockOut.field.customerIdName') },
     {
       field: 'totalCount',
       label: $t('erp.stockOut.field.totalCount'),
@@ -107,7 +106,7 @@ const [BaseDescription] = useDescription({
     {
       field: 'totalPrice',
       label: $t('erp.stockOut.field.totalAmount'),
-      content: (row) => erpPriceInputFormatter(row?.totalPrice) as string,
+      content: (row) => formateToYuan(row?.totalPrice, $t),
     },
     {
       field: 'status',
@@ -135,46 +134,56 @@ const itemColumns: TableColumnsType = [
     align: 'center',
     // 序号由前端按行索引生成，后台不返回该字段
     customRender: ({ index }: { index: number }) => index + 1,
-    },
+  },
   {
     title: $t('erp.stockOut.field.productName'),
     dataIndex: 'productName',
     key: 'productName',
+    align: 'center',
   },
   {
     title: $t('erp.stockOut.field.barCode'),
     dataIndex: 'productBarCode',
     key: 'productBarCode',
+    align: 'center',
   },
   {
     title: $t('erp.stockOut.field.unitName'),
     dataIndex: 'productUnitName',
     key: 'productUnitName',
+    align: 'center',
   },
   {
     title: $t('erp.stockOut.field.stock'),
     dataIndex: 'stockCount',
     key: 'stockCount',
+    align: 'center',
   },
   {
     title: $t('erp.stockOut.field.count'),
     dataIndex: 'count',
+    align: 'center',
     key: 'count',
   },
   {
     title: $t('erp.stockOut.field.productPrice'),
     dataIndex: 'productPrice',
     key: 'productPrice',
+    align: 'center',
+    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
   },
   {
     title: $t('erp.stockOut.field.productAmount'),
     dataIndex: 'totalPrice',
     key: 'totalPrice',
+    align: 'center',
+    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
   },
   {
     title: $t('erp.stockOut.field.remark'),
     dataIndex: 'remark',
     key: 'remark',
+    align: 'center',
   },
 ];
 </script>

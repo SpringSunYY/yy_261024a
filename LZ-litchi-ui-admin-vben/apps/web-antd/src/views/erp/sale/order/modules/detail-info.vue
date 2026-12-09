@@ -16,7 +16,7 @@ import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
 import { computed, h, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formateToYuan } from '@vben/utils';
 
 import { Spin, Table } from 'ant-design-vue';
 
@@ -107,8 +107,7 @@ const [BaseDescription] = useDescription({
     {
       field: 'totalProductPrice',
       label: $t('erp.saleOrder.field.productAmount'),
-      content: (row) =>
-        erpPriceInputFormatter(row?.totalProductPrice) as string,
+      content: (row) => formateToYuan(row?.totalProductPrice, $t),
     },
     {
       field: 'discountPercent',
@@ -118,17 +117,27 @@ const [BaseDescription] = useDescription({
     {
       field: 'discountPrice',
       label: $t('erp.saleOrder.field.discountPrice'),
-      content: (row) => erpPriceInputFormatter(row?.discountPrice) as string,
+      content: (row) => formateToYuan(row?.discountPrice, $t),
     },
     {
       field: 'depositPrice',
       label: $t('erp.saleOrder.field.depositPrice'),
-      content: (row) => erpPriceInputFormatter(row?.depositPrice) as string,
+      content: (row) => formateToYuan(row?.depositPrice, $t),
     },
     {
       field: 'totalPrice',
       label: $t('erp.saleOrder.field.totalPrice'),
-      content: (row) => erpPriceInputFormatter(row?.totalPrice) as string,
+      content: (row) => formateToYuan(row?.totalPrice, $t),
+    },
+    {
+      field: 'receiptPrice',
+      label: $t('erp.saleOrder.field.receiptPrice'),
+      content: (row) => formateToYuan(row?.receiptPrice, $t),
+    },
+    {
+      field: 'unReceiptPrice',
+      label: $t('erp.saleOrder.field.unReceiptPrice'),
+      content: (row) => formateToYuan(row?.unReceiptPrice, $t),
     },
     {
       field: 'status',
@@ -180,21 +189,25 @@ const itemColumns: TableColumnsType = [
     title: $t('erp.saleOrder.field.productIdName'),
     dataIndex: 'productName',
     key: 'productName',
+    align: 'center',
   },
   {
     title: $t('erp.saleOrder.field.barCode'),
     dataIndex: 'productBarCode',
     key: 'productBarCode',
+    align: 'center',
   },
   {
     title: $t('erp.saleOrder.field.unitName'),
     dataIndex: 'productUnitName',
     key: 'productUnitName',
+    align: 'center',
   },
   {
     title: $t('erp.saleOrder.field.stock'),
     dataIndex: 'stockCount',
     key: 'stockCount',
+    align: 'center',
   },
   {
     title: $t('erp.saleOrder.field.count'),
@@ -215,26 +228,34 @@ const itemColumns: TableColumnsType = [
     title: $t('erp.saleOrder.field.productPrice'),
     dataIndex: 'productPrice',
     key: 'productPrice',
+    align: 'center',
+    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
   },
   {
     title: $t('erp.saleOrder.field.taxPercent'),
     dataIndex: 'taxPercent',
     key: 'taxPercent',
+    align: 'center',
   },
   {
     title: $t('erp.saleOrder.field.taxPrice'),
     dataIndex: 'taxPrice',
     key: 'taxPrice',
+    align: 'center',
+    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
   },
   {
     title: $t('erp.saleOrder.field.productAmount'),
     dataIndex: 'totalPrice',
     key: 'totalPrice',
+    align: 'center',
+    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
   },
   {
     title: $t('erp.saleOrder.field.remark'),
     dataIndex: 'remark',
     key: 'remark',
+    align: 'center',
   },
 ];
 </script>

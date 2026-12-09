@@ -16,8 +16,11 @@ import {
 import { $t } from '#/locales';
 import { DICT_TYPE } from '#/utils';
 
+import {
+  extractBizDocAmounts,
+  fetchBizDocDetail,
+} from '../../components/biz-doc';
 import { resetFormAndQuery } from '../../components/grid-query';
-import { extractBizDocAmounts, fetchBizDocDetail } from '../../components/biz-doc';
 
 interface Props {
   /** 业务类型 */
@@ -232,7 +235,7 @@ defineExpose({ open: openModal });
 
 <template>
   <Modal
-    class="!w-[50vw]"
+    class="!w-[70vw]"
     v-model:open="open"
     :title="$t('erp.financeReceivable.message.bindReceivableTitle')"
     :styles="{ body: { height: '560px', overflow: 'hidden' } }"
@@ -243,7 +246,9 @@ defineExpose({ open: openModal });
       业务单据的金额信息：只读展示
       金额由弹窗按业务编号回查后端详情获取，便于查看与计算 max（未收金额）
     -->
-    <div class="border-border bg-muted mb-2 flex flex-wrap gap-6 rounded border p-2 text-sm">
+    <div
+      class="border-border bg-muted mb-2 flex flex-wrap gap-6 rounded border p-2 text-sm"
+    >
       <div class="flex items-center gap-2">
         <span class="text-muted-foreground">
           {{ $t('erp.financeReceivable.field.totalPrice') }}

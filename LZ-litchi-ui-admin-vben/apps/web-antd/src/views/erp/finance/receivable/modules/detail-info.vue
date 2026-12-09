@@ -13,7 +13,7 @@ import type { FinanceReceivableApi } from '#/api/erp/finance/receivable';
 import { computed, h, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formateToYuan } from '@vben/utils';
 
 import { Spin } from 'ant-design-vue';
 
@@ -113,12 +113,12 @@ const [BaseDescription] = useDescription({
     {
       field: 'receiptPrice',
       label: $t('erp.financeReceivable.field.receiptPrice'),
-      content: (row) => erpPriceInputFormatter(row?.receiptPrice) as string,
+      content: (row) => formateToYuan(row?.receiptPrice, $t) as string,
     },
     {
       field: 'actualPrice',
       label: $t('erp.receipt.message.actualReceivablePrice'),
-      content: (row) => erpPriceInputFormatter(row?.actualPrice) as string,
+      content: (row) => formateToYuan(row?.actualPrice, $t) as string,
     },
     {
       field: 'type',

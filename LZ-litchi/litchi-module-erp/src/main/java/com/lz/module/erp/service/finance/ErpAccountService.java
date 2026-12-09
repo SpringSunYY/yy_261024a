@@ -6,6 +6,7 @@ import com.lz.module.erp.controller.admin.finance.vo.account.ErpAccountSaveReqVO
 import com.lz.module.erp.dal.dataobject.finance.ErpAccountDO;
 import jakarta.validation.Valid;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -64,6 +65,28 @@ public interface ErpAccountService {
      * @return 结算账户
      */
     ErpAccountDO validateAccount(Long id);
+
+    /**
+     * 更新结算账户的支付金额与账户余额（付款单审批通过 / 反审批时调用）
+     *
+     * <p>支付金额累加 {@code paymentPrice}，账户余额扣减 {@code paymentPrice}。
+     * 当 {@code paymentPrice} 为负数（退款）时，效果相反。
+     *
+     * @param id           结算账户编号
+     * @param paymentPrice 本次支付的金额，单位：元
+     */
+    void updatePaymentBalance(Long id, BigDecimal paymentPrice);
+
+    /**
+     * 更新结算账户的收款金额与账户余额（收款单审批通过 / 反审批时调用）
+     *
+     * <p>收款金额累加 {@code receiptPrice}，账户余额增加 {@code receiptPrice}。
+     * 当 {@code receiptPrice} 为负数（退款）时，效果相反。
+     *
+     * @param id           结算账户编号
+     * @param receiptPrice 本次收款的金额，单位：元
+     */
+    void updateReceiptBalance(Long id, BigDecimal receiptPrice);
 
     /**
      * 获得指定状态的结算账户列表

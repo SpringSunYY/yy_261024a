@@ -158,6 +158,8 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         }
         saleReturn.setDiscountPrice(MoneyUtils.priceMultiplyPercent(saleReturn.getTotalPrice(), saleReturn.getDiscountPercent()));
         saleReturn.setTotalPrice(saleReturn.getTotalPrice().subtract(saleReturn.getDiscountPrice().add(saleReturn.getOtherPrice())));
+        // 重算未退金额 = 合计金额 - 已退金额
+        saleReturn.setUnRefundPrice(calculateUnPrice(saleReturn.getTotalPrice(), saleReturn.getRefundPrice()));
     }
 
     private void updateSaleOrderReturnCount(Long orderId) {
@@ -284,7 +286,17 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         if (refundPrice.compareTo(saleReturn.getTotalPrice()) > 0) {
             throw exception(SALE_RETURN_FAIL_REFUND_PRICE_EXCEED, refundPrice, saleReturn.getTotalPrice());
         }
-        saleReturnMapper.updateById(new ErpSaleReturnDO().setId(id).setRefundPrice(refundPrice));
+        saleReturnMapper.updateById(new ErpSaleReturnDO().setId(id).setRefundPrice(refundPrice)
+                .setUnRefundPrice(calculateUnPrice(saleReturn.getTotalPrice(), refundPrice)));
+    }
+
+    /**
+     * 计算未结算金额 = 合计金额 - 已结算金额
+     */
+    private static BigDecimal calculateUnPrice(BigDecimal totalPrice, BigDecimal paidPrice) {
+        BigDecimal total = totalPrice == null ? BigDecimal.ZERO : totalPrice;
+        BigDecimal paid = paidPrice == null ? BigDecimal.ZERO : paidPrice;
+        return total.subtract(paid);
     }
 
     private List<ErpSaleReturnItemDO> validateSaleReturnItems(List<ErpSaleReturnSaveReqVO.Item> list) {

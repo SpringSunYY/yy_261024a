@@ -138,6 +138,17 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
         }
         purchaseOrder.setDiscountPrice(MoneyUtils.priceMultiplyPercent(purchaseOrder.getTotalPrice(), purchaseOrder.getDiscountPercent()));
         purchaseOrder.setTotalPrice(purchaseOrder.getTotalPrice().subtract(purchaseOrder.getDiscountPrice()));
+        // 重算未付金额 = 合计金额 - 已付金额
+        purchaseOrder.setUnPaymentPrice(calculateUnPrice(purchaseOrder.getTotalPrice(), purchaseOrder.getPaymentPrice()));
+    }
+
+    /**
+     * 计算未结算金额 = 合计金额 - 已结算金额
+     */
+    private static BigDecimal calculateUnPrice(BigDecimal totalPrice, BigDecimal paidPrice) {
+        BigDecimal total = totalPrice == null ? BigDecimal.ZERO : totalPrice;
+        BigDecimal paid = paidPrice == null ? BigDecimal.ZERO : paidPrice;
+        return total.subtract(paid);
     }
 
 
@@ -300,7 +311,8 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
         if (paymentPrice != null && paymentPrice.equals(purchaseOrder.getPaymentPrice())) {
             return;
         }
-        purchaseOrderMapper.updateById(new ErpPurchaseOrderDO().setId(id).setPaymentPrice(paymentPrice));
+        purchaseOrderMapper.updateById(new ErpPurchaseOrderDO().setId(id).setPaymentPrice(paymentPrice)
+                .setUnPaymentPrice(calculateUnPrice(purchaseOrder.getTotalPrice(), paymentPrice)));
     }
 
     @Override
@@ -331,10 +343,13 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
         //         注意：订单 / 退货单用的是「实际应付金额」(actualPrice)，
         //              与出入库单（用「本次付款」paymentPrice）的口径不同。
         BigDecimal totalPaymentPrice = inPaymentPrice.add(orderPaymentPrice).subtract(returnRefundPrice);
-        if (totalPaymentPrice.equals(purchaseOrder.getPaymentPrice())) {
+        if (totalPaymentPrice.equals(purchaseOrder.getPaymentPrice())
+                && calculateUnPrice(purchaseOrder.getTotalPrice(), totalPaymentPrice)
+                        .equals(purchaseOrder.getUnPaymentPrice())) {
             return;
         }
-        purchaseOrderMapper.updateById(new ErpPurchaseOrderDO().setId(id).setPaymentPrice(totalPaymentPrice));
+        purchaseOrderMapper.updateById(new ErpPurchaseOrderDO().setId(id).setPaymentPrice(totalPaymentPrice)
+                .setUnPaymentPrice(calculateUnPrice(purchaseOrder.getTotalPrice(), totalPaymentPrice)));
     }
 
     @Override

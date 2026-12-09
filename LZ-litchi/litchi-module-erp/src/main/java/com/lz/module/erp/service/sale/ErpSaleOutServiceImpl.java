@@ -160,6 +160,8 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
         }
         saleOut.setDiscountPrice(MoneyUtils.priceMultiplyPercent(saleOut.getTotalPrice(), saleOut.getDiscountPercent()));
         saleOut.setTotalPrice(saleOut.getTotalPrice().subtract(saleOut.getDiscountPrice().add(saleOut.getOtherPrice())));
+        // 重算未收金额 = 合计金额 - 已收金额
+        saleOut.setUnReceiptPrice(calculateUnPrice(saleOut.getTotalPrice(), saleOut.getReceiptPrice()));
     }
 
     private void updateSaleOrderOutCount(Long orderId) {
@@ -293,7 +295,17 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
         if (receiptPrice.compareTo(saleOut.getTotalPrice()) > 0) {
             throw exception(SALE_OUT_FAIL_RECEIPT_PRICE_EXCEED, receiptPrice,  saleOut.getTotalPrice());
         }
-        saleOutMapper.updateById(new ErpSaleOutDO().setId(id).setReceiptPrice(receiptPrice));
+        saleOutMapper.updateById(new ErpSaleOutDO().setId(id).setReceiptPrice(receiptPrice)
+                .setUnReceiptPrice(calculateUnPrice(saleOut.getTotalPrice(), receiptPrice)));
+    }
+
+    /**
+     * 计算未结算金额 = 合计金额 - 已结算金额
+     */
+    private static BigDecimal calculateUnPrice(BigDecimal totalPrice, BigDecimal paidPrice) {
+        BigDecimal total = totalPrice == null ? BigDecimal.ZERO : totalPrice;
+        BigDecimal paid = paidPrice == null ? BigDecimal.ZERO : paidPrice;
+        return total.subtract(paid);
     }
 
     private List<ErpSaleOutItemDO> validateSaleOutItems(List<ErpSaleOutSaveReqVO.Item> list) {

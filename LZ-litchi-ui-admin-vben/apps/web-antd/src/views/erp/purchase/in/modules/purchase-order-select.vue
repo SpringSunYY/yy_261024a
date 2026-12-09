@@ -109,13 +109,13 @@ function handleOk() {
       </template>
     </Input>
     <Modal
-      class="!w-[50vw]"
+      class="!w-[70vw]"
       v-model:open="open"
       :title="$t('erp.purchaseIn.message.selectPurchaseOrderTitle')"
       @ok="handleOk"
     >
       <Grid
-        class="max-h-[600px]"
+        class="max-h-[700px]"
         :table-title="$t('erp.purchaseIn.message.purchaseOrderListTitle')"
       />
     </Modal>

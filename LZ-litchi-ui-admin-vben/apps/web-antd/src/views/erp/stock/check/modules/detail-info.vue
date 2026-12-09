@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { TableColumnsType } from 'ant-design-vue';
+
 /**
  * 库存盘点单 - 详情
  *
@@ -13,9 +15,8 @@ import type { ErpStockCheckApi } from '#/api/erp/stock/check';
 import { computed, h, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formateToYuan } from '@vben/utils';
 
-import type { TableColumnsType } from 'ant-design-vue';
 import { Spin, Table } from 'ant-design-vue';
 
 import { getStockCheck } from '#/api/erp/stock/check';
@@ -43,14 +44,14 @@ const bizId = ref(0);
 
 const [DetailModal, modalApi] = useVbenModal({
   onOpened: () => {
-    bizId.value = Number(
-      modalApi.getData<{ id?: number | string }>()?.id ?? 0,
-    );
+    bizId.value = Number(modalApi.getData<{ id?: number | string }>()?.id ?? 0);
   },
 });
 
 const loading = ref(false);
-const data = ref<ErpStockCheckApi.StockCheck>({} as ErpStockCheckApi.StockCheck);
+const data = ref<ErpStockCheckApi.StockCheck>(
+  {} as ErpStockCheckApi.StockCheck,
+);
 
 /** 明细项 */
 const items = computed<ErpStockCheckApi.StockCheckItem[]>(
@@ -106,7 +107,7 @@ const [BaseDescription] = useDescription({
     {
       field: 'totalPrice',
       label: $t('erp.stockCheck.field.totalAmount'),
-      content: (row) => erpPriceInputFormatter(row?.totalPrice) as string,
+      content: (row) => formateToYuan(row?.totalPrice) as string,
     },
     {
       field: 'status',
@@ -133,51 +134,63 @@ const itemColumns: TableColumnsType = [
     width: 60,
     align: 'center',
     // 序号由前端按行索引生成，后台不返回该字段
-    customRender: ({ index }: { index: number }) => index + 1,},
+    customRender: ({ index }: { index: number }) => index + 1,
+  },
   {
     title: $t('erp.stockCheck.field.productName'),
     dataIndex: 'productName',
     key: 'productName',
+    align: 'center',
   },
   {
     title: $t('erp.stockCheck.field.barCode'),
     dataIndex: 'productBarCode',
     key: 'productBarCode',
+    align: 'center',
   },
   {
     title: $t('erp.stockCheck.field.unitName'),
     dataIndex: 'productUnitName',
     key: 'productUnitName',
+    align: 'center',
   },
   {
     title: $t('erp.stockCheck.field.stock'),
     dataIndex: 'stockCount',
     key: 'stockCount',
+    align: 'center',
   },
   {
     title: $t('erp.stockCheck.field.actualCount'),
     dataIndex: 'actualCount',
     key: 'actualCount',
+    align: 'center',
   },
   {
     title: $t('erp.stockCheck.field.count'),
     dataIndex: 'count',
     key: 'count',
+    align: 'center',
   },
   {
     title: $t('erp.stockCheck.field.productPrice'),
     dataIndex: 'productPrice',
     key: 'productPrice',
+    align: 'center',
+    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
   },
   {
     title: $t('erp.stockCheck.field.productAmount'),
     dataIndex: 'totalPrice',
     key: 'totalPrice',
+    align: 'center',
+    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
   },
   {
     title: $t('erp.stockCheck.field.remark'),
     dataIndex: 'remark',
     key: 'remark',
+    align: 'center',
   },
 ];
 </script>

@@ -247,6 +247,14 @@ public class ErpFinancePaymentServiceImpl implements ErpFinancePaymentService {
             unVerificationPayable(payables);
         }
         updatePurchasePrice(payables);
+
+        // 4. 更新结算账户的支付金额与账户余额：
+        //    审批通过：支付金额 +，账户余额 -；
+        //    反审批：回滚，支付金额 -，账户余额 +
+        BigDecimal paymentPrice = payment.getPaymentPrice() == null
+                ? BigDecimal.ZERO : payment.getPaymentPrice();
+        accountService.updatePaymentBalance(payment.getAccountId(),
+                approve ? paymentPrice : paymentPrice.negate());
     }
 
     /**

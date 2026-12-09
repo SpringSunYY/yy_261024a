@@ -71,6 +71,11 @@ public class ErpSaleOutRespVO {
     @Schema(description = "已收款金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
     private BigDecimal receiptPrice;
 
+    @Schema(description = "未收金额，单位：元", example = "7127")
+    @ExcelProperty("未收金额")
+    @ExcelI18n(i18nKey = "erp.saleOut.field.unReceiptPrice")
+    private BigDecimal unReceiptPrice;
+
     @Schema(description = "合计产品价格，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "7127")
     private BigDecimal totalProductPrice;
 

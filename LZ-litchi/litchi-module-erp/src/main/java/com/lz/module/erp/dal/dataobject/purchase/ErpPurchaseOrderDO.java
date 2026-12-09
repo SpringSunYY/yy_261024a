@@ -107,6 +107,12 @@ public class ErpPurchaseOrderDO extends BaseDO {
      * 已付金额（定金已付金额），单位：元
      */
     private BigDecimal paymentPrice;
+    /**
+     * 未付金额，单位：元
+     *
+     * unPaymentPrice = totalPrice - paymentPrice
+     */
+    private BigDecimal unPaymentPrice;
 
     /**
      * 附件地址

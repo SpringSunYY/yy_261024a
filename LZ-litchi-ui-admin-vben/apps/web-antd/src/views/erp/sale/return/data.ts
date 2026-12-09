@@ -531,8 +531,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'unRefundPrice',
       title: $t('erp.saleReturn.field.unRefundPrice'),
+      formatter: 'formatAmount2',
       minWidth: 120,
-      slots: { default: 'unRefundPrice' },
     },
     {
       field: 'status',

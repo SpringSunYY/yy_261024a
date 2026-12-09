@@ -163,6 +163,22 @@ const columns = computed(() => {
         formatter: 'formatDate',
       }
     : null;
+  // 未结算金额：退货单取「未退金额」，其余取「未付 / 未收金额」
+  const isReturn = bizType.value === 3;
+  const unsettledColumn = {
+    field: isReturn
+      ? 'unRefundPrice'
+      : isPayment
+        ? 'unPaymentPrice'
+        : 'unReceiptPrice',
+    title: isReturn
+      ? $t('erp.financePayable.field.unRefundPrice')
+      : isPayment
+        ? $t('erp.financePayable.field.unPaymentPrice')
+        : $t('erp.financeReceivable.field.unReceiptPrice'),
+    minWidth: 120,
+    formatter: 'formatAmount2',
+  };
   return [
     { type: 'radio', width: 50, fixed: 'left' },
     {
@@ -179,6 +195,7 @@ const columns = computed(() => {
       minWidth: 120,
       formatter: 'formatAmount2',
     },
+    unsettledColumn,
     {
       field: 'status',
       title: $t('erp.financePayable.field.status'),
@@ -328,7 +345,7 @@ defineExpose({ open: openModal });
       </template>
     </Input>
     <Modal
-      class="!w-[60vw]"
+      class="!w-[70vw]"
       v-model:open="open"
       :title="$t('erp.financePayable.message.selectBizDocTitle')"
       :styles="{ body: { height: '560px', overflow: 'hidden' } }"

@@ -349,9 +349,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
           ]"
         />
       </template>
-      <template #unRefundPrice="{ row }">
-        {{ `${formateToYuan(row.totalPrice - (row?.refundPrice || 0), $t)}` }}
-      </template>
     </Grid>
   </Page>
 </template>

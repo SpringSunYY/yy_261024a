@@ -95,6 +95,7 @@ export function extractBizDocInfo(
     bizNo: row.no,
     totalPrice: num(row.totalPrice),
   };
+  console.log('extractBizDocInfo', side, type, row);
   // 付款侧：1 采购订单、2 采购入库、3 采购退货
   if (side === 'payment') {
     switch (type) {
@@ -103,7 +104,7 @@ export function extractBizDocInfo(
         return {
           ...base,
           supplierId: row.supplierId,
-          paymentPrice: row.totalPrice - row.paymentPrice,
+          paymentPrice: num(row.unPaymentPrice),
         };
       }
       // 采购入库：金额为入库单净额
@@ -111,7 +112,7 @@ export function extractBizDocInfo(
         return {
           ...base,
           supplierId: row.supplierId,
-          paymentPrice: row.totalPrice - row.paymentPrice,
+          paymentPrice: num(row.unPaymentPrice),
         };
       }
       // 采购退货：退款为负数
@@ -120,7 +121,7 @@ export function extractBizDocInfo(
           ...base,
           totalPrice: -num(row.totalPrice),
           supplierId: row.supplierId,
-          paymentPrice: row.totalPrice - row.refundPrice,
+          paymentPrice: num(row.unRefundPrice),
         };
       }
       default: {
@@ -135,15 +136,16 @@ export function extractBizDocInfo(
       return {
         ...base,
         customerId: row.customerId,
-        receiptPrice: row.totalPrice - row.receiptPrice,
+        receiptPrice: num(row.unReceiptPrice),
       };
     }
     // 销售出库：金额为出库单净额
     case ErpFinanceReceiptBizType.RECEIPT_BIZ_TYPE_2: {
+      console.log('extractBizDocInfo', side, type, row.unReceiptPrice);
       return {
         ...base,
         customerId: row.customerId,
-        receiptPrice: row.totalPrice - row.receiptPrice,
+        receiptPrice: num(row.unReceiptPrice),
       };
     }
     // 销售退货：退款为负数
@@ -152,7 +154,7 @@ export function extractBizDocInfo(
         ...base,
         totalPrice: -num(row.totalPrice),
         customerId: row.customerId,
-        receiptPrice: row.totalPrice - row.refundPrice,
+        receiptPrice: num(row.unRefundPrice),
       };
     }
     default: {

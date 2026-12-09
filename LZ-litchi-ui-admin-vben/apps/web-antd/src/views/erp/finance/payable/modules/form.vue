@@ -84,9 +84,12 @@ async function handleBizDocChange(row: any) {
     bizId: info.bizId,
     bizNo: info.bizNo,
     ...(info.supplierId ? { supplierId: info.supplierId } : {}),
-    // 应付金额 = 业务单据的金额（快捷新增时不可修改）
-    paymentPrice: info.totalPrice,
+    // 应付金额 = 业务单据的未付 / 未退金额（快捷新增时不可修改）
+    paymentPrice: info.paymentPrice ?? 0,
   });
+  // 金额上限同步为未付 / 未退金额
+  maxPaymentPrice.value = info.paymentPrice ?? 0;
+  formApi.updateSchema(useFormSchema(quickCreate.value, maxPaymentPrice.value));
 }
 
 const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
