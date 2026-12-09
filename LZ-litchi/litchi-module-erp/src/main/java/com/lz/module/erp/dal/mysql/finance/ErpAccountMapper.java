@@ -22,7 +22,7 @@ public interface ErpAccountMapper extends BaseMapperX<ErpAccountDO> {
                 .likeIfPresent(ErpAccountDO::getName, reqVO.getName())
                 .likeIfPresent(ErpAccountDO::getNo, reqVO.getNo())
                 .eqIfPresent(ErpAccountDO::getRemark, reqVO.getRemark())
-                .orderByDesc(ErpAccountDO::getId));
+                 .applyOrderDesc(reqVO, ErpAccountDO::getId));
     }
 
     default ErpAccountDO selectByDefaultStatus() {

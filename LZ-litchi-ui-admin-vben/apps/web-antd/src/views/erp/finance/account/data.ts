@@ -26,6 +26,52 @@ export function useFormSchema(): VbenFormSchema[] {
         placeholder: $t('ui.placeholder.input', [$t('erp.account.field.name')]),
       },
     },
+    /** 账户余额，单位：元 */
+    {
+      fieldName: 'accountBalance',
+      label: $t('erp.account.field.accountBalance'),
+      rules: 'required',
+      component: 'InputNumber',
+      componentProps: {
+        min: 0,
+        controlsPosition: 'right',
+        placeholder: $t('ui.placeholder.input', [
+          $t('erp.account.field.accountBalance'),
+        ]),
+      },
+    },
+    /** 支付金额，单位：元 */
+    {
+      fieldName: 'paymentBalance',
+      label: $t('erp.account.field.paymentBalance'),
+      rules: 'required',
+      component: 'InputNumber',
+      componentProps: {
+        min: 0,
+        disabled: true,
+        controlsPosition: 'right',
+        placeholder: $t('ui.placeholder.input', [
+          $t('erp.account.field.paymentBalance'),
+        ]),
+      },
+      defaultValue: 0,
+    },
+    /** 收款金额，单位：元 */
+    {
+      fieldName: 'receiptBalance',
+      label: $t('erp.account.field.receiptBalance'),
+      rules: 'required',
+      component: 'InputNumber',
+      componentProps: {
+        min: 0,
+        disabled: true,
+        controlsPosition: 'right',
+        placeholder: $t('ui.placeholder.input', [
+          $t('erp.account.field.receiptBalance'),
+        ]),
+      },
+      defaultValue: 0,
+    },
     {
       fieldName: 'status',
       label: $t('erp.account.field.status'),
@@ -143,6 +189,27 @@ export function useGridColumns(
       field: 'no',
       title: $t('erp.account.field.no'),
       minWidth: 120,
+    },
+    /** 账户余额，单位：元 */
+    {
+      field: 'accountBalance',
+      title: $t('erp.account.field.accountBalance'),
+      minWidth: 120,
+      sortable: true,
+    },
+    /** 支付金额，单位：元 */
+    {
+      field: 'paymentBalance',
+      title: $t('erp.account.field.paymentBalance'),
+      minWidth: 120,
+      sortable: true,
+    },
+    /** 收款金额，单位：元 */
+    {
+      field: 'receiptBalance',
+      title: $t('erp.account.field.receiptBalance'),
+      minWidth: 120,
+      sortable: true,
     },
     {
       field: 'remark',

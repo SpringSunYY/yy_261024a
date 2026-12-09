@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 /**
  * ERP 结算账户 DO
  *
@@ -34,6 +36,20 @@ public class ErpAccountDO extends BaseDO {
      * 账户编码
      */
     private String no;
+
+    /**
+     * 账户余额，单位：元
+     */
+    private BigDecimal accountBalance;
+    /**
+     * 支付金额，单位：元
+     */
+    private BigDecimal paymentBalance;
+    /**
+     * 收款金额，单位：元
+     */
+    private BigDecimal receiptBalance;
+
     /**
      * 备注
      */

@@ -18,6 +18,7 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
+import {pickSort} from "#/utils";
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -104,11 +105,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
+        query: async (ctx, formValues) => {
+          const { page } = ctx || {};
+          const { sortBy, sort } = pickSort(ctx);
           return await getAccountPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
+            ...(sortBy?.length ? { sortBy, sort } : {}),
           });
         },
       },

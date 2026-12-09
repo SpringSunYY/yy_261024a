@@ -11,6 +11,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 
@@ -33,6 +34,9 @@ public class ErpAccountServiceImpl implements ErpAccountService {
     public Long createAccount(ErpAccountSaveReqVO createReqVO) {
         // 插入
         ErpAccountDO account = BeanUtils.toBean(createReqVO, ErpAccountDO.class);
+        //新增的时候默认付款金额、收款金额为0
+        account.setPaymentBalance(BigDecimal.ZERO);
+        account.setReceiptBalance(BigDecimal.ZERO);
         accountMapper.insert(account);
         // 返回
         return account.getId();

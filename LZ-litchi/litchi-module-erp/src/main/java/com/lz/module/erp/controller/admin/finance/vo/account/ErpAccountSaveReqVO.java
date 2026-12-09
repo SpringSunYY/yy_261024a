@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Schema(description = "管理后台 - ERP 结算账户新增/修改 Request VO")
@@ -23,6 +24,13 @@ public class ErpAccountSaveReqVO {
 
     @Schema(description = "账户编码", example = "A88")
     private String no;
+
+    /**
+     * 账户余额，单位：元
+     */
+    @Schema(description = "账户余额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED)
+    @I18nNotNull(i18nKey = "erp.account.back.accountBalance.notNull", message = "账户余额，单位：元不能为空")
+    private BigDecimal accountBalance;
 
     @Schema(description = "备注", example = "随便")
     private String remark;

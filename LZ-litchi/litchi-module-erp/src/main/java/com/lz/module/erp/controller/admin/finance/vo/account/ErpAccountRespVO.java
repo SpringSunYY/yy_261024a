@@ -1,5 +1,6 @@
 package com.lz.module.erp.controller.admin.finance.vo.account;
 
+import com.lz.framework.common.validation.i18n.I18nNotNull;
 import com.lz.framework.excel.core.annotations.ExcelColumnSelect;
 import com.lz.module.system.enums.DictTypeConstants;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
@@ -8,6 +9,7 @@ import com.lz.framework.excel.core.annotations.ExcelI18n;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Schema(description = "管理后台 - ERP 结算账户 Response VO")
@@ -29,6 +31,26 @@ public class ErpAccountRespVO {
     @ExcelProperty("账户编码")
     @ExcelI18n(i18nKey = "erp.account.field.no")
     private String no;
+
+
+    /**
+     * 账户余额，单位：元
+     */
+    @Schema(description = "账户余额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED)
+    private BigDecimal accountBalance;
+
+    /**
+     * 支付金额，单位：元
+     */
+    @Schema(description = "支付金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED)
+    private BigDecimal paymentBalance;
+
+    /**
+     * 收款金额，单位：元
+     */
+    @Schema(description = "收款金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED)
+    private BigDecimal receiptBalance;
+
 
     @Schema(description = "备注", example = "随便")
     @ExcelProperty("备注")
