@@ -52,6 +52,12 @@ public class PrintTemplateRespVO {
     private String content;
 
     /**
+     * 字段加载配置
+     */
+    @Schema(description = "字段加载配置")
+    private String fieldConfig;
+
+    /**
      * 打印配置
      */
     @Schema(description = "打印配置")

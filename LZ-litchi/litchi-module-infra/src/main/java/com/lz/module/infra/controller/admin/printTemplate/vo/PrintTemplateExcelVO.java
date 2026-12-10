@@ -70,6 +70,14 @@ public class PrintTemplateExcelVO {
     @I18nNotEmpty(i18nKey = "infra.printTemplate.back.content.notEmpty", message = "模板内容不能为空")
     private String content;
 
+
+    /**
+     * 字段加载配置
+     */
+    @ExcelProperty("字段加载配置")
+    @ExcelI18n(i18nKey = "infra.printTemplate.field.fieldConfig")
+    private String fieldConfig;
+
     /**
     * 打印配置
     */

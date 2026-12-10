@@ -53,6 +53,10 @@ public class PrintTemplateDO extends BaseDO {
      */
     private String content;
     /**
+     * 字段加载配置
+     */
+    private String fieldConfig;
+    /**
      * 打印配置
      */
     private String printConfig;

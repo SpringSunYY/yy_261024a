@@ -89,6 +89,17 @@ export function useFormSchema(): VbenFormSchema[] {
         moduleType: 'infra',
       },
     },
+    /** 字段加载配置 */
+    {
+      fieldName: 'fieldConfig',
+      label: $t('infra.printTemplate.field.fieldConfig'),
+      component: 'Input',
+      componentProps: {
+        placeholder: $t('ui.placeholder.input', [
+          $t('infra.printTemplate.field.fieldConfig'),
+        ]),
+      },
+    },
     /** 打印配置 */
     {
       fieldName: 'printConfig',
@@ -328,12 +339,27 @@ export function useGridColumns(): VxeTableGridOptions<PrintTemplateApi.PrintTemp
       field: 'content',
       title: $t('infra.printTemplate.field.content'),
       minWidth: 120,
+      cellRender: {
+        name: 'CellJson',
+      },
+    },
+    /** 字段加载配置 */
+    {
+      field: 'fieldConfig',
+      title: $t('infra.printTemplate.field.fieldConfig'),
+      minWidth: 120,
+      cellRender: {
+        name: 'CellJson',
+      },
     },
     /** 打印配置 */
     {
       field: 'printConfig',
       title: $t('infra.printTemplate.field.printConfig'),
       minWidth: 120,
+      cellRender: {
+        name: 'CellJson',
+      },
     },
     /** 状态 */
     {
@@ -356,6 +382,9 @@ export function useGridColumns(): VxeTableGridOptions<PrintTemplateApi.PrintTemp
       field: 'sourceConfig',
       title: $t('infra.printTemplate.field.sourceConfig'),
       minWidth: 120,
+      cellRender: {
+        name: 'CellJson',
+      },
     },
     /** 当前版本 */
     {
@@ -368,6 +397,9 @@ export function useGridColumns(): VxeTableGridOptions<PrintTemplateApi.PrintTemp
       field: 'versionHistory',
       title: $t('infra.printTemplate.field.versionHistory'),
       minWidth: 120,
+      cellRender: {
+        name: 'CellJson',
+      },
     },
     /** 是否默认 */
     {
