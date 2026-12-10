@@ -107,4 +107,7 @@ public interface ErrorCodeConstants {
     ErrorCode VECTOR_IMAGE_FILE_PROCESS_FAILED = new ErrorCode(1_001_010_109, "infra.vectorImage.back.file.processFailed", "图片处理失败");
     ErrorCode VECTOR_IMAGE_FILE_EMPTY = new ErrorCode(1_001_010_110, "infra.vectorImage.back.file.empty", "文件为空");
     ErrorCode VECTOR_IMAGE_FEATURE_EXTRACT_FAILED = new ErrorCode(1_001_010_111, "infra.vectorImage.back.feature.extractFailed", "图片特征提取失败");
+
+    // ========== 打印模板 1-001-011-000 ==========
+    ErrorCode PRINT_TEMPLATE_NOT_EXISTS = new ErrorCode(1_001_011_000, "infra.printTemplate.back.notExists", "打印模板不存在");
 }

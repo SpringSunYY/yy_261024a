@@ -25,3 +25,11 @@ export const InfraApiErrorLogProcessStatusEnum = {
   DONE: 1, // 已处理
   IGNORE: 2, // 已忽略
 };
+
+/**
+ * 打印业务类型，有关代码，不可修改
+ */
+export const InfraPrintTemplateBizType = {
+  /** ERP采购订单 */
+  BIZ_TYPE_1: 1,
+} as const;

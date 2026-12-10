@@ -221,11 +221,12 @@ enum DICT_TYPE {
   INFRA_JOB_STATUS = 'infra_job_status',
 
   INFRA_OPERATE_TYPE = 'infra_operate_type',
+  INFRA_PRINT_TEMPLATE_BIZ_TYPE = 'infra_print_template_biz_type', // 打印模板业务类型
+
   SYSTEM_DATA_SCOPE = 'system_data_scope',
-
   SYSTEM_LOGIN_RESULT = 'system_login_result',
-  SYSTEM_LOGIN_TYPE = 'system_login_type',
 
+  SYSTEM_LOGIN_TYPE = 'system_login_type',
   SYSTEM_MAIL_SEND_STATUS = 'system_mail_send_status',
   SYSTEM_MENU_LAYOUT = 'system_menu_layout', // 菜单的布局
   SYSTEM_MENU_TYPE = 'system_menu_type',
@@ -235,8 +236,8 @@ enum DICT_TYPE {
   SYSTEM_OAUTH2_GRANT_TYPE = 'system_oauth2_grant_type',
   SYSTEM_ROLE_TYPE = 'system_role_type',
   SYSTEM_SMS_CHANNEL_CODE = 'system_sms_channel_code',
-  SYSTEM_SMS_RECEIVE_STATUS = 'system_sms_receive_status',
 
+  SYSTEM_SMS_RECEIVE_STATUS = 'system_sms_receive_status',
   SYSTEM_SMS_SEND_STATUS = 'system_sms_send_status',
   SYSTEM_SMS_TEMPLATE_TYPE = 'system_sms_template_type',
   SYSTEM_SOCIAL_TYPE = 'system_social_type',
@@ -246,12 +247,12 @@ enum DICT_TYPE {
   SYSTEM_TENANT_PACKAGE_SUBSCRIBE_PAY_STATUS = 'system_tenant_package_subscribe_pay_status', // 租户套餐订阅付费状态
   SYSTEM_TENANT_PACKAGE_SUBSCRIBE_STATUS = 'system_tenant_package_subscribe_status', // 租户套餐订阅状态
   SYSTEM_TENANT_PACKAGE_TYPE = 'system_tenant_package_type', // 租户套餐类型
-  SYSTEM_TENANT_STATUS = 'system_tenant_status', // 租户状态
 
+  SYSTEM_TENANT_STATUS = 'system_tenant_status', // 租户状态
   SYSTEM_TENANT_TYPE = 'system_tenant_type', // 租户类型
+
   // ========== SYSTEM 模块 ==========
   SYSTEM_USER_SEX = 'system_user_sex',
-
   USER_TYPE = 'user_type',
 }
 
