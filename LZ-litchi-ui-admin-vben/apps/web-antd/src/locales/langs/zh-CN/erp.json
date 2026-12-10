@@ -159,6 +159,9 @@
   },
   "financePayable": {
     "financePayable": "应付单",
+    "purchaseOrder": "订单应付单",
+    "purchaseIn": "入库应付单",
+    "purchaseReturn": "退货应付单",
     "list": "应付单列表",
     "docTitle": "【财务】应付单、应收单",
     "field": {
@@ -214,6 +217,9 @@
   },
   "financeReceivable": {
     "financeReceivable": "应收单",
+    "saleOrder": "订单应收单",
+    "saleOut": "出库应收单",
+    "saleReturn": "退货应收单",
     "list": "应收单列表",
     "docTitle": "【财务】应付单、应收单",
     "field": {
@@ -550,7 +556,8 @@
       "inStatus": "入库状态",
       "returnStatus": "退货状态",
       "auditStatus": "审批状态",
-      "seq": "序号"
+      "seq": "序号",
+      "productName": "产品名称"
     },
     "message": {
       "childFormValidateFailed": "子表单验证失败",
@@ -638,7 +645,8 @@
       "outStatus": "出库状态",
       "returnStatus": "退货状态",
       "auditStatus": "审批状态",
-      "seq": "序号"
+      "seq": "序号",
+      "productName": "产品名称"
     },
     "action": {
       "batchDelete": "批量删除销售订单"
@@ -734,7 +742,8 @@
       "unRefundPrice": "未退金额",
       "refundStatus": "退款状态",
       "auditStatus": "审批状态",
-      "seq": "序号"
+      "seq": "序号",
+      "productName": "产品名称"
     },
     "action": {
       "batchDelete": "批量删除销售退货"
@@ -1050,7 +1059,8 @@
       "unReceiptPrice": "未收金额",
       "auditStatus": "审批状态",
       "seq": "序号",
-      "warehouseIdName": "仓库名称"
+      "warehouseIdName": "仓库名称",
+      "productName": "产品名称"
     },
     "action": {
       "batchDelete": "批量删除销售出库"

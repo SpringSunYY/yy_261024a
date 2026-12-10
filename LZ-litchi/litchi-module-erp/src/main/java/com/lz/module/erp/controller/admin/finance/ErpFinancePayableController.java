@@ -8,6 +8,7 @@ import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.module.erp.controller.admin.finance.vo.payable.ErpFinancePayableBindBizReqVO;
 import com.lz.module.erp.controller.admin.finance.vo.payable.ErpFinancePayableExcelVO;
 import com.lz.module.erp.controller.admin.finance.vo.payable.ErpFinancePayableListReqVO;
+import com.lz.module.erp.controller.admin.finance.vo.payable.ErpFinancePayableDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.finance.vo.payable.ErpFinancePayablePageReqVO;
 import com.lz.module.erp.controller.admin.finance.vo.payable.ErpFinancePayableRespVO;
 import com.lz.module.erp.controller.admin.finance.vo.payable.ErpFinancePayableSaveReqVO;
@@ -99,6 +100,15 @@ public class ErpFinancePayableController {
     /**
      * 获取应付单详情
      */
+    @GetMapping("/detail-info")
+    @Operation(summary = "获得应付单详情聚合信息",
+            description = "包含应付单本身，以及其业务单据所属的采购订单信息（无论订单是否审批通过）")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('erp:finance-payable:query')")
+    public CommonResult<ErpFinancePayableDetailInfoRespVO> getFinancePayableDetailInfo(@RequestParam("id") Long id) {
+        return success(financePayableService.getFinancePayableDetailInfo(id));
+    }
+
     @GetMapping("/get")
     @Operation(summary = "获得应付单")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")

@@ -9,6 +9,7 @@ import com.lz.framework.common.util.collection.MapUtils;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.framework.excel.core.util.ExcelUtils;
 import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
+import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderPageReqVO;
 import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderRespVO;
 import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderSaveReqVO;
@@ -109,6 +110,15 @@ public class ErpPurchaseOrderController {
     public CommonResult<Boolean> deletePurchaseOrder(@RequestParam("ids") List<Long> ids) {
         purchaseOrderService.deletePurchaseOrder(ids);
         return success(true);
+    }
+
+    @GetMapping("/detail-info")
+    @Operation(summary = "获得采购订单详情聚合信息",
+            description = "包含采购订单、订单项、关联的入库单/退货单（及其应付单）、订单本身关联的应付单")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('erp:purchase-order:query')")
+    public CommonResult<ErpPurchaseOrderDetailInfoRespVO> getPurchaseOrderDetailInfo(@RequestParam("id") Long id) {
+        return success(purchaseOrderService.getPurchaseOrderDetailInfo(id));
     }
 
     @GetMapping("/get")

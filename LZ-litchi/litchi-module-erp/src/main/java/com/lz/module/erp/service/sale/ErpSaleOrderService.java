@@ -1,6 +1,8 @@
 package com.lz.module.erp.service.sale;
 
 import com.lz.framework.common.pojo.PageResult;
+import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderRespVO;
+import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderPageReqVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderSaveReqVO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
@@ -149,6 +151,26 @@ public interface ErpSaleOrderService {
      * @return 销售订单
      */
     ErpSaleOrderDO getSaleOrder(Long id);
+
+    /**
+     * 获得销售订单详情聚合信息
+     *
+     * <p>包含销售订单、订单项、关联的出库单/退货单（及其应收单）、订单本身关联的应收单。
+     * 订单未审批通过时，不查询其下游单据；出库单/退货单未审批通过时，不查询其应收单，
+     * 但出库单/退货单本身仍会返回。
+     *
+     * @param id 销售订单编号
+     * @return 详情聚合信息
+     */
+    ErpSaleOrderDetailInfoRespVO getSaleOrderDetailInfo(Long id);
+
+    /**
+     * 获得销售订单信息（含订单项），用于其他单据详情展示所属订单
+     *
+     * @param id 销售订单编号
+     * @return 销售订单信息；不存在时返回 null
+     */
+    ErpSaleOrderRespVO getSaleOrderInfo(Long id);
 
     /**
      * 校验销售订单，已经审核通过

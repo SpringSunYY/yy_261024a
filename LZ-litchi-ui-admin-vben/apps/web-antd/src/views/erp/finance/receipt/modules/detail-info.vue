@@ -12,18 +12,18 @@ import type { TableColumnsType } from 'ant-design-vue';
  */
 import type { ErpFinanceReceiptApi } from '#/api/erp/finance/receipt';
 
-import { computed, h, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { formatDateTime, formateToYuan } from '@vben/utils';
 
 import { Spin, Table } from 'ant-design-vue';
 
 import { getFinanceReceipt } from '#/api/erp/finance/receipt';
 import { useDescription } from '#/components/description';
-import I18nDictTag from '#/components/i18n/i18n-dict-tag/i18n-dict-tag.vue';
 import { $t } from '#/locales';
-import { DICT_TYPE } from '#/utils';
+import { useFinanceReceivableDetailInfoColumns } from '#/views/erp/finance/receivable/modules/detail-data';
+
+import { useDetailBaseSchema } from './detail-data';
 
 const props = defineProps<{
   /** 收款单编号（BPM 业务表单场景传入） */
@@ -92,124 +92,11 @@ const [BaseDescription] = useDescription({
     bordered: false,
     column: 4,
   },
-  schema: [
-    { field: 'no', label: $t('erp.receipt.field.no') },
-    {
-      field: 'receiptTime',
-      label: $t('erp.receipt.field.receiptTime'),
-      content: (row) => formatDateTime(row?.receiptTime) as string,
-    },
-    { field: 'customerName', label: $t('erp.receipt.field.customerIdName') },
-    {
-      field: 'accountName',
-      label: $t('erp.receipt.field.accountIdName'),
-    },
-    {
-      field: 'financeUserName',
-      label: $t('erp.receipt.field.financeUserIdName'),
-    },
-    {
-      field: 'totalPrice',
-      label: $t('erp.receipt.field.totalPrice'),
-      content: (row) => formateToYuan(row?.totalPrice, $t) as string,
-    },
-    {
-      field: 'discountPrice',
-      label: $t('erp.receipt.field.discountPrice'),
-      content: (row) => formateToYuan(row?.discountPrice, $t) as string,
-    },
-    {
-      field: 'receiptPrice',
-      label: $t('erp.receipt.field.receiptPrice'),
-      content: (row) => formateToYuan(row?.receiptPrice, $t) as string,
-    },
-    {
-      field: 'status',
-      label: $t('erp.receipt.field.status'),
-      content: (row) =>
-        h(I18nDictTag, {
-          type: DICT_TYPE.COMMON_AUDIT_STATUS,
-          value: row?.status,
-        }),
-    },
-    {
-      field: 'remark',
-      label: $t('erp.receipt.field.remark'),
-      span: 2,
-    },
-  ],
+  schema: useDetailBaseSchema(),
 });
 
 /** 应收单表格的列 */
-const itemColumns: TableColumnsType = [
-  {
-    title: $t('erp.receipt.field.seq'),
-    key: 'seq',
-    width: 60,
-    align: 'center',
-    // 序号由前端按行索引生成，后台不返回该字段
-    customRender: ({ index }: { index: number }) => index + 1,
-  },
-  {
-    title: $t('erp.receipt.field.receivableNo'),
-    dataIndex: 'no',
-    align: 'center',
-    key: 'no',
-  },
-  {
-    title: $t('erp.receipt.field.bizType'),
-    dataIndex: 'bizType',
-    align: 'center',
-    key: 'bizType',
-    customRender: ({ value }: { value: number }) =>
-      h(I18nDictTag, {
-        type: DICT_TYPE.ERP_FINANCE_RECEIVABLE_BIZ_TYPE,
-        value,
-      }),
-  },
-  {
-    title: $t('erp.receipt.field.bizNoName'),
-    dataIndex: 'bizNo',
-    align: 'center',
-    key: 'bizNo',
-  },
-  {
-    title: $t('erp.receipt.message.totalReceivablePrice'),
-    dataIndex: 'bizTotalPrice',
-    align: 'center',
-    key: 'bizTotalPrice',
-    customRender: ({ value }: { value: number }) =>
-      formateToYuan(value, $t) as string,
-  },
-  {
-    title: $t('erp.receipt.message.actualReceivablePrice'),
-    dataIndex: 'actualPrice',
-    align: 'center',
-    key: 'actualPrice',
-    customRender: ({ value }: { value: number }) =>
-      formateToYuan(value, $t) as string,
-  },
-  {
-    title: $t('erp.receipt.message.shouldReceivePrice'),
-    dataIndex: 'totalPrice',
-    align: 'center',
-    key: 'totalPrice',
-    customRender: ({ value }: { value: number }) =>
-      formateToYuan(value, $t) as string,
-  },
-  {
-    title: $t('erp.receipt.field.remark'),
-    dataIndex: 'remark',
-    align: 'center',
-    key: 'remark',
-  },
-  {
-    title: $t('erp.receipt.field.verificationRemark'),
-    dataIndex: 'verificationRemark',
-    align: 'center',
-    key: 'verificationRemark',
-  },
-];
+const itemColumns: TableColumnsType = useFinanceReceivableDetailInfoColumns();
 </script>
 
 <template>
@@ -229,17 +116,19 @@ const itemColumns: TableColumnsType = [
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
-        <div class="mb-2 mt-4 font-medium">
-          {{ $t('erp.receipt.field.receivables') }}
-        </div>
-        <Table
-          :columns="itemColumns"
-          :data-source="receivables"
-          :pagination="false"
-          bordered
-          size="small"
-          row-key="id"
-        />
+        <template v-if="receivables.length > 0">
+          <div class="mb-2 mt-4 font-medium">
+            {{ $t('erp.receipt.field.receivables') }}
+          </div>
+          <Table
+            :columns="itemColumns"
+            :data-source="receivables"
+            :pagination="false"
+            bordered
+            size="small"
+            row-key="id"
+          />
+        </template>
       </div>
     </Spin>
   </component>

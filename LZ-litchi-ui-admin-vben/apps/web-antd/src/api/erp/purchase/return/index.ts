@@ -42,6 +42,29 @@ export namespace ErpPurchaseReturnApi {
     otherPrice?: number; // 其他费用
     items?: PurchaseReturnItem[];
   }
+
+  /** 应付单（简化） */
+  export interface Payable {
+    id?: number;
+    no?: string;
+    supplierId?: number;
+    supplierName?: string;
+    bizType?: number;
+    bizId?: number;
+    bizNo?: string;
+    type?: number;
+    actualPrice?: number;
+    paymentPrice?: number;
+    paymentNo?: string;
+    status?: number;
+    remark?: string;
+  }
+
+  /** 采购退货单详情聚合信息 */
+  export interface PurchaseReturnDetailInfo {
+    purchaseReturn?: PurchaseReturn;
+    payableList?: Payable[];
+  }
 }
 
 /** 查询采购退货分页 */
@@ -58,6 +81,13 @@ export function getPurchaseReturnPage(params: any) {
 export function getPurchaseReturn(id: number) {
   return requestClient.get<ErpPurchaseReturnApi.PurchaseReturn>(
     `/erp/purchase-return/get?id=${id}`,
+  );
+}
+
+/** 采购退货单详情聚合信息（退货单 + 应付单） */
+export function getPurchaseReturnDetailInfo(id: number) {
+  return requestClient.get<ErpPurchaseReturnApi.PurchaseReturnDetailInfo>(
+    `/erp/purchase-return/detail-info?id=${id}`,
   );
 }
 

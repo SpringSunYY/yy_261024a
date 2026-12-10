@@ -14,6 +14,11 @@ export namespace ErpFinanceReceiptApi {
     actualPrice?: number; // 实际应收金额（应收金额 - 已抵扣定金）
     verificationRemark?: string; // 实际应收金额说明（系统自动生成，如定金抵扣说明）
     remark?: string; // 应收单自己备注（用户填写的）
+    type?: number; // 应收类型
+    receiptNo?: string; // 对应的收款单号
+    isBind?: number; // 是否绑定收款单
+    isVerification?: number; // 是否核销
+    status?: number; // 审批状态
   }
 
   /** 收款单信息 */

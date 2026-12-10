@@ -59,6 +59,44 @@ export namespace ErpSaleOrderApi {
     creatorName?: string; // 创建人名称
     items?: SaleOrderItem[]; // 销售订单产品明细列表
   }
+
+  /** 应收单（简化） */
+  export interface Receivable {
+    id?: number;
+    no?: string;
+    customerId?: number;
+    customerName?: string;
+    bizType?: number;
+    bizId?: number;
+    bizNo?: string;
+    type?: number;
+    actualPrice?: number;
+    receiptPrice?: number;
+    receiptNo?: string;
+    status?: number;
+    remark?: string;
+  }
+
+  /** 出库单详情（含应收单） */
+  export interface SaleOutDetailInfo {
+    out?: any;
+    receivableList?: Receivable[];
+  }
+
+  /** 退货单详情（含应收单） */
+  export interface SaleReturnDetailInfo {
+    saleReturn?: any;
+    receivableList?: Receivable[];
+  }
+
+  /** 销售订单详情聚合信息 */
+  export interface SaleOrderDetailInfo {
+    order?: SaleOrder;
+    items?: SaleOrderItem[];
+    outList?: SaleOutDetailInfo[];
+    returnList?: SaleReturnDetailInfo[];
+    receivableList?: Receivable[];
+  }
 }
 
 /** 查询销售订单分页 */
@@ -73,6 +111,13 @@ export function getSaleOrderPage(params: PageParam) {
 export function getSaleOrder(id: number) {
   return requestClient.get<ErpSaleOrderApi.SaleOrder>(
     `/erp/sale-order/get?id=${id}`,
+  );
+}
+
+/** 销售订单详情聚合信息（订单、订单项、出库单、退货单、应收单） */
+export function getSaleOrderDetailInfo(id: number) {
+  return requestClient.get<ErpSaleOrderApi.SaleOrderDetailInfo>(
+    `/erp/sale-order/detail-info?id=${id}`,
   );
 }
 

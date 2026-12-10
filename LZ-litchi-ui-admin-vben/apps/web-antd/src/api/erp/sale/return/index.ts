@@ -46,6 +46,29 @@ export namespace ErpSaleReturnApi {
     fileUrl?: string; // 附件地址
     items?: SaleReturnItem[];
   }
+
+  /** 应收单（简化） */
+  export interface Receivable {
+    id?: number;
+    no?: string;
+    customerId?: number;
+    customerName?: string;
+    bizType?: number;
+    bizId?: number;
+    bizNo?: string;
+    type?: number;
+    actualPrice?: number;
+    receiptPrice?: number;
+    receiptNo?: string;
+    status?: number;
+    remark?: string;
+  }
+
+  /** 销售退货单详情聚合信息 */
+  export interface SaleReturnDetailInfo {
+    saleReturn?: SaleReturn;
+    receivableList?: Receivable[];
+  }
 }
 
 /** 查询销售退货分页 */
@@ -62,6 +85,13 @@ export function getSaleReturnPage(params: PageParam) {
 export function getSaleReturn(id: number) {
   return requestClient.get<ErpSaleReturnApi.SaleReturn>(
     `/erp/sale-return/get?id=${id}`,
+  );
+}
+
+/** 销售退货单详情聚合信息（退货单 + 应收单） */
+export function getSaleReturnDetailInfo(id: number) {
+  return requestClient.get<ErpSaleReturnApi.SaleReturnDetailInfo>(
+    `/erp/sale-return/detail-info?id=${id}`,
   );
 }
 

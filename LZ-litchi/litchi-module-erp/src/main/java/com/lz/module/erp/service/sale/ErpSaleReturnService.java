@@ -1,6 +1,7 @@
 package com.lz.module.erp.service.sale;
 
 import com.lz.framework.common.pojo.PageResult;
+import com.lz.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnPageReqVO;
 import com.lz.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnSaveReqVO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleReturnDO;
@@ -89,6 +90,25 @@ public interface ErpSaleReturnService {
      * @return 销售退货
      */
     ErpSaleReturnDO getSaleReturn(Long id);
+
+    /**
+     * 获得指定销售订单下的销售退货单列表（统一 in 查询）
+     *
+     * @param orderIds 销售订单编号数组
+     * @return 销售退货单列表
+     */
+    List<ErpSaleReturnDO> getSaleReturnListByOrderIds(Collection<Long> orderIds);
+
+    /**
+     * 获得销售退货单详情聚合信息
+     *
+     * <p>包含退货单本身（含退货项）及其关联的应收单列表。
+     * 退货单未审批通过时，不查询其应收单，但退货单本身仍会返回。
+     *
+     * @param id 销售退货编号
+     * @return 详情聚合信息
+     */
+    ErpSaleReturnDetailInfoRespVO getSaleReturnDetailInfo(Long id);
 
     /**
      * 校验销售退货，已经审核通过

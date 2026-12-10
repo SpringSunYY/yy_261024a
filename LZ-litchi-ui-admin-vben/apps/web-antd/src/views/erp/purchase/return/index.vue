@@ -11,7 +11,7 @@ import {
   useVbenModal,
   useVbenModelDrawer,
 } from '@vben/common-ui';
-import { downloadFileFromBlobPart, formateToYuan, isEmpty } from '@vben/utils';
+import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 

@@ -10,6 +10,7 @@ import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivableBindBizReqVO;
 import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivableExcelVO;
 import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivableListReqVO;
+import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivableDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivablePageReqVO;
 import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivableRespVO;
 import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivableSaveReqVO;
@@ -99,6 +100,15 @@ public class ErpFinanceReceivableController {
     /**
      * 获取应收单详情
      */
+    @GetMapping("/detail-info")
+    @Operation(summary = "获得应收单详情聚合信息",
+            description = "包含应收单本身，以及其业务单据所属的销售订单信息（无论订单是否审批通过）")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('erp:finance-receivable:query')")
+    public CommonResult<ErpFinanceReceivableDetailInfoRespVO> getFinanceReceivableDetailInfo(@RequestParam("id") Long id) {
+        return success(financeReceivableService.getFinanceReceivableDetailInfo(id));
+    }
+
     @GetMapping("/get")
     @Operation(summary = "获得应收单")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")

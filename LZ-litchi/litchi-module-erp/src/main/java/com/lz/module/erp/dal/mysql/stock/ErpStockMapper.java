@@ -38,6 +38,19 @@ public interface ErpStockMapper extends BaseMapperX<ErpStockDO> {
                 ErpStockDO::getWarehouseId, warehouseId);
     }
 
+    /**
+     * 批量查询多个产品的库存记录（统一 in 查询）
+     *
+     * @param productIds 产品编号集合
+     * @return 库存记录列表
+     */
+    default List<ErpStockDO> selectListByProductIds(Collection<Long> productIds) {
+        if (CollUtil.isEmpty(productIds)) {
+            return Collections.emptyList();
+        }
+        return selectList(ErpStockDO::getProductId, productIds);
+    }
+
     default int updateCountIncrement(Long id, BigDecimal count, boolean negativeEnable) {
         LambdaUpdateWrapper<ErpStockDO> updateWrapper = new LambdaUpdateWrapper<ErpStockDO>()
                 .eq(ErpStockDO::getId, id);

@@ -12,18 +12,17 @@ import type { TableColumnsType } from 'ant-design-vue';
  */
 import type { ErpStockInApi } from '#/api/erp/stock/in';
 
-import { computed, h, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { formatDateTime, formateToYuan } from '@vben/utils';
 
 import { Spin, Table } from 'ant-design-vue';
 
 import { getStockIn } from '#/api/erp/stock/in';
 import { useDescription } from '#/components/description';
-import I18nDictTag from '#/components/i18n/i18n-dict-tag/i18n-dict-tag.vue';
 import { $t } from '#/locales';
-import { DICT_TYPE } from '#/utils';
+
+import { useDetailBaseSchema, useDetailItemColumns } from './detail-data';
 
 const props = defineProps<{
   /** 入库单编号（BPM 业务表单场景传入） */
@@ -90,102 +89,11 @@ const [BaseDescription] = useDescription({
     bordered: false,
     column: 4,
   },
-  schema: [
-    { field: 'no', label: $t('erp.stockIn.field.no') },
-    {
-      field: 'inTime',
-      label: $t('erp.stockIn.field.inTime'),
-      content: (row) => formatDateTime(row?.inTime) as string,
-    },
-    { field: 'supplierName', label: $t('erp.stockIn.field.supplierIdName') },
-    {
-      field: 'totalCount',
-      label: $t('erp.stockIn.field.totalCount'),
-      content: (row) => String(row?.totalCount ?? ''),
-    },
-    {
-      field: 'totalPrice',
-      label: $t('erp.stockIn.field.totalAmount'),
-      content: (row) => formateToYuan(row?.totalPrice, $t),
-    },
-    {
-      field: 'status',
-      label: $t('erp.stockIn.field.status'),
-      content: (row) =>
-        h(I18nDictTag, {
-          type: DICT_TYPE.COMMON_AUDIT_STATUS,
-          value: row?.status,
-        }),
-    },
-    {
-      field: 'remark',
-      label: $t('erp.stockIn.field.remark'),
-      span: 1,
-    },
-  ],
+  schema: useDetailBaseSchema(),
 });
 
 /** 明细表格的列 */
-const itemColumns: TableColumnsType = [
-  {
-    title: $t('erp.stockIn.field.seq'),
-    key: 'seq',
-    width: 60,
-    align: 'center',
-    // 序号由前端按行索引生成，后台不返回该字段
-    customRender: ({ index }: { index: number }) => index + 1,
-  },
-  {
-    title: $t('erp.stockIn.field.productName'),
-    dataIndex: 'productName',
-    key: 'productName',
-    align: 'center',
-  },
-  {
-    title: $t('erp.stockIn.field.barCode'),
-    dataIndex: 'productBarCode',
-    key: 'productBarCode',
-    align: 'center',
-  },
-  {
-    title: $t('erp.stockIn.field.unitName'),
-    dataIndex: 'productUnitName',
-    key: 'productUnitName',
-    align: 'center',
-  },
-  {
-    title: $t('erp.stockIn.field.stock'),
-    dataIndex: 'stockCount',
-    key: 'stockCount',
-    align: 'center',
-  },
-  {
-    title: $t('erp.stockIn.field.count'),
-    dataIndex: 'count',
-    key: 'count',
-    align: 'center',
-  },
-  {
-    title: $t('erp.stockIn.field.productPrice'),
-    dataIndex: 'productPrice',
-    key: 'productPrice',
-    align: 'center',
-    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
-  },
-  {
-    title: $t('erp.stockIn.field.productAmount'),
-    dataIndex: 'totalPrice',
-    key: 'totalPrice',
-    align: 'center',
-    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
-  },
-  {
-    title: $t('erp.stockIn.field.remark'),
-    dataIndex: 'remark',
-    key: 'remark',
-    align: 'center',
-  },
-];
+const itemColumns: TableColumnsType = useDetailItemColumns();
 </script>
 
 <template>
@@ -205,17 +113,19 @@ const itemColumns: TableColumnsType = [
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
-        <div class="mb-2 mt-4 font-medium">
-          {{ $t('erp.stockIn.field.items') }}
-        </div>
-        <Table
-          :columns="itemColumns"
-          :data-source="items"
-          :pagination="false"
-          bordered
-          size="small"
-          row-key="id"
-        />
+        <template v-if="items.length > 0">
+          <div class="mb-2 mt-4 font-medium">
+            {{ $t('erp.stockIn.field.items') }}
+          </div>
+          <Table
+            :columns="itemColumns"
+            :data-source="items"
+            :pagination="false"
+            bordered
+            size="small"
+            row-key="id"
+          />
+        </template>
       </div>
     </Spin>
   </component>

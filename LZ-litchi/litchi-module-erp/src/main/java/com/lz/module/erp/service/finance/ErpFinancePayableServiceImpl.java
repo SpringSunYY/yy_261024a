@@ -5,13 +5,18 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.framework.common.enums.CommonWhetherEnum;
 import com.lz.framework.common.pojo.PageResult;
+import com.lz.framework.common.util.collection.MapUtils;
 import com.lz.framework.common.util.object.BeanUtils;
+import com.lz.framework.security.core.service.SecurityFrameworkService;
+import com.lz.module.erp.controller.admin.finance.vo.payable.ErpFinancePayableDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.finance.vo.payable.ErpFinancePayablePageReqVO;
+import com.lz.module.erp.controller.admin.finance.vo.payable.ErpFinancePayableRespVO;
 import com.lz.module.erp.controller.admin.finance.vo.payable.ErpFinancePayableSaveReqVO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinancePayableDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseInDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseOrderDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseReturnDO;
+import com.lz.module.erp.dal.dataobject.purchase.ErpSupplierDO;
 import com.lz.module.erp.dal.mysql.finance.ErpFinancePayableMapper;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseInMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
@@ -19,7 +24,9 @@ import com.lz.module.erp.enums.ErpAuditConstants;
 import com.lz.module.erp.enums.finance.ErpFinancePayableBizTypeEnum;
 import com.lz.module.erp.enums.finance.ErpFinanceSourceTypeEnum;
 import com.lz.module.erp.enums.finance.ErpFinanceTypeEnum;
+import com.lz.module.erp.enums.ErpPermissionConstants;
 import com.lz.module.erp.service.audit.ErpAuditService;
+import com.lz.module.erp.service.finance.ErpFinancePaymentService;
 import com.lz.module.erp.service.purchase.ErpPurchaseInService;
 import com.lz.module.erp.service.purchase.ErpPurchaseOrderService;
 import com.lz.module.erp.service.purchase.ErpPurchaseReturnService;
@@ -34,13 +41,17 @@ import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.convertList;
+import static com.lz.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.lz.module.erp.enums.ErrorCodeConstants.*;
 import static com.lz.module.erp.enums.LogRecordConstants.*;
 
@@ -52,6 +63,9 @@ import static com.lz.module.erp.enums.LogRecordConstants.*;
 @Service
 @Validated
 public class ErpFinancePayableServiceImpl implements ErpFinancePayableService {
+
+    @Resource
+    private SecurityFrameworkService securityFrameworkService;
 
     /**
      * 「定金抵扣说明」的国际化键名
@@ -84,6 +98,9 @@ public class ErpFinancePayableServiceImpl implements ErpFinancePayableService {
     @Resource
     @Lazy // 延迟加载，避免循环依赖
     private ErpPurchaseReturnService purchaseReturnService;
+    @Resource
+    @Lazy // 延迟加载，避免循环依赖
+    private ErpFinancePaymentService financePaymentService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -208,6 +225,66 @@ public class ErpFinancePayableServiceImpl implements ErpFinancePayableService {
     @Override
     public ErpFinancePayableDO getFinancePayable(Long id) {
         return financePayableMapper.selectById(id);
+    }
+
+    @Override
+    public ErpFinancePayableDetailInfoRespVO getFinancePayableDetailInfo(Long id) {
+        ErpFinancePayableDetailInfoRespVO detailInfo = new ErpFinancePayableDetailInfoRespVO();
+        ErpFinancePayableDO payable = financePayableMapper.selectById(id);
+        if (payable == null) {
+            return detailInfo;
+        }
+        // 1. 应付单本身，补充供应商名称、付款单号
+        Map<Long, ErpSupplierDO> supplierMap = supplierService.getSupplierMap(
+                convertSet(Collections.singletonList(payable), ErpFinancePayableDO::getSupplierId));
+        Map<Long, String> paymentNoMap = financePaymentService.getFinancePaymentNoMap(
+                convertSet(Collections.singletonList(payable), ErpFinancePayableDO::getPaymentId));
+        detailInfo.setPayable(BeanUtils.toBean(payable, ErpFinancePayableRespVO.class, vo -> {
+            MapUtils.findAndThen(supplierMap, vo.getSupplierId(), supplier -> vo.setSupplierName(supplier.getName()));
+            vo.setPaymentNo(paymentNoMap.get(vo.getPaymentId()));
+        }));
+        // 2. 根据业务类型推导所属采购订单编号，无论订单是否审批通过都返回；无采购订单查询权限时不加载
+        if (!securityFrameworkService.hasPermission(ErpPermissionConstants.PURCHASE_ORDER_QUERY)) {
+            return detailInfo;
+        }
+        Long orderId = getPurchaseOrderIdByBiz(payable.getBizType(), payable.getBizId());
+        if (orderId != null) {
+            detailInfo.setOrder(purchaseOrderService.getPurchaseOrderInfo(orderId));
+        }
+        return detailInfo;
+    }
+
+    /**
+     * 根据应付单的业务类型与业务编号，推导所属采购订单编号
+     *
+     * <p>业务类型：1 采购订单、2 采购入库、3 采购退货。
+     */
+    private Long getPurchaseOrderIdByBiz(Integer bizType, Long bizId) {
+        if (bizId == null || bizType == null) {
+            return null;
+        }
+        if (ErpFinancePayableBizTypeEnum.PAYABLE_BIZ_TYPE_1.getStatus().equals(bizType)) {
+            return bizId;
+        }
+        if (ErpFinancePayableBizTypeEnum.PAYABLE_BIZ_TYPE_2.getStatus().equals(bizType)) {
+            ErpPurchaseInDO purchaseIn = purchaseInService.getPurchaseIn(bizId);
+            return purchaseIn != null ? purchaseIn.getOrderId() : null;
+        }
+        if (ErpFinancePayableBizTypeEnum.PAYABLE_BIZ_TYPE_3.getStatus().equals(bizType)) {
+            ErpPurchaseReturnDO purchaseReturn = purchaseReturnService.getPurchaseReturn(bizId);
+            return purchaseReturn != null ? purchaseReturn.getOrderId() : null;
+        }
+        return null;
+    }
+
+    @Override
+    public List<ErpFinancePayableDO> getPayableListByBizTypeAndBizId(Integer bizType, Long bizId) {
+        return financePayableMapper.selectListByBizTypeAndBizId(bizType, bizId);
+    }
+
+    @Override
+    public List<ErpFinancePayableDO> getPayableListByBizTypeAndBizIds(Integer bizType, Collection<Long> bizIds) {
+        return financePayableMapper.selectListByBizTypeAndBizIds(bizType, bizIds);
     }
 
     @Override

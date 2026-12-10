@@ -2,11 +2,17 @@ package com.lz.module.erp.service.finance;
 
 import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.lz.framework.common.biz.crm.customer.CrmCustomerCommonApi;
+import com.lz.framework.common.biz.crm.customer.dto.CrmCustomerCommonVO;
 import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.framework.common.enums.CommonWhetherEnum;
 import com.lz.framework.common.pojo.PageResult;
+import com.lz.framework.common.util.collection.MapUtils;
 import com.lz.framework.common.util.object.BeanUtils;
+import com.lz.framework.security.core.service.SecurityFrameworkService;
+import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivableDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivablePageReqVO;
+import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivableRespVO;
 import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivableSaveReqVO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceivableDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
@@ -19,7 +25,9 @@ import com.lz.module.erp.enums.ErpAuditConstants;
 import com.lz.module.erp.enums.finance.ErpFinanceReceivableBizTypeEnum;
 import com.lz.module.erp.enums.finance.ErpFinanceSourceTypeEnum;
 import com.lz.module.erp.enums.finance.ErpFinanceTypeEnum;
+import com.lz.module.erp.enums.ErpPermissionConstants;
 import com.lz.module.erp.service.audit.ErpAuditService;
+import com.lz.module.erp.service.finance.ErpFinanceReceiptService;
 import com.lz.module.erp.service.sale.ErpSaleOrderService;
 import com.lz.module.erp.service.sale.ErpSaleOutService;
 import com.lz.module.erp.service.sale.ErpSaleReturnService;
@@ -33,13 +41,17 @@ import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.convertList;
+import static com.lz.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.lz.module.erp.enums.ErrorCodeConstants.*;
 import static com.lz.module.erp.enums.LogRecordConstants.*;
 
@@ -51,6 +63,9 @@ import static com.lz.module.erp.enums.LogRecordConstants.*;
 @Service
 @Validated
 public class ErpFinanceReceivableServiceImpl implements ErpFinanceReceivableService {
+
+    @Resource
+    private SecurityFrameworkService securityFrameworkService;
 
     /**
      * 「定金抵扣说明」的国际化键名
@@ -81,6 +96,11 @@ public class ErpFinanceReceivableServiceImpl implements ErpFinanceReceivableServ
     @Resource
     @Lazy // 延迟加载，避免循环依赖
     private ErpSaleReturnService saleReturnService;
+    @Resource
+    private CrmCustomerCommonApi crmCustomerApi;
+    @Resource
+    @Lazy // 延迟加载，避免循环依赖
+    private ErpFinanceReceiptService financeReceiptService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -196,6 +216,66 @@ public class ErpFinanceReceivableServiceImpl implements ErpFinanceReceivableServ
     @Override
     public ErpFinanceReceivableDO getFinanceReceivable(Long id) {
         return financeReceivableMapper.selectById(id);
+    }
+
+    @Override
+    public ErpFinanceReceivableDetailInfoRespVO getFinanceReceivableDetailInfo(Long id) {
+        ErpFinanceReceivableDetailInfoRespVO detailInfo = new ErpFinanceReceivableDetailInfoRespVO();
+        ErpFinanceReceivableDO receivable = financeReceivableMapper.selectById(id);
+        if (receivable == null) {
+            return detailInfo;
+        }
+        // 1. 应收单本身，补充客户名称、收款单号
+        Map<Long, CrmCustomerCommonVO> customerMap = crmCustomerApi.getCustomerMap(
+                convertSet(Collections.singletonList(receivable), ErpFinanceReceivableDO::getCustomerId));
+        Map<Long, String> receiptNoMap = financeReceiptService.getFinanceReceiptNoMap(
+                convertSet(Collections.singletonList(receivable), ErpFinanceReceivableDO::getReceiptId));
+        detailInfo.setReceivable(BeanUtils.toBean(receivable, ErpFinanceReceivableRespVO.class, vo -> {
+            MapUtils.findAndThen(customerMap, vo.getCustomerId(), customer -> vo.setCustomerName(customer.getName()));
+            vo.setReceiptNo(receiptNoMap.get(vo.getReceiptId()));
+        }));
+        // 2. 根据业务类型推导所属销售订单编号，无论订单是否审批通过都返回；无销售订单查询权限时不加载
+        if (!securityFrameworkService.hasPermission(ErpPermissionConstants.SALE_ORDER_QUERY)) {
+            return detailInfo;
+        }
+        Long orderId = getSaleOrderIdByBiz(receivable.getBizType(), receivable.getBizId());
+        if (orderId != null) {
+            detailInfo.setOrder(saleOrderService.getSaleOrderInfo(orderId));
+        }
+        return detailInfo;
+    }
+
+    /**
+     * 根据应收单的业务类型与业务编号，推导所属销售订单编号
+     *
+     * <p>业务类型：1 销售订单、2 销售出库、3 销售退货。
+     */
+    private Long getSaleOrderIdByBiz(Integer bizType, Long bizId) {
+        if (bizId == null || bizType == null) {
+            return null;
+        }
+        if (ErpFinanceReceivableBizTypeEnum.RECEIVABLE_BIZ_TYPE_1.getStatus().equals(bizType)) {
+            return bizId;
+        }
+        if (ErpFinanceReceivableBizTypeEnum.RECEIVABLE_BIZ_TYPE_2.getStatus().equals(bizType)) {
+            ErpSaleOutDO saleOut = saleOutService.getSaleOut(bizId);
+            return saleOut != null ? saleOut.getOrderId() : null;
+        }
+        if (ErpFinanceReceivableBizTypeEnum.RECEIVABLE_BIZ_TYPE_3.getStatus().equals(bizType)) {
+            ErpSaleReturnDO saleReturn = saleReturnService.getSaleReturn(bizId);
+            return saleReturn != null ? saleReturn.getOrderId() : null;
+        }
+        return null;
+    }
+
+    @Override
+    public List<ErpFinanceReceivableDO> getReceivableListByBizTypeAndBizId(Integer bizType, Long bizId) {
+        return financeReceivableMapper.selectListByBizTypeAndBizId(bizType, bizId);
+    }
+
+    @Override
+    public List<ErpFinanceReceivableDO> getReceivableListByBizTypeAndBizIds(Integer bizType, Collection<Long> bizIds) {
+        return financeReceivableMapper.selectListByBizTypeAndBizIds(bizType, bizIds);
     }
 
     @Override

@@ -12,18 +12,18 @@ import type { TableColumnsType } from 'ant-design-vue';
  */
 import type { ErpSaleOutApi } from '#/api/erp/sale/out';
 
-import { computed, h, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { formatDateTime, formateToYuan } from '@vben/utils';
 
 import { Spin, Table } from 'ant-design-vue';
 
-import { getSaleOut } from '#/api/erp/sale/out';
+import { getSaleOutDetailInfo } from '#/api/erp/sale/out';
 import { useDescription } from '#/components/description';
-import I18nDictTag from '#/components/i18n/i18n-dict-tag/i18n-dict-tag.vue';
 import { $t } from '#/locales';
-import { DICT_TYPE } from '#/utils';
+
+import { useFinanceReceivableDetailInfoColumns as useDetailReceivableColumns } from '#/views/erp/finance/receivable/modules/detail-data';
+import { useDetailBaseSchema, useDetailItemColumns } from './detail-data';
 
 const props = defineProps<{
   /** 出库单编号（BPM 业务表单场景传入） */
@@ -49,22 +49,30 @@ const [DetailModal, modalApi] = useVbenModal({
 });
 
 const loading = ref(false);
-const data = ref<ErpSaleOutApi.SaleOut>({} as ErpSaleOutApi.SaleOut);
+const detail = ref<ErpSaleOutApi.SaleOutDetailInfo>({});
+
+/** 出库单主体 */
+const data = computed<ErpSaleOutApi.SaleOut>(
+  () => detail.value?.out ?? ({} as ErpSaleOutApi.SaleOut),
+);
 
 /** 明细项 */
 const items = computed<ErpSaleOutApi.SaleOutItem[]>(
   () => data.value?.items ?? [],
 );
 
+/** 关联的应收单 */
+const receivableList = computed(() => detail.value?.receivableList ?? []);
+
 /** 加载出库单详情 */
 async function loadData() {
   if (!bizId.value) {
-    data.value = {} as ErpSaleOutApi.SaleOut;
+    detail.value = {};
     return;
   }
   loading.value = true;
   try {
-    data.value = await getSaleOut(bizId.value);
+    detail.value = await getSaleOutDetailInfo(bizId.value);
   } finally {
     loading.value = false;
   }
@@ -90,148 +98,14 @@ const [BaseDescription] = useDescription({
     bordered: false,
     column: 4,
   },
-  schema: [
-    { field: 'no', label: $t('erp.saleOut.field.no') },
-    {
-      field: 'outTime',
-      label: $t('erp.saleOut.field.outTime'),
-      content: (row) => formatDateTime(row?.outTime) as string,
-    },
-    { field: 'customerName', label: $t('erp.saleOut.field.customerIdName') },
-    {
-      field: 'totalCount',
-      label: $t('erp.saleOut.field.totalCount'),
-      content: (row) => String(row?.totalCount ?? ''),
-    },
-    {
-      field: 'totalProductPrice',
-      label: $t('erp.saleOut.field.productAmount'),
-      content: (row) => formateToYuan(row?.totalProductPrice, $t),
-    },
-    {
-      field: 'totalTaxPrice',
-      label: $t('erp.saleOut.field.taxPrice'),
-      content: (row) => formateToYuan(row?.totalTaxPrice, $t),
-    },
-    {
-      field: 'discountPercent',
-      label: $t('erp.saleOut.field.discountPercent'),
-      content: (row) => String(row?.discountPercent ?? ''),
-    },
-    {
-      field: 'discountPrice',
-      label: $t('erp.saleOut.field.discountPrice'),
-      content: (row) => formateToYuan(row?.discountPrice, $t),
-    },
-    {
-      field: 'otherPrice',
-      label: $t('erp.saleOut.field.otherPrice'),
-      content: (row) => formateToYuan(row?.otherPrice, $t),
-    },
-    {
-      field: 'totalPrice',
-      label: $t('erp.saleOut.field.totalPrice'),
-      content: (row) => formateToYuan(row?.totalPrice, $t),
-    },
-    {
-      field: 'receiptPrice',
-      label: $t('erp.saleOut.field.receiptPrice'),
-      content: (row) => formateToYuan(row?.receiptPrice, $t),
-    },
-    {
-      field: 'unReceiptPrice',
-      label: $t('erp.saleOut.field.unReceiptPrice'),
-      content: (row) => formateToYuan(row?.unReceiptPrice, $t),
-    },
-    {
-      field: 'status',
-      label: $t('erp.saleOut.field.auditStatus'),
-      content: (row) =>
-        h(I18nDictTag, {
-          type: DICT_TYPE.COMMON_AUDIT_STATUS,
-          value: row?.status,
-        }),
-    },
-    {
-      field: 'remark',
-      label: $t('erp.saleOut.field.remark'),
-      span: 1,
-    },
-  ],
+  schema: useDetailBaseSchema(),
 });
 
 /** 明细表格的列 */
-const itemColumns: TableColumnsType = [
-  {
-    title: $t('erp.saleOut.field.seq'),
-    key: 'seq',
-    width: 60,
-    align: 'center',
-    // 序号由前端按行索引生成，后台不返回该字段
-    customRender: ({ index }: { index: number }) => index + 1,
-  },
-  {
-    title: $t('erp.saleOut.field.productIdName'),
-    dataIndex: 'productName',
-    key: 'productName',
-    align: 'center',
-  },
-  {
-    title: $t('erp.saleOut.field.barCode'),
-    dataIndex: 'productBarCode',
-    key: 'productBarCode',
-    align: 'center',
-  },
-  {
-    title: $t('erp.saleOut.field.unitName'),
-    dataIndex: 'productUnitName',
-    key: 'productUnitName',
-    align: 'center',
-  },
-  {
-    title: $t('erp.saleOut.field.stock'),
-    dataIndex: 'stockCount',
-    key: 'stockCount',
-    align: 'center',
-  },
-  {
-    title: $t('erp.saleOut.field.count'),
-    dataIndex: 'count',
-    key: 'count',
-    align: 'center',
-  },
-  {
-    title: $t('erp.saleOut.field.productPrice'),
-    dataIndex: 'productPrice',
-    key: 'productPrice',
-    align: 'center',
-    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
-  },
-  {
-    title: $t('erp.saleOut.field.taxPercent'),
-    dataIndex: 'taxPercent',
-    key: 'taxPercent',
-    align: 'center',
-  },
-  {
-    title: $t('erp.saleOut.field.taxPrice'),
-    dataIndex: 'taxPrice',
-    key: 'taxPrice',
-    align: 'center',
-  },
-  {
-    title: $t('erp.saleOut.field.productAmount'),
-    dataIndex: 'totalPrice',
-    align: 'center',
-    key: 'totalPrice',
-  },
-  {
-    title: $t('erp.saleOut.field.remark'),
-    align: 'center',
-    dataIndex: 'remark',
-    key: 'remark',
-  },
-];
+const itemColumns: TableColumnsType = useDetailItemColumns();
+
+/** 应收单表格的列 */
+const receivableColumns: TableColumnsType = useDetailReceivableColumns();
 </script>
 
 <template>
@@ -262,6 +136,20 @@ const itemColumns: TableColumnsType = [
           size="small"
           row-key="id"
         />
+
+        <template v-if="receivableList.length">
+          <div class="mb-2 mt-6 font-medium">
+            {{ $t('erp.financeReceivable.financeReceivable') }}
+          </div>
+          <Table
+            :columns="receivableColumns"
+            :data-source="receivableList"
+            :pagination="false"
+            bordered
+            size="small"
+            row-key="id"
+          />
+        </template>
       </div>
     </Spin>
   </component>

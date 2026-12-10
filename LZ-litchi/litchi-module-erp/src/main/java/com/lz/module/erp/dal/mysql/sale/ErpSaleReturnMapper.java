@@ -1,6 +1,7 @@
 package com.lz.module.erp.dal.mysql.sale;
 
 
+import cn.hutool.core.collection.CollUtil;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.mybatis.core.mapper.BaseMapperX;
 import com.lz.framework.mybatis.core.query.MPJLambdaWrapperX;
@@ -13,6 +14,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -67,6 +70,19 @@ public interface ErpSaleReturnMapper extends BaseMapperX<ErpSaleReturnDO> {
 
     default List<ErpSaleReturnDO> selectListByOrderId(Long orderId) {
         return selectList(ErpSaleReturnDO::getOrderId, orderId);
+    }
+
+    /**
+     * 基于销售订单编号数组，批量查询销售退货单列表
+     *
+     * @param orderIds 销售订单编号数组
+     * @return 销售退货单列表
+     */
+    default List<ErpSaleReturnDO> selectListByOrderIds(Collection<Long> orderIds) {
+        if (CollUtil.isEmpty(orderIds)) {
+            return Collections.emptyList();
+        }
+        return selectList(ErpSaleReturnDO::getOrderId, orderIds);
     }
 
     /**

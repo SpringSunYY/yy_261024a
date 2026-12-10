@@ -12,18 +12,18 @@ import type { TableColumnsType } from 'ant-design-vue';
  */
 import type { ErpFinancePaymentApi } from '#/api/erp/finance/payment';
 
-import { computed, h, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { formatDateTime, formateToYuan } from '@vben/utils';
 
 import { Spin, Table } from 'ant-design-vue';
 
 import { getFinancePayment } from '#/api/erp/finance/payment';
 import { useDescription } from '#/components/description';
-import I18nDictTag from '#/components/i18n/i18n-dict-tag/i18n-dict-tag.vue';
 import { $t } from '#/locales';
-import { DICT_TYPE } from '#/utils';
+import { useFinancePayableDetailInfoColumns } from '#/views/erp/finance/payable/modules/detail-data';
+
+import { useDetailBaseSchema } from './detail-data';
 
 const props = defineProps<{
   /** 付款单编号（BPM 业务表单场景传入） */
@@ -92,121 +92,11 @@ const [BaseDescription] = useDescription({
     bordered: false,
     column: 4,
   },
-  schema: [
-    { field: 'no', label: $t('erp.payment.field.no') },
-    {
-      field: 'paymentTime',
-      label: $t('erp.payment.field.paymentTime'),
-      content: (row) => formatDateTime(row?.paymentTime) as string,
-    },
-    { field: 'supplierName', label: $t('erp.payment.field.supplierIdName') },
-    { field: 'accountName', label: $t('erp.payment.field.accountIdName') },
-    {
-      field: 'financeUserName',
-      label: $t('erp.payment.field.financeUserIdName'),
-    },
-    {
-      field: 'totalPrice',
-      label: $t('erp.payment.field.totalPrice'),
-      content: (row) => formateToYuan(row?.totalPrice, $t) as string,
-    },
-    {
-      field: 'discountPrice',
-      label: $t('erp.payment.field.discountPrice'),
-      content: (row) => formateToYuan(row?.discountPrice, $t) as string,
-    },
-    {
-      field: 'paymentPrice',
-      label: $t('erp.payment.field.paymentPrice'),
-      content: (row) => formateToYuan(row?.paymentPrice, $t) as string,
-    },
-    {
-      field: 'status',
-      label: $t('erp.payment.field.status'),
-      content: (row) =>
-        h(I18nDictTag, {
-          type: DICT_TYPE.COMMON_AUDIT_STATUS,
-          value: row?.status,
-        }),
-    },
-    {
-      field: 'remark',
-      label: $t('erp.payment.field.remark'),
-      span: 2,
-    },
-  ],
+  schema: useDetailBaseSchema(),
 });
 
 /** 应付单表格的列 */
-const itemColumns: TableColumnsType = [
-  {
-    title: $t('erp.payment.field.seq'),
-    key: 'seq',
-    width: 60,
-    align: 'center',
-    // 序号由前端按行索引生成，后台不返回该字段
-    customRender: ({ index }: { index: number }) => index + 1,
-  },
-  {
-    title: $t('erp.payment.field.payableNo'),
-    dataIndex: 'no',
-    key: 'no',
-    align: 'center',
-  },
-  {
-    title: $t('erp.payment.field.bizType'),
-    dataIndex: 'bizType',
-    key: 'bizType',
-    align: 'center',
-    customRender: ({ value }: { value: number }) =>
-      h(I18nDictTag, {
-        type: DICT_TYPE.ERP_FINANCE_PAYABLE_BIZ_TYPE,
-        value,
-      }),
-  },
-  {
-    title: $t('erp.payment.field.bizNoName'),
-    dataIndex: 'bizNo',
-    align: 'center',
-    key: 'bizNo',
-  },
-  {
-    title: $t('erp.payment.message.totalPayablePrice'),
-    dataIndex: 'bizTotalPrice',
-    align: 'center',
-    key: 'bizTotalPrice',
-    customRender: ({ value }: { value: number }) =>
-      formateToYuan(value, $t) as string,
-  },
-  {
-    title: $t('erp.payment.message.actualPayablePrice'),
-    dataIndex: 'actualPrice',
-    align: 'center',
-    key: 'actualPrice',
-    customRender: ({ value }: { value: number }) =>
-      formateToYuan(value, $t) as string,
-  },
-  {
-    title: $t('erp.payment.message.shouldPayPrice'),
-    dataIndex: 'totalPrice',
-    align: 'center',
-    key: 'totalPrice',
-    customRender: ({ value }: { value: number }) =>
-      formateToYuan(value, $t) as string,
-  },
-  {
-    title: $t('erp.payment.field.remark'),
-    dataIndex: 'remark',
-    align: 'center',
-    key: 'remark',
-  },
-  {
-    title: $t('erp.payment.field.verificationRemark'),
-    dataIndex: 'verificationRemark',
-    align: 'center',
-    key: 'verificationRemark',
-  },
-];
+const itemColumns: TableColumnsType = useFinancePayableDetailInfoColumns();
 </script>
 
 <template>
@@ -226,17 +116,19 @@ const itemColumns: TableColumnsType = [
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
-        <div class="mb-2 mt-4 font-medium">
-          {{ $t('erp.payment.field.payables') }}
-        </div>
-        <Table
-          :columns="itemColumns"
-          :data-source="payables"
-          :pagination="false"
-          bordered
-          size="small"
-          row-key="id"
-        />
+        <template v-if="payables.length > 0">
+          <div class="mb-2 mt-4 font-medium">
+            {{ $t('erp.payment.field.payables') }}
+          </div>
+          <Table
+            :columns="itemColumns"
+            :data-source="payables"
+            :pagination="false"
+            bordered
+            size="small"
+            row-key="id"
+          />
+        </template>
       </div>
     </Spin>
   </component>

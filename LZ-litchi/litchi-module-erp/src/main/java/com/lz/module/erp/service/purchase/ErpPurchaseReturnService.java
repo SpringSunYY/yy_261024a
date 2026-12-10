@@ -1,6 +1,7 @@
 package com.lz.module.erp.service.purchase;
 
 import com.lz.framework.common.pojo.PageResult;
+import com.lz.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnPageReqVO;
 import com.lz.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnSaveReqVO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseReturnDO;
@@ -89,6 +90,25 @@ public interface ErpPurchaseReturnService {
      * @return 采购退货
      */
     ErpPurchaseReturnDO getPurchaseReturn(Long id);
+
+    /**
+     * 获得指定采购订单下的采购退货单列表（统一 in 查询）
+     *
+     * @param orderIds 采购订单编号数组
+     * @return 采购退货单列表
+     */
+    List<ErpPurchaseReturnDO> getPurchaseReturnListByOrderIds(Collection<Long> orderIds);
+
+    /**
+     * 获得采购退货单详情聚合信息
+     *
+     * <p>包含退货单本身（含退货项）及其关联的应付单列表。
+     * 退货单未审批通过时，不查询其应付单，但退货单本身仍会返回。
+     *
+     * @param id 采购退货编号
+     * @return 详情聚合信息
+     */
+    ErpPurchaseReturnDetailInfoRespVO getPurchaseReturnDetailInfo(Long id);
 
     /**
      * 校验采购退货，已经审核通过

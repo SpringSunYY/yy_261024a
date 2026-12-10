@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { TableColumnsType } from 'ant-design-vue';
+
 /**
  * CRM 合同 - 详情
  *
@@ -12,32 +14,34 @@
  */
 import type { CrmContractApi } from '#/api/crm/contract';
 
-import { computed, h, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
 
-import type { TableColumnsType } from 'ant-design-vue';
 import { Divider, Spin, Table } from 'ant-design-vue';
 
 import { getContract } from '#/api/crm/contract';
 import { useDescription } from '#/components/description';
-import I18nDictTag from '#/components/i18n/i18n-dict-tag/i18n-dict-tag.vue';
 import { $t } from '#/locales';
-import { DICT_TYPE } from '#/utils';
 
+import { useDetailBaseSchema, useDetailProductColumns } from './detail-info';
 import DetailSaleOrder from './detail-sale-order.vue';
 
 const props = defineProps<{
-  /** 合同编号（BPM 业务表单 / 弹窗场景传入） */
-  id?: number | string;
   /** 合同信息：合同详情页已加载好的数据 */
   contract?: CrmContractApi.Contract;
+  /** 合同编号（BPM 业务表单 / 弹窗场景传入） */
+  id?: number | string;
 }>();
 
-/** 是否为 BPM 内联渲染场景 */
+/**
+ * 是否为内联渲染场景：BPM 场景传入 id，或合同详情页传入已加载好的 contract 数据。
+ * 注意：两种内联场景都不能走弹窗模式，否则内容会被渲染到未打开的弹窗中而不显示。
+ */
 const isInline = computed(
-  () => props.id !== undefined && props.id !== null && props.id !== '',
+  () =>
+    props.contract !== undefined ||
+    (props.id !== undefined && props.id !== null && props.id !== ''),
 );
 
 /**
@@ -49,9 +53,7 @@ const bizId = ref(0);
 
 const [DetailModal, modalApi] = useVbenModal({
   onOpened: () => {
-    bizId.value = Number(
-      modalApi.getData<{ id?: number | string }>()?.id ?? 0,
-    );
+    bizId.value = Number(modalApi.getData<{ id?: number | string }>()?.id ?? 0);
   },
 });
 
@@ -103,124 +105,11 @@ const [BaseDescription] = useDescription({
     bordered: false,
     column: 4,
   },
-  schema: [
-    { field: 'no', label: $t('crm.contract.field.no') },
-    { field: 'name', label: $t('crm.contract.field.name') },
-    { field: 'customerName', label: $t('crm.contract.field.customerName') },
-    { field: 'businessName', label: $t('crm.contract.field.businessName') },
-    {
-      field: 'totalPrice',
-      label: $t('crm.contract.field.totalPrice'),
-      content: (row) => erpPriceInputFormatter(row?.totalPrice) as string,
-    },
-    {
-      field: 'orderDate',
-      label: $t('crm.contract.field.orderDate'),
-      content: (row) => formatDateTime(row?.orderDate) as string,
-    },
-    {
-      field: 'startTime',
-      label: $t('crm.contract.field.startTime'),
-      content: (row) => formatDateTime(row?.startTime) as string,
-    },
-    {
-      field: 'endTime',
-      label: $t('crm.contract.field.endTime'),
-      content: (row) => formatDateTime(row?.endTime) as string,
-    },
-    {
-      field: 'signContactName',
-      label: $t('crm.contract.field.signContactName'),
-    },
-    { field: 'signUserName', label: $t('crm.contract.field.signUserName') },
-    { field: 'ownerUserName', label: $t('crm.contract.field.ownerUserName') },
-    {
-      field: 'erpSaleOrderNo',
-      label: $t('erp.saleOrder.field.no'),
-    },
-    {
-      field: 'auditStatus',
-      label: $t('crm.contract.field.auditStatus'),
-      content: (row) =>
-        h(I18nDictTag, {
-          type: DICT_TYPE.COMMON_AUDIT_STATUS,
-          value: row?.auditStatus,
-        }),
-    },
-    {
-      field: 'remark',
-      label: $t('crm.contract.field.remark'),
-      span: 3,
-    },
-  ],
+  schema: useDetailBaseSchema(),
 });
 
 /** 产品明细表格的列 */
-const productColumns: TableColumnsType = [
-  {
-    title: $t('erp.saleOrder.field.seq'),
-    key: 'seq',
-    width: 60,
-    align: 'center',
-    // 序号由前端按行索引生成，后台不返回该字段
-    customRender: ({ index }: { index: number }) => index + 1,
-    },
-  {
-    title: $t('erp.saleOrder.field.productIdName'),
-    dataIndex: 'productName',
-    key: 'productName',
-  },
-  {
-    title: $t('erp.saleOrder.field.barCode'),
-    dataIndex: 'productBarCode',
-    key: 'productBarCode',
-  },
-  {
-    title: $t('erp.saleOrder.field.unitName'),
-    dataIndex: 'productUnitName',
-    key: 'productUnitName',
-  },
-  {
-    title: $t('erp.saleOrder.field.count'),
-    dataIndex: 'count',
-    key: 'count',
-  },
-  {
-    title: $t('erp.saleOrder.field.outCount'),
-    dataIndex: 'outCount',
-    key: 'outCount',
-  },
-  {
-    title: $t('erp.saleOrder.field.returnCount'),
-    dataIndex: 'returnCount',
-    key: 'returnCount',
-  },
-  {
-    title: $t('erp.saleOrder.field.productPrice'),
-    dataIndex: 'productPrice',
-    key: 'productPrice',
-  },
-  {
-    title: $t('erp.saleOrder.field.taxPercent'),
-    dataIndex: 'taxPercent',
-    key: 'taxPercent',
-  },
-  {
-    title: $t('erp.saleOrder.field.taxPrice'),
-    dataIndex: 'taxPrice',
-    key: 'taxPrice',
-  },
-  {
-    title: $t('erp.saleOrder.field.productAmount'),
-    dataIndex: 'totalPrice',
-    key: 'totalPrice',
-  },
-  {
-    title: $t('erp.saleOrder.field.remark'),
-    dataIndex: 'remark',
-    key: 'remark',
-  },
-];
+const productColumns: TableColumnsType = useDetailProductColumns();
 </script>
 
 <template>

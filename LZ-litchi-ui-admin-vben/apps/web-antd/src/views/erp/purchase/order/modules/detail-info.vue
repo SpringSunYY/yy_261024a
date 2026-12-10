@@ -12,73 +12,70 @@ import type { TableColumnsType } from 'ant-design-vue';
  */
 import type { ErpPurchaseOrderApi } from '#/api/erp/purchase/order';
 
-import { computed, h, ref, watch } from 'vue';
-
-import { useVbenModal } from '@vben/common-ui';
-import { formatDateTime, formateToYuan } from '@vben/utils';
+import { computed, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { Spin, Table } from 'ant-design-vue';
 
-import { getPurchaseOrder } from '#/api/erp/purchase/order';
+import { getPurchaseOrderDetailInfo } from '#/api/erp/purchase/order';
 import { useDescription } from '#/components/description';
-import I18nDictTag from '#/components/i18n/i18n-dict-tag/i18n-dict-tag.vue';
 import { $t } from '#/locales';
-import { DICT_TYPE } from '#/utils';
+import { useFinancePayableDetailInfoColumns as useDetailPayableColumns } from '#/views/erp/finance/payable/modules/detail-data';
+import { usePurchaseInDetailInfoColumns as useDetailInColumns } from '#/views/erp/purchase/in/modules/detail-data';
+import { usePurchaseReturnDetailInfoColumns as useDetailReturnColumns } from '#/views/erp/purchase/return/modules/detail-data';
+
+import { useDetailBaseSchema, useDetailItemColumns } from './detail-data';
 
 const props = defineProps<{
   /** 订单编号（BPM 业务表单场景传入） */
   id?: number | string;
 }>();
 
-/** 是否为 BPM 内联渲染场景 */
-const isInline = computed(
-  () => props.id !== undefined && props.id !== null && props.id !== '',
-);
+const route = useRoute();
 
-/**
- * 订单编号：内联模式取属性，弹窗模式在弹窗打开时赋值。
- * 注意：弹窗数据（modalApi.getData）不是响应式的，
- * 因此不能在 computed 中读取，必须在弹窗打开时主动写入 ref。
- */
+/** 是否为路由页面场景 */
+const isRoutePage = computed(() => route.name === 'ErpPurchaseOrderDetailInfo');
+
+/** 订单编号：路由页面取路由参数，BPM 内联取属性 */
 const bizId = ref(0);
 
-const [DetailModal, modalApi] = useVbenModal({
-  onOpened: () => {
-    bizId.value = Number(modalApi.getData<{ id?: number | string }>()?.id ?? 0);
-  },
-});
-
 const loading = ref(false);
-const data = ref<ErpPurchaseOrderApi.PurchaseOrder>(
-  {} as ErpPurchaseOrderApi.PurchaseOrder,
+const detail = ref<ErpPurchaseOrderApi.PurchaseOrderDetailInfo>({});
+
+/** 订单主体 */
+const data = computed<ErpPurchaseOrderApi.PurchaseOrder>(
+  () => detail.value?.order ?? ({} as ErpPurchaseOrderApi.PurchaseOrder),
 );
 
 /** 明细项 */
-const items = computed<ErpPurchaseOrderApi.PurchaseOrderItem[]>(
-  () => data.value?.items ?? [],
-);
+const items = computed(() => data.value?.items ?? []);
+
+/** 入库单 / 退货单 / 应付单 */
+const inList = computed(() => detail.value?.inList ?? []);
+const returnList = computed(() => detail.value?.returnList ?? []);
+const payableList = computed(() => detail.value?.payableList ?? []);
 
 /** 加载订单详情 */
 async function loadData() {
   if (!bizId.value) {
-    data.value = {} as ErpPurchaseOrderApi.PurchaseOrder;
+    detail.value = {};
     return;
   }
   loading.value = true;
   try {
-    data.value = await getPurchaseOrder(bizId.value);
+    detail.value = await getPurchaseOrderDetailInfo(bizId.value);
   } finally {
     loading.value = false;
   }
 }
 
-// 内联模式：监听属性传入的编号
+// 路由页面监听路由参数，BPM 内联监听属性传入的编号
 watch(
-  () => props.id,
-  (val) => {
-    if (isInline.value) {
-      bizId.value = Number(val ?? 0);
-    }
+  [() => route.params.id, () => props.id],
+  () => {
+    bizId.value = isRoutePage.value
+      ? Number(route.params.id ?? 0)
+      : Number(props.id ?? 0);
   },
   { immediate: true },
 );
@@ -92,164 +89,33 @@ const [BaseDescription] = useDescription({
     bordered: false,
     column: 4,
   },
-  schema: [
-    { field: 'no', label: $t('erp.purchaseOrder.field.no') },
-    {
-      field: 'orderTime',
-      label: $t('erp.purchaseOrder.field.orderTime'),
-      content: (row) => formatDateTime(row?.orderTime) as string,
-    },
-    {
-      field: 'supplierName',
-      label: $t('erp.purchaseOrder.field.supplierIdName'),
-    },
-    {
-      field: 'totalCount',
-      label: $t('erp.purchaseOrder.field.totalCount'),
-      content: (row) => String(row?.totalCount ?? ''),
-    },
-    {
-      field: 'totalProductPrice',
-      label: $t('erp.purchaseOrder.field.productAmount'),
-      content: (row) => formateToYuan(row?.totalProductPrice, $t),
-    },
-    {
-      field: 'discountPercent',
-      label: $t('erp.purchaseOrder.field.discountPercent'),
-      content: (row) => String(row?.discountPercent ?? ''),
-    },
-    {
-      field: 'discountPrice',
-      label: $t('erp.purchaseOrder.field.discountPrice'),
-      content: (row) => formateToYuan(row?.discountPrice, $t),
-    },
-    {
-      field: 'depositPrice',
-      label: $t('erp.purchaseOrder.field.depositPrice'),
-      content: (row) => formateToYuan(row?.depositPrice, $t),
-    },
-    {
-      field: 'totalPrice',
-      label: $t('erp.purchaseOrder.field.totalPrice'),
-      content: (row) => formateToYuan(row?.totalPrice, $t),
-    },
-    {
-      field: 'paymentPrice',
-      label: $t('erp.purchaseOrder.field.paymentPrice'),
-      content: (row) => formateToYuan(row?.paymentPrice, $t),
-    },
-    {
-      field: 'unPaymentPrice',
-      label: $t('erp.purchaseOrder.field.unPaymentPrice'),
-      content: (row) => formateToYuan(row?.unPaymentPrice, $t),
-    },
-    {
-      field: 'status',
-      label: $t('erp.purchaseOrder.field.auditStatus'),
-      content: (row) =>
-        h(I18nDictTag, {
-          type: DICT_TYPE.COMMON_AUDIT_STATUS,
-          value: row?.status,
-        }),
-    },
-    {
-      field: 'remark',
-      label: $t('erp.purchaseOrder.field.remark'),
-      span: 1,
-    },
-  ],
+  schema: useDetailBaseSchema(),
 });
 
 /** 明细表格的列 */
-const itemColumns: TableColumnsType = [
-  {
-    title: $t('erp.purchaseOrder.field.seq'),
-    key: 'seq',
-    width: 60,
-    align: 'center',
-    // 序号由前端按行索引生成，后台不返回该字段
-    customRender: ({ index }: { index: number }) => index + 1,
-  },
-  {
-    title: $t('erp.purchaseOrder.field.productIdName'),
-    dataIndex: 'productName',
-    key: 'productName',
-    align: 'center',
-  },
-  {
-    title: $t('erp.purchaseOrder.field.barCode'),
-    dataIndex: 'productBarCode',
-    key: 'productBarCode',
-    align: 'center',
-  },
-  {
-    title: $t('erp.purchaseOrder.field.unitName'),
-    dataIndex: 'productUnitName',
-    key: 'productUnitName',
-    align: 'center',
-  },
-  {
-    title: $t('erp.purchaseOrder.field.stock'),
-    dataIndex: 'stockCount',
-    key: 'stockCount',
-    align: 'center',
-  },
-  {
-    title: $t('erp.purchaseOrder.field.count'),
-    dataIndex: 'count',
-    key: 'count',
-    align: 'center',
-  },
-  {
-    title: $t('erp.purchaseOrder.field.productPrice'),
-    dataIndex: 'productPrice',
-    key: 'productPrice',
-    align: 'center',
-    customRender: ({ value }: { value: number }) =>
-      formateToYuan(value, $t) as string,
-  },
-  {
-    title: $t('erp.purchaseOrder.field.taxPercent'),
-    dataIndex: 'taxPercent',
-    key: 'taxPercent',
-    align: 'center',
-  },
-  {
-    title: $t('erp.purchaseOrder.field.taxPrice'),
-    dataIndex: 'taxPrice',
-    key: 'taxPrice',
-    align: 'center',
-    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
-  },
-  {
-    title: $t('erp.purchaseOrder.field.productAmount'),
-    dataIndex: 'totalPrice',
-    key: 'totalPrice',
-    align: 'center',
-  },
-  {
-    title: $t('erp.purchaseOrder.field.remark'),
-    dataIndex: 'remark',
-    key: 'remark',
-    align: 'center',
-  },
-];
+const itemColumns: TableColumnsType = useDetailItemColumns();
+
+/** 入库单表格的列 */
+const inColumns: TableColumnsType = useDetailInColumns();
+
+/** 退货单表格的列 */
+const returnColumns: TableColumnsType = useDetailReturnColumns();
+
+/** 应付单表格的列 */
+const payableColumns: TableColumnsType = useDetailPayableColumns();
+
+/** 入库单对应的应付单（展平） */
+const inPayableList = computed(() =>
+  inList.value.flatMap((row) => row.payableList ?? []),
+);
+/** 退货单对应的应付单（展平） */
+const returnPayableList = computed(() =>
+  returnList.value.flatMap((row) => row.payableList ?? []),
+);
 </script>
 
 <template>
-  <!-- 内联模式（BPM 业务表单）用 div，弹窗模式（列表页查看详情）用 DetailModal -->
-  <component
-    :is="isInline ? 'div' : DetailModal"
-    v-bind="
-      isInline
-        ? {}
-        : {
-            class: 'w-3/4',
-            showConfirmButton: false,
-            showCancelButton: false,
-          }
-    "
-  >
+  <div :class="isRoutePage ? 'p-4' : ''">
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
@@ -264,7 +130,85 @@ const itemColumns: TableColumnsType = [
           size="small"
           row-key="id"
         />
+
+        <template v-if="inList.length > 0">
+          <div class="mb-2 mt-6 font-medium">
+            {{ $t('erp.purchaseIn.purchaseIn') }}
+          </div>
+          <Table
+            :columns="inColumns"
+            :data-source="inList.map((row) => row.in)"
+            :pagination="false"
+            bordered
+            size="small"
+            row-key="id"
+          />
+        </template>
+
+        <template v-if="returnList.length > 0">
+          <div class="mb-2 mt-6 font-medium">
+            {{ $t('erp.purchaseReturn.purchaseReturn') }}
+          </div>
+          <Table
+            :columns="returnColumns"
+            :data-source="returnList.map((row) => row.purchaseReturn)"
+            :pagination="false"
+            bordered
+            size="small"
+            row-key="id"
+          />
+        </template>
+
+        <div
+          v-if="
+            payableList.length > 0 ||
+            inPayableList.length > 0 ||
+            returnPayableList.length > 0
+          "
+          class="mb-2 mt-6 font-medium"
+        >
+          {{ $t('erp.financePayable.financePayable') }}
+        </div>
+        <template v-if="payableList.length > 0">
+          <div class="mb-1 text-sm text-gray-500">
+            {{ $t('erp.financePayable.purchaseOrder') }}
+          </div>
+          <Table
+            :columns="payableColumns"
+            :data-source="payableList"
+            :pagination="false"
+            bordered
+            size="small"
+            row-key="id"
+          />
+        </template>
+        <template v-if="inPayableList.length > 0">
+          <div class="mb-1 mt-3 text-sm text-gray-500">
+            {{ $t('erp.financePayable.purchaseIn') }}
+          </div>
+          <Table
+            :columns="payableColumns"
+            :data-source="inPayableList"
+            :pagination="false"
+            bordered
+            size="small"
+            row-key="id"
+          />
+        </template>
+        <template v-if="returnPayableList.length > 0">
+          <div class="mb-1 mt-3 text-sm text-gray-500">
+            {{ $t('erp.financePayable.purchaseReturn') }}
+          </div>
+          <Table
+            :columns="payableColumns"
+            :data-source="returnPayableList"
+            :pagination="false"
+            bordered
+            size="small"
+            row-key="id"
+          />
+        </template>
       </div>
     </Spin>
-  </component>
+  </div>
 </template>

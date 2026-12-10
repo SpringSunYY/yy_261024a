@@ -3,25 +3,39 @@ package com.lz.module.erp.service.purchase;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.lz.framework.common.pojo.PageResult;
+import com.lz.framework.common.util.collection.MapUtils;
 import com.lz.framework.common.util.number.MoneyUtils;
 import com.lz.framework.common.util.object.BeanUtils;
+import com.lz.module.erp.controller.admin.finance.vo.payable.ErpFinancePayableRespVO;
+import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
+import com.lz.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnPageReqVO;
+import com.lz.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnRespVO;
 import com.lz.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnSaveReqVO;
+import com.lz.module.erp.dal.dataobject.finance.ErpFinancePayableDO;
 import com.lz.module.erp.dal.dataobject.product.ErpProductDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseOrderDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseReturnDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseReturnItemDO;
+import com.lz.module.erp.dal.dataobject.purchase.ErpSupplierDO;
+import com.lz.module.erp.dal.dataobject.stock.ErpStockDO;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseReturnItemMapper;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseReturnMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
 import com.lz.module.erp.enums.ErpAuditConstants;
 import com.lz.framework.common.enums.CommonAuditStatusEnum;
+import com.lz.framework.security.core.service.SecurityFrameworkService;
+import com.lz.module.erp.enums.finance.ErpFinancePayableBizTypeEnum;
 import com.lz.module.erp.enums.stock.ErpStockRecordBizTypeEnum;
+import com.lz.module.erp.enums.ErpPermissionConstants;
 import com.lz.module.erp.service.audit.ErpAuditService;
 import com.lz.module.erp.service.finance.ErpAccountService;
 import com.lz.module.erp.service.finance.ErpFinancePayableService;
+import com.lz.module.erp.service.finance.ErpFinancePaymentService;
 import com.lz.module.erp.service.product.ErpProductService;
+import com.lz.module.erp.service.purchase.ErpSupplierService;
 import com.lz.module.erp.service.stock.ErpStockRecordService;
+import com.lz.module.erp.service.stock.ErpStockService;
 import com.lz.module.erp.service.stock.bo.ErpStockRecordCreateReqBO;
 import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Lazy;
@@ -35,6 +49,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.HashSet;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -50,6 +66,9 @@ import static com.lz.module.erp.enums.ErrorCodeConstants.*;
 @Service
 @Validated
 public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
+
+    @Resource
+    private SecurityFrameworkService securityFrameworkService;
 
     @Resource
     private ErpPurchaseReturnMapper purchaseReturnMapper;
@@ -73,6 +92,13 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
     private ErpFinancePayableService financePayableService;
     @Resource
     private ErpStockRecordService stockRecordService;
+    @Resource
+    private ErpSupplierService supplierService;
+    @Resource
+    private ErpStockService stockService;
+    @Resource
+    @Lazy // 延迟加载，避免循环依赖
+    private ErpFinancePaymentService financePaymentService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -357,6 +383,57 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
     @Override
     public ErpPurchaseReturnDO getPurchaseReturn(Long id) {
         return purchaseReturnMapper.selectById(id);
+    }
+
+    @Override
+    public List<ErpPurchaseReturnDO> getPurchaseReturnListByOrderIds(Collection<Long> orderIds) {
+        return purchaseReturnMapper.selectListByOrderIds(orderIds);
+    }
+
+    @Override
+    public ErpPurchaseReturnDetailInfoRespVO getPurchaseReturnDetailInfo(Long id) {
+        // 1. 退货单本身（无论是否审批通过都要返回）
+        ErpPurchaseReturnDO purchaseReturn = purchaseReturnMapper.selectById(id);
+        ErpPurchaseReturnDetailInfoRespVO detailInfo = new ErpPurchaseReturnDetailInfoRespVO();
+        if (purchaseReturn == null) {
+            return detailInfo;
+        }
+        // 2. 退货项
+        List<ErpPurchaseReturnItemDO> purchaseReturnItemList = purchaseReturnItemMapper.selectListByReturnId(id);
+        // 3. 应付单列表（未审批通过或无应付单查询权限时不查询）
+        boolean canQueryPayable = Objects.equals(purchaseReturn.getStatus(), CommonAuditStatusEnum.APPROVE.getStatus())
+                && securityFrameworkService.hasPermission(ErpPermissionConstants.FINANCE_PAYABLE_QUERY);
+        List<ErpFinancePayableDO> payableList = canQueryPayable
+                ? financePayableService.getPayableListByBizTypeAndBizIds(
+                        ErpFinancePayableBizTypeEnum.PAYABLE_BIZ_TYPE_3.getStatus(), Collections.singleton(id))
+                : Collections.emptyList();
+        // 4. 统一批量查询：产品、库存、供应商（退货单+应付单）、付款单号只查一次
+        Set<Long> productIds = convertSet(purchaseReturnItemList, ErpPurchaseReturnItemDO::getProductId);
+        Map<Long, ErpProductRespVO> productMap = productService.getProductVOMap(productIds);
+        Map<String, ErpStockDO> stockMap = stockService.getStockMapByProductIds(productIds);
+        Set<Long> supplierIds = new HashSet<>();
+        supplierIds.add(purchaseReturn.getSupplierId());
+        supplierIds.addAll(convertSet(payableList, ErpFinancePayableDO::getSupplierId));
+        Map<Long, ErpSupplierDO> supplierMap = supplierService.getSupplierMap(supplierIds);
+        Map<Long, String> paymentNoMap = financePaymentService.getFinancePaymentNoMap(
+                convertSet(payableList, ErpFinancePayableDO::getPaymentId));
+        // 5. 组装退货单与应付单
+        detailInfo.setPurchaseReturn(BeanUtils.toBean(purchaseReturn, ErpPurchaseReturnRespVO.class, vo -> {
+            MapUtils.findAndThen(supplierMap, purchaseReturn.getSupplierId(), s -> vo.setSupplierName(s.getName()));
+            vo.setItems(BeanUtils.toBean(purchaseReturnItemList, ErpPurchaseReturnRespVO.Item.class, item -> {
+                ErpStockDO stock = stockMap.get(item.getProductId() + "_" + item.getWarehouseId());
+                item.setStockCount(stock != null ? stock.getCount() : BigDecimal.ZERO);
+                MapUtils.findAndThen(productMap, item.getProductId(), product -> item.setProductName(product.getName())
+                        .setProductBarCode(product.getBarCode()).setProductUnitName(product.getUnitName()));
+            }));
+            vo.setProductNames(CollUtil.join(vo.getItems(), "，", ErpPurchaseReturnRespVO.Item::getProductName));
+        }));
+        detailInfo.setPayableList(BeanUtils.toBean(payableList, ErpFinancePayableRespVO.class, payable -> {
+            MapUtils.findAndThen(supplierMap, payable.getSupplierId(),
+                    supplier -> payable.setSupplierName(supplier.getName()));
+            payable.setPaymentNo(paymentNoMap.get(payable.getPaymentId()));
+        }));
+        return detailInfo;
     }
 
     @Override

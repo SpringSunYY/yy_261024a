@@ -9,6 +9,7 @@ import com.lz.framework.common.util.collection.MapUtils;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.framework.excel.core.util.ExcelUtils;
 import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
+import com.lz.module.erp.controller.admin.purchase.vo.in.ErpPurchaseInDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.purchase.vo.in.ErpPurchaseInPageReqVO;
 import com.lz.module.erp.controller.admin.purchase.vo.in.ErpPurchaseInRespVO;
 import com.lz.module.erp.controller.admin.purchase.vo.in.ErpPurchaseInSaveReqVO;
@@ -110,6 +111,15 @@ public class ErpPurchaseInController {
     public CommonResult<Boolean> deletePurchaseIn(@RequestParam("ids") List<Long> ids) {
         purchaseInService.deletePurchaseIn(ids);
         return success(true);
+    }
+
+    @GetMapping("/detail-info")
+    @Operation(summary = "获得采购入库详情聚合信息",
+            description = "包含入库单本身（含入库项）及其关联的应付单列表")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('erp:purchase-in:query')")
+    public CommonResult<ErpPurchaseInDetailInfoRespVO> getPurchaseInDetailInfo(@RequestParam("id") Long id) {
+        return success(purchaseInService.getPurchaseInDetailInfo(id));
     }
 
     @GetMapping("/get")

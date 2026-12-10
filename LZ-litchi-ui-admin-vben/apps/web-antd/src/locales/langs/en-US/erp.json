@@ -160,6 +160,9 @@
   },
   "financePayable": {
     "financePayable": "payable",
+    "purchaseOrder": "order payable",
+    "purchaseIn": "purchase in payable",
+    "purchaseReturn": "purchase return payable",
     "list": "payable list",
     "docTitle": "finance: payable, receivable",
     "field": {
@@ -215,6 +218,9 @@
   },
   "financeReceivable": {
     "financeReceivable": "receivable",
+    "saleOrder": "order receivable",
+    "saleOut": "sale out receivable",
+    "saleReturn": "sale return receivable",
     "list": "receivable list",
     "docTitle": "finance: payable, receivable",
     "field": {
@@ -551,7 +557,8 @@
       "inStatus": "in status",
       "returnStatus": "return status",
       "auditStatus": "audit status",
-      "seq": "seq"
+      "seq": "seq",
+      "productName": "product name"
     },
     "message": {
       "childFormValidateFailed": "child form validation failed",
@@ -639,7 +646,8 @@
       "outStatus": "out status",
       "returnStatus": "return status",
       "auditStatus": "audit status",
-      "seq": "seq"
+      "seq": "seq",
+      "productName": "product name"
     },
     "action": {
       "batchDelete": "batch delete sale order"
@@ -735,7 +743,8 @@
       "unRefundPrice": "unrefunded amount",
       "refundStatus": "refund status",
       "auditStatus": "audit status",
-      "seq": "seq"
+      "seq": "seq",
+      "productName": "product name"
     },
     "action": {
       "batchDelete": "batch delete sale return"
@@ -1051,7 +1060,8 @@
       "unReceiptPrice": "unreceipt amount",
       "auditStatus": "audit status",
       "seq": "seq",
-      "warehouseIdName": "warehouse"
+      "warehouseIdName": "warehouse",
+      "productName": "product name"
     },
     "action": {
       "batchDelete": "batch delete sale out"

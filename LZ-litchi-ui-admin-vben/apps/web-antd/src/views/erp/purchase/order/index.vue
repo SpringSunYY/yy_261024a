@@ -25,7 +25,6 @@ import { ErpFinancePaymentBizType } from '#/utils/constants/erp';
 import PayableBind from '#/views/erp/finance/payable/modules/payable-bind.vue';
 
 import { useGridColumns, useGridFormSchema } from './data';
-import DetailInfo from './modules/detail-info.vue';
 import Form from './modules/form.vue';
 
 defineOptions({ name: 'ErpPurchaseOrder' });
@@ -36,13 +35,6 @@ const { push } = useRouter();
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
-});
-
-/** 只读详情弹窗 */
-const [DetailInfoModal, detailInfoModalApi] = useVbenModal({
-  connectedComponent: DetailInfo,
-  destroyOnClose: true,
-  externalCloseConfirm: false,
 });
 
 /** 绑定应付单弹窗 */
@@ -144,9 +136,13 @@ function handleRowCheckboxChange({
   checkedIds.value = records.map((item) => item.id!);
 }
 
-/** 查看详情 */
+/** 查看详情：路由新开页面 */
 function handleDetail(row: ErpPurchaseOrderApi.PurchaseOrder) {
-  detailInfoModalApi.setData({ id: row.id }).open();
+  setPendingExtraTitle(row.no ?? row.id);
+  push({
+    name: 'ErpPurchaseOrderDetailInfo',
+    params: { id: String(row.id) },
+  });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -194,7 +190,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
     </template>
 
     <FormModal @success="handleRefresh" />
-    <DetailInfoModal />
     <PayableBind
       ref="payableBindRef"
       :biz-type="ErpFinancePaymentBizType.PAYMENT_BIZ_TYPE_1"

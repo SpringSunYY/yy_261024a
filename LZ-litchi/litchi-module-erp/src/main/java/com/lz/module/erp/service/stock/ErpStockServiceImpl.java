@@ -11,7 +11,9 @@ import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.module.erp.enums.ErrorCodeConstants.STOCK_COUNT_NEGATIVE;
@@ -60,6 +62,15 @@ public class ErpStockServiceImpl implements ErpStockService {
     @Override
     public Map<Long, BigDecimal> getStockCountMap(Collection<Long> productIds, Long warehouseId) {
         return stockMapper.selectSumCountByProductIds(productIds, warehouseId);
+    }
+
+    @Override
+    public Map<String, ErpStockDO> getStockMapByProductIds(Collection<Long> productIds) {
+        List<ErpStockDO> stocks = stockMapper.selectListByProductIds(productIds);
+        return stocks.stream().collect(Collectors.toMap(
+                stock -> stock.getProductId() + "_" + stock.getWarehouseId(),
+                stock -> stock,
+                (a, b) -> a));
     }
 
     @Override

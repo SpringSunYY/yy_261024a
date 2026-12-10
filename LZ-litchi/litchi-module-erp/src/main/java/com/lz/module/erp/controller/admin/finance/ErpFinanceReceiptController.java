@@ -132,7 +132,7 @@ public class ErpFinanceReceiptController {
             MapUtils.findAndThen(customerMap, receipt.getCustomerId(), customer -> financeReceiptVO.setCustomerName(customer.getName()));
             MapUtils.findAndThen(accountMap, receipt.getAccountId(), account -> financeReceiptVO.setAccountName(account.getName()));
             MapUtils.findAndThen(userMap, receipt.getFinanceUserId(), user -> financeReceiptVO.setFinanceUserName(user.getNickname()));
-            financeReceiptVO.setReceivables(buildReceivableVOs(receivableList));
+            financeReceiptVO.setReceivables(buildReceivableVOs(receivableList, receipt.getNo()));
         }));
     }
 
@@ -166,7 +166,7 @@ public class ErpFinanceReceiptController {
      *     <li>{@code totalPrice} = 本次收款金额，等于实际应收金额，不可修改。</li>
      * </ul>
      */
-    private List<ErpFinanceReceiptRespVO.Receivable> buildReceivableVOs(List<ErpFinanceReceivableDO> receivables) {
+    private List<ErpFinanceReceiptRespVO.Receivable> buildReceivableVOs(List<ErpFinanceReceivableDO> receivables, String receiptNo) {
         if (CollUtil.isEmpty(receivables)) {
             return List.of();
         }
@@ -184,6 +184,12 @@ public class ErpFinanceReceiptController {
             vo.setVerificationRemark(receivable.getActualPriceRemark());
             // remark：应收单自己备注（用户填写的）
             vo.setRemark(receivable.getRemark());
+            vo.setType(receivable.getType());
+            vo.setReceiptPrice(receivable.getReceiptPrice());
+            vo.setReceiptNo(receiptNo);
+            vo.setIsBind(receivable.getIsBind());
+            vo.setIsVerification(receivable.getIsVerification());
+            vo.setStatus(receivable.getStatus());
             return vo;
         });
     }
@@ -207,7 +213,7 @@ public class ErpFinanceReceiptController {
                 contact -> Stream.of(NumberUtils.parseLong(contact.getCreator()), contact.getFinanceUserId())));
         // 2. 开始拼接
         return BeanUtils.toBean(pageResult, ErpFinanceReceiptRespVO.class, receipt -> {
-            receipt.setReceivables(buildReceivableVOs(financeReceivableMap.get(receipt.getId())));
+            receipt.setReceivables(buildReceivableVOs(financeReceivableMap.get(receipt.getId()), receipt.getNo()));
             MapUtils.findAndThen(customerMap, receipt.getCustomerId(), customer -> receipt.setCustomerName(customer.getName()));
             MapUtils.findAndThen(accountMap, receipt.getAccountId(), account -> receipt.setAccountName(account.getName()));
             MapUtils.findAndThen(userMap, Long.parseLong(receipt.getCreator()), user -> receipt.setCreatorName(user.getNickname()));

@@ -2,6 +2,7 @@ package com.lz.module.erp.service.finance;
 
 import java.util.*;
 
+import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivableDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivablePageReqVO;
 import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivableSaveReqVO;
 import jakarta.validation.*;
@@ -55,12 +56,41 @@ public interface ErpFinanceReceivableService {
     ErpFinanceReceivableDO getFinanceReceivable(Long id);
 
     /**
+     * 获得应收单详情聚合信息
+     *
+     * <p>包含应收单本身，以及其业务单据所属的销售订单信息。
+     * 无论订单是否审批通过，都会返回订单信息。
+     *
+     * @param id 应收单编号
+     * @return 详情聚合信息
+     */
+    ErpFinanceReceivableDetailInfoRespVO getFinanceReceivableDetailInfo(Long id);
+
+    /**
      * 获得应收单分页
      *
      * @param pageReqVO 分页查询
     * @return 应收单分页
     */
     PageResult<ErpFinanceReceivableDO> getFinanceReceivablePage(ErpFinanceReceivablePageReqVO pageReqVO);
+
+    /**
+     * 获得指定业务单据对应的应收单列表
+     *
+     * @param bizType 业务类型
+     * @param bizId   业务编号
+     * @return 应收单列表
+     */
+    List<ErpFinanceReceivableDO> getReceivableListByBizTypeAndBizId(Integer bizType, Long bizId);
+
+    /**
+     * 获得指定业务类型下多个业务单据的应收单列表（统一 in 查询）
+     *
+     * @param bizType 业务类型
+     * @param bizIds  业务编号集合
+     * @return 应收单列表
+     */
+    List<ErpFinanceReceivableDO> getReceivableListByBizTypeAndBizIds(Integer bizType, Collection<Long> bizIds);
 
     // ==================== 审批 ====================
 

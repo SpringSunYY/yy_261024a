@@ -11,6 +11,7 @@ import com.lz.framework.common.util.collection.MapUtils;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.framework.excel.core.util.ExcelUtils;
 import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
+import com.lz.module.erp.controller.admin.sale.vo.out.ErpSaleOutDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.out.ErpSaleOutPageReqVO;
 import com.lz.module.erp.controller.admin.sale.vo.out.ErpSaleOutRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.out.ErpSaleOutSaveReqVO;
@@ -110,6 +111,15 @@ public class ErpSaleOutController {
     public CommonResult<Boolean> deleteSaleOut(@RequestParam("ids") List<Long> ids) {
         saleOutService.deleteSaleOut(ids);
         return success(true);
+    }
+
+    @GetMapping("/detail-info")
+    @Operation(summary = "获得销售出库详情聚合信息",
+            description = "包含出库单本身（含出库项）及其关联的应收单列表")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('erp:sale-out:query')")
+    public CommonResult<ErpSaleOutDetailInfoRespVO> getSaleOutDetailInfo(@RequestParam("id") Long id) {
+        return success(saleOutService.getSaleOutDetailInfo(id));
     }
 
     @GetMapping("/get")

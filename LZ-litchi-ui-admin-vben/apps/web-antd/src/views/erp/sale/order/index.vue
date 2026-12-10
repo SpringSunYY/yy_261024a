@@ -22,11 +22,10 @@ import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
 import { ErpFinanceReceiptBizType } from '#/utils/constants/erp';
+import ReceivableBind from '#/views/erp/finance/receivable/modules/receivable-bind.vue';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import ContractSaleOrderForm from './modules/contract-sale-order-form.vue';
-import DetailInfo from './modules/detail-info.vue';
-import ReceivableBind from '#/views/erp/finance/receivable/modules/receivable-bind.vue';
 
 /** ERP 销售订单列表 */
 defineOptions({ name: 'ErpSaleOrder' });
@@ -36,13 +35,6 @@ const { push } = useRouter();
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: ContractSaleOrderForm,
   destroyOnClose: true,
-});
-
-/** 只读详情弹窗 */
-const [DetailInfoModal, detailInfoModalApi] = useVbenModal({
-  connectedComponent: DetailInfo,
-  destroyOnClose: true,
-  externalCloseConfirm: false,
 });
 
 /** 绑定应收单弹窗 */
@@ -144,9 +136,13 @@ function handleRowCheckboxChange({
   checkedIds.value = records.map((item) => item.id!);
 }
 
-/** 查看详情 */
+/** 查看详情：路由新开页面 */
 function handleDetail(row: ErpSaleOrderApi.SaleOrder) {
-  detailInfoModalApi.setData({ id: row.id }).open();
+  setPendingExtraTitle(row.no ?? row.id);
+  push({
+    name: 'ErpSaleOrderDetailInfo',
+    params: { id: String(row.id) },
+  });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -194,7 +190,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
     </template>
 
     <FormModal entry="erp" @success="handleRefresh" />
-    <DetailInfoModal />
     <ReceivableBind
       ref="receivableBindRef"
       :biz-type="ErpFinanceReceiptBizType.RECEIPT_BIZ_TYPE_1"

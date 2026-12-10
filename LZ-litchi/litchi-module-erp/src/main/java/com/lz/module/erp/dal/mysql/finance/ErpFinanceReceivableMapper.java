@@ -17,6 +17,7 @@ import org.apache.ibatis.annotations.Mapper;
 
 import java.math.BigDecimal;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -124,6 +125,22 @@ public interface ErpFinanceReceivableMapper extends BaseMapperX<ErpFinanceReceiv
         return selectList(new LambdaQueryWrapper<ErpFinanceReceivableDO>()
                 .eq(ErpFinanceReceivableDO::getBizType, bizType)
                 .eq(ErpFinanceReceivableDO::getBizId, bizId));
+    }
+
+    /**
+     * 获得指定业务类型下多个业务单据的应收单列表（统一 in 查询，避免逐单查询）
+     *
+     * @param bizType 业务类型
+     * @param bizIds  业务编号集合
+     * @return 应收单列表
+     */
+    default List<ErpFinanceReceivableDO> selectListByBizTypeAndBizIds(Integer bizType, Collection<Long> bizIds) {
+        if (CollUtil.isEmpty(bizIds)) {
+            return Collections.emptyList();
+        }
+        return selectList(new LambdaQueryWrapper<ErpFinanceReceivableDO>()
+                .eq(ErpFinanceReceivableDO::getBizType, bizType)
+                .in(ErpFinanceReceivableDO::getBizId, bizIds));
     }
 
     /**

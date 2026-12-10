@@ -9,6 +9,7 @@ import com.lz.framework.common.util.collection.MapUtils;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.framework.excel.core.util.ExcelUtils;
 import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
+import com.lz.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnPageReqVO;
 import com.lz.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnRespVO;
 import com.lz.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnSaveReqVO;
@@ -110,6 +111,15 @@ public class ErpPurchaseReturnController {
     public CommonResult<Boolean> deletePurchaseReturn(@RequestParam("ids") List<Long> ids) {
         purchaseReturnService.deletePurchaseReturn(ids);
         return success(true);
+    }
+
+    @GetMapping("/detail-info")
+    @Operation(summary = "获得采购退货详情聚合信息",
+            description = "包含退货单本身（含退货项）及其关联的应付单列表")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('erp:purchase-return:query')")
+    public CommonResult<ErpPurchaseReturnDetailInfoRespVO> getPurchaseReturnDetailInfo(@RequestParam("id") Long id) {
+        return success(purchaseReturnService.getPurchaseReturnDetailInfo(id));
     }
 
     @GetMapping("/get")

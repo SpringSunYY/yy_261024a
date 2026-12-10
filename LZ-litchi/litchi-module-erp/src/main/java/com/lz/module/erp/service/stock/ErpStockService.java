@@ -53,6 +53,14 @@ public interface ErpStockService {
     Map<Long, BigDecimal> getStockCountMap(Collection<Long> productIds, Long warehouseId);
 
     /**
+     * 批量获得产品库存记录 Map
+     *
+     * @param productIds 产品编号集合
+     * @return 产品编号 + 仓库编号 -> 库存记录
+     */
+    Map<String, ErpStockDO> getStockMapByProductIds(Collection<Long> productIds);
+
+    /**
      * 获得产品库存分页
      *
      * @param pageReqVO 分页查询

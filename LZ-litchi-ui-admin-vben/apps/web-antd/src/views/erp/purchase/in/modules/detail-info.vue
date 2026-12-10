@@ -12,18 +12,18 @@ import type { TableColumnsType } from 'ant-design-vue';
  */
 import type { ErpPurchaseInApi } from '#/api/erp/purchase/in';
 
-import { computed, h, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { formatDateTime, formateToYuan } from '@vben/utils';
 
 import { Spin, Table } from 'ant-design-vue';
 
-import { getPurchaseIn } from '#/api/erp/purchase/in';
+import { getPurchaseInDetailInfo } from '#/api/erp/purchase/in';
 import { useDescription } from '#/components/description';
-import I18nDictTag from '#/components/i18n/i18n-dict-tag/i18n-dict-tag.vue';
 import { $t } from '#/locales';
-import { DICT_TYPE } from '#/utils';
+import { useFinancePayableDetailInfoColumns as useDetailPayableColumns } from '#/views/erp/finance/payable/modules/detail-data';
+
+import { useDetailBaseSchema, useDetailItemColumns } from './detail-data';
 
 const props = defineProps<{
   /** 入库单编号（BPM 业务表单场景传入） */
@@ -49,8 +49,11 @@ const [DetailModal, modalApi] = useVbenModal({
 });
 
 const loading = ref(false);
-const data = ref<ErpPurchaseInApi.PurchaseIn>(
-  {} as ErpPurchaseInApi.PurchaseIn,
+const detail = ref<ErpPurchaseInApi.PurchaseInDetailInfo>({});
+
+/** 入库单主体 */
+const data = computed<ErpPurchaseInApi.PurchaseIn>(
+  () => detail.value?.in ?? ({} as ErpPurchaseInApi.PurchaseIn),
 );
 
 /** 明细项 */
@@ -58,15 +61,18 @@ const items = computed<ErpPurchaseInApi.PurchaseInItem[]>(
   () => data.value?.items ?? [],
 );
 
+/** 关联的应付单 */
+const payableList = computed(() => detail.value?.payableList ?? []);
+
 /** 加载入库单详情 */
 async function loadData() {
   if (!bizId.value) {
-    data.value = {} as ErpPurchaseInApi.PurchaseIn;
+    detail.value = {};
     return;
   }
   loading.value = true;
   try {
-    data.value = await getPurchaseIn(bizId.value);
+    detail.value = await getPurchaseInDetailInfo(bizId.value);
   } finally {
     loading.value = false;
   }
@@ -92,153 +98,14 @@ const [BaseDescription] = useDescription({
     bordered: false,
     column: 4,
   },
-  schema: [
-    { field: 'no', label: $t('erp.purchaseIn.field.no') },
-    {
-      field: 'inTime',
-      label: $t('erp.purchaseIn.field.inTime'),
-      content: (row) => formatDateTime(row?.inTime) as string,
-    },
-    { field: 'supplierName', label: $t('erp.purchaseIn.field.supplierIdName') },
-    {
-      field: 'totalCount',
-      label: $t('erp.purchaseIn.field.totalCount'),
-      content: (row) => String(row?.totalCount ?? ''),
-    },
-    {
-      field: 'totalProductPrice',
-      label: $t('erp.purchaseIn.field.productAmount'),
-      content: (row) => formateToYuan(row?.totalProductPrice, $t) as string,
-    },
-    {
-      field: 'taxPrice',
-      label: $t('erp.purchaseIn.field.taxPrice'),
-      content: (row) => formateToYuan(row?.taxPrice, $t) as string,
-    },
-    {
-      field: 'discountPercent',
-      label: $t('erp.purchaseIn.field.discountPercent'),
-      content: (row) => String(row?.discountPercent ?? ''),
-    },
-    {
-      field: 'discountPrice',
-      label: $t('erp.purchaseIn.field.discountPrice'),
-      content: (row) => formateToYuan(row?.discountPrice, $t) as string,
-    },
-    {
-      field: 'otherPrice',
-      label: $t('erp.purchaseIn.field.otherPrice'),
-      content: (row) => formateToYuan(row?.otherPrice, $t) as string,
-    },
-    {
-      field: 'totalPrice',
-      label: $t('erp.purchaseIn.field.totalPrice'),
-      content: (row) => formateToYuan(row?.totalPrice, $t) as string,
-    },
-    {
-      field: 'paymentPrice',
-      label: $t('erp.purchaseIn.field.paymentPrice'),
-      content: (row) => formateToYuan(row?.paymentPrice, $t) as string,
-    },
-    {
-      field: 'unPaymentPrice',
-      label: $t('erp.purchaseIn.field.unPaymentPrice'),
-      content: (row) => formateToYuan(row?.unPaymentPrice, $t) as string,
-    },
-    {
-      field: 'status',
-      label: $t('erp.purchaseIn.field.auditStatus'),
-      content: (row) =>
-        h(I18nDictTag, {
-          type: DICT_TYPE.COMMON_AUDIT_STATUS,
-          value: row?.status,
-        }),
-    },
-    {
-      field: 'remark',
-      label: $t('erp.purchaseIn.field.remark'),
-      span: 1,
-    },
-  ],
+  schema: useDetailBaseSchema(),
 });
 
 /** 明细表格的列 */
-const itemColumns: TableColumnsType = [
-  {
-    title: $t('erp.purchaseIn.field.seq'),
-    key: 'seq',
-    width: 60,
-    align: 'center',
-    // 序号由前端按行索引生成，后台不返回该字段
-    customRender: ({ index }: { index: number }) => index + 1,
-  },
-  {
-    title: $t('erp.purchaseIn.field.productName'),
-    dataIndex: 'productName',
-    align: 'center',
-    key: 'productName',
-  },
-  {
-    title: $t('erp.purchaseIn.field.barCode'),
-    dataIndex: 'productBarCode',
-    align: 'center',
-    key: 'productBarCode',
-  },
-  {
-    title: $t('erp.purchaseIn.field.unitName'),
-    dataIndex: 'productUnitName',
-    align: 'center',
-    key: 'productUnitName',
-  },
-  {
-    title: $t('erp.purchaseIn.field.stock'),
-    dataIndex: 'stockCount',
-    align: 'center',
-    key: 'stockCount',
-  },
-  {
-    title: $t('erp.purchaseIn.field.count'),
-    dataIndex: 'count',
-    align: 'center',
-    key: 'count',
-  },
-  {
-    title: $t('erp.purchaseIn.field.productPrice'),
-    dataIndex: 'productPrice',
-    align: 'center',
-    key: 'productPrice',
-    customRender: ({ value }: { value: number }) =>
-      formateToYuan(value, $t) as string,
-  },
-  {
-    title: $t('erp.purchaseIn.field.taxPercent'),
-    dataIndex: 'taxPercent',
-    align: 'center',
-    key: 'taxPercent',
-  },
-  {
-    title: $t('erp.purchaseIn.field.taxPrice'),
-    dataIndex: 'taxPrice',
-    align: 'center',
-    key: 'taxPrice',
-    customRender: ({ value }: { value: number }) =>
-      formateToYuan(value, $t) as string,
-  },
-  {
-    title: $t('erp.purchaseIn.field.productAmount'),
-    dataIndex: 'totalPrice',
-    align: 'center',
-    key: 'totalPrice',
-    customRender: ({ value }: { value: number }) =>
-      formateToYuan(value, $t) as string,
-  },
-  {
-    title: $t('erp.purchaseIn.field.remark'),
-    dataIndex: 'remark',
-    align: 'center',
-    key: 'remark',
-  },
-];
+const itemColumns: TableColumnsType = useDetailItemColumns();
+
+/** 应付单表格的列 */
+const payableColumns: TableColumnsType = useDetailPayableColumns();
 </script>
 
 <template>
@@ -269,6 +136,20 @@ const itemColumns: TableColumnsType = [
           size="small"
           row-key="id"
         />
+
+        <template v-if="payableList.length > 0">
+          <div class="mb-2 mt-6 font-medium">
+            {{ $t('erp.financePayable.financePayable') }}
+          </div>
+          <Table
+            :columns="payableColumns"
+            :data-source="payableList"
+            :pagination="false"
+            bordered
+            size="small"
+            row-key="id"
+          />
+        </template>
       </div>
     </Spin>
   </component>

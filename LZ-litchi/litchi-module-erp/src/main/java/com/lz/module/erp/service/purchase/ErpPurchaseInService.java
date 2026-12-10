@@ -1,6 +1,7 @@
 package com.lz.module.erp.service.purchase;
 
 import com.lz.framework.common.pojo.PageResult;
+import com.lz.module.erp.controller.admin.purchase.vo.in.ErpPurchaseInDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.purchase.vo.in.ErpPurchaseInPageReqVO;
 import com.lz.module.erp.controller.admin.purchase.vo.in.ErpPurchaseInSaveReqVO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseInDO;
@@ -89,6 +90,25 @@ public interface ErpPurchaseInService {
      * @return 采购入库
      */
     ErpPurchaseInDO getPurchaseIn(Long id);
+
+    /**
+     * 获得指定采购订单下的采购入库单列表（统一 in 查询）
+     *
+     * @param orderIds 采购订单编号数组
+     * @return 采购入库单列表
+     */
+    List<ErpPurchaseInDO> getPurchaseInListByOrderIds(Collection<Long> orderIds);
+
+    /**
+     * 获得采购入库单详情聚合信息
+     *
+     * <p>包含入库单本身（含入库项）及其关联的应付单列表。
+     * 入库单未审批通过时，不查询其应付单，但入库单本身仍会返回。
+     *
+     * @param id 采购入库编号
+     * @return 详情聚合信息
+     */
+    ErpPurchaseInDetailInfoRespVO getPurchaseInDetailInfo(Long id);
 
     /**
      * 校验采购入库，已经审核通过

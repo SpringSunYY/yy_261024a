@@ -12,18 +12,18 @@ import type { TableColumnsType } from 'ant-design-vue';
  */
 import type { ErpSaleReturnApi } from '#/api/erp/sale/return';
 
-import { computed, h, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { formatDateTime, formateToYuan } from '@vben/utils';
 
 import { Spin, Table } from 'ant-design-vue';
 
-import { getSaleReturn } from '#/api/erp/sale/return';
+import { getSaleReturnDetailInfo } from '#/api/erp/sale/return';
 import { useDescription } from '#/components/description';
-import I18nDictTag from '#/components/i18n/i18n-dict-tag/i18n-dict-tag.vue';
 import { $t } from '#/locales';
-import { DICT_TYPE } from '#/utils';
+import { useFinanceReceivableDetailInfoColumns as useDetailReceivableColumns } from '#/views/erp/finance/receivable/modules/detail-data';
+
+import { useDetailBaseSchema, useDetailItemColumns } from './detail-data';
 
 const props = defineProps<{
   /** 退货单编号（BPM 业务表单场景传入） */
@@ -49,8 +49,11 @@ const [DetailModal, modalApi] = useVbenModal({
 });
 
 const loading = ref(false);
-const data = ref<ErpSaleReturnApi.SaleReturn>(
-  {} as ErpSaleReturnApi.SaleReturn,
+const detail = ref<ErpSaleReturnApi.SaleReturnDetailInfo>({});
+
+/** 退货单主体 */
+const data = computed<ErpSaleReturnApi.SaleReturn>(
+  () => detail.value?.saleReturn ?? ({} as ErpSaleReturnApi.SaleReturn),
 );
 
 /** 明细项 */
@@ -58,15 +61,18 @@ const items = computed<ErpSaleReturnApi.SaleReturnItem[]>(
   () => data.value?.items ?? [],
 );
 
+/** 关联的应收单 */
+const receivableList = computed(() => detail.value?.receivableList ?? []);
+
 /** 加载退货单详情 */
 async function loadData() {
   if (!bizId.value) {
-    data.value = {} as ErpSaleReturnApi.SaleReturn;
+    detail.value = {};
     return;
   }
   loading.value = true;
   try {
-    data.value = await getSaleReturn(bizId.value);
+    detail.value = await getSaleReturnDetailInfo(bizId.value);
   } finally {
     loading.value = false;
   }
@@ -92,150 +98,14 @@ const [BaseDescription] = useDescription({
     bordered: false,
     column: 4,
   },
-  schema: [
-    { field: 'no', label: $t('erp.saleReturn.field.no') },
-    {
-      field: 'returnTime',
-      label: $t('erp.saleReturn.field.returnTime'),
-      content: (row) => formatDateTime(row?.returnTime) as string,
-    },
-    { field: 'customerName', label: $t('erp.saleReturn.field.customerIdName') },
-    {
-      field: 'totalCount',
-      label: $t('erp.saleReturn.field.totalCount'),
-      content: (row) => String(row?.totalCount ?? ''),
-    },
-    {
-      field: 'totalProductPrice',
-      label: $t('erp.saleReturn.field.productAmount'),
-      content: (row) => formateToYuan(row?.totalProductPrice, $t),
-    },
-    {
-      field: 'totalTaxPrice',
-      label: $t('erp.saleReturn.field.taxPrice'),
-      content: (row) => formateToYuan(row?.totalTaxPrice, $t),
-    },
-    {
-      field: 'discountPercent',
-      label: $t('erp.saleReturn.field.discountPercent'),
-      content: (row) => String(row?.discountPercent ?? ''),
-    },
-    {
-      field: 'discountPrice',
-      label: $t('erp.saleReturn.field.discountPrice'),
-      content: (row) => formateToYuan(row?.discountPrice, $t),
-    },
-    {
-      field: 'otherPrice',
-      label: $t('erp.saleReturn.field.otherPrice'),
-      content: (row) => formateToYuan(row?.otherPrice, $t),
-    },
-    {
-      field: 'totalPrice',
-      label: $t('erp.saleReturn.field.totalPrice'),
-      content: (row) => formateToYuan(row?.totalPrice, $t),
-    },
-    {
-      field: 'refundPrice',
-      label: $t('erp.saleReturn.field.refundPrice'),
-      content: (row) => formateToYuan(row?.refundPrice, $t),
-    },
-    {
-      field: 'unRefundPrice',
-      label: $t('erp.saleReturn.field.unRefundPrice'),
-      content: (row) => formateToYuan(row?.unRefundPrice, $t),
-    },
-    {
-      field: 'status',
-      label: $t('erp.saleReturn.field.auditStatus'),
-      content: (row) =>
-        h(I18nDictTag, {
-          type: DICT_TYPE.COMMON_AUDIT_STATUS,
-          value: row?.status,
-        }),
-    },
-    {
-      field: 'remark',
-      label: $t('erp.saleReturn.field.remark'),
-      span: 1,
-    },
-  ],
+  schema: useDetailBaseSchema(),
 });
 
 /** 明细表格的列 */
-const itemColumns: TableColumnsType = [
-  {
-    title: $t('erp.saleReturn.field.seq'),
-    key: 'seq',
-    width: 60,
-    align: 'center',
-    // 序号由前端按行索引生成，后台不返回该字段
-    customRender: ({ index }: { index: number }) => index + 1,
-  },
-  {
-    title: $t('erp.saleReturn.field.productIdName'),
-    dataIndex: 'productName',
-    key: 'productName',
-    align: 'center',
-  },
-  {
-    title: $t('erp.saleReturn.field.barCode'),
-    dataIndex: 'productBarCode',
-    key: 'productBarCode',
-    align: 'center',
-  },
-  {
-    title: $t('erp.saleReturn.field.unitName'),
-    dataIndex: 'productUnitName',
-    key: 'productUnitName',
-    align: 'center',
-  },
-  {
-    title: $t('erp.saleReturn.field.stock'),
-    dataIndex: 'stockCount',
-    align: 'center',
-    key: 'stockCount',
-  },
-  {
-    title: $t('erp.saleReturn.field.count'),
-    align: 'center',
-    dataIndex: 'count',
-    key: 'count',
-  },
-  {
-    title: $t('erp.saleReturn.field.productPrice'),
-    dataIndex: 'productPrice',
-    key: 'productPrice',
-    align: 'center',
-    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
-  },
-  {
-    title: $t('erp.saleReturn.field.taxPercent'),
-    dataIndex: 'taxPercent',
-    key: 'taxPercent',
-    align: 'center',
-  },
-  {
-    title: $t('erp.saleReturn.field.taxPrice'),
-    dataIndex: 'taxPrice',
-    key: 'taxPrice',
-    align: 'center',
-    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
-  },
-  {
-    title: $t('erp.saleReturn.field.productAmount'),
-    dataIndex: 'totalPrice',
-    key: 'totalPrice',
-    align: 'center',
-    customRender: ({ value }: { value: number }) => formateToYuan(value, $t),
-  },
-  {
-    title: $t('erp.saleReturn.field.remark'),
-    dataIndex: 'remark',
-    key: 'remark',
-    align: 'center',
-  },
-];
+const itemColumns: TableColumnsType = useDetailItemColumns();
+
+/** 应收单表格的列 */
+const receivableColumns: TableColumnsType = useDetailReceivableColumns();
 </script>
 
 <template>
@@ -266,6 +136,20 @@ const itemColumns: TableColumnsType = [
           size="small"
           row-key="id"
         />
+
+        <template v-if="receivableList.length > 0">
+          <div class="mb-2 mt-6 font-medium">
+            {{ $t('erp.financeReceivable.financeReceivable') }}
+          </div>
+          <Table
+            :columns="receivableColumns"
+            :data-source="receivableList"
+            :pagination="false"
+            bordered
+            size="small"
+            row-key="id"
+          />
+        </template>
       </div>
     </Spin>
   </component>

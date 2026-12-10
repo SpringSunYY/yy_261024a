@@ -53,6 +53,43 @@ export namespace ErpPurchaseOrderApi {
     createTime?: Date; // 创建时间
     items?: PurchaseOrderItem[]; // 订单项列表
   }
+
+  /** 应付单（简化） */
+  export interface Payable {
+    id?: number;
+    no?: string;
+    supplierId?: number;
+    supplierName?: string;
+    bizType?: number;
+    bizId?: number;
+    bizNo?: string;
+    type?: number;
+    actualPrice?: number;
+    paymentPrice?: number;
+    paymentNo?: string;
+    status?: number;
+    remark?: string;
+  }
+
+  /** 入库单详情（含应付单） */
+  export interface PurchaseInDetailInfo {
+    in?: any;
+    payableList?: Payable[];
+  }
+
+  /** 退货单详情（含应付单） */
+  export interface PurchaseReturnDetailInfo {
+    purchaseReturn?: any;
+    payableList?: Payable[];
+  }
+
+  /** 采购订单详情聚合信息 */
+  export interface PurchaseOrderDetailInfo {
+    order?: PurchaseOrder;
+    inList?: PurchaseInDetailInfo[];
+    returnList?: PurchaseReturnDetailInfo[];
+    payableList?: Payable[];
+  }
 }
 
 /** 查询采购订单分页 */
@@ -67,6 +104,13 @@ export function getPurchaseOrderPage(params: PageParam) {
 export function getPurchaseOrder(id: number) {
   return requestClient.get<ErpPurchaseOrderApi.PurchaseOrder>(
     `/erp/purchase-order/get?id=${id}`,
+  );
+}
+
+/** 采购订单详情聚合信息（订单、入库单、退货单、应付单） */
+export function getPurchaseOrderDetailInfo(id: number) {
+  return requestClient.get<ErpPurchaseOrderApi.PurchaseOrderDetailInfo>(
+    `/erp/purchase-order/detail-info?id=${id}`,
   );
 }
 

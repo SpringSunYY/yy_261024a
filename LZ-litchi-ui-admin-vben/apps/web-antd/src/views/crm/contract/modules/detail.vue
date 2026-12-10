@@ -29,7 +29,7 @@ import { PermissionList, TransferForm } from '#/views/crm/permission';
 import { ProductDetailsList } from '#/views/crm/product';
 import ContractSaleOrderForm from '#/views/erp/sale/order/modules/contract-sale-order-form.vue';
 
-import { useDetailSchema } from './detail-data';
+import { useDetailSchema } from './detail-info';
 
 const loading = ref(false);
 
@@ -206,11 +206,7 @@ onMounted(() => {
           "
           @confirm="handleAntiAudit"
         >
-          <Button
-            type="primary"
-            danger
-            v-access:code="['crm:contract:update']"
-          >
+          <Button type="primary" danger v-access:code="['crm:contract:update']">
             {{ $t('crm.contract.action.antiAudit') }}
           </Button>
         </Popconfirm>

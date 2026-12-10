@@ -1,6 +1,7 @@
 package com.lz.module.erp.service.sale;
 
 import com.lz.framework.common.pojo.PageResult;
+import com.lz.module.erp.controller.admin.sale.vo.out.ErpSaleOutDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.out.ErpSaleOutPageReqVO;
 import com.lz.module.erp.controller.admin.sale.vo.out.ErpSaleOutSaveReqVO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOutDO;
@@ -89,6 +90,25 @@ public interface ErpSaleOutService {
      * @return 销售出库
      */
     ErpSaleOutDO getSaleOut(Long id);
+
+    /**
+     * 获得指定销售订单下的销售出库单列表（统一 in 查询）
+     *
+     * @param orderIds 销售订单编号数组
+     * @return 销售出库单列表
+     */
+    List<ErpSaleOutDO> getSaleOutListByOrderIds(Collection<Long> orderIds);
+
+    /**
+     * 获得销售出库单详情聚合信息
+     *
+     * <p>包含出库单本身（含出库项）及其关联的应收单列表。
+     * 出库单未审批通过时，不查询其应收单，但出库单本身仍会返回。
+     *
+     * @param id 销售出库编号
+     * @return 详情聚合信息
+     */
+    ErpSaleOutDetailInfoRespVO getSaleOutDetailInfo(Long id);
 
     /**
      * 校验销售出库，已经审核通过

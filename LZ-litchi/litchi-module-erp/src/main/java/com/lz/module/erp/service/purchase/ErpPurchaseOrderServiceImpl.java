@@ -2,39 +2,68 @@ package com.lz.module.erp.service.purchase;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.framework.common.pojo.PageResult;
+import com.lz.framework.common.util.collection.MapUtils;
 import com.lz.framework.common.util.number.MoneyUtils;
 import com.lz.framework.common.util.object.BeanUtils;
+import com.lz.framework.security.core.service.SecurityFrameworkService;
+import com.lz.module.erp.controller.admin.finance.vo.payable.ErpFinancePayableRespVO;
+import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
+import com.lz.module.erp.controller.admin.purchase.vo.in.ErpPurchaseInDetailInfoRespVO;
+import com.lz.module.erp.controller.admin.purchase.vo.in.ErpPurchaseInRespVO;
+import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderPageReqVO;
+import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderRespVO;
 import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderSaveReqVO;
+import com.lz.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnDetailInfoRespVO;
+import com.lz.module.erp.controller.admin.purchase.vo.returns.ErpPurchaseReturnRespVO;
+import com.lz.module.erp.dal.dataobject.finance.ErpFinancePayableDO;
 import com.lz.module.erp.dal.dataobject.product.ErpProductDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseInDO;
+import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseInItemDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseOrderDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseOrderItemDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseReturnDO;
+import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseReturnItemDO;
+import com.lz.module.erp.dal.dataobject.purchase.ErpSupplierDO;
+import com.lz.module.erp.dal.dataobject.stock.ErpStockDO;
+import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseInItemMapper;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseInMapper;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseOrderItemMapper;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseOrderMapper;
+import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseReturnItemMapper;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseReturnMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
 import com.lz.module.erp.enums.ErpAuditConstants;
-import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.module.erp.enums.finance.ErpFinancePayableBizTypeEnum;
+import com.lz.module.erp.enums.ErpPermissionConstants;
 import com.lz.module.erp.service.audit.ErpAuditService;
 import com.lz.module.erp.service.finance.ErpAccountService;
 import com.lz.module.erp.service.finance.ErpFinancePayableService;
+import com.lz.module.erp.service.finance.ErpFinancePaymentService;
 import com.lz.module.erp.service.product.ErpProductService;
+import com.lz.module.erp.service.purchase.ErpSupplierService;
+import com.lz.module.erp.service.stock.ErpStockService;
+import com.lz.module.system.api.user.AdminUserApi;
+import com.lz.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -50,6 +79,9 @@ import static com.lz.module.erp.enums.ErrorCodeConstants.*;
 @Service
 @Validated
 public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
+
+    @Resource
+    private SecurityFrameworkService securityFrameworkService;
 
     @Resource
     private ErpPurchaseOrderMapper purchaseOrderMapper;
@@ -73,6 +105,17 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
     private ErpSupplierService supplierService;
     @Resource
     private ErpAccountService accountService;
+    @Resource
+    private ErpPurchaseInItemMapper purchaseInItemMapper;
+    @Resource
+    private ErpPurchaseReturnItemMapper purchaseReturnItemMapper;
+    @Resource
+    private ErpStockService stockService;
+    @Resource
+    @Lazy // 延迟加载
+    private ErpFinancePaymentService financePaymentService;
+    @Resource
+    private AdminUserApi adminUserApi;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -408,6 +451,236 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
     @Override
     public ErpPurchaseOrderDO getPurchaseOrder(Long id) {
         return purchaseOrderMapper.selectById(id);
+    }
+
+    @Override
+    public ErpPurchaseOrderRespVO getPurchaseOrderInfo(Long id) {
+        ErpPurchaseOrderDO purchaseOrder = purchaseOrderMapper.selectById(id);
+        if (purchaseOrder == null) {
+            return null;
+        }
+        List<ErpPurchaseOrderItemDO> purchaseOrderItemList =
+                purchaseOrderItemMapper.selectListByOrderIds(Collections.singleton(id));
+        Map<Long, ErpProductRespVO> productMap = productService.getProductVOMap(
+                convertSet(purchaseOrderItemList, ErpPurchaseOrderItemDO::getProductId));
+        Map<Long, BigDecimal> stockCountMap = stockService.getStockCountMap(
+                convertSet(purchaseOrderItemList, ErpPurchaseOrderItemDO::getProductId), null);
+        Map<Long, ErpSupplierDO> supplierMap = supplierService.getSupplierMap(
+                Collections.singleton(purchaseOrder.getSupplierId()));
+        Long creatorUserId = parseUserId(purchaseOrder.getCreator());
+        Map<Long, AdminUserRespDTO> userMap = creatorUserId != null
+                ? adminUserApi.getUserMap(Collections.singleton(creatorUserId)) : Collections.emptyMap();
+        return BeanUtils.toBean(purchaseOrder, ErpPurchaseOrderRespVO.class, orderVO -> {
+            MapUtils.findAndThen(supplierMap, purchaseOrder.getSupplierId(),
+                    supplier -> orderVO.setSupplierName(supplier.getName()));
+            MapUtils.findAndThen(userMap, creatorUserId, user -> orderVO.setCreatorName(user.getNickname()));
+            orderVO.setItems(BeanUtils.toBean(purchaseOrderItemList, ErpPurchaseOrderRespVO.Item.class, item -> {
+                item.setStockCount(stockCountMap.getOrDefault(item.getProductId(), BigDecimal.ZERO));
+                fillProductInfo(productMap, item.getProductId(), item::setProductName,
+                        item::setProductBarCode, item::setProductUnitName);
+            }));
+            orderVO.setProductNames(CollUtil.join(orderVO.getItems(), "，", ErpPurchaseOrderRespVO.Item::getProductName));
+        });
+    }
+
+    @Override
+    public ErpPurchaseOrderDetailInfoRespVO getPurchaseOrderDetailInfo(Long id) {
+        // 1. 校验订单存在（无论是否审批通过，订单本身都要返回）
+        ErpPurchaseOrderDO purchaseOrder = validatePurchaseOrderExists(id);
+
+        // 2. 订单项
+        List<ErpPurchaseOrderItemDO> purchaseOrderItemList =
+                purchaseOrderItemMapper.selectListByOrderIds(Collections.singleton(id));
+
+        // 3. 未审批通过时，不查询下游入库单、退货单、应付单；无查询权限时同样不加载关联单据
+        boolean orderApproved = Objects.equals(purchaseOrder.getStatus(), CommonAuditStatusEnum.APPROVE.getStatus());
+        boolean canQueryIn = orderApproved && securityFrameworkService.hasPermission(ErpPermissionConstants.PURCHASE_IN_QUERY);
+        boolean canQueryReturn = orderApproved && securityFrameworkService.hasPermission(ErpPermissionConstants.PURCHASE_RETURN_QUERY);
+        boolean canQueryPayable = orderApproved && securityFrameworkService.hasPermission(ErpPermissionConstants.FINANCE_PAYABLE_QUERY);
+        List<ErpPurchaseInDO> purchaseInList = canQueryIn
+                ? purchaseInMapper.selectListByOrderIds(Collections.singleton(id)) : Collections.emptyList();
+        List<ErpPurchaseReturnDO> purchaseReturnList = canQueryReturn
+                ? purchaseReturnMapper.selectListByOrderIds(Collections.singleton(id)) : Collections.emptyList();
+
+        // 3.1 入库/退货项，统一 in 查询
+        List<ErpPurchaseInItemDO> purchaseInItemList = purchaseInItemMapper.selectListByInIds(
+                convertSet(purchaseInList, ErpPurchaseInDO::getId));
+        List<ErpPurchaseReturnItemDO> purchaseReturnItemList = purchaseReturnItemMapper.selectListByReturnIds(
+                convertSet(purchaseReturnList, ErpPurchaseReturnDO::getId));
+
+        // 4. 应付单：订单本身 + 已审批的入库单 + 已审批的退货单，分别按业务类型 in 查询
+        List<ErpFinancePayableDO> orderPayableList = canQueryPayable
+                ? financePayableService.getPayableListByBizTypeAndBizIds(
+                ErpFinancePayableBizTypeEnum.PAYABLE_BIZ_TYPE_1.getStatus(), Collections.singleton(id))
+                : Collections.emptyList();
+        List<ErpFinancePayableDO> inPayableList = canQueryPayable ? getApprovedPayableList(
+                ErpFinancePayableBizTypeEnum.PAYABLE_BIZ_TYPE_2.getStatus(),
+                purchaseInList.stream().filter(in -> Objects.equals(in.getStatus(),
+                        CommonAuditStatusEnum.APPROVE.getStatus())).map(ErpPurchaseInDO::getId).collect(Collectors.toSet())) : Collections.emptyList();
+        List<ErpFinancePayableDO> returnPayableList = canQueryPayable ? getApprovedPayableList(
+                ErpFinancePayableBizTypeEnum.PAYABLE_BIZ_TYPE_3.getStatus(),
+                purchaseReturnList.stream().filter(ret -> Objects.equals(ret.getStatus(),
+                        CommonAuditStatusEnum.APPROVE.getStatus())).map(ErpPurchaseReturnDO::getId).collect(Collectors.toSet())) : Collections.emptyList();
+
+        // 5. 批量准备基础数据
+        Set<Long> productIds = new HashSet<>();
+        productIds.addAll(convertSet(purchaseOrderItemList, ErpPurchaseOrderItemDO::getProductId));
+        productIds.addAll(convertSet(purchaseInItemList, ErpPurchaseInItemDO::getProductId));
+        productIds.addAll(convertSet(purchaseReturnItemList, ErpPurchaseReturnItemDO::getProductId));
+        Map<Long, ErpProductRespVO> productMap = productService.getProductVOMap(productIds);
+        Map<Long, BigDecimal> stockCountMap = stockService.getStockCountMap(productIds, null);
+        Map<String, ErpStockDO> stockMap = stockService.getStockMapByProductIds(productIds);
+
+        Set<Long> supplierIds = new HashSet<>();
+        supplierIds.add(purchaseOrder.getSupplierId());
+        supplierIds.addAll(convertSet(purchaseInList, ErpPurchaseInDO::getSupplierId));
+        supplierIds.addAll(convertSet(purchaseReturnList, ErpPurchaseReturnDO::getSupplierId));
+        supplierIds.addAll(convertSet(orderPayableList, ErpFinancePayableDO::getSupplierId));
+        supplierIds.addAll(convertSet(inPayableList, ErpFinancePayableDO::getSupplierId));
+        supplierIds.addAll(convertSet(returnPayableList, ErpFinancePayableDO::getSupplierId));
+        Map<Long, ErpSupplierDO> supplierMap = supplierService.getSupplierMap(supplierIds);
+
+        Set<Long> userIds = new HashSet<>();
+        addCreatorUserId(userIds, purchaseOrder.getCreator());
+        purchaseInList.forEach(in -> addCreatorUserId(userIds, in.getCreator()));
+        purchaseReturnList.forEach(ret -> addCreatorUserId(userIds, ret.getCreator()));
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(userIds);
+
+        List<ErpFinancePayableDO> allPayableList = new ArrayList<>();
+        allPayableList.addAll(orderPayableList);
+        allPayableList.addAll(inPayableList);
+        allPayableList.addAll(returnPayableList);
+        Map<Long, String> paymentNoMap = financePaymentService.getFinancePaymentNoMap(
+                convertSet(allPayableList, ErpFinancePayableDO::getPaymentId));
+
+        // 6. 组装订单
+        ErpPurchaseOrderDetailInfoRespVO detailInfo = new ErpPurchaseOrderDetailInfoRespVO();
+        detailInfo.setOrder(BeanUtils.toBean(purchaseOrder, ErpPurchaseOrderRespVO.class, orderVO -> {
+            MapUtils.findAndThen(supplierMap, purchaseOrder.getSupplierId(),
+                    supplier -> orderVO.setSupplierName(supplier.getName()));
+            MapUtils.findAndThen(userMap, parseUserId(purchaseOrder.getCreator()),
+                    user -> orderVO.setCreatorName(user.getNickname()));
+            orderVO.setItems(BeanUtils.toBean(purchaseOrderItemList, ErpPurchaseOrderRespVO.Item.class, item -> {
+                item.setStockCount(stockCountMap.getOrDefault(item.getProductId(), BigDecimal.ZERO));
+                fillProductInfo(productMap, item.getProductId(), item::setProductName,
+                        item::setProductBarCode, item::setProductUnitName);
+            }));
+            orderVO.setProductNames(CollUtil.join(orderVO.getItems(), "，", ErpPurchaseOrderRespVO.Item::getProductName));
+        }));
+
+        // 7. 组装入库单
+        Map<Long, List<ErpPurchaseInItemDO>> purchaseInItemMap = convertMultiMap(purchaseInItemList,
+                ErpPurchaseInItemDO::getInId);
+        Map<Long, List<ErpFinancePayableDO>> inPayableMap = convertMultiMap(inPayableList,
+                ErpFinancePayableDO::getBizId);
+        detailInfo.setInList(new ArrayList<>());
+        for (ErpPurchaseInDO purchaseIn : purchaseInList) {
+            ErpPurchaseInDetailInfoRespVO inVO = new ErpPurchaseInDetailInfoRespVO();
+            inVO.setIn(BeanUtils.toBean(purchaseIn, ErpPurchaseInRespVO.class, vo -> {
+                MapUtils.findAndThen(supplierMap, purchaseIn.getSupplierId(), s -> vo.setSupplierName(s.getName()));
+                MapUtils.findAndThen(userMap, parseUserId(purchaseIn.getCreator()), u -> vo.setCreatorName(u.getNickname()));
+                vo.setItems(BeanUtils.toBean(purchaseInItemMap.get(purchaseIn.getId()), ErpPurchaseInRespVO.Item.class,
+                        item -> {
+                            ErpStockDO stock = stockMap.get(item.getProductId() + "_" + item.getWarehouseId());
+                            item.setStockCount(stock != null ? stock.getCount() : BigDecimal.ZERO);
+                            fillProductInfo(productMap, item.getProductId(), item::setProductName,
+                                    item::setProductBarCode, item::setProductUnitName);
+                        }));
+                vo.setProductNames(CollUtil.join(vo.getItems(), "，", ErpPurchaseInRespVO.Item::getProductName));
+            }));
+            inVO.setPayableList(buildPayableVOList(inPayableMap.get(purchaseIn.getId()), supplierMap, paymentNoMap));
+            detailInfo.getInList().add(inVO);
+        }
+
+        // 8. 组装退货单
+        Map<Long, List<ErpPurchaseReturnItemDO>> purchaseReturnItemMap = convertMultiMap(purchaseReturnItemList,
+                ErpPurchaseReturnItemDO::getReturnId);
+        Map<Long, List<ErpFinancePayableDO>> returnPayableMap = convertMultiMap(returnPayableList,
+                ErpFinancePayableDO::getBizId);
+        detailInfo.setReturnList(new ArrayList<>());
+        for (ErpPurchaseReturnDO purchaseReturn : purchaseReturnList) {
+            ErpPurchaseReturnDetailInfoRespVO returnVO = new ErpPurchaseReturnDetailInfoRespVO();
+            returnVO.setPurchaseReturn(BeanUtils.toBean(purchaseReturn, ErpPurchaseReturnRespVO.class, vo -> {
+                MapUtils.findAndThen(supplierMap, purchaseReturn.getSupplierId(), s -> vo.setSupplierName(s.getName()));
+                MapUtils.findAndThen(userMap, parseUserId(purchaseReturn.getCreator()),
+                        u -> vo.setCreatorName(u.getNickname()));
+                vo.setItems(BeanUtils.toBean(purchaseReturnItemMap.get(purchaseReturn.getId()),
+                        ErpPurchaseReturnRespVO.Item.class, item -> {
+                            ErpStockDO stock = stockMap.get(item.getProductId() + "_" + item.getWarehouseId());
+                            item.setStockCount(stock != null ? stock.getCount() : BigDecimal.ZERO);
+                            fillProductInfo(productMap, item.getProductId(), item::setProductName,
+                                    item::setProductBarCode, item::setProductUnitName);
+                        }));
+                vo.setProductNames(CollUtil.join(vo.getItems(), "，", ErpPurchaseReturnRespVO.Item::getProductName));
+            }));
+            returnVO.setPayableList(buildPayableVOList(returnPayableMap.get(purchaseReturn.getId()),
+                    supplierMap, paymentNoMap));
+            detailInfo.getReturnList().add(returnVO);
+        }
+
+        // 9. 订单本身的应付单
+        detailInfo.setPayableList(buildPayableVOList(orderPayableList, supplierMap, paymentNoMap));
+        return detailInfo;
+    }
+
+    /**
+     * 查询指定业务类型下、已审批业务单据的应付单列表
+     */
+    private List<ErpFinancePayableDO> getApprovedPayableList(Integer bizType, Collection<Long> bizIds) {
+        if (CollUtil.isEmpty(bizIds)) {
+            return Collections.emptyList();
+        }
+        return financePayableService.getPayableListByBizTypeAndBizIds(bizType, bizIds);
+    }
+
+    /**
+     * 构建应付单 VO 列表
+     */
+    private List<ErpFinancePayableRespVO> buildPayableVOList(List<ErpFinancePayableDO> list,
+                                                             Map<Long, ErpSupplierDO> supplierMap,
+                                                             Map<Long, String> paymentNoMap) {
+        if (CollUtil.isEmpty(list)) {
+            return Collections.emptyList();
+        }
+        return BeanUtils.toBean(list, ErpFinancePayableRespVO.class, payable -> {
+            MapUtils.findAndThen(supplierMap, payable.getSupplierId(),
+                    supplier -> payable.setSupplierName(supplier.getName()));
+            payable.setPaymentNo(paymentNoMap.get(payable.getPaymentId()));
+        });
+    }
+
+    /**
+     * 填充产品的名称、条码、单位
+     */
+    private void fillProductInfo(Map<Long, ErpProductRespVO> productMap, Long productId,
+                                 Consumer<String> nameSetter,
+                                 Consumer<String> barCodeSetter,
+                                 Consumer<String> unitNameSetter) {
+        MapUtils.findAndThen(productMap, productId, product -> {
+            nameSetter.accept(product.getName());
+            barCodeSetter.accept(product.getBarCode());
+            unitNameSetter.accept(product.getUnitName());
+        });
+    }
+
+    /**
+     * 收集创建人用户编号
+     */
+    private void addCreatorUserId(Set<Long> userIds, String creator) {
+        Long userId = parseUserId(creator);
+        if (userId != null) {
+            userIds.add(userId);
+        }
+    }
+
+    /**
+     * 解析创建人字符串为用户编号
+     */
+    private Long parseUserId(String creator) {
+        if (creator == null || !creator.matches("\\d+")) {
+            return null;
+        }
+        return Long.parseLong(creator);
     }
 
     @Override

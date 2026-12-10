@@ -2,26 +2,40 @@ package com.lz.module.erp.service.sale;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.lz.framework.common.biz.crm.customer.CrmCustomerCommonApi;
+import com.lz.framework.common.biz.crm.customer.dto.CrmCustomerCommonVO;
 import com.lz.framework.common.pojo.PageResult;
+import com.lz.framework.common.util.collection.MapUtils;
 import com.lz.framework.common.util.number.MoneyUtils;
 import com.lz.framework.common.util.object.BeanUtils;
+import com.lz.module.erp.controller.admin.finance.vo.receivable.ErpFinanceReceivableRespVO;
+import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
+import com.lz.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnPageReqVO;
+import com.lz.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.returns.ErpSaleReturnSaveReqVO;
+import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceivableDO;
 import com.lz.module.erp.dal.dataobject.product.ErpProductDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleReturnDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleReturnItemDO;
+import com.lz.module.erp.dal.dataobject.stock.ErpStockDO;
 import com.lz.module.erp.dal.mysql.sale.ErpSaleReturnItemMapper;
 import com.lz.module.erp.dal.mysql.sale.ErpSaleReturnMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
 import com.lz.module.erp.enums.ErpAuditConstants;
 import com.lz.framework.common.enums.CommonAuditStatusEnum;
+import com.lz.framework.security.core.service.SecurityFrameworkService;
+import com.lz.module.erp.enums.finance.ErpFinanceReceivableBizTypeEnum;
 import com.lz.module.erp.enums.stock.ErpStockRecordBizTypeEnum;
+import com.lz.module.erp.enums.ErpPermissionConstants;
 import com.lz.module.erp.service.audit.ErpAuditService;
 import com.lz.module.erp.service.finance.ErpAccountService;
+import com.lz.module.erp.service.finance.ErpFinanceReceiptService;
 import com.lz.module.erp.service.finance.ErpFinanceReceivableService;
 import com.lz.module.erp.service.product.ErpProductService;
 import com.lz.module.erp.service.stock.ErpStockRecordService;
+import com.lz.module.erp.service.stock.ErpStockService;
 import com.lz.module.erp.service.stock.bo.ErpStockRecordCreateReqBO;
 import com.lz.module.system.api.user.AdminUserApi;
 import jakarta.annotation.Resource;
@@ -36,6 +50,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.HashSet;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
@@ -51,6 +67,9 @@ import static com.lz.module.erp.enums.ErrorCodeConstants.*;
 @Service
 @Validated
 public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
+
+    @Resource
+    private SecurityFrameworkService securityFrameworkService;
 
     @Resource
     private ErpSaleReturnMapper saleReturnMapper;
@@ -77,6 +96,13 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
 
     @Resource
     private AdminUserApi adminUserApi;
+    @Resource
+    private CrmCustomerCommonApi crmCustomerApi;
+    @Resource
+    private ErpStockService stockService;
+    @Resource
+    @Lazy
+    private ErpFinanceReceiptService financeReceiptService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -376,6 +402,57 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
     @Override
     public ErpSaleReturnDO getSaleReturn(Long id) {
         return saleReturnMapper.selectById(id);
+    }
+
+    @Override
+    public List<ErpSaleReturnDO> getSaleReturnListByOrderIds(Collection<Long> orderIds) {
+        return saleReturnMapper.selectListByOrderIds(orderIds);
+    }
+
+    @Override
+    public ErpSaleReturnDetailInfoRespVO getSaleReturnDetailInfo(Long id) {
+        // 1. 退货单本身（无论是否审批通过都要返回）
+        ErpSaleReturnDO saleReturn = saleReturnMapper.selectById(id);
+        ErpSaleReturnDetailInfoRespVO detailInfo = new ErpSaleReturnDetailInfoRespVO();
+        if (saleReturn == null) {
+            return detailInfo;
+        }
+        // 2. 退货项
+        List<ErpSaleReturnItemDO> saleReturnItemList = saleReturnItemMapper.selectListByReturnId(id);
+        // 3. 应收单列表（未审批通过或无应收单查询权限时不查询）
+        boolean canQueryReceivable = Objects.equals(saleReturn.getStatus(), CommonAuditStatusEnum.APPROVE.getStatus())
+                && securityFrameworkService.hasPermission(ErpPermissionConstants.FINANCE_RECEIVABLE_QUERY);
+        List<ErpFinanceReceivableDO> receivableList = canQueryReceivable
+                ? financeReceivableService.getReceivableListByBizTypeAndBizIds(
+                        ErpFinanceReceivableBizTypeEnum.RECEIVABLE_BIZ_TYPE_3.getStatus(), Collections.singleton(id))
+                : Collections.emptyList();
+        // 4. 统一批量查询：产品、库存、客户（退货单+应收单）、收款单号只查一次
+        Set<Long> productIds = convertSet(saleReturnItemList, ErpSaleReturnItemDO::getProductId);
+        Map<Long, ErpProductRespVO> productMap = productService.getProductVOMap(productIds);
+        Map<String, ErpStockDO> stockMap = stockService.getStockMapByProductIds(productIds);
+        Set<Long> customerIds = new HashSet<>();
+        customerIds.add(saleReturn.getCustomerId());
+        customerIds.addAll(convertSet(receivableList, ErpFinanceReceivableDO::getCustomerId));
+        Map<Long, CrmCustomerCommonVO> customerMap = crmCustomerApi.getCustomerMap(customerIds);
+        Map<Long, String> receiptNoMap = financeReceiptService.getFinanceReceiptNoMap(
+                convertSet(receivableList, ErpFinanceReceivableDO::getReceiptId));
+        // 5. 组装退货单与应收单
+        detailInfo.setSaleReturn(BeanUtils.toBean(saleReturn, ErpSaleReturnRespVO.class, vo -> {
+            MapUtils.findAndThen(customerMap, saleReturn.getCustomerId(), c -> vo.setCustomerName(c.getName()));
+            vo.setItems(BeanUtils.toBean(saleReturnItemList, ErpSaleReturnRespVO.Item.class, item -> {
+                ErpStockDO stock = stockMap.get(item.getProductId() + "_" + item.getWarehouseId());
+                item.setStockCount(stock != null ? stock.getCount() : BigDecimal.ZERO);
+                MapUtils.findAndThen(productMap, item.getProductId(), product -> item.setProductName(product.getName())
+                        .setProductBarCode(product.getBarCode()).setProductUnitName(product.getUnitName()));
+            }));
+            vo.setProductNames(CollUtil.join(vo.getItems(), "，", ErpSaleReturnRespVO.Item::getProductName));
+        }));
+        detailInfo.setReceivableList(BeanUtils.toBean(receivableList, ErpFinanceReceivableRespVO.class, receivable -> {
+            MapUtils.findAndThen(customerMap, receivable.getCustomerId(),
+                    customer -> receivable.setCustomerName(customer.getName()));
+            receivable.setReceiptNo(receiptNoMap.get(receivable.getReceiptId()));
+        }));
+        return detailInfo;
     }
 
     @Override

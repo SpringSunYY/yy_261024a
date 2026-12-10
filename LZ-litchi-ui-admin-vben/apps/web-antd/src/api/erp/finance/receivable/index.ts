@@ -27,6 +27,28 @@ export namespace FinanceReceivableApi {
     remark: string; // 备注
     createTime?: string; // 创建时间
   }
+
+  /** 销售订单（简化） */
+  export interface SaleOrderInfo {
+    id?: number;
+    no?: string;
+    customerId?: number;
+    customerName?: string;
+    orderTime?: string;
+    totalCount?: number;
+    totalPrice?: number;
+    receiptPrice?: number;
+    unReceiptPrice?: number;
+    status?: number;
+    remark?: string;
+    items?: any[];
+  }
+
+  /** 应收单详情聚合信息 */
+  export interface FinanceReceivableDetailInfo {
+    receivable?: FinanceReceivable;
+    order?: SaleOrderInfo;
+  }
 }
 
 /** 查询应收单分页 */
@@ -41,6 +63,13 @@ export function getFinanceReceivablePage(params: PageParam) {
 export function getFinanceReceivable(id: number) {
   return requestClient.get<FinanceReceivableApi.FinanceReceivable>(
     `/erp/finance-receivable/get?id=${id}`,
+  );
+}
+
+/** 应收单详情聚合信息（应收单 + 对应销售订单） */
+export function getFinanceReceivableDetailInfo(id: number) {
+  return requestClient.get<FinanceReceivableApi.FinanceReceivableDetailInfo>(
+    `/erp/finance-receivable/detail-info?id=${id}`,
   );
 }
 

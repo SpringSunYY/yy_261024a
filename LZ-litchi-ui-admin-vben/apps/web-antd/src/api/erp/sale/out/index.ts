@@ -47,6 +47,29 @@ export namespace ErpSaleOutApi {
     warehouseId?: number;
     outCount?: number;
   }
+
+  /** 应收单（简化） */
+  export interface Receivable {
+    id?: number;
+    no?: string;
+    customerId?: number;
+    customerName?: string;
+    bizType?: number;
+    bizId?: number;
+    bizNo?: string;
+    type?: number;
+    actualPrice?: number;
+    receiptPrice?: number;
+    receiptNo?: string;
+    status?: number;
+    remark?: string;
+  }
+
+  /** 销售出库单详情聚合信息 */
+  export interface SaleOutDetailInfo {
+    out?: SaleOut;
+    receivableList?: Receivable[];
+  }
 }
 
 /** 查询销售出库分页 */
@@ -62,6 +85,13 @@ export function getSaleOutPage(params: PageParam) {
 /** 查询销售出库详情 */
 export function getSaleOut(id: number) {
   return requestClient.get<ErpSaleOutApi.SaleOut>(`/erp/sale-out/get?id=${id}`);
+}
+
+/** 销售出库单详情聚合信息（出库单 + 应收单） */
+export function getSaleOutDetailInfo(id: number) {
+  return requestClient.get<ErpSaleOutApi.SaleOutDetailInfo>(
+    `/erp/sale-out/detail-info?id=${id}`,
+  );
 }
 
 /** 新增销售出库 */

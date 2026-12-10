@@ -1,3 +1,5 @@
+import type { TableColumnsType } from 'ant-design-vue';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DescriptionItemSchema } from '#/components/description';
 
@@ -29,12 +31,6 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'orderDate',
       label: $t('crm.contract.field.orderDate'),
       content: (data) => formatDateTime(data?.orderDate) as string,
-    },
-    {
-      field: 'totalReceivablePrice',
-      label: $t('crm.contract.field.totalReceivablePrice'),
-      content: (data) =>
-        erpPriceInputFormatter(data?.totalReceivablePrice) as string,
     },
     {
       field: 'ownerUserName',
@@ -97,17 +93,23 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       label: $t('crm.contract.field.signUserName'),
     },
     {
-      field: 'remark',
-      label: $t('crm.contract.field.remark'),
+      field: 'erpSaleOrderNo',
+      label: $t('erp.saleOrder.field.no'),
     },
     {
       field: 'auditStatus',
       label: $t('crm.contract.field.auditStatus'),
+      span: 4,
       content: (data) =>
         h(I18nDictTag, {
           type: DICT_TYPE.COMMON_AUDIT_STATUS,
           value: data?.auditStatus,
         }),
+    },
+    {
+      field: 'remark',
+      label: $t('crm.contract.field.remark'),
+      span: 4,
     },
   ];
 }
@@ -194,6 +196,86 @@ export function useDetailListColumns(): VxeTableGridOptions['columns'] {
         name: 'CellI18nDict',
         props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
       },
+    },
+  ];
+}
+
+/** 产品明细表格的列 */
+export function useDetailProductColumns(): TableColumnsType {
+  return [
+    {
+      title: $t('erp.saleOrder.field.seq'),
+      key: 'seq',
+      width: 60,
+      align: 'center',
+      // 序号由前端按行索引生成，后台不返回该字段
+      customRender: ({ index }: { index: number }) => index + 1,
+    },
+    {
+      title: $t('erp.saleOrder.field.productIdName'),
+      dataIndex: 'productName',
+      key: 'productName',
+      align: 'center',
+    },
+    {
+      title: $t('erp.saleOrder.field.barCode'),
+      dataIndex: 'productBarCode',
+      key: 'productBarCode',
+      align: 'center',
+    },
+    {
+      title: $t('erp.saleOrder.field.unitName'),
+      dataIndex: 'productUnitName',
+      key: 'productUnitName',
+      align: 'center',
+    },
+    {
+      title: $t('erp.saleOrder.field.count'),
+      dataIndex: 'count',
+      key: 'count',
+      align: 'center',
+    },
+    {
+      title: $t('erp.saleOrder.field.outCount'),
+      dataIndex: 'outCount',
+      key: 'outCount',
+      align: 'center',
+    },
+    {
+      title: $t('erp.saleOrder.field.returnCount'),
+      dataIndex: 'returnCount',
+      key: 'returnCount',
+      align: 'center',
+    },
+    {
+      title: $t('erp.saleOrder.field.productPrice'),
+      dataIndex: 'productPrice',
+      key: 'productPrice',
+      align: 'center',
+    },
+    {
+      title: $t('erp.saleOrder.field.taxPercent'),
+      dataIndex: 'taxPercent',
+      key: 'taxPercent',
+      align: 'center',
+    },
+    {
+      title: $t('erp.saleOrder.field.taxPrice'),
+      dataIndex: 'taxPrice',
+      key: 'taxPrice',
+      align: 'center',
+    },
+    {
+      title: $t('erp.saleOrder.field.productAmount'),
+      dataIndex: 'totalPrice',
+      key: 'totalPrice',
+      align: 'center',
+    },
+    {
+      title: $t('erp.saleOrder.field.remark'),
+      dataIndex: 'remark',
+      key: 'remark',
+      align: 'center',
     },
   ];
 }

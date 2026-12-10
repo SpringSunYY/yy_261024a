@@ -45,6 +45,29 @@ export namespace ErpPurchaseInApi {
     taxPrice?: number; // 合计税额
     items?: PurchaseInItem[]; // 采购入库明细
   }
+
+  /** 应付单（简化） */
+  export interface Payable {
+    id?: number;
+    no?: string;
+    supplierId?: number;
+    supplierName?: string;
+    bizType?: number;
+    bizId?: number;
+    bizNo?: string;
+    type?: number;
+    actualPrice?: number;
+    paymentPrice?: number;
+    paymentNo?: string;
+    status?: number;
+    remark?: string;
+  }
+
+  /** 采购入库单详情聚合信息 */
+  export interface PurchaseInDetailInfo {
+    in?: PurchaseIn;
+    payableList?: Payable[];
+  }
 }
 
 /** 查询采购入库分页 */
@@ -61,6 +84,13 @@ export function getPurchaseInPage(params: PageParam) {
 export function getPurchaseIn(id: number) {
   return requestClient.get<ErpPurchaseInApi.PurchaseIn>(
     `/erp/purchase-in/get?id=${id}`,
+  );
+}
+
+/** 采购入库单详情聚合信息（入库单 + 应付单） */
+export function getPurchaseInDetailInfo(id: number) {
+  return requestClient.get<ErpPurchaseInApi.PurchaseInDetailInfo>(
+    `/erp/purchase-in/detail-info?id=${id}`,
   );
 }
 

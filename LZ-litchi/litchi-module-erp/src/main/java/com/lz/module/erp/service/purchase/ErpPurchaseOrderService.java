@@ -1,6 +1,8 @@
 package com.lz.module.erp.service.purchase;
 
 import com.lz.framework.common.pojo.PageResult;
+import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderRespVO;
+import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderPageReqVO;
 import com.lz.module.erp.controller.admin.purchase.vo.order.ErpPurchaseOrderSaveReqVO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseOrderDO;
@@ -122,6 +124,26 @@ public interface ErpPurchaseOrderService {
      * @return 采购订单
      */
     ErpPurchaseOrderDO getPurchaseOrder(Long id);
+
+    /**
+     * 获得采购订单详情聚合信息
+     *
+     * <p>包含采购订单、订单项、关联的入库单/退货单（及其应付单）、订单本身关联的应付单。
+     * 订单未审批通过时，不查询其下游单据；入库单/退货单未审批通过时，不查询其应付单，
+     * 但入库单/退货单本身仍会返回。
+     *
+     * @param id 采购订单编号
+     * @return 详情聚合信息
+     */
+    ErpPurchaseOrderDetailInfoRespVO getPurchaseOrderDetailInfo(Long id);
+
+    /**
+     * 获得采购订单信息（含订单项），用于其他单据详情展示所属订单
+     *
+     * @param id 采购订单编号
+     * @return 采购订单信息；不存在时返回 null
+     */
+    ErpPurchaseOrderRespVO getPurchaseOrderInfo(Long id);
 
     /**
      * 校验采购订单，已经审核通过

@@ -132,7 +132,7 @@ public class ErpFinancePaymentController {
             MapUtils.findAndThen(supplierMap, payment.getSupplierId(), supplier -> financePaymentVO.setSupplierName(supplier.getName()));
             MapUtils.findAndThen(accountMap, payment.getAccountId(), account -> financePaymentVO.setAccountName(account.getName()));
             MapUtils.findAndThen(userMap, payment.getFinanceUserId(), user -> financePaymentVO.setFinanceUserName(user.getNickname()));
-            financePaymentVO.setPayables(buildPayableVOs(payableList));
+            financePaymentVO.setPayables(buildPayableVOs(payableList, payment.getNo()));
         }));
     }
 
@@ -166,7 +166,7 @@ public class ErpFinancePaymentController {
      *     <li>{@code totalPrice} = 本次付款金额，等于实际应付金额，不可修改。</li>
      * </ul>
      */
-    private List<ErpFinancePaymentRespVO.Payable> buildPayableVOs(List<ErpFinancePayableDO> payables) {
+    private List<ErpFinancePaymentRespVO.Payable> buildPayableVOs(List<ErpFinancePayableDO> payables, String paymentNo) {
         if (CollUtil.isEmpty(payables)) {
             return List.of();
         }
@@ -184,6 +184,12 @@ public class ErpFinancePaymentController {
             vo.setVerificationRemark(payable.getActualPriceRemark());
             // remark：应付单自己备注（用户填写的）
             vo.setRemark(payable.getRemark());
+            vo.setType(payable.getType());
+            vo.setPaymentPrice(payable.getPaymentPrice());
+            vo.setPaymentNo(paymentNo);
+            vo.setIsBind(payable.getIsBind());
+            vo.setIsVerification(payable.getIsVerification());
+            vo.setStatus(payable.getStatus());
             return vo;
         });
     }
@@ -207,7 +213,7 @@ public class ErpFinancePaymentController {
                 contact -> Stream.of(NumberUtils.parseLong(contact.getCreator()), contact.getFinanceUserId())));
         // 2. 开始拼接
         return BeanUtils.toBean(pageResult, ErpFinancePaymentRespVO.class, payment -> {
-            payment.setPayables(buildPayableVOs(financePayableMap.get(payment.getId())));
+            payment.setPayables(buildPayableVOs(financePayableMap.get(payment.getId()), payment.getNo()));
             MapUtils.findAndThen(supplierMap, payment.getSupplierId(), supplier -> payment.setSupplierName(supplier.getName()));
             MapUtils.findAndThen(accountMap, payment.getAccountId(), account -> payment.setAccountName(account.getName()));
             MapUtils.findAndThen(userMap, Long.parseLong(payment.getCreator()), user -> payment.setCreatorName(user.getNickname()));

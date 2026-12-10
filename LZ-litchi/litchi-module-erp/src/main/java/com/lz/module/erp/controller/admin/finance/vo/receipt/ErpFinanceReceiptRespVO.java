@@ -106,6 +106,24 @@ public class ErpFinanceReceiptRespVO {
         @Schema(description = "备注", example = "随便")
         private String remark;
 
+        @Schema(description = "应收类型", example = "1")
+        private Integer type;
+
+        @Schema(description = "应收金额（账单口径），单位：元", example = "10000")
+        private BigDecimal receiptPrice;
+
+        @Schema(description = "对应的收款单号", example = "SKD20240213000001")
+        private String receiptNo;
+
+        @Schema(description = "是否绑定收款单", example = "1")
+        private Integer isBind;
+
+        @Schema(description = "是否核销", example = "1")
+        private Integer isVerification;
+
+        @Schema(description = "审批状态", example = "20")
+        private Integer status;
+
     }
 
 }

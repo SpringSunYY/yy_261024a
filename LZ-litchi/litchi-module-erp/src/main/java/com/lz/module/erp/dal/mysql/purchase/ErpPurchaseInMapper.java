@@ -1,6 +1,7 @@
 package com.lz.module.erp.dal.mysql.purchase;
 
 
+import cn.hutool.core.collection.CollUtil;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.mybatis.core.mapper.BaseMapperX;
 import com.lz.framework.mybatis.core.query.MPJLambdaWrapperX;
@@ -12,6 +13,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -66,6 +69,19 @@ public interface ErpPurchaseInMapper extends BaseMapperX<ErpPurchaseInDO> {
 
     default List<ErpPurchaseInDO> selectListByOrderId(Long orderId) {
         return selectList(ErpPurchaseInDO::getOrderId, orderId);
+    }
+
+    /**
+     * 基于采购订单编号数组，批量查询采购入库单列表
+     *
+     * @param orderIds 采购订单编号数组
+     * @return 采购入库单列表
+     */
+    default List<ErpPurchaseInDO> selectListByOrderIds(Collection<Long> orderIds) {
+        if (CollUtil.isEmpty(orderIds)) {
+            return Collections.emptyList();
+        }
+        return selectList(ErpPurchaseInDO::getOrderId, orderIds);
     }
 
     /**

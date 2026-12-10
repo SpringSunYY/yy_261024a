@@ -18,7 +18,7 @@ import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
 
-import { useDetailListColumns } from './detail-data';
+import { useDetailListColumns } from './detail-info';
 import Form from './form.vue';
 
 const props = defineProps<{

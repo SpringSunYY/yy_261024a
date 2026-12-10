@@ -27,6 +27,28 @@ export namespace FinancePayableApi {
     remark: string; // 备注（用户自己填写的）
     createTime?: string; // 创建时间
   }
+
+  /** 采购订单（简化） */
+  export interface PurchaseOrderInfo {
+    id?: number;
+    no?: string;
+    supplierId?: number;
+    supplierName?: string;
+    orderTime?: string;
+    totalCount?: number;
+    totalPrice?: number;
+    paymentPrice?: number;
+    unPaymentPrice?: number;
+    status?: number;
+    remark?: string;
+    items?: any[];
+  }
+
+  /** 应付单详情聚合信息 */
+  export interface FinancePayableDetailInfo {
+    payable?: FinancePayable;
+    order?: PurchaseOrderInfo;
+  }
 }
 
 /** 查询应付单分页 */
@@ -41,6 +63,13 @@ export function getFinancePayablePage(params: PageParam) {
 export function getFinancePayable(id: number) {
   return requestClient.get<FinancePayableApi.FinancePayable>(
     `/erp/finance-payable/get?id=${id}`,
+  );
+}
+
+/** 应付单详情聚合信息（应付单 + 对应采购订单） */
+export function getFinancePayableDetailInfo(id: number) {
+  return requestClient.get<FinancePayableApi.FinancePayableDetailInfo>(
+    `/erp/finance-payable/detail-info?id=${id}`,
   );
 }
 
