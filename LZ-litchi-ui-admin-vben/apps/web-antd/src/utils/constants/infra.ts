@@ -33,3 +33,40 @@ export const InfraPrintTemplateBizType = {
   /** ERP采购订单 */
   BIZ_TYPE_1: 1,
 } as const;
+
+/**
+ * 打印模板格式化，有关代码，不可修改
+ */
+export const InfraPrintTemplateFiledGroup = {
+  /** 流程 */
+  FILED_GROUP_PROCESS: 'process',
+
+  /** 表单 */
+  FILED_GROUP_FORM: 'form',
+
+  /** 数据  默认*/
+  FILED_GROUP_DATA: 'data',
+} as const;
+
+/**
+ * 打印模板格式化，有关代码，不可修改
+ */
+export const InfraPrintTemplateFiledFormatter = {
+  /** 文本  默认*/
+  FILED_FORMATTER_TEXT: 'text',
+
+  /** 数字 */
+  FILED_FORMATTER_NUMBER: 'number',
+
+  /** 金额 */
+  FILED_FORMATTER_MONEY: 'money',
+
+  /** 百分比 */
+  FILED_FORMATTER_PERCENT: 'percent',
+
+  /** 日期 */
+  FILED_FORMATTER_DATE: 'date',
+
+  /** 时间 */
+  FILED_FORMATTER_DATETIME: 'datetime',
+} as const;

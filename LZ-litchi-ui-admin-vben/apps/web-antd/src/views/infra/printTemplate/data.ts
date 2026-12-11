@@ -2,6 +2,8 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PrintTemplateApi } from '#/api/infra/printTemplate';
 
+import { computed } from 'vue';
+
 import { $t } from '@vben/locales';
 
 import {
@@ -79,35 +81,18 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       defaultValue: InfraPrintTemplateBizType.BIZ_TYPE_1,
     },
-    /** 模板内容 */
+    /** 模板内容（本期先做普通输入框） */
     {
       fieldName: 'content',
       label: $t('infra.printTemplate.field.content'),
+      // 内容较长，占满一行
+      formItemClass: 'col-span-2',
       rules: 'required',
-      component: 'RichTextarea',
+      component: 'Textarea',
       componentProps: {
-        moduleType: 'infra',
-      },
-    },
-    /** 字段加载配置 */
-    {
-      fieldName: 'fieldConfig',
-      label: $t('infra.printTemplate.field.fieldConfig'),
-      component: 'Input',
-      componentProps: {
+        rows: 8,
         placeholder: $t('ui.placeholder.input', [
-          $t('infra.printTemplate.field.fieldConfig'),
-        ]),
-      },
-    },
-    /** 打印配置 */
-    {
-      fieldName: 'printConfig',
-      label: $t('infra.printTemplate.field.printConfig'),
-      component: 'Input',
-      componentProps: {
-        placeholder: $t('ui.placeholder.input', [
-          $t('infra.printTemplate.field.printConfig'),
+          $t('infra.printTemplate.field.content'),
         ]),
       },
     },
@@ -127,7 +112,6 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'sourceTarget',
       label: $t('infra.printTemplate.field.sourceTarget'),
-      rules: 'required',
       component: 'Input',
       componentProps: {
         placeholder: $t('ui.placeholder.input', [
@@ -135,41 +119,29 @@ export function useFormSchema(): VbenFormSchema[] {
         ]),
       },
     },
-    /** 数据源配置 */
+    /** 数据源配置 - query 参数 */
     {
-      fieldName: 'sourceConfig',
-      label: $t('infra.printTemplate.field.sourceConfig'),
+      fieldName: 'sourceConfigParams',
+      label: $t('infra.printTemplate.field.sourceConfigParams'),
       component: 'Input',
       componentProps: {
-        placeholder: $t('ui.placeholder.input', [
-          $t('infra.printTemplate.field.sourceConfig'),
-        ]),
+        placeholder: '{"id":"$bizId"}',
       },
     },
-    /** 当前版本 */
+    /** 数据源配置 - 路径插槽 */
     {
-      fieldName: 'currentVersion',
-      label: $t('infra.printTemplate.field.currentVersion'),
-      rules: 'required',
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-        controlsPosition: 'right',
-        placeholder: $t('ui.placeholder.input', [
-          $t('infra.printTemplate.field.currentVersion'),
-        ]),
-      },
-    },
-    /** 版本历史 */
-    {
-      fieldName: 'versionHistory',
-      label: $t('infra.printTemplate.field.versionHistory'),
+      fieldName: 'sourceConfigPathParams',
+      label: $t('infra.printTemplate.field.sourceConfigPathParams'),
       component: 'Input',
       componentProps: {
-        placeholder: $t('ui.placeholder.input', [
-          $t('infra.printTemplate.field.versionHistory'),
-        ]),
+        placeholder: '{"id":"$bizId"}',
       },
+    },
+    /** 数据源配置 - 请求头 */
+    {
+      fieldName: 'sourceConfigHeaders',
+      label: $t('infra.printTemplate.field.sourceConfigHeaders'),
+      component: 'Input',
     },
     /** 是否默认 */
     {
@@ -182,6 +154,7 @@ export function useFormSchema(): VbenFormSchema[] {
         buttonStyle: 'solid',
         optionType: 'button',
       },
+      defaultValue: 0,
     },
     /** 备注 */
     {
@@ -193,6 +166,169 @@ export function useFormSchema(): VbenFormSchema[] {
           $t('infra.printTemplate.field.remark'),
         ]),
       },
+    },
+  ];
+}
+
+/** 打印配置表单 */
+export function usePrintConfigSchema(): VbenFormSchema[] {
+  return [
+    /** 纸张 */
+    {
+      fieldName: 'paper',
+      label: $t('infra.printTemplate.field.printConfigPaper'),
+      component: 'Select',
+      componentProps: {
+        options: [
+          { label: 'A4', value: 'A4' },
+          { label: 'A5', value: 'A5' },
+          { label: 'B5', value: 'B5' },
+        ],
+      },
+      defaultValue: 'A4',
+    },
+    /** 朝向 */
+    {
+      fieldName: 'orientation',
+      label: $t('infra.printTemplate.field.printConfigOrientation'),
+      component: 'Select',
+      componentProps: {
+        options: [
+          { label: '纵向', value: 'portrait' },
+          { label: '横向', value: 'landscape' },
+        ],
+      },
+      defaultValue: 'portrait',
+    },
+    /** 上边距 */
+    {
+      fieldName: 'marginTop',
+      label: $t('infra.printTemplate.field.printConfigMarginTop'),
+      component: 'InputNumber',
+      defaultValue: 10,
+    },
+    /** 下边距 */
+    {
+      fieldName: 'marginBottom',
+      label: $t('infra.printTemplate.field.printConfigMarginBottom'),
+      component: 'InputNumber',
+      defaultValue: 10,
+    },
+    /** 左边距 */
+    {
+      fieldName: 'marginLeft',
+      label: $t('infra.printTemplate.field.printConfigMarginLeft'),
+      component: 'InputNumber',
+      defaultValue: 10,
+    },
+    /** 右边距 */
+    {
+      fieldName: 'marginRight',
+      label: $t('infra.printTemplate.field.printConfigMarginRight'),
+      component: 'InputNumber',
+      defaultValue: 10,
+    },
+    /** 套打横向偏移 */
+    {
+      fieldName: 'offsetX',
+      label: $t('infra.printTemplate.field.printConfigOffsetX'),
+      component: 'InputNumber',
+      defaultValue: 0,
+    },
+    /** 套打纵向偏移 */
+    {
+      fieldName: 'offsetY',
+      label: $t('infra.printTemplate.field.printConfigOffsetY'),
+      component: 'InputNumber',
+      defaultValue: 0,
+    },
+    /** 页眉 */
+    {
+      fieldName: 'header',
+      label: $t('infra.printTemplate.field.printConfigHeader'),
+      component: 'Input',
+    },
+    /** 页脚 */
+    {
+      fieldName: 'footer',
+      label: $t('infra.printTemplate.field.printConfigFooter'),
+      component: 'Input',
+    },
+    /** 显示页码 */
+    {
+      fieldName: 'showPageNumber',
+      label: $t('infra.printTemplate.field.printConfigShowPageNumber'),
+      component: 'Switch',
+      defaultValue: true,
+    },
+    /** 页码格式 */
+    {
+      fieldName: 'pageNumberFormat',
+      label: $t('infra.printTemplate.field.printConfigPageNumberFormat'),
+      component: 'Input',
+      defaultValue: '第 {page} 页 / 共 {pages} 页',
+    },
+  ];
+}
+
+// ==================== 字段加载配置 ====================
+
+/** 字段分组选项 */
+export const fieldGroupOptions = computed(() =>
+  getDictOptions(DICT_TYPE.INFRA_PRINT_TEMPLATE_FILED_GROUP, 'string').map(
+    (item) => ({ label: item.label, value: String(item.value) }),
+  ),
+);
+
+/** 格式化器选项 */
+export const formatterOptions = computed(() =>
+  getDictOptions(DICT_TYPE.INFRA_PRINT_TEMPLATE_FILED_FORMATTER, 'string').map(
+    (item) => ({ label: item.label, value: String(item.value) }),
+  ),
+);
+
+/** 字段加载配置表格的列 */
+export function useFieldConfigColumns(): any[] {
+  return [
+    {
+      title: $t('infra.printTemplate.field.fieldConfigId'),
+      dataIndex: 'id',
+      key: 'id',
+      align: 'center',
+      width: 200,
+    },
+    {
+      title: $t('infra.printTemplate.field.fieldConfigName'),
+      dataIndex: 'name',
+      key: 'name',
+      align: 'center',
+      width: 200,
+    },
+    {
+      title: $t('infra.printTemplate.field.fieldConfigGroup'),
+      dataIndex: 'group',
+      key: 'group',
+      align: 'center',
+      width: 150,
+    },
+    {
+      title: $t('infra.printTemplate.field.fieldConfigFormatter'),
+      dataIndex: 'formatter',
+      align: 'center',
+      key: 'formatter',
+      width: 150,
+    },
+    {
+      title: $t('infra.printTemplate.field.fieldConfigSampleValue'),
+      align: 'center',
+      dataIndex: 'sampleValue',
+      key: 'sampleValue',
+    },
+    {
+      title: $t('common.operation'),
+      key: 'operation',
+      align: 'center',
+      width: 100,
     },
   ];
 }
@@ -334,33 +470,6 @@ export function useGridColumns(): VxeTableGridOptions<PrintTemplateApi.PrintTemp
         props: { type: DICT_TYPE.INFRA_PRINT_TEMPLATE_BIZ_TYPE },
       },
     },
-    /** 模板内容 */
-    {
-      field: 'content',
-      title: $t('infra.printTemplate.field.content'),
-      minWidth: 120,
-      cellRender: {
-        name: 'CellJson',
-      },
-    },
-    /** 字段加载配置 */
-    {
-      field: 'fieldConfig',
-      title: $t('infra.printTemplate.field.fieldConfig'),
-      minWidth: 120,
-      cellRender: {
-        name: 'CellJson',
-      },
-    },
-    /** 打印配置 */
-    {
-      field: 'printConfig',
-      title: $t('infra.printTemplate.field.printConfig'),
-      minWidth: 120,
-      cellRender: {
-        name: 'CellJson',
-      },
-    },
     /** 状态 */
     {
       field: 'status',
@@ -377,29 +486,11 @@ export function useGridColumns(): VxeTableGridOptions<PrintTemplateApi.PrintTemp
       title: $t('infra.printTemplate.field.sourceTarget'),
       minWidth: 120,
     },
-    /** 数据源配置 */
-    {
-      field: 'sourceConfig',
-      title: $t('infra.printTemplate.field.sourceConfig'),
-      minWidth: 120,
-      cellRender: {
-        name: 'CellJson',
-      },
-    },
     /** 当前版本 */
     {
       field: 'currentVersion',
       title: $t('infra.printTemplate.field.currentVersion'),
       minWidth: 120,
-    },
-    /** 版本历史 */
-    {
-      field: 'versionHistory',
-      title: $t('infra.printTemplate.field.versionHistory'),
-      minWidth: 120,
-      cellRender: {
-        name: 'CellJson',
-      },
     },
     /** 是否默认 */
     {
@@ -427,7 +518,7 @@ export function useGridColumns(): VxeTableGridOptions<PrintTemplateApi.PrintTemp
     },
     {
       title: $t('common.operation'),
-      width: 200,
+      width: 240,
       fixed: 'right',
       slots: { default: 'actions' },
     },

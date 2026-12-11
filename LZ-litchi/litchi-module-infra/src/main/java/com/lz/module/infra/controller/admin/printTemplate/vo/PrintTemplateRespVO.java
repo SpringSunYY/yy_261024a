@@ -9,6 +9,9 @@ import java.util.*;
 /**
  * 打印模板 Response VO
  *
+ * <p>fieldConfig / printConfig / sourceConfig / versionHistory 在数据库中为 JSON 字符串，
+ * 这里反序列化为对象（或对象列表）返回。
+ *
  * @author 荔枝软件
  */
 @Schema(description = "管理后台 - 打印模板 Response VO")
@@ -24,13 +27,13 @@ public class PrintTemplateRespVO {
     /**
      * 模块
      */
-    @Schema(description = "模块", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Schema(description = "模块", requiredMode = Schema.RequiredMode.REQUIRED, example = "erp")
     private String systemModuleType;
 
     /**
      * 模板名称
      */
-    @Schema(description = "模板名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
+    @Schema(description = "模板名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "销售订单打印")
     private String name;
 
     /**
@@ -55,13 +58,13 @@ public class PrintTemplateRespVO {
      * 字段加载配置
      */
     @Schema(description = "字段加载配置")
-    private String fieldConfig;
+    private List<PrintTemplateFieldConfigVO> fieldConfig;
 
     /**
      * 打印配置
      */
     @Schema(description = "打印配置")
-    private String printConfig;
+    private PrintTemplatePrintConfigVO printConfig;
 
     /**
      * 状态
@@ -72,14 +75,14 @@ public class PrintTemplateRespVO {
     /**
      * 数据源接口
      */
-    @Schema(description = "数据源接口", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "数据源接口")
     private String sourceTarget;
 
     /**
      * 数据源配置
      */
     @Schema(description = "数据源配置")
-    private String sourceConfig;
+    private PrintTemplateSourceConfigVO sourceConfig;
 
     /**
      * 当前版本
@@ -91,7 +94,7 @@ public class PrintTemplateRespVO {
      * 版本历史
      */
     @Schema(description = "版本历史")
-    private String versionHistory;
+    private Map<Integer, PrintTemplateVersionVO> versionHistory;
 
     /**
      * 是否默认

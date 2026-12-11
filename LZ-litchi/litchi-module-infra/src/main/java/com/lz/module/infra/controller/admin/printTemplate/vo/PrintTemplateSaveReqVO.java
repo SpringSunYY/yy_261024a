@@ -10,6 +10,9 @@ import jakarta.validation.constraints.*;
 /**
  * 打印模板新增/修改 Request VO
  *
+ * <p>fieldConfig / printConfig / sourceConfig 在数据库中以 JSON 字符串存储，
+ * 这里以对象（或对象列表）传递，由 Service 负责序列化。
+ *
  * @author 荔枝软件
  */
 @Schema(description = "管理后台 - 打印模板新增/修改 Request VO")
@@ -19,20 +22,20 @@ public class PrintTemplateSaveReqVO {
     /**
      * 模板编号
      */
-    @Schema(description = "模板编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "8630")
+    @Schema(description = "模板编号", example = "8630")
     private Long id;
 
     /**
      * 模块
      */
-    @Schema(description = "模块", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Schema(description = "模块", requiredMode = Schema.RequiredMode.REQUIRED, example = "erp")
     @I18nNotEmpty(i18nKey = "infra.printTemplate.back.systemModuleType.notEmpty", message = "模块不能为空")
     private String systemModuleType;
 
     /**
      * 模板名称
      */
-    @Schema(description = "模板名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
+    @Schema(description = "模板名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "销售订单打印")
     @I18nNotEmpty(i18nKey = "infra.printTemplate.back.name.notEmpty", message = "模板名称不能为空")
     private String name;
 
@@ -61,13 +64,13 @@ public class PrintTemplateSaveReqVO {
      * 字段加载配置
      */
     @Schema(description = "字段加载配置")
-    private String fieldConfig;
+    private List<PrintTemplateFieldConfigVO> fieldConfig;
 
     /**
      * 打印配置
      */
     @Schema(description = "打印配置")
-    private String printConfig;
+    private PrintTemplatePrintConfigVO printConfig;
 
     /**
      * 状态
@@ -79,28 +82,20 @@ public class PrintTemplateSaveReqVO {
     /**
      * 数据源接口
      */
-    @Schema(description = "数据源接口", requiredMode = Schema.RequiredMode.REQUIRED)
-    @I18nNotEmpty(i18nKey = "infra.printTemplate.back.sourceTarget.notEmpty", message = "数据源接口不能为空")
+    @Schema(description = "数据源接口")
     private String sourceTarget;
 
     /**
      * 数据源配置
      */
     @Schema(description = "数据源配置")
-    private String sourceConfig;
+    private PrintTemplateSourceConfigVO sourceConfig;
 
     /**
      * 当前版本
      */
-    @Schema(description = "当前版本", requiredMode = Schema.RequiredMode.REQUIRED)
-    @I18nNotNull(i18nKey = "infra.printTemplate.back.currentVersion.notNull", message = "当前版本不能为空")
+    @Schema(description = "当前版本", example = "1")
     private Integer currentVersion;
-
-    /**
-     * 版本历史
-     */
-    @Schema(description = "版本历史")
-    private String versionHistory;
 
     /**
      * 是否默认

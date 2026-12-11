@@ -615,5 +615,76 @@
       "dimension": "特征维度",
       "exists": "集合存在"
     }
+  },
+  "printTemplate": {
+    "printTemplate": "打印模板",
+    "list": "打印模板列表",
+    "menu": "打印模板编辑",
+    "field": {
+      "id": "模板编号",
+      "systemModuleType": "模块",
+      "name": "模板名称",
+      "code": "模板编码",
+      "bizType": "业务类型",
+      "content": "模板内容",
+      "fieldConfig": "字段加载配置",
+      "fieldConfigId": "字段标识",
+      "fieldConfigName": "字段名称",
+      "fieldConfigGroup": "分组",
+      "fieldConfigFormatter": "格式化器",
+      "fieldConfigSampleValue": "示例值",
+      "printConfig": "打印配置",
+      "printConfigPaper": "纸张",
+      "printConfigOrientation": "朝向",
+      "printConfigMarginTop": "上边距",
+      "printConfigMarginBottom": "下边距",
+      "printConfigMarginLeft": "左边距",
+      "printConfigMarginRight": "右边距",
+      "printConfigOffsetX": "横向偏移",
+      "printConfigOffsetY": "纵向偏移",
+      "printConfigHeader": "页眉",
+      "printConfigFooter": "页脚",
+      "printConfigShowPageNumber": "显示页码",
+      "printConfigPageNumberFormat": "页码格式",
+      "status": "状态",
+      "sourceTarget": "数据源接口",
+      "sourceConfig": "数据源配置",
+      "sourceConfigParams": "query 参数",
+      "sourceConfigPathParams": "路径插槽",
+      "sourceConfigHeaders": "请求头",
+      "currentVersion": "当前版本",
+      "versionHistory": "版本历史",
+      "isDefault": "是否默认",
+      "remark": "备注",
+      "createTime": "创建时间"
+    },
+    "action": {
+      "saveVersion": "保存版本",
+      "switchVersion": "切换版本",
+      "preview": "预览",
+      "addField": "添加字段",
+      "back": "返回列表"
+    },
+    "message": {
+      "versionSaved": "已保存为版本 v{0}",
+      "versionSwitched": "已切换到版本 v{0}",
+      "copySuffix": "_副本",
+      "previewTitle": "模板预览",
+      "noSampleValue": "未配置示例值",
+      "saveFirstForVersion": "请先保存模板，再保存版本"
+    },
+    "back": {
+      "notExists": "打印模板不存在",
+      "codeDuplicate": "模板编码【{0}】已存在",
+      "jsonParseFail": "字段【{0}】不是合法的 JSON，无法解析",
+      "versionNotExists": "版本【{0}】不存在",
+      "systemModuleType": { "notEmpty": "模块不能为空" },
+      "name": { "notEmpty": "模板名称不能为空" },
+      "code": { "notEmpty": "模板编码不能为空" },
+      "bizType": { "notNull": "业务类型不能为空" },
+      "content": { "notEmpty": "模板内容不能为空" },
+      "status": { "notNull": "状态不能为空" },
+      "isDefault": { "notNull": "是否默认不能为空" }
+    }
   }
 }

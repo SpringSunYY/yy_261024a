@@ -46,10 +46,11 @@ public interface PrintTemplateService {
     /**
      * 获得打印模板
      *
-     * @param id 编号
-     * @return 打印模板
+     * @param id      编号
+     * @param version 版本号，为空时返回当前版本
+     * @return 打印模板响应 VO
      */
-    PrintTemplateDO getPrintTemplate(Long id);
+    PrintTemplateRespVO getPrintTemplate(Long id, Integer version);
 
     /**
      * 获得打印模板分页
@@ -57,7 +58,22 @@ public interface PrintTemplateService {
      * @param pageReqVO 分页查询
      * @return 打印模板分页
      */
-    PageResult<PrintTemplateDO> getPrintTemplatePage(PrintTemplatePageReqVO pageReqVO);
+    PageResult<PrintTemplatePageRespVO> getPrintTemplatePage(PrintTemplatePageReqVO pageReqVO);
 
+    /**
+     * 获得打印模板列表（用于导出 Excel，返回 DO 以便保留 JSON 字符串字段）
+     *
+     * @param pageReqVO 查询条件
+     * @return 打印模板列表
+     */
+    List<PrintTemplateDO> getPrintTemplateList(PrintTemplatePageReqVO pageReqVO);
+
+    /**
+     * 保存当前内容为一个新版本（同时把当前数据写回主表）
+     *
+     * @param reqVO 当前模板数据
+     * @return 新版本号
+     */
+    Integer saveVersion(PrintTemplateSaveReqVO reqVO);
 
 }

@@ -15,6 +15,18 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/infra/print-template/edit',
+    name: 'InfraPrintTemplateEdit',
+    component: () => import('#/views/infra/printTemplate/modules/form.vue'),
+    meta: {
+      title: '打印模板编辑',
+      i18n: 'infra.printTemplate.menu',
+      activePath: '/infra/print-template',
+      hideInMenu: true,
+      keepAlive: false,
+    },
+  },
+  {
     path: '/codegen',
     name: 'CodegenEdit',
     meta: {

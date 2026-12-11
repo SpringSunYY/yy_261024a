@@ -3,8 +3,9 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PrintTemplateApi } from '#/api/infra/printTemplate';
 
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 
-import { Page, useVbenModelDrawer } from '@vben/common-ui';
+import { Page } from '@vben/common-ui';
 import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
@@ -17,16 +18,12 @@ import {
   getPrintTemplatePage,
 } from '#/api/infra/printTemplate';
 import { $t } from '#/locales';
+import { setPendingExtraTitle } from '#/router/state';
 import { pickSort } from '#/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
-const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
-  connectedComponent: Form,
-  destroyOnClose: true,
-  type: 'drawer',
-});
+const router = useRouter();
 
 /** 刷新表格 */
 function onRefresh() {
@@ -35,12 +32,20 @@ function onRefresh() {
 
 /** 创建打印模板 */
 function handleCreate() {
-  formModalDrawerApi.setData({}).open();
+  setPendingExtraTitle(`${$t('common.create')}`);
+  router.push({ name: 'InfraPrintTemplateEdit' });
 }
 
 /** 编辑打印模板 */
 function handleEdit(row: PrintTemplateApi.PrintTemplate) {
-  formModalDrawerApi.setData(row).open();
+  setPendingExtraTitle(`${row.code}-${$t('common.edit')}`);
+  router.push({ name: 'InfraPrintTemplateEdit', query: { id: row.id } });
+}
+
+/** 复制打印模板：带上当前行数据跳到新增页 */
+function handleCopy(row: PrintTemplateApi.PrintTemplate) {
+  setPendingExtraTitle(`${row.code}-${$t('common.copy')}`);
+  router.push({ name: 'InfraPrintTemplateEdit', query: { copyId: row.id } });
 }
 
 /** 删除打印模板 */
@@ -154,8 +159,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-    <FormModalDrawer @success="onRefresh" />
-
     <Grid :table-title="$t('infra.printTemplate.list')">
       <template #toolbar-tools>
         <TableAction
@@ -202,6 +205,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['infra:print-template:update'],
               onClick: handleEdit.bind(null, row),
+            },
+            {
+              label: $t('common.copy'),
+              type: 'link',
+              icon: ACTION_ICON.ADD,
+              auth: ['infra:print-template:create'],
+              onClick: handleCopy.bind(null, row),
             },
             {
               label: $t('common.delete'),

@@ -1,91 +1,378 @@
 <script lang="ts" setup>
 import type { PrintTemplateApi } from '#/api/infra/printTemplate';
 
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
-import { useVbenModelDrawer } from '@vben/common-ui';
+import { Page } from '@vben/common-ui';
+import { IconifyIcon } from '@vben/icons';
 
-import { message } from 'ant-design-vue';
+import {
+  Button,
+  Card,
+  Divider,
+  Input,
+  message,
+  Select,
+  Table,
+} from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
+import I18nSelect from '#/components/i18n/i18n-select/i18n-select.vue';
 import {
   createPrintTemplate,
   getPrintTemplate,
+  savePrintTemplateVersion,
   updatePrintTemplate,
 } from '#/api/infra/printTemplate';
 import { $t } from '#/locales';
+import {
+  InfraPrintTemplateFiledFormatter,
+  InfraPrintTemplateFiledGroup,
+} from '#/utils';
 
-import { useFormSchema } from '../data';
+import {
+  fieldGroupOptions,
+  formatterOptions,
+  useFieldConfigColumns,
+  useFormSchema,
+  usePrintConfigSchema,
+} from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<PrintTemplateApi.PrintTemplate>();
-const getTitle = computed(() => {
-  return formData.value?.id
+defineOptions({ name: 'InfraPrintTemplateEdit' });
+
+const route = useRoute();
+const router = useRouter();
+
+/** 当前模板编号（新增时为 undefined） */
+const templateId = ref<number | undefined>();
+/** 当前版本号 */
+const currentVersion = ref<number>(1);
+/** 版本历史（key 为版本号） */
+const versionHistory = ref<Record<number, PrintTemplateApi.VersionHistory>>({});
+/** 字段加载配置（扁平数组，可增删） */
+const fieldConfigList = ref<PrintTemplateApi.FieldConfig[]>([]);
+/** 表单加载中 */
+const loading = ref(false);
+
+/** 编辑页标题 */
+const pageTitle = computed(() =>
+  templateId.value
     ? $t('ui.actionTitle.edit', [$t('infra.printTemplate.printTemplate')])
-    : $t('ui.actionTitle.create', [$t('infra.printTemplate.printTemplate')]);
-});
+    : $t('ui.actionTitle.create', [$t('infra.printTemplate.printTemplate')]),
+);
 
+/** 版本选项：当前版本 + 历史版本 */
+const versionOptions = computed(() =>
+  Object.values(versionHistory.value)
+    .filter((v) => v.version !== undefined)
+    .sort((a, b) => (b.version ?? 0) - (a.version ?? 0))
+    .map((v) => ({
+      label: `v${v.version}${v.remark ? ` (${v.remark})` : ''}`,
+      value: v.version,
+    })),
+);
+
+// ==================== 主表单 ====================
 const [Form, formApi] = useVbenForm({
   commonConfig: {
-    componentProps: {
-      class: 'w-full',
-    },
-    formItemClass: 'col-span-2',
-    labelWidth: 80,
+    componentProps: { class: 'w-full' },
+    // 一行两列
+    formItemClass: 'col-span-1',
+    labelWidth: 110,
   },
+  wrapperClass: 'grid-cols-2',
   layout: 'horizontal',
   schema: useFormSchema(),
   showDefaultActions: false,
+  handleValuesChange: (values) => {
+    contentValue.value = values.content ?? '';
+  },
 });
 
-const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
-  async onConfirm() {
-    const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
-    modalDrawerApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as PrintTemplateApi.PrintTemplate;
-    try {
-      await (formData.value?.id
-        ? updatePrintTemplate(data)
-        : createPrintTemplate(data));
-      // 关闭并提示
-      await modalDrawerApi.close();
-      emit('success');
-      message.success($t('ui.actionMessage.operationSuccess'));
-    } finally {
-      modalDrawerApi.unlock();
-    }
+/** 模板内容（用于预览） */
+const contentValue = ref('');
+
+// ==================== 打印配置表单 ====================
+const [PrintConfigForm, printConfigFormApi] = useVbenForm({
+  commonConfig: {
+    componentProps: { class: 'w-full' },
+    formItemClass: 'col-span-1',
+    labelWidth: 110,
   },
-  async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      formData.value = undefined;
-      return;
-    }
-    // 加载数据
-    let data = modalDrawerApi.getData<PrintTemplateApi.PrintTemplate>();
-    if (!data) {
-      return;
-    }
-    if (data.id) {
-      modalDrawerApi.lock();
+  wrapperClass: 'grid-cols-2',
+  layout: 'horizontal',
+  schema: usePrintConfigSchema(),
+  showDefaultActions: false,
+});
+
+// ==================== 字段加载配置表格 ====================
+const fieldColumns = useFieldConfigColumns();
+
+/** 新增一个字段配置对象 */
+function onAddField() {
+  fieldConfigList.value = [
+    ...fieldConfigList.value,
+    {
+      id: '',
+      name: '',
+      group: InfraPrintTemplateFiledGroup.FILED_GROUP_DATA,
+      formatter: InfraPrintTemplateFiledFormatter.FILED_FORMATTER_TEXT,
+      sampleValue: '',
+    },
+  ];
+}
+
+/** 删除一个字段配置对象 */
+function onRemoveField(index: number) {
+  fieldConfigList.value = fieldConfigList.value.filter((_, i) => i !== index);
+}
+
+// ==================== 数据加载 ====================
+/** 把模板数据回填到各表单与表格 */
+async function fillData(data: PrintTemplateApi.PrintTemplate) {
+  templateId.value = data.id;
+  currentVersion.value = data.currentVersion ?? 1;
+  versionHistory.value = data.versionHistory ?? {};
+  fieldConfigList.value = data.fieldConfig ?? [];
+  contentValue.value = data.content ?? '';
+  // 先重置再回填：切换版本后某些字段可能为空，setValues 只会覆盖传入的字段，旧值会残留
+  await formApi.resetForm();
+  await printConfigFormApi.resetForm();
+  await formApi.setValues({
+    ...data,
+    sourceConfigParams: data.sourceConfig?.params,
+    sourceConfigPathParams: data.sourceConfig?.pathParams,
+    sourceConfigHeaders: data.sourceConfig?.headers,
+  });
+  await printConfigFormApi.setValues(data.printConfig ?? {});
+}
+
+/** 加载详情（version 为空时加载当前版本） */
+async function loadData(id: number, version?: number) {
+  loading.value = true;
+  try {
+    const data = await getPrintTemplate(id, version);
+    await fillData(data);
+  } finally {
+    loading.value = false;
+  }
+}
+
+onMounted(async () => {
+  const { id, copyId } = route.query;
+  if (id) {
+    await loadData(Number(id));
+  } else if (copyId) {
+    // 复制：加载源模板，清空主键并追加副本后缀
+    const data = await getPrintTemplate(Number(copyId));
+    data.id = undefined as any;
+    data.code = `${data.code ?? ''}${$t('infra.printTemplate.message.copySuffix')}`;
+    data.name = `${data.name ?? ''}${$t('infra.printTemplate.message.copySuffix')}`;
+    data.versionHistory = {};
+    data.currentVersion = 1;
+    await fillData(data);
+    templateId.value = undefined;
+  }
+});
+
+// ==================== 操作 ====================
+/** 收集表单数据 */
+async function collectData(): Promise<PrintTemplateApi.PrintTemplate> {
+  const values: any = await formApi.getValues();
+  const printConfig =
+    (await printConfigFormApi.getValues()) as PrintTemplateApi.PrintConfig;
+  // 把扁平的 sourceConfig 字段组装成对象
+  const sourceConfig: PrintTemplateApi.SourceConfig = {
+    params: values.sourceConfigParams,
+    pathParams: values.sourceConfigPathParams,
+    headers: values.sourceConfigHeaders,
+  };
+  delete values.sourceConfigParams;
+  delete values.sourceConfigPathParams;
+  delete values.sourceConfigHeaders;
+  return {
+    ...values,
+    id: templateId.value as number,
+    // 当前查看的版本：在旧版本上编辑保存后，主表的当前版本要更新为该版本
+    currentVersion: currentVersion.value,
+    fieldConfig: fieldConfigList.value,
+    printConfig,
+    sourceConfig,
+  };
+}
+
+/** 保存 */
+async function onSubmit() {
+  const { valid } = await formApi.validate();
+  if (!valid) {
+    return;
+  }
+  const data = await collectData();
+  if (templateId.value) {
+    await updatePrintTemplate(data);
+  } else {
+    const id = await createPrintTemplate(data);
+    templateId.value = id;
+    await router.replace({ query: { id } });
+  }
+  message.success($t('ui.actionMessage.operationSuccess'));
+  if (templateId.value) {
+    await loadData(templateId.value);
+  }
+}
+
+/** 保存版本：必须已保存过模板，同时保存当前页面数据 */
+async function onSaveVersion() {
+  if (!templateId.value) {
+    message.warning($t('infra.printTemplate.message.saveFirstForVersion'));
+    return;
+  }
+  const { valid } = await formApi.validate();
+  if (!valid) {
+    return;
+  }
+  const data = await collectData();
+  const version = await savePrintTemplateVersion(data);
+  message.success($t('infra.printTemplate.message.versionSaved', [version]));
+  // 按新版本加载，确保页面展示的就是刚保存的版本
+  await loadData(templateId.value, version);
+}
+
+/** 切换版本：仅查看该版本数据，不写回主表（只有保存 / 保存版本才更新） */
+async function onSwitchVersion(version: any) {
+  if (!templateId.value || version === undefined) {
+    return;
+  }
+  await loadData(templateId.value, Number(version));
+}
+
+/** 返回列表 */
+function onBack() {
+  router.push('/infra/print-template');
+}
+
+/** 预览：把模板内容里的 mention 替换为示例值 */
+const previewHtml = computed(() => {
+  const content = contentValue.value;
+  const map = new Map(
+    fieldConfigList.value
+      .filter((f) => f.id)
+      .map((f) => [
+        f.id,
+        f.sampleValue || $t('infra.printTemplate.message.noSampleValue'),
+      ]),
+  );
+  return content.replaceAll(
+    /<span[^>]*data-w-e-type="mention"[^>]*data-info="([^"]*)"[^>]*>[\s\S]*?<\/span>/g,
+    (match: string, dataInfo: string) => {
       try {
-        data = await getPrintTemplate(data.id);
-      } finally {
-        modalDrawerApi.unlock();
+        const info = JSON.parse(decodeURIComponent(dataInfo));
+        return map.get(info.id) ?? `@${info.id}`;
+      } catch {
+        return match;
       }
-    }
-    // 设置到 values
-    formData.value = data;
-    await formApi.setValues(formData.value);
-  },
+    },
+  );
 });
 </script>
 
 <template>
-  <ModalDrawer :title="getTitle">
-    <Form class="mx-4" />
-  </ModalDrawer>
+  <Page auto-content-height>
+    <Card :title="pageTitle">
+      <Form class="w-full" />
+      <Divider orientation="left">
+        {{ $t('infra.printTemplate.field.printConfig') }}
+      </Divider>
+      <PrintConfigForm class="w-full" />
+
+      <Divider orientation="left">
+        {{ $t('infra.printTemplate.field.fieldConfig') }}
+      </Divider>
+      <Table
+        :columns="fieldColumns"
+        :data-source="fieldConfigList"
+        :pagination="false"
+        row-key="id"
+        size="small"
+      >
+        <template #bodyCell="{ column, index, record }">
+          <template v-if="column.key === 'id'">
+            <Input v-model:value="record.id" placeholder="order.customerName" />
+          </template>
+          <template v-else-if="column.key === 'name'">
+            <Input v-model:value="record.name" />
+          </template>
+          <template v-else-if="column.key === 'group'">
+            <I18nSelect
+              v-model:model-value="record.group"
+              :options="fieldGroupOptions"
+            />
+          </template>
+          <template v-else-if="column.key === 'formatter'">
+            <I18nSelect
+              v-model:model-value="record.formatter"
+              :options="formatterOptions"
+            />
+          </template>
+          <template v-else-if="column.key === 'sampleValue'">
+            <Input v-model:value="record.sampleValue" />
+          </template>
+          <template v-else-if="column.key === 'operation'">
+            <Button
+              type="link"
+              danger
+              size="small"
+              @click="onRemoveField(index)"
+            >
+              {{ $t('common.delete') }}
+            </Button>
+          </template>
+        </template>
+      </Table>
+      <div class="mt-3 flex justify-center">
+        <Button type="primary" ghost @click="onAddField">
+          <template #icon>
+            <IconifyIcon icon="lucide:plus" />
+          </template>
+          {{ $t('infra.printTemplate.action.addField') }}
+        </Button>
+      </div>
+
+      <Divider orientation="left">
+        {{ $t('infra.printTemplate.action.preview') }}
+      </Divider>
+      <div
+        class="preview-box rounded border border-gray-200 bg-white p-4"
+        v-html="previewHtml"
+      ></div>
+
+      <Divider />
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <Button @click="onBack">
+          {{ $t('infra.printTemplate.action.back') }}
+        </Button>
+        <Select
+          v-if="templateId"
+          class="min-w-40"
+          :value="currentVersion"
+          :options="versionOptions"
+          :placeholder="$t('infra.printTemplate.action.switchVersion')"
+          @change="onSwitchVersion"
+        />
+        <Button v-if="templateId" @click="onSaveVersion">
+          {{ $t('infra.printTemplate.action.saveVersion') }}
+        </Button>
+        <Button type="primary" :loading="loading" @click="onSubmit">
+          {{ $t('common.save') }}
+        </Button>
+      </div>
+    </Card>
+  </Page>
 </template>
+
+<style scoped>
+.preview-box {
+  min-height: 120px;
+}
+</style>

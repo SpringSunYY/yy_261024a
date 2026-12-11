@@ -601,5 +601,76 @@
       "dimension": "feature dim",
       "exists": "exists"
     }
+  },
+  "printTemplate": {
+    "printTemplate": "Print Template",
+    "list": "Print Template List",
+    "menu": "Edit Print Template",
+    "field": {
+      "id": "ID",
+      "systemModuleType": "Module",
+      "name": "Template Name",
+      "code": "Template Code",
+      "bizType": "Biz Type",
+      "content": "Template Content",
+      "fieldConfig": "Field Config",
+      "fieldConfigId": "Field Key",
+      "fieldConfigName": "Field Name",
+      "fieldConfigGroup": "Group",
+      "fieldConfigFormatter": "Formatter",
+      "fieldConfigSampleValue": "Sample Value",
+      "printConfig": "Print Config",
+      "printConfigPaper": "Paper",
+      "printConfigOrientation": "Orientation",
+      "printConfigMarginTop": "Margin Top",
+      "printConfigMarginBottom": "Margin Bottom",
+      "printConfigMarginLeft": "Margin Left",
+      "printConfigMarginRight": "Margin Right",
+      "printConfigOffsetX": "Offset X",
+      "printConfigOffsetY": "Offset Y",
+      "printConfigHeader": "Header",
+      "printConfigFooter": "Footer",
+      "printConfigShowPageNumber": "Show Page Number",
+      "printConfigPageNumberFormat": "Page Number Format",
+      "status": "Status",
+      "sourceTarget": "Source Target",
+      "sourceConfig": "Source Config",
+      "sourceConfigParams": "Query Params",
+      "sourceConfigPathParams": "Path Params",
+      "sourceConfigHeaders": "Headers",
+      "currentVersion": "Current Version",
+      "versionHistory": "Version History",
+      "isDefault": "Is Default",
+      "remark": "Remark",
+      "createTime": "Create Time"
+    },
+    "action": {
+      "saveVersion": "Save Version",
+      "switchVersion": "Switch Version",
+      "preview": "Preview",
+      "addField": "Add Field",
+      "back": "Back"
+    },
+    "message": {
+      "versionSaved": "Saved as version v{0}",
+      "versionSwitched": "Switched to version v{0}",
+      "copySuffix": "_copy",
+      "previewTitle": "Template Preview",
+      "noSampleValue": "No sample value",
+      "saveFirstForVersion": "Please save the template first"
+    },
+    "back": {
+      "notExists": "Print template not exists",
+      "codeDuplicate": "Template code [{0}] already exists",
+      "jsonParseFail": "Field [{0}] is not valid JSON",
+      "versionNotExists": "Version [{0}] not exists",
+      "systemModuleType": { "notEmpty": "Module cannot be empty" },
+      "name": { "notEmpty": "Template name cannot be empty" },
+      "code": { "notEmpty": "Template code cannot be empty" },
+      "bizType": { "notNull": "Biz type cannot be empty" },
+      "content": { "notEmpty": "Template content cannot be empty" },
+      "status": { "notNull": "Status cannot be empty" },
+      "isDefault": { "notNull": "Is default cannot be empty" }
+    }
   }
 }

@@ -95,14 +95,17 @@ public class PrintTemplateController {
 
     /**
      * 获取打印模板详情
+     *
+     * @param version 版本号，为空时返回当前版本
      */
     @GetMapping("/get")
     @Operation(summary = "获得打印模板")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "version", description = "版本号，为空时返回当前版本", example = "1")
     @PreAuthorize("@ss.hasPermission('infra:print-template:query')")
-    public CommonResult<PrintTemplateRespVO> getPrintTemplate(@RequestParam("id") Long id) {
-        PrintTemplateDO printTemplate = printTemplateService.getPrintTemplate(id);
-        return success(BeanUtils.toBean(printTemplate, PrintTemplateRespVO.class));
+    public CommonResult<PrintTemplateRespVO> getPrintTemplate(@RequestParam("id") Long id,
+                                                              @RequestParam(value = "version", required = false) Integer version) {
+        return success(printTemplateService.getPrintTemplate(id, version));
     }
 
     /**
@@ -111,9 +114,18 @@ public class PrintTemplateController {
     @GetMapping("/page")
     @Operation(summary = "获得打印模板分页")
     @PreAuthorize("@ss.hasPermission('infra:print-template:query')")
-    public CommonResult<PageResult<PrintTemplateRespVO>> getPrintTemplatePage(@Valid PrintTemplatePageReqVO pageReqVO) {
-        PageResult<PrintTemplateDO> pageResult = printTemplateService.getPrintTemplatePage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, PrintTemplateRespVO.class));
+    public CommonResult<PageResult<PrintTemplatePageRespVO>> getPrintTemplatePage(@Valid PrintTemplatePageReqVO pageReqVO) {
+        return success(printTemplateService.getPrintTemplatePage(pageReqVO));
+    }
+
+    /**
+     * 保存当前内容为一个新版本（同时把当前数据写回主表）
+     */
+    @PostMapping("/save-version")
+    @Operation(summary = "保存打印模板新版本")
+    @PreAuthorize("@ss.hasPermission('infra:print-template:update')")
+    public CommonResult<Integer> saveVersion(@Valid @RequestBody PrintTemplateSaveReqVO reqVO) {
+        return success(printTemplateService.saveVersion(reqVO));
     }
 
     /**
@@ -125,8 +137,7 @@ public class PrintTemplateController {
     @ApiAccessLog(operateType = EXPORT)
     public void exportPrintTemplateExcel(@Valid PrintTemplatePageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<PrintTemplateDO> list = printTemplateService.getPrintTemplatePage(pageReqVO).getList();
+        List<PrintTemplateDO> list = printTemplateService.getPrintTemplateList(pageReqVO);
         // 导出 Excel
         ExcelUtils.write(response, "打印模板.xls", "数据", PrintTemplateExcelVO.class,
                         BeanUtils.toBean(list, PrintTemplateExcelVO.class));

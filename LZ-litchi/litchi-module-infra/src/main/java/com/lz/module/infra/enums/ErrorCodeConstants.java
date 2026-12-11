@@ -110,4 +110,7 @@ public interface ErrorCodeConstants {
 
     // ========== 打印模板 1-001-011-000 ==========
     ErrorCode PRINT_TEMPLATE_NOT_EXISTS = new ErrorCode(1_001_011_000, "infra.printTemplate.back.notExists", "打印模板不存在");
+    ErrorCode PRINT_TEMPLATE_CODE_DUPLICATE = new ErrorCode(1_001_011_001, "infra.printTemplate.back.codeDuplicate", "模板编码【{}】已存在");
+    ErrorCode PRINT_TEMPLATE_JSON_PARSE_FAIL = new ErrorCode(1_001_011_002, "infra.printTemplate.back.jsonParseFail", "字段【{}】不是合法的 JSON，无法解析");
+    ErrorCode PRINT_TEMPLATE_VERSION_NOT_EXISTS = new ErrorCode(1_001_011_003, "infra.printTemplate.back.versionNotExists", "版本【{}】不存在");
 }
