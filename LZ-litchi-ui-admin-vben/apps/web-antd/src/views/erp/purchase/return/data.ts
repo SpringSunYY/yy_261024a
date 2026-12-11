@@ -286,7 +286,7 @@ export function useFormItemColumns(
       fixed: 'right',
       title: $t('erp.purchaseReturn.field.productAmount'),
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       fixed: 'right',
@@ -300,14 +300,14 @@ export function useFormItemColumns(
       field: 'taxPrice',
       title: $t('erp.purchaseReturn.field.taxPrice'),
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'totalPrice',
       fixed: 'right',
       title: $t('erp.purchaseReturn.field.totalAmount'),
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       title: $t('common.operation'),
@@ -500,19 +500,19 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalPrice',
       title: $t('erp.purchaseReturn.field.totalPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'refundPrice',
       title: $t('erp.purchaseReturn.field.refundPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'unRefundPrice',
       title: $t('erp.purchaseReturn.field.unRefundPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
@@ -632,13 +632,13 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalProductPrice',
       title: $t('erp.purchaseReturn.field.amountTotal'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
       title: $t('erp.purchaseReturn.field.taxAmountTotal'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
   ];

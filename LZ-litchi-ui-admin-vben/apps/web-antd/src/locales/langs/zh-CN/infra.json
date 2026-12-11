@@ -630,9 +630,10 @@
       "fieldConfig": "字段加载配置",
       "fieldConfigId": "字段标识",
       "fieldConfigName": "字段名称",
-      "fieldConfigGroup": "分组",
       "fieldConfigFormatter": "格式化器",
+      "fieldConfigDictType": "字典类型",
       "fieldConfigSampleValue": "示例值",
+      "previewData": "预览数据",
       "printConfig": "打印配置",
       "printConfigPaper": "纸张",
       "printConfigOrientation": "朝向",
@@ -663,6 +664,7 @@
       "switchVersion": "切换版本",
       "preview": "预览",
       "addField": "添加字段",
+      "editContent": "编辑内容",
       "back": "返回列表"
     },
     "message": {
@@ -674,7 +676,6 @@
       "saveFirstForVersion": "请先保存模板，再保存版本"
     },
     "back": {
-      "notExists": "打印模板不存在",
       "codeDuplicate": "模板编码【{0}】已存在",
       "jsonParseFail": "字段【{0}】不是合法的 JSON，无法解析",
       "versionNotExists": "版本【{0}】不存在",

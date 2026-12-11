@@ -377,7 +377,7 @@ export function useProductEditTableColumns(
       title: $t('erp.saleOrder.field.productAmount'),
       minWidth: 120,
       fixed: 'right',
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'taxPercent',
@@ -391,14 +391,14 @@ export function useProductEditTableColumns(
       title: $t('erp.saleOrder.field.taxPrice'),
       minWidth: 120,
       fixed: 'right',
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'totalPrice',
       title: $t('erp.saleOrder.field.taxAmountTotal'),
       minWidth: 120,
       fixed: 'right',
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       title: $t('common.operation'),

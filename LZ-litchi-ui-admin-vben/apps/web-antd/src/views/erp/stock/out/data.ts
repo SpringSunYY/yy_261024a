@@ -169,7 +169,7 @@ export function useFormItemColumns(
       title: $t('erp.stockOut.field.productAmount'),
       minWidth: 120,
       fixed: 'right',
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       title: $t('common.operation'),
@@ -341,7 +341,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalPrice',
       title: $t('erp.stockOut.field.totalAmount'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {

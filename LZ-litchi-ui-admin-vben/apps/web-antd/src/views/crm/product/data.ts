@@ -100,12 +100,12 @@ export function useDetailListColumns(
     {
       field: 'productPrice',
       title: $t('crm.product.productTable.productPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'businessPrice',
       title: $t('crm.business.field.totalPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       visible: showBussinePrice,
     },
     {
@@ -116,7 +116,7 @@ export function useDetailListColumns(
     {
       field: 'totalPrice',
       title: $t('crm.product.productTable.totalPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
   ];
 }
@@ -144,7 +144,7 @@ export function useContractDetailListColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'productPrice',
       title: $t('erp.saleOrder.field.productPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'count',
@@ -154,17 +154,17 @@ export function useContractDetailListColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'taxPercent',
       title: $t('erp.saleOrder.field.taxPercent'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'taxPrice',
       title: $t('erp.saleOrder.field.taxPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'totalPrice',
       title: $t('erp.saleOrder.field.taxAmountTotal'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
   ];
 }
@@ -193,7 +193,7 @@ export function useProductEditTableColumns(): VxeTableGridOptions['columns'] {
       field: 'productPrice',
       title: $t('crm.product.productTable.productPrice'),
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'sellingPrice',
@@ -211,7 +211,7 @@ export function useProductEditTableColumns(): VxeTableGridOptions['columns'] {
       field: 'totalPrice',
       title: $t('crm.product.productTable.totalPrice'),
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       title: $t('common.operation'),

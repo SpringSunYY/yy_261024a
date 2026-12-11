@@ -41,7 +41,27 @@ public enum InfraPrintTemplateFiledFormatterEnum implements ArrayValuable<String
     /**
      * 时间
      */
-    FILED_FORMATTER_DATETIME("datetime", "时间");
+    FILED_FORMATTER_DATETIME("datetime", "时间"),
+
+    /**
+     * 字典（配合字典类型使用）
+     */
+    FILED_FORMATTER_DICT("dict", "字典"),
+
+    /**
+     * 当前用户
+     */
+    FILED_FORMATTER_CURRENT_USER("currentUser", "当前用户"),
+
+    /**
+     * 当前时间
+     */
+    FILED_FORMATTER_CURRENT_TIME("currentTime", "当前时间"),
+
+    /**
+     * 当前日期
+     */
+    FILED_FORMATTER_CURRENT_DATE("currentDate", "当前日期");
 
     public static final String[] ARRAYS =
             Arrays.stream(values()).map(InfraPrintTemplateFiledFormatterEnum::getStatus).toArray(String[]::new);

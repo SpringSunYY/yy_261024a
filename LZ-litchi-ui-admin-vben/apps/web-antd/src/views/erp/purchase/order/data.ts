@@ -231,7 +231,7 @@ export function useFormItemColumns(
       title: $t('erp.purchaseOrder.field.productAmount'),
       minWidth: 120,
       fixed: 'right',
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'taxPercent',
@@ -245,14 +245,14 @@ export function useFormItemColumns(
       title: $t('erp.purchaseOrder.field.taxPrice'),
       minWidth: 120,
       fixed: 'right',
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'totalPrice',
       title: $t('erp.purchaseOrder.field.taxAmountTotal'),
       minWidth: 120,
       fixed: 'right',
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       title: $t('common.operation'),
@@ -447,31 +447,31 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalProductPrice',
       title: $t('erp.purchaseOrder.field.amountTotal'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
       title: $t('erp.purchaseOrder.field.taxAmountTotal2'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'depositPrice',
       title: $t('erp.purchaseOrder.field.depositPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'paymentPrice',
       title: $t('erp.purchaseOrder.field.paymentPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'unPaymentPrice',
       title: $t('erp.purchaseOrder.field.unPaymentPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {

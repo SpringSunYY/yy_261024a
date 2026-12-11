@@ -276,7 +276,17 @@ public class PrintTemplateServiceImpl implements PrintTemplateService {
         PrintTemplateDO updateObj = BeanUtil.toBean(reqVO, PrintTemplateDO.class,
                 CopyOptions.create().setIgnoreProperties("fieldConfig", "printConfig", "sourceConfig"));
         fillJsonFields(updateObj, reqVO);
-        int newVersion = template.getCurrentVersion() == null ? 1 : template.getCurrentVersion() + 1;
+        // 新版本号取「历史最大版本 + 1」：查看旧版本（如当前版本 3，但已有 1~4）时保存，
+        // 不能简单用 currentVersion + 1，否则会覆盖已存在的版本 4
+        int maxVersion = template.getCurrentVersion() == null ? 0 : template.getCurrentVersion();
+        for (Map.Entry<Integer, PrintTemplateVersionVO> entry : parseVersionHistory(template.getVersionHistory()).entrySet()) {
+            Integer version = entry.getKey();
+            if (version == null && entry.getValue() != null) {
+                version = entry.getValue().getVersion();
+            }
+            maxVersion = Math.max(maxVersion, version == null ? 0 : version);
+        }
+        int newVersion = maxVersion + 1;
         // 版本快照基于「当前提交的数据」生成，保证版本内容与页面一致
         updateObj.setVersionHistory(buildVersionHistoryMap(template.getVersionHistory(),
                 buildVersionSnapshot(updateObj, newVersion, "手动保存")));

@@ -70,19 +70,19 @@ const [Grid] = useVbenVxeGrid({
       {
         field: 'totalProductPrice',
         title: $t('erp.saleOrder.field.amountTotal'),
-        formatter: 'formatAmount2',
+        formatter: 'formatToYuan',
         minWidth: 120,
       },
       {
         field: 'totalPrice',
         title: $t('erp.saleOrder.field.taxAmountTotal2'),
-        formatter: 'formatAmount2',
+        formatter: 'formatToYuan',
         minWidth: 120,
       },
       {
         field: 'depositPrice',
         title: $t('erp.saleOrder.field.depositPrice'),
-        formatter: 'formatAmount2',
+        formatter: 'formatToYuan',
         minWidth: 120,
       },
       {

@@ -281,7 +281,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: $t('crm.contract.field.totalPrice'),
       field: 'totalPrice',
       minWidth: 150,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       title: $t('crm.contract.field.orderDate'),
@@ -316,13 +316,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: $t('crm.contract.field.totalReceivablePrice'),
       field: 'totalReceivablePrice',
       minWidth: 150,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       title: $t('crm.contract.field.unpaidPrice'),
       field: 'unpaidPrice',
       minWidth: 150,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       title: $t('crm.contract.field.contactLastTime'),

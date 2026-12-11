@@ -21,11 +21,11 @@ export namespace PrintTemplateApi {
 
   /** 字段加载配置项 */
   export interface FieldConfig {
-    id?: string; // 字段标识（点路径）
+    id?: string; // 字段标识（点路径）；数组字段即明细区域路径，如 outList
     name?: string; // 字段名称
-    group?: string; // 分组
     formatter?: string; // 格式化器
-    sampleValue?: string; // 示例值
+    dictType?: string; // 字典类型（formatter 为字典时使用）
+    sampleValue?: string; // 示例值：普通字段为单个值，数组字段存整段数组 JSON
   }
 
   /** 数据源配置 */

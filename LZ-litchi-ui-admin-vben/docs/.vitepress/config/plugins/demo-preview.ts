@@ -83,7 +83,7 @@ export const demoPreviewPlugin = (md: MarkdownRenderer) => {
       if (!state.tokens[index]) {
         return '';
       }
-      const firstString = 'index.vue';
+      const firstString = 'print-template-editor.vue';
       childFiles = childFiles.sort((a, b) => {
         if (a === firstString) return -1;
         if (b === firstString) return 1;

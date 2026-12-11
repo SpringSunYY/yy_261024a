@@ -4,7 +4,7 @@ import type { PrintTemplateApi } from '#/api/infra/printTemplate';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -19,6 +19,7 @@ import {
 
 import { useVbenForm } from '#/adapter/form';
 import I18nSelect from '#/components/i18n/i18n-select/i18n-select.vue';
+import { PrintTemplateRender } from '#/components/print-template-render';
 import {
   createPrintTemplate,
   getPrintTemplate,
@@ -26,18 +27,15 @@ import {
   updatePrintTemplate,
 } from '#/api/infra/printTemplate';
 import { $t } from '#/locales';
-import {
-  InfraPrintTemplateFiledFormatter,
-  InfraPrintTemplateFiledGroup,
-} from '#/utils';
+import { InfraPrintTemplateFiledFormatter } from '#/utils';
 
 import {
-  fieldGroupOptions,
   formatterOptions,
   useFieldConfigColumns,
   useFormSchema,
   usePrintConfigSchema,
 } from '../data';
+import TemplateEditor from './template-editor.vue';
 
 defineOptions({ name: 'InfraPrintTemplateEdit' });
 
@@ -52,8 +50,21 @@ const currentVersion = ref<number>(1);
 const versionHistory = ref<Record<number, PrintTemplateApi.VersionHistory>>({});
 /** 字段加载配置（扁平数组，可增删） */
 const fieldConfigList = ref<PrintTemplateApi.FieldConfig[]>([]);
+/** 预览数据：接口返回的原始 JSON（可编辑），预览时据此渲染，缺失时回退到字段示例值 */
+const previewDataText = ref('');
 /** 表单加载中 */
 const loading = ref(false);
+
+/** 解析预览数据（非法 JSON 返回 undefined，预览回退到示例值） */
+const previewData = computed(() => {
+  const text = previewDataText.value?.trim();
+  if (!text) return undefined;
+  try {
+    return JSON.parse(text) as Record<string, any>;
+  } catch {
+    return undefined;
+  }
+});
 
 /** 编辑页标题 */
 const pageTitle = computed(() =>
@@ -92,6 +103,29 @@ const [Form, formApi] = useVbenForm({
 
 /** 模板内容（用于预览） */
 const contentValue = ref('');
+/** 当前模块类型（图片上传归属模块） */
+const moduleType = ref<string>();
+
+// ==================== 模板内容编辑器 ====================
+const [TemplateEditorModal, templateEditorModalApi] = useVbenModal({
+  connectedComponent: TemplateEditor,
+  destroyOnClose: true,
+});
+
+/** 打开编辑器（带当前内容与可插入字段） */
+async function openTemplateEditor() {
+  const values: any = await formApi.getValues();
+  moduleType.value = values.systemModuleType;
+  templateEditorModalApi
+    .setData({ content: contentValue.value })
+    .open();
+}
+
+/** 编辑器确认：同步到表单与预览 */
+async function onConfirmContent(html: string) {
+  contentValue.value = html;
+  await formApi.setFieldValue('content', html);
+}
 
 // ==================== 打印配置表单 ====================
 const [PrintConfigForm, printConfigFormApi] = useVbenForm({
@@ -116,7 +150,6 @@ function onAddField() {
     {
       id: '',
       name: '',
-      group: InfraPrintTemplateFiledGroup.FILED_GROUP_DATA,
       formatter: InfraPrintTemplateFiledFormatter.FILED_FORMATTER_TEXT,
       sampleValue: '',
     },
@@ -251,36 +284,29 @@ async function onSwitchVersion(version: any) {
 function onBack() {
   router.push('/infra/print-template');
 }
-
-/** 预览：把模板内容里的 mention 替换为示例值 */
-const previewHtml = computed(() => {
-  const content = contentValue.value;
-  const map = new Map(
-    fieldConfigList.value
-      .filter((f) => f.id)
-      .map((f) => [
-        f.id,
-        f.sampleValue || $t('infra.printTemplate.message.noSampleValue'),
-      ]),
-  );
-  return content.replaceAll(
-    /<span[^>]*data-w-e-type="mention"[^>]*data-info="([^"]*)"[^>]*>[\s\S]*?<\/span>/g,
-    (match: string, dataInfo: string) => {
-      try {
-        const info = JSON.parse(decodeURIComponent(dataInfo));
-        return map.get(info.id) ?? `@${info.id}`;
-      } catch {
-        return match;
-      }
-    },
-  );
-});
 </script>
 
 <template>
   <Page auto-content-height>
     <Card :title="pageTitle">
-      <Form class="w-full" />
+      <Form class="w-full">
+        <template #content>
+          <div class="flex w-full items-center gap-2">
+            <Input
+              :value="contentValue"
+              :placeholder="
+                $t('ui.placeholder.input', [
+                  $t('infra.printTemplate.field.content'),
+                ])
+              "
+              readonly
+            />
+            <Button type="primary" ghost @click="openTemplateEditor">
+              {{ $t('infra.printTemplate.action.editContent') }}
+            </Button>
+          </div>
+        </template>
+      </Form>
       <Divider orientation="left">
         {{ $t('infra.printTemplate.field.printConfig') }}
       </Divider>
@@ -303,16 +329,17 @@ const previewHtml = computed(() => {
           <template v-else-if="column.key === 'name'">
             <Input v-model:value="record.name" />
           </template>
-          <template v-else-if="column.key === 'group'">
-            <I18nSelect
-              v-model:model-value="record.group"
-              :options="fieldGroupOptions"
-            />
-          </template>
           <template v-else-if="column.key === 'formatter'">
             <I18nSelect
               v-model:model-value="record.formatter"
               :options="formatterOptions"
+            />
+          </template>
+          <template v-else-if="column.key === 'dictType'">
+            <Input
+              v-if="record.formatter === InfraPrintTemplateFiledFormatter.FILED_FORMATTER_DICT"
+              v-model:value="record.dictType"
+              placeholder="common_audit_status"
             />
           </template>
           <template v-else-if="column.key === 'sampleValue'">
@@ -342,10 +369,18 @@ const previewHtml = computed(() => {
       <Divider orientation="left">
         {{ $t('infra.printTemplate.action.preview') }}
       </Divider>
-      <div
-        class="preview-box rounded border border-gray-200 bg-white p-4"
-        v-html="previewHtml"
-      ></div>
+      <Input.TextArea
+        v-model:value="previewDataText"
+        :rows="8"
+        class="mb-3 font-mono text-xs"
+        :placeholder="$t('infra.printTemplate.field.previewData')"
+      />
+      <PrintTemplateRender
+        :content="contentValue"
+        :fields="fieldConfigList"
+        :data="previewData"
+        :empty-text="$t('infra.printTemplate.message.noSampleValue')"
+      />
 
       <Divider />
       <div class="flex flex-wrap items-center justify-center gap-2">
@@ -368,11 +403,19 @@ const previewHtml = computed(() => {
         </Button>
       </div>
     </Card>
+
+    <TemplateEditorModal
+      :field-config="fieldConfigList"
+      :module-type="moduleType"
+      @confirm="onConfirmContent"
+    />
   </Page>
 </template>
 
 <style scoped>
 .preview-box {
   min-height: 120px;
+  white-space: pre-wrap;
 }
 </style>
+

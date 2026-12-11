@@ -38,7 +38,7 @@ const tabs = computed(() => {
   });
 });
 
-const currentTab = ref('index.vue');
+const currentTab = ref('print-template-editor.vue');
 
 const toggleOpen = () => {
   open.value = !open.value;

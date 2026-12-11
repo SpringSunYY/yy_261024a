@@ -12,7 +12,7 @@ import {
 } from '@vben/plugins/vxe-table';
 import {
   erpCountInputFormatter,
-  erpPriceInputFormatter,
+  formateToYuan,
   formatPast2,
   formatToFractionDigit,
   isFunction,
@@ -399,13 +399,13 @@ setupVbenVxeTable({
       },
     });
 
-    addFormat('formatAmount2', {
+    addFormat('formatToYuan', {
       tableCellFormatMethod({ cellValue }: { cellValue: any }) {
         if (cellValue === null || cellValue === undefined) {
           return '';
         }
         // 金额单位为「元」，不做除以 100 的处理
-        return `${erpPriceInputFormatter(cellValue)}${$t('ui.amount.yuan')}`;
+        return `${formateToYuan(cellValue, $t)}`;
       },
     });
   },

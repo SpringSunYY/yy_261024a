@@ -336,14 +336,14 @@ export function useGridColumns(): VxeTableGridOptions<FinancePayableApi.FinanceP
       title: $t('erp.financePayable.field.paymentPrice'),
       minWidth: 120,
       sortable: true,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     /** 实际应付金额（应付金额 - 已抵扣定金） */
     {
       field: 'actualPrice',
       title: $t('erp.payment.message.actualPayablePrice'),
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     /** 附件 */
     {

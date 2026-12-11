@@ -307,7 +307,7 @@ export function useFormItemColumns(
       fixed: 'right',
       title: $t('erp.saleOut.field.productAmount'),
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       fixed: 'right',
@@ -321,14 +321,14 @@ export function useFormItemColumns(
       field: 'taxPrice',
       title: $t('erp.saleOut.field.taxPrice'),
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'totalPrice',
       fixed: 'right',
       title: $t('erp.saleOut.field.totalAmount'),
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       title: $t('common.operation'),
@@ -525,19 +525,19 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalPrice',
       title: $t('erp.saleOut.field.totalPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'receiptPrice',
       title: $t('erp.saleOut.field.receiptPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'unReceiptPrice',
       title: $t('erp.saleOut.field.unReceiptPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
@@ -649,13 +649,13 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalProductPrice',
       title: $t('erp.saleOrder.field.amountTotal'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
       title: $t('erp.saleOrder.field.taxAmountTotal2'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
   ];

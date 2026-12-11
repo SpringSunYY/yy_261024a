@@ -616,9 +616,10 @@
       "fieldConfig": "Field Config",
       "fieldConfigId": "Field Key",
       "fieldConfigName": "Field Name",
-      "fieldConfigGroup": "Group",
       "fieldConfigFormatter": "Formatter",
+      "fieldConfigDictType": "Dict Type",
       "fieldConfigSampleValue": "Sample Value",
+      "previewData": "Preview Data",
       "printConfig": "Print Config",
       "printConfigPaper": "Paper",
       "printConfigOrientation": "Orientation",
@@ -649,6 +650,7 @@
       "switchVersion": "Switch Version",
       "preview": "Preview",
       "addField": "Add Field",
+      "editContent": "Edit Content",
       "back": "Back"
     },
     "message": {

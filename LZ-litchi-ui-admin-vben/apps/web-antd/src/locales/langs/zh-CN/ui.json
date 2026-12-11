@@ -168,6 +168,13 @@
       "success": "成功上传 {0} 个文件"
     }
   },
+  "printTemplateEditor": {
+    "editorTip": "在编辑器中输入 {'@'} 可插入「字段加载配置」中的字段，保存后回填到模板内容"
+  },
+  "printTemplateRender": {
+    "print": "打印",
+    "summary": "合计"
+  },
   "cropper": {
     "selectImage": "选择图片",
     "uploadSuccess": "上传成功",

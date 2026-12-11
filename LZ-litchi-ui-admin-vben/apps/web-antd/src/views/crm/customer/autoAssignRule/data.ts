@@ -21,7 +21,7 @@ const SCOPE_TYPE_CONDITION = CrmAutoAssignRuleScopeType.SCOPE_TYPE_2;
  * <p>「放入公海额度」与「下一个用户额度」用于处理「连续联系不上客户」的场景：
  * 放入公海额度为 0 表示不放入公海，下一个用户额度为 0 表示不转交给下一个用户。
  *
- * <p>「当前分配员工」与「当前分配员工额度」由 index.vue 的插槽渲染，
+ * <p>「当前分配员工」与「当前分配员工额度」由 print-template-editor.vue 的插槽渲染，
  * 需要根据规则人员明细动态绑定选项与上限。
  */
 export function useFormSchema(): VbenFormSchema[] {
@@ -80,7 +80,7 @@ export function useFormSchema(): VbenFormSchema[] {
     /**
      * 客户来源（多选，仅「满足条件」时显示）
      *
-     * <p>实际渲染由 index.vue 的插槽完成（树形勾选面板），
+     * <p>实际渲染由 print-template-editor.vue 的插槽完成（树形勾选面板），
      * 这里的配置仅作为插槽未生效时的兜底。
      *
      * <p>与其他条件的关系：来源 / 行业 / 级别三者之间为「或」关系，
@@ -282,7 +282,7 @@ export function useFormSchema(): VbenFormSchema[] {
     /**
      * 当前分配员工
      *
-     * <p>实际渲染由 index.vue 的插槽完成（需要动态绑定规则人员明细里的员工），
+     * <p>实际渲染由 print-template-editor.vue 的插槽完成（需要动态绑定规则人员明细里的员工），
      * 这里的配置仅作为插槽未生效时的兜底。
      */
     {
@@ -301,7 +301,7 @@ export function useFormSchema(): VbenFormSchema[] {
     /**
      * 当前分配员工额度
      *
-     * <p>实际渲染由 index.vue 的插槽完成（需要动态绑定 max = 当前分配员工的分配数值），
+     * <p>实际渲染由 print-template-editor.vue 的插槽完成（需要动态绑定 max = 当前分配员工的分配数值），
      * 这里的配置仅作为插槽未生效时的兜底。
      */
     {

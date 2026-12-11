@@ -81,16 +81,15 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       defaultValue: InfraPrintTemplateBizType.BIZ_TYPE_1,
     },
-    /** 模板内容（本期先做普通输入框） */
+    /** 模板内容（在 form.vue 中通过 #content 插槽渲染为编辑器的入口） */
     {
       fieldName: 'content',
       label: $t('infra.printTemplate.field.content'),
       // 内容较长，占满一行
       formItemClass: 'col-span-2',
       rules: 'required',
-      component: 'Textarea',
+      component: 'Input',
       componentProps: {
-        rows: 8,
         placeholder: $t('ui.placeholder.input', [
           $t('infra.printTemplate.field.content'),
         ]),
@@ -273,13 +272,6 @@ export function usePrintConfigSchema(): VbenFormSchema[] {
 
 // ==================== 字段加载配置 ====================
 
-/** 字段分组选项 */
-export const fieldGroupOptions = computed(() =>
-  getDictOptions(DICT_TYPE.INFRA_PRINT_TEMPLATE_FILED_GROUP, 'string').map(
-    (item) => ({ label: item.label, value: String(item.value) }),
-  ),
-);
-
 /** 格式化器选项 */
 export const formatterOptions = computed(() =>
   getDictOptions(DICT_TYPE.INFRA_PRINT_TEMPLATE_FILED_FORMATTER, 'string').map(
@@ -305,18 +297,18 @@ export function useFieldConfigColumns(): any[] {
       width: 200,
     },
     {
-      title: $t('infra.printTemplate.field.fieldConfigGroup'),
-      dataIndex: 'group',
-      key: 'group',
-      align: 'center',
-      width: 150,
-    },
-    {
       title: $t('infra.printTemplate.field.fieldConfigFormatter'),
       dataIndex: 'formatter',
       align: 'center',
       key: 'formatter',
       width: 150,
+    },
+    {
+      title: $t('infra.printTemplate.field.fieldConfigDictType'),
+      dataIndex: 'dictType',
+      align: 'center',
+      key: 'dictType',
+      width: 180,
     },
     {
       title: $t('infra.printTemplate.field.fieldConfigSampleValue'),

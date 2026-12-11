@@ -177,7 +177,7 @@ const columns = computed(() => {
         ? $t('erp.financePayable.field.unPaymentPrice')
         : $t('erp.financeReceivable.field.unReceiptPrice'),
     minWidth: 120,
-    formatter: 'formatAmount2',
+    formatter: 'formatToYuan',
   };
   return [
     { type: 'radio', width: 50, fixed: 'left' },
@@ -193,7 +193,7 @@ const columns = computed(() => {
       field: 'totalPrice',
       title: $t('erp.financePayable.field.totalPrice'),
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     unsettledColumn,
     {

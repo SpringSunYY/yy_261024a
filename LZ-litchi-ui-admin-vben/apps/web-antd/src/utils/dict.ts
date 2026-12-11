@@ -223,8 +223,6 @@ enum DICT_TYPE {
   INFRA_OPERATE_TYPE = 'infra_operate_type',
   INFRA_PRINT_TEMPLATE_BIZ_TYPE = 'infra_print_template_biz_type', // 打印模板业务类型
 
-  INFRA_PRINT_TEMPLATE_FILED_GROUP = 'infra_print_template_filed_group', // 打印模板字段分组
-
   INFRA_PRINT_TEMPLATE_FILED_FORMATTER = 'infra_print_template_filed_formatter', // 打印模板字段格式化
 
   SYSTEM_DATA_SCOPE = 'system_data_scope',

@@ -231,19 +231,19 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'purchasePrice',
       title: $t('erp.product.field.purchasePrice'),
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'salePrice',
       title: $t('erp.product.field.salePrice'),
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'minPrice',
       title: $t('erp.product.field.minPrice'),
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'status',

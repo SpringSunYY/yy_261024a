@@ -27,11 +27,11 @@ public class PrintTemplateFieldConfigVO {
     @Schema(description = "字段名称", example = "客户名称")
     private String name;
 
-    @Schema(description = "分组：process 流程 / form 表单 / data 数据", example = "data")
-    private String group;
-
     @Schema(description = "格式化器", example = "money")
     private String formatter;
+
+    @Schema(description = "字典类型（格式化器为字典时使用）", example = "common_audit_status")
+    private String dictType;
 
     @Schema(description = "示例值，用于预览", example = "1000.00")
     private String sampleValue;

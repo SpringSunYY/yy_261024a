@@ -97,7 +97,7 @@ export function useDetailListColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalPrice',
       title: $t('crm.business.field.totalPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'dealTime',

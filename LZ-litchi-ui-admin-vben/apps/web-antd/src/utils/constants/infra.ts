@@ -37,20 +37,6 @@ export const InfraPrintTemplateBizType = {
 /**
  * 打印模板格式化，有关代码，不可修改
  */
-export const InfraPrintTemplateFiledGroup = {
-  /** 流程 */
-  FILED_GROUP_PROCESS: 'process',
-
-  /** 表单 */
-  FILED_GROUP_FORM: 'form',
-
-  /** 数据  默认*/
-  FILED_GROUP_DATA: 'data',
-} as const;
-
-/**
- * 打印模板格式化，有关代码，不可修改
- */
 export const InfraPrintTemplateFiledFormatter = {
   /** 文本  默认*/
   FILED_FORMATTER_TEXT: 'text',
@@ -69,4 +55,16 @@ export const InfraPrintTemplateFiledFormatter = {
 
   /** 时间 */
   FILED_FORMATTER_DATETIME: 'datetime',
+
+  /** 字典（配合字典类型使用） */
+  FILED_FORMATTER_DICT: 'dict',
+
+  /** 当前用户 */
+  FILED_FORMATTER_CURRENT_USER: 'currentUser',
+
+  /** 当前时间 */
+  FILED_FORMATTER_CURRENT_TIME: 'currentTime',
+
+  /** 当前日期 */
+  FILED_FORMATTER_CURRENT_DATE: 'currentDate',
 } as const;

@@ -35,7 +35,7 @@ export const contractPriceRankColumns: VxeTableGridOptions['columns'] = [
     field: 'count',
     title: $t('crm.statistics.rank.contractPrice'),
     minWidth: 150,
-    formatter: 'formatAmount2',
+    formatter: 'formatToYuan',
   },
 ];
 
@@ -56,7 +56,7 @@ export const receivablePriceRankColumns: VxeTableGridOptions['columns'] = [
     field: 'count',
     title: $t('crm.statistics.rank.receivablePrice'),
     minWidth: 150,
-    formatter: 'formatAmount2',
+    formatter: 'formatToYuan',
   },
 ];
 

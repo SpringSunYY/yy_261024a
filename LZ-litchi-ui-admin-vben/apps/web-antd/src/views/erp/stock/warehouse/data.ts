@@ -156,13 +156,13 @@ export function useGridColumns(
       field: 'warehousePrice',
       title: $t('erp.warehouse.field.warehousePrice'),
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'truckagePrice',
       title: $t('erp.warehouse.field.truckagePrice'),
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'principal',

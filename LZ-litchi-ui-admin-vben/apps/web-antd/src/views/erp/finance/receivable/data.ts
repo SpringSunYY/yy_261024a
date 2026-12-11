@@ -345,14 +345,14 @@ export function useGridColumns(): VxeTableGridOptions<FinanceReceivableApi.Finan
       title: $t('erp.financeReceivable.field.receiptPrice'),
       minWidth: 120,
       sortable: true,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     /** 实际应收金额（应收金额 - 已抵扣定金） */
     {
       field: 'actualPrice',
       title: $t('erp.receipt.message.actualReceivablePrice'),
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     /** 附件 */
     {

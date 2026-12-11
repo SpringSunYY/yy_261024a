@@ -31,19 +31,19 @@ export const customerSummaryColumns: VxeTableGridOptions['columns'] = [
     field: 'contractPrice',
     title: $t('crm.statistics.portrait.totalPrice'),
     minWidth: 120,
-    formatter: 'formatAmount2',
+    formatter: 'formatToYuan',
   },
   {
     field: 'receivablePrice',
     title: $t('crm.statistics.portrait.receivablePrice'),
     minWidth: 120,
-    formatter: 'formatAmount2',
+    formatter: 'formatToYuan',
   },
   {
     field: 'receivableNotPrice',
     title: $t('crm.statistics.portrait.receivableNotPrice'),
     minWidth: 120,
-    formatter: 'formatAmount2',
+    formatter: 'formatToYuan',
   },
   {
     field: 'receivableRate',
@@ -195,13 +195,13 @@ export const conversionStatColumns: VxeTableGridOptions['columns'] = [
     field: 'totalPrice',
     title: $t('crm.statistics.portrait.totalPrice'),
     minWidth: 120,
-    formatter: 'formatAmount2',
+    formatter: 'formatToYuan',
   },
   {
     field: 'receivablePrice',
     title: $t('crm.statistics.portrait.receivablePrice'),
     minWidth: 120,
-    formatter: 'formatAmount2',
+    formatter: 'formatToYuan',
   },
   {
     field: 'orderDate',

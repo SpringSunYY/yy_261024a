@@ -24,7 +24,7 @@ export const funnelColumns: VxeTableGridOptions['columns'] = [
     field: 'totalPrice',
     title: $t('crm.statistics.common.businessAmount'),
     minWidth: 200,
-    formatter: 'formatAmount2',
+    formatter: 'formatToYuan',
   },
 ];
 
@@ -55,7 +55,7 @@ export const businessColumns: VxeTableGridOptions['columns'] = [
     field: 'totalProductPrice',
     title: $t('crm.statistics.funnel.totalProductPrice'),
     minWidth: 120,
-    formatter: 'formatAmount2',
+    formatter: 'formatToYuan',
   },
   {
     field: 'discountPercent',
@@ -67,7 +67,7 @@ export const businessColumns: VxeTableGridOptions['columns'] = [
     field: 'totalPrice',
     title: $t('crm.statistics.common.businessAmount'),
     minWidth: 120,
-    formatter: 'formatAmount2',
+    formatter: 'formatToYuan',
   },
   {
     field: 'dealTime',
@@ -109,7 +109,7 @@ export const inversionRateColumns: VxeTableGridOptions['columns'] = [
     field: 'totalProductPrice',
     title: $t('crm.statistics.funnel.totalProductPrice'),
     minWidth: 120,
-    formatter: 'formatAmount2',
+    formatter: 'formatToYuan',
   },
   {
     field: 'discountPercent',
@@ -121,7 +121,7 @@ export const inversionRateColumns: VxeTableGridOptions['columns'] = [
     field: 'totalPrice',
     title: $t('crm.statistics.common.businessAmount'),
     minWidth: 120,
-    formatter: 'formatAmount2',
+    formatter: 'formatToYuan',
   },
   {
     field: 'dealTime',

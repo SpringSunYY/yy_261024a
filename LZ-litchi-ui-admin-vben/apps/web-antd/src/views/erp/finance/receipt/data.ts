@@ -237,13 +237,13 @@ export function useFormItemColumns(
       field: 'receiptPrice',
       title: $t('erp.financeReceivable.field.receiptPrice'),
       minWidth: 110,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'actualPrice',
       title: $t('erp.financeReceivable.field.actualPrice'),
       minWidth: 110,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'remark',
@@ -405,19 +405,19 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalPrice',
       title: $t('erp.receipt.field.totalPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'discountPrice',
       title: $t('erp.receipt.field.discountPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'receiptPrice',
       title: $t('erp.receipt.field.receiptPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
@@ -488,13 +488,13 @@ export function useReceivableGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'receiptPrice',
       title: $t('erp.receipt.message.totalReceivablePrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'actualPrice',
       title: $t('erp.receipt.message.actualReceivablePrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {

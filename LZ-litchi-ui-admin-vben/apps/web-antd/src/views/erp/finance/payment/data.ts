@@ -235,13 +235,13 @@ export function useFormItemColumns(
       field: 'bizTotalPrice',
       title: $t('erp.payment.message.totalPayablePrice'),
       minWidth: 110,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'actualPrice',
       title: $t('erp.payment.message.actualPayablePrice'),
       minWidth: 110,
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
     },
     {
       field: 'totalPrice',
@@ -410,19 +410,19 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalPrice',
       title: $t('erp.payment.field.totalPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'discountPrice',
       title: $t('erp.payment.field.discountPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'paymentPrice',
       title: $t('erp.payment.field.paymentPrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
@@ -493,13 +493,13 @@ export function usePayableGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'paymentPrice',
       title: $t('erp.payment.message.totalPayablePrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'actualPrice',
       title: $t('erp.payment.message.actualPayablePrice'),
-      formatter: 'formatAmount2',
+      formatter: 'formatToYuan',
       minWidth: 120,
     },
     {

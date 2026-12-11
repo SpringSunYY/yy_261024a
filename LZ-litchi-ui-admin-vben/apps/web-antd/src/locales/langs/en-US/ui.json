@@ -168,6 +168,13 @@
       "success": "Successfully uploaded {0} files"
     }
   },
+  "printTemplateEditor": {
+    "editorTip": "Type {'@'} in the editor to insert fields from the field config; content is written back after saving"
+  },
+  "printTemplateRender": {
+    "print": "Print",
+    "summary": "Total"
+  },
   "cropper": {
     "selectImage": "Select Image",
     "uploadSuccess": "Uploaded success!",
