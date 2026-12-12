@@ -7,12 +7,34 @@ import { computed } from 'vue';
 import { $t } from '@vben/locales';
 
 import {
+  CUSTOM_PAPER,
+  DEFAULT_PAPER,
+  PAPER_PRESETS,
+} from '#/components/print-template-render';
+import {
   DICT_TYPE,
   getDictOptions,
   getRangePickerDefaultProps,
   InfraPrintTemplateBizType,
   MODULE_TYPE_ENUM,
 } from '#/utils';
+
+/** 纸张下拉选项：由 PAPER_PRESETS 生成，避免表单与渲染尺寸两处硬编码 */
+function getPaperOptions() {
+  const presetOptions = Object.entries(PAPER_PRESETS)
+    .filter(([value]) => value !== CUSTOM_PAPER)
+    .map(([value, preset]) => ({
+      label: preset.width
+        ? `${$t(preset.labelKey)} (${preset.width}×${preset.height}mm)`
+        : $t(preset.labelKey),
+      value,
+    }));
+  // 「自定义」固定排在最后
+  const custom = PAPER_PRESETS[CUSTOM_PAPER];
+  return custom
+    ? [...presetOptions, { label: $t(custom.labelKey), value: CUSTOM_PAPER }]
+    : presetOptions;
+}
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
@@ -178,13 +200,34 @@ export function usePrintConfigSchema(): VbenFormSchema[] {
       label: $t('infra.printTemplate.field.printConfigPaper'),
       component: 'Select',
       componentProps: {
-        options: [
-          { label: 'A4', value: 'A4' },
-          { label: 'A5', value: 'A5' },
-          { label: 'B5', value: 'B5' },
-        ],
+        options: getPaperOptions(),
       },
-      defaultValue: 'A4',
+      defaultValue: DEFAULT_PAPER,
+    },
+    /** 自定义纸张宽度：只在纸张选「自定义」时出现 */
+    {
+      fieldName: 'paperWidth',
+      label: $t('infra.printTemplate.field.printConfigPaperWidth'),
+      component: 'InputNumber',
+      componentProps: { addonAfter: 'mm', class: 'w-full', min: 10, max: 2000 },
+      defaultValue: 210,
+      dependencies: {
+        triggerFields: ['paper'],
+        show: (values) => values.paper === CUSTOM_PAPER,
+      },
+    },
+    /** 自定义纸张高度：只在纸张选「自定义」时出现 */
+    {
+      fieldName: 'paperHeight',
+      label: $t('infra.printTemplate.field.printConfigPaperHeight'),
+      component: 'InputNumber',
+      componentProps: { addonAfter: 'mm', class: 'w-full', min: 10, max: 2000 },
+      help: $t('infra.printTemplate.field.printConfigPaperCustomHelp'),
+      defaultValue: 297,
+      dependencies: {
+        triggerFields: ['paper'],
+        show: (values) => values.paper === CUSTOM_PAPER,
+      },
     },
     /** 朝向 */
     {
@@ -193,8 +236,14 @@ export function usePrintConfigSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         options: [
-          { label: '纵向', value: 'portrait' },
-          { label: '横向', value: 'landscape' },
+          {
+            label: $t('infra.printTemplate.field.printConfigPortrait'),
+            value: 'portrait',
+          },
+          {
+            label: $t('infra.printTemplate.field.printConfigLandscape'),
+            value: 'landscape',
+          },
         ],
       },
       defaultValue: 'portrait',
@@ -204,6 +253,7 @@ export function usePrintConfigSchema(): VbenFormSchema[] {
       fieldName: 'marginTop',
       label: $t('infra.printTemplate.field.printConfigMarginTop'),
       component: 'InputNumber',
+      componentProps: { addonAfter: 'mm', class: 'w-full', min: 0, max: 100 },
       defaultValue: 10,
     },
     /** 下边距 */
@@ -211,6 +261,7 @@ export function usePrintConfigSchema(): VbenFormSchema[] {
       fieldName: 'marginBottom',
       label: $t('infra.printTemplate.field.printConfigMarginBottom'),
       component: 'InputNumber',
+      componentProps: { addonAfter: 'mm', class: 'w-full', min: 0, max: 100 },
       defaultValue: 10,
     },
     /** 左边距 */
@@ -218,6 +269,7 @@ export function usePrintConfigSchema(): VbenFormSchema[] {
       fieldName: 'marginLeft',
       label: $t('infra.printTemplate.field.printConfigMarginLeft'),
       component: 'InputNumber',
+      componentProps: { addonAfter: 'mm', class: 'w-full', min: 0, max: 100 },
       defaultValue: 10,
     },
     /** 右边距 */
@@ -225,6 +277,7 @@ export function usePrintConfigSchema(): VbenFormSchema[] {
       fieldName: 'marginRight',
       label: $t('infra.printTemplate.field.printConfigMarginRight'),
       component: 'InputNumber',
+      componentProps: { addonAfter: 'mm', class: 'w-full', min: 0, max: 100 },
       defaultValue: 10,
     },
     /** 套打横向偏移 */
@@ -232,6 +285,8 @@ export function usePrintConfigSchema(): VbenFormSchema[] {
       fieldName: 'offsetX',
       label: $t('infra.printTemplate.field.printConfigOffsetX'),
       component: 'InputNumber',
+      componentProps: { class: 'w-full', min: -50, max: 50 },
+      help: $t('infra.printTemplate.field.printConfigOffsetHelp'),
       defaultValue: 0,
     },
     /** 套打纵向偏移 */
@@ -239,33 +294,9 @@ export function usePrintConfigSchema(): VbenFormSchema[] {
       fieldName: 'offsetY',
       label: $t('infra.printTemplate.field.printConfigOffsetY'),
       component: 'InputNumber',
+      componentProps: { class: 'w-full', min: -50, max: 50 },
+      help: $t('infra.printTemplate.field.printConfigOffsetHelp'),
       defaultValue: 0,
-    },
-    /** 页眉 */
-    {
-      fieldName: 'header',
-      label: $t('infra.printTemplate.field.printConfigHeader'),
-      component: 'Input',
-    },
-    /** 页脚 */
-    {
-      fieldName: 'footer',
-      label: $t('infra.printTemplate.field.printConfigFooter'),
-      component: 'Input',
-    },
-    /** 显示页码 */
-    {
-      fieldName: 'showPageNumber',
-      label: $t('infra.printTemplate.field.printConfigShowPageNumber'),
-      component: 'Switch',
-      defaultValue: true,
-    },
-    /** 页码格式 */
-    {
-      fieldName: 'pageNumberFormat',
-      label: $t('infra.printTemplate.field.printConfigPageNumberFormat'),
-      component: 'Input',
-      defaultValue: '第 {page} 页 / 共 {pages} 页',
     },
   ];
 }

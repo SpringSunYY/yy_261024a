@@ -18,14 +18,14 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import I18nSelect from '#/components/i18n/i18n-select/i18n-select.vue';
-import { PrintTemplateRender } from '#/components/print-template-render';
 import {
   createPrintTemplate,
   getPrintTemplate,
   savePrintTemplateVersion,
   updatePrintTemplate,
 } from '#/api/infra/printTemplate';
+import I18nSelect from '#/components/i18n/i18n-select/i18n-select.vue';
+import { PrintTemplateRender } from '#/components/print-template-render';
 import { $t } from '#/locales';
 import { InfraPrintTemplateFiledFormatter } from '#/utils';
 
@@ -117,9 +117,7 @@ const [TemplateEditorModal, templateEditorModalApi] = useVbenModal({
 async function openTemplateEditor() {
   const values: any = await formApi.getValues();
   moduleType.value = values.systemModuleType;
-  templateEditorModalApi
-    .setData({ content: contentValue.value })
-    .open();
+  templateEditorModalApi.setData({ content: contentValue.value }).open();
 }
 
 /** 编辑器确认：同步到表单与预览 */
@@ -129,6 +127,9 @@ async function onConfirmContent(html: string) {
 }
 
 // ==================== 打印配置表单 ====================
+/** 预览用打印配置：跟随表单实时变化，改纸张 / 边距立刻能看到效果 */
+const previewPrintConfig = ref<PrintTemplateApi.PrintConfig>({});
+
 const [PrintConfigForm, printConfigFormApi] = useVbenForm({
   commonConfig: {
     componentProps: { class: 'w-full' },
@@ -139,6 +140,10 @@ const [PrintConfigForm, printConfigFormApi] = useVbenForm({
   layout: 'horizontal',
   schema: usePrintConfigSchema(),
   showDefaultActions: false,
+  // 纸张 / 朝向 / 边距 / 偏移变化时，下方预览实时跟随
+  handleValuesChange: (values) => {
+    previewPrintConfig.value = values as PrintTemplateApi.PrintConfig;
+  },
 });
 
 // ==================== 字段加载配置表格 ====================
@@ -180,6 +185,7 @@ async function fillData(data: PrintTemplateApi.PrintTemplate) {
     sourceConfigHeaders: data.sourceConfig?.headers,
   });
   await printConfigFormApi.setValues(data.printConfig ?? {});
+  previewPrintConfig.value = { ...data.printConfig };
 }
 
 /** 加载详情（version 为空时加载当前版本） */
@@ -312,6 +318,9 @@ function onBack() {
         {{ $t('infra.printTemplate.field.printConfig') }}
       </Divider>
       <PrintConfigForm class="w-full" />
+      <div class="-mt-2 text-xs text-gray-400">
+        {{ $t('infra.printTemplate.field.printConfigHelp') }}
+      </div>
 
       <Divider orientation="left">
         {{ $t('infra.printTemplate.field.fieldConfig') }}
@@ -344,7 +353,10 @@ function onBack() {
           </template>
           <template v-else-if="column.key === 'dictType'">
             <Input
-              v-if="record.formatter === InfraPrintTemplateFiledFormatter.FILED_FORMATTER_DICT"
+              v-if="
+                record.formatter ===
+                InfraPrintTemplateFiledFormatter.FILED_FORMATTER_DICT
+              "
               v-model:value="record.dictType"
               placeholder="common_audit_status"
             />
@@ -386,6 +398,7 @@ function onBack() {
         :content="contentValue"
         :fields="fieldConfigList"
         :data="previewData"
+        :print-config="previewPrintConfig"
         :empty-text="$t('infra.printTemplate.message.noSampleValue')"
       />
 
@@ -425,4 +438,3 @@ function onBack() {
   white-space: pre-wrap;
 }
 </style>
-

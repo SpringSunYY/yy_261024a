@@ -6,6 +6,8 @@ export namespace PrintTemplateApi {
   /** 打印配置 */
   export interface PrintConfig {
     paper?: string; // 纸张
+    paperWidth?: number; // 自定义纸张宽度
+    paperHeight?: number; // 自定义纸张高度
     orientation?: string; // 朝向
     marginTop?: number; // 上边距
     marginBottom?: number; // 下边距
@@ -13,10 +15,6 @@ export namespace PrintTemplateApi {
     marginRight?: number; // 右边距
     offsetX?: number; // 套打横向偏移
     offsetY?: number; // 套打纵向偏移
-    header?: string; // 页眉
-    footer?: string; // 页脚
-    showPageNumber?: boolean; // 是否显示页码
-    pageNumberFormat?: string; // 页码格式
   }
 
   /** 字段加载配置项 */
@@ -72,14 +70,20 @@ export namespace PrintTemplateApi {
 
 /** 查询打印模板分页 */
 export function getPrintTemplatePage(params: PageParam) {
-  return requestClient.get<PageResult<PrintTemplateApi.PrintTemplate>>('/infra/print-template/page', { params });
+  return requestClient.get<PageResult<PrintTemplateApi.PrintTemplate>>(
+    '/infra/print-template/page',
+    { params },
+  );
 }
 
 /** 查询打印模板详情（version 为空时返回当前版本） */
 export function getPrintTemplate(id: number, version?: number) {
-  return requestClient.get<PrintTemplateApi.PrintTemplate>('/infra/print-template/get', {
-    params: version === undefined ? { id } : { id, version },
-  });
+  return requestClient.get<PrintTemplateApi.PrintTemplate>(
+    '/infra/print-template/get',
+    {
+      params: version === undefined ? { id } : { id, version },
+    },
+  );
 }
 
 /** 新增打印模板 */
@@ -104,7 +108,9 @@ export function deletePrintTemplate(id: number) {
 
 /** 批量删除打印模板 */
 export function deletePrintTemplateList(ids: number[]) {
-  return requestClient.delete(`/infra/print-template/delete-list?ids=${ids.join(',')}`);
+  return requestClient.delete(
+    `/infra/print-template/delete-list?ids=${ids.join(',')}`,
+  );
 }
 
 /** 导出打印模板 */

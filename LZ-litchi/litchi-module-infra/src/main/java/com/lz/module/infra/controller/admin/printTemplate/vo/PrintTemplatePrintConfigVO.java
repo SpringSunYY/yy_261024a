@@ -45,16 +45,10 @@ public class PrintTemplatePrintConfigVO {
     @Schema(description = "套打纵向偏移（mm）", example = "0")
     private Integer offsetY;
 
-    @Schema(description = "页眉")
-    private String header;
+    @Schema(description = "自定义纸张宽度（mm），paper=CUSTOM 时生效", example = "241")
+    private Integer paperWidth;
 
-    @Schema(description = "页脚")
-    private String footer;
-
-    @Schema(description = "是否显示页码", example = "true")
-    private Boolean showPageNumber;
-
-    @Schema(description = "页码格式", example = "第 {page} 页 / 共 {pages} 页")
-    private String pageNumberFormat;
+    @Schema(description = "自定义纸张高度（mm），paper=CUSTOM 时生效", example = "140")
+    private Integer paperHeight;
 
 }

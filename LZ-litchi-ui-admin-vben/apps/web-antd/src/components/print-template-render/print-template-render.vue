@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PrintRenderField } from './typing';
+import type { PrintRenderConfig, PrintRenderField } from './typing';
 
 import { computed } from 'vue';
 
@@ -9,6 +9,7 @@ import vPrintDirective from 'vue3-print-nb';
 
 import { $t } from '#/locales';
 
+import { buildPrintStyle } from './print-paper';
 import { renderPrintHtml } from './render';
 
 defineOptions({ name: 'PrintTemplateView' });
@@ -16,7 +17,7 @@ defineOptions({ name: 'PrintTemplateView' });
 const props = withDefaults(
   defineProps<{
     /** 模板内容（含 mention / table / image 占位符） */
-    content: string;
+    content?: string;
     /** 真实打印数据（按字段 id / 表格 region 取值），传入后优先于示例值 */
     data?: Record<string, any>;
     /** 占位符取不到值时的文案 */
@@ -29,6 +30,8 @@ const props = withDefaults(
     popTitle?: string;
     /** 是否显示打印按钮 */
     printable?: boolean;
+    /** 打印配置（纸张 / 朝向 / 边距 / 套打偏移 / 页眉页脚 / 页码），预览与打印共用 */
+    printConfig?: PrintRenderConfig;
     /** 打印区域 id（同页多个实例需唯一） */
     printId?: string;
   }>(),
@@ -37,6 +40,7 @@ const props = withDefaults(
     fields: () => [],
     data: undefined,
     emptyText: '',
+    printConfig: undefined,
     printable: true,
     printId: 'printTemplateView',
     popTitle: '&nbsp;',
@@ -49,9 +53,26 @@ const props = withDefaults(
 // 模板中使用 v-print 指令
 const vPrint = vPrintDirective;
 
-/** 渲染后的 HTML */
+/** 渲染后的 HTML（内容） */
 const html = computed(() =>
   renderPrintHtml(props.content, props.fields, props.data, props.emptyText),
+);
+
+/** 打印区域样式：纸张尺寸、朝向、边距、套打偏移 */
+const printStyle = computed(() =>
+  buildPrintStyle(props.printConfig, props.printId),
+);
+
+/**
+ * 打印区域最终 HTML：把打印配置样式前置到内容里。
+ *
+ * 这样 vue3-print-nb 克隆打印区域 outerHTML 时，样式会跟着进新窗口，
+ * `@page` 的纸张 / 边距在真实打印时才生效。
+ */
+const renderedHtml = computed(() =>
+  printStyle.value
+    ? `<style>${printStyle.value}</style>${html.value}`
+    : html.value,
 );
 
 /** 打印配置：复用 BPM 打印的 vue3-print-nb */
@@ -71,14 +92,20 @@ const printObj = computed(() => ({
         {{ $t('ui.printTemplateRender.print') }}
       </Button>
     </div>
-    <div :id="printId" class="print-area" v-html="html"></div>
+    <div :id="printId" class="print-area">
+      <!-- 内容前置一段 <style>：打印配置样式必须放在打印区域内，vue3-print-nb 只克隆该元素 -->
+      <div class="print-content" v-html="renderedHtml"></div>
+    </div>
   </div>
 </template>
 
 <style scoped>
+/*
+ * 纸张尺寸、页边距、套打偏移等由 buildPrintStyle 生成（写在打印区域内部的 <style> 里，
+ * 打印时会跟着克隆到新窗口），这里只放不随打印配置变化的外观。
+ */
 .print-area {
   background: #fff;
-  padding: 8px;
 }
 
 /*
@@ -155,18 +182,24 @@ const printObj = computed(() => ({
   padding: 0.4rem;
 }
 
-.print-area :deep(table[border]:not([border="0"]):not([style*="border-width"]) td),
-.print-area :deep(table[border]:not([border="0"]):not([style*="border-width"]) th) {
+.print-area
+  :deep(table[border]:not([border='0']):not([style*='border-width']) td),
+.print-area
+  :deep(table[border]:not([border='0']):not([style*='border-width']) th) {
   border-width: 1px;
 }
 
-.print-area :deep(table[border]:not([border="0"]):not([style*="border-style"]) td),
-.print-area :deep(table[border]:not([border="0"]):not([style*="border-style"]) th) {
+.print-area
+  :deep(table[border]:not([border='0']):not([style*='border-style']) td),
+.print-area
+  :deep(table[border]:not([border='0']):not([style*='border-style']) th) {
   border-style: solid;
 }
 
-.print-area :deep(table[border]:not([border="0"]):not([style*="border-color"]) td),
-.print-area :deep(table[border]:not([border="0"]):not([style*="border-color"]) th) {
+.print-area
+  :deep(table[border]:not([border='0']):not([style*='border-color']) td),
+.print-area
+  :deep(table[border]:not([border='0']):not([style*='border-color']) th) {
   border-color: #ccc;
 }
 
