@@ -36,27 +36,26 @@ export const InfraPrintTemplateBizType = {
 
 /**
  * 打印模板格式化，有关代码，不可修改
+ *
+ * 命名规则：值 = 实际调用的格式化方法名（便于见名知意），字典类固定为 dict。
  */
 export const InfraPrintTemplateFiledFormatter = {
-  /** 文本  默认*/
+  /** 文本（原样输出） */
   FILED_FORMATTER_TEXT: 'text',
 
-  /** 数字 */
-  FILED_FORMATTER_NUMBER: 'number',
+  /** 金额（formateToYuan） */
+  FILED_FORMATTER_FORMATE_TO_YUAN: 'formateToYuan',
 
-  /** 金额 */
-  FILED_FORMATTER_MONEY: 'money',
+  /** 百分比（formatePercent） */
+  FILED_FORMATTER_FORMATE_PERCENT: 'formatePercent',
 
-  /** 百分比 */
-  FILED_FORMATTER_PERCENT: 'percent',
+  /** 日期（formatDate） */
+  FILED_FORMATTER_FORMAT_DATE: 'formatDate',
 
-  /** 日期 */
-  FILED_FORMATTER_DATE: 'date',
+  /** 时间（formatDateTime） */
+  FILED_FORMATTER_FORMAT_DATE_TIME: 'formatDateTime',
 
-  /** 时间 */
-  FILED_FORMATTER_DATETIME: 'datetime',
-
-  /** 字典（配合字典类型使用） */
+  /** 字典（getDictLabel，配合字典类型使用） */
   FILED_FORMATTER_DICT: 'dict',
 
   /** 当前用户 */
@@ -67,4 +66,18 @@ export const InfraPrintTemplateFiledFormatter = {
 
   /** 当前日期 */
   FILED_FORMATTER_CURRENT_DATE: 'currentDate',
+} as const;
+
+/**
+ * 打印模板字段类型
+ */
+export const InfraPrintTemplateFieldType = {
+  /** 表单 */
+  FIELD_TYPE_FIELD: 'field',
+
+  /** 表格列 */
+  FIELD_TYPE_TABLE_COLUMN: 'tableColumn',
+
+  /** 图片 */
+  FIELD_TYPE_IMAGE: 'image',
 } as const;

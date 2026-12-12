@@ -14,37 +14,32 @@ import java.util.Arrays;
 public enum InfraPrintTemplateFiledFormatterEnum implements ArrayValuable<String> {
 
     /**
-     * 文本
+     * 文本（原样输出，默认）
      */
     FILED_FORMATTER_TEXT("text", "文本"),
 
     /**
-     * 数字
+     * 金额（formateToYuan）
      */
-    FILED_FORMATTER_NUMBER("number", "数字"),
+    FILED_FORMATTER_FORMATE_TO_YUAN("formateToYuan", "金额"),
 
     /**
-     * 金额
+     * 百分比（formatePercent）
      */
-    FILED_FORMATTER_MONEY("money", "金额"),
+    FILED_FORMATTER_FORMATE_PERCENT("formatePercent", "百分比"),
 
     /**
-     * 百分比
+     * 日期（formatDate）
      */
-    FILED_FORMATTER_PERCENT("percent", "百分比"),
+    FILED_FORMATTER_FORMAT_DATE("formatDate", "日期"),
 
     /**
-     * 日期
+     * 时间（formatDateTime）
      */
-    FILED_FORMATTER_DATE("date", "日期"),
+    FILED_FORMATTER_FORMAT_DATE_TIME("formatDateTime", "时间"),
 
     /**
-     * 时间
-     */
-    FILED_FORMATTER_DATETIME("datetime", "时间"),
-
-    /**
-     * 字典（配合字典类型使用）
+     * 字典（getDictLabel，配合字典类型使用）
      */
     FILED_FORMATTER_DICT("dict", "字典"),
 

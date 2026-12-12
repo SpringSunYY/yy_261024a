@@ -37,23 +37,11 @@ export function setupMentionPlugin(
     ) => {
       const item = getMentionList().find((i) => i.id === value);
       const name = item ? item.name : value;
-      if (item?.isRegion) {
-        // 数组区域：插入明细表格占位，列和行由渲染时按返回数据自动推断
-        // 占位块带可见文字且不可编辑，避免 TinyMCE 把后续内容吞进空的 div 里
-        const info = encodeURIComponent(
-          JSON.stringify({ region: value, repeatHeader: true }),
-        );
-        editor.selection.setRng(rng);
-        editor.insertContent(
-          `<div data-w-e-type="table" data-info="${info}" contenteditable="false" data-mce-contenteditable="false" style="border:1px dashed #bbb;border-radius:4px;padding:6px 10px;margin:6px 0;color:#888;">【明细表格：${name}】</div>`,
-        );
-        autoCompleteApi.hide();
-        return;
-      }
-      // data-info 携带格式化器与字典类型，渲染时无需再依赖字段配置
+      // data-info 携带字段类型 / 格式化器 / 字典类型，渲染时无需再依赖字段配置
       const info = encodeURIComponent(
         JSON.stringify({
           id: value,
+          type: item?.type,
           formatter: item?.formatter,
           dictType: item?.dictType,
         }),

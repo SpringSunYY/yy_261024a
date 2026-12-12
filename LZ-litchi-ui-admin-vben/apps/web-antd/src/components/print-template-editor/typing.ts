@@ -10,6 +10,8 @@ export interface PrintTemplateEditorField {
   dictType?: string;
   /** 示例值：普通字段为单个值，数组字段为整段数组 JSON（据此识别明细区域） */
   sampleValue?: string;
+  /** 字段类型（字典 infra_print_template_field_type）：field / tableColumn / image */
+  type?: string;
 }
 
 /** @ 自动补全选项 */
@@ -18,8 +20,8 @@ export interface MentionItem {
   name: string;
   formatter?: string;
   dictType?: string;
-  /** 是否为数组区域（示例值是数组）：选中后插入明细表格而不是 mention */
-  isRegion?: boolean;
+  /** 字段类型（字典 infra_print_template_field_type）：field / tableColumn / image */
+  type?: string;
 }
 
 export interface PrintTemplateEditorProps {

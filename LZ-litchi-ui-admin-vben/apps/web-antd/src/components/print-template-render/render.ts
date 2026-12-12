@@ -1,23 +1,21 @@
 /**
  * 打印模板渲染（纯函数）
  *
- * 按设计文档 §5 的占位符协议渲染模板 HTML：
+ * 占位符协议：
  * - mention：`<span data-w-e-type="mention" data-info="{"id":"order.no"}">`
- * - table  ：`<div data-w-e-type="table" data-info="{"region":"outList"}">`
  * - image  ：`<div data-w-e-type="image" data-info="{"src":"/static/logo.png"}">`
  *
- * 表格的列不写死在配置里：
- * - 默认从返回数据的第一行（对象递归拍平，数组子节点跳过）自动推断；
- * - 需要时可在占位符 data-info.columns 里覆盖列名、顺序、格式化器、隐藏列；
- * - 单元格是数组时，原始值数组用「，」拼接，对象数组渲染成嵌套表格。
+ * 明细表格由设计器表格完成：
+ * 用编辑器表格插件画好表头，第二行插入 `returnList.receivableList.no` 这类字段，
+ * 渲染时按数组（最长数组前缀）自动重复行，行内字段相对数组元素取值。
  *
- * 供预览（编辑器）与打印弹窗（print-dialog.vue）共用：
+ * 供预览与打印共用：
  * - 打印：传入接口返回的数据 data；
- * - 预览：不传 data，用字段配置里的 sampleValue（数组存整段 JSON）。
+ * - 预览：不传 data，用字段配置里的 sampleValue（数组字段存整段 JSON）。
  */
 import type { PrintRenderField } from './typing';
 
-import { $t } from '#/locales';
+import { InfraPrintTemplateFieldType } from '#/utils';
 
 import {
   buildValueMap,
@@ -26,16 +24,6 @@ import {
   getByPath,
   isContextFormatter,
 } from './formatter';
-
-/** 表格列 */
-interface TableColumn {
-  align?: string;
-  dictType?: string;
-  field: string;
-  formatter?: string;
-  hidden?: boolean;
-  title?: string;
-}
 
 /** 解析占位符的 data-info（URI 编码的 JSON） */
 function parseInfo(dataInfo: string): Record<string, any> | null {
@@ -46,248 +34,104 @@ function parseInfo(dataInfo: string): Record<string, any> | null {
   }
 }
 
-/** 表格列的水平对齐 */
-function tableAlign(column: TableColumn): string {
-  return column?.align === 'center'
-    ? 'center'
-    : column?.align === 'right'
-      ? 'right'
-      : 'left';
-}
-
-/** 把数值型单元格转成数字（去掉千分位等非数字字符） */
-function toNumber(value: unknown): number {
-  const num = Number(String(value ?? '').replaceAll(/[^\d.-]/g, ''));
-  return Number.isNaN(num) ? 0 : num;
+/** 兼容普通对象/单值：行不是对象时包装成 { value } */
+function toRow(value: any): Record<string, any> {
+  return value === null || value === undefined || typeof value !== 'object'
+    ? { value }
+    : value;
 }
 
 /**
- * 拍平一行的字段路径（用于自动推断列）
- * 对象递归展开；数组是嵌套区域，不作为普通列。
+ * 严格点路径取值（表格区域用）：数组不展平，只按结构逐层取。
+ *
+ * 例如：outList.receivableList 先取 outList 数组，再对每个元素取 receivableList，
+ * 结果展平为一条应收单数组。
  */
-function flattenKeys(
-  value: Record<string, any>,
-  prefix = '',
-  result: string[] = [],
-): string[] {
-  for (const [key, child] of Object.entries(value ?? {})) {
-    const path = prefix ? `${prefix}.${key}` : key;
-    if (Array.isArray(child)) continue;
-    if (child !== null && typeof child === 'object') {
-      flattenKeys(child, path, result);
-    } else {
-      result.push(path);
+function getStrictPath(data: any, path: string): any {
+  if (data === null || data === undefined || !path) return data;
+  const segments = path.split('.');
+  let current: any = data;
+  for (const segment of segments) {
+    if (current === null || current === undefined) return current;
+    if (Array.isArray(current)) {
+      const list = current.flatMap((item) => {
+        const value = item?.[segment];
+        return Array.isArray(value) ? value : [value];
+      });
+      current = list.filter((value) => value !== null && value !== undefined);
+      continue;
     }
+    if (typeof current !== 'object') return undefined;
+    current = current[segment];
   }
-  return result;
+  return current;
 }
 
-/** 从行数据推断列（多行取并集，保持首次出现顺序） */
-function inferColumns(rows: Record<string, any>[]): TableColumn[] {
-  const fields: string[] = [];
-  const seen = new Set<string>();
-  // 只看前 50 行，避免大数组做无意义的全量扫描
-  for (const row of rows.slice(0, 50)) {
-    for (const field of flattenKeys(row)) {
-      if (!seen.has(field)) {
-        seen.add(field);
-        fields.push(field);
-      }
-    }
-  }
-  return fields.map((field) => ({ field, title: field }));
-}
-
-/** 列的显示名：优先表头覆盖配置，其次字段配置里的 name，最后是路径末段 */
-function columnTitle(
-  column: TableColumn,
-  region: string,
-  fields: PrintRenderField[],
-): string {
-  if (column.title) return column.title;
-  const field = fields.find((item) => item.id === `${region}.${column.field}`);
-  if (field?.name) return field.name;
-  return column.field.split('.').pop() ?? column.field;
-}
-
-/** 取单元格原始值（点路径；行不是对象时当作单值） */
-function cellRawValue(row: any, field: string): any {
-  if (row === null || row === undefined) return undefined;
-  if (typeof row !== 'object') return field ? undefined : row;
-  return getByPath(row, field);
-}
-
-/** 单元格取值：数组 / 嵌套对象交给格式化或嵌套表格 */
-function cellValue(row: any, column: TableColumn): any {
-  return cellRawValue(row, column.field);
-}
-
-/** 单元格 HTML：数组对象渲染嵌套表格，其余走格式化器 */
-function renderCell(row: any, column: TableColumn): string {
-  const value = cellValue(row, column);
-  if (
-    Array.isArray(value) &&
-    value.length > 0 &&
-    typeof value[0] === 'object' &&
-    value[0] !== null
-  ) {
-    return renderRowsTable(value as Record<string, any>[]);
-  }
-  return formatPrintValue(value, column.formatter, column.dictType);
-}
-
-/** 渲染一组行（嵌套表格复用）：自动推断列 + 表头 + 数据行 */
-function renderRowsTable(rows: Record<string, any>[]): string {
-  const columns = inferColumns(rows);
-  if (columns.length === 0) return '';
-  const cellStyle = (column: TableColumn) =>
-    `border:1px solid #333;padding:4px 6px;text-align:${tableAlign(column)}`;
-  const head = columns
-    .map(
-      (column) =>
-        `<th style="${cellStyle(column)};background:#f5f5f5;font-weight:600">${columnTitle(column, '', [])}</th>`,
-    )
-    .join('');
-  const body = rows
-    .map(
-      (row) =>
-        `<tr>${columns
-          .map(
-            (column) =>
-              `<td style="${cellStyle(column)}">${renderCell(row, column)}</td>`,
-          )
-          .join('')}</tr>`,
-    )
-    .join('');
-  return `<table style="width:100%;border-collapse:collapse;margin:4px 0;"><thead>${head}</thead><tbody>${body}</tbody></table>`;
-}
-
-/** 取区域的行数据：打印取真实数据，预览取示例值（数组 JSON） */
+/** 取区域的行数据：打印取接口数据，预览取字段示例值（整段数组 JSON） */
 function regionRows(
   region: string,
   fields: PrintRenderField[],
   data?: Record<string, any>,
 ): Record<string, any>[] {
-  const regionField = fields.find((field) => field.id === region);
-  // 打印：接口返回
   if (data) {
-    const value = getByPath(data, region);
-    if (Array.isArray(value)) {
-      return value.map((row) =>
-        row === null || row === undefined || typeof row !== 'object'
-          ? { value: row }
-          : row,
-      );
-    }
+    const value = getStrictPath(data, region);
+    return Array.isArray(value) ? value.map(toRow) : [];
+  }
+  const sampleValue = fields.find((item) => item.id === region)?.sampleValue;
+  if (!sampleValue) return [];
+  try {
+    const parsed = JSON.parse(sampleValue);
+    return Array.isArray(parsed) ? parsed.map(toRow) : [];
+  } catch {
     return [];
   }
-  // 预览：区域字段的示例值（整段数组 JSON）
-  if (regionField?.sampleValue) {
-    try {
-      const parsed = JSON.parse(regionField.sampleValue);
-      const list = Array.isArray(parsed) ? parsed : [parsed];
-      return list.map((row) =>
-        row === null || row === undefined || typeof row !== 'object'
-          ? { value: row }
-          : row,
-      );
-    } catch {
-      return [];
-    }
-  }
-  return [];
 }
 
-/** 渲染表格区域占位符：表头 + 数据行 + 可选合计行 */
-export function renderTable(
-  dataInfo: string,
-  fields: PrintRenderField[] = [],
+/** 是否是数组路径（明细区域）：有数据看数据，预览看字段示例值 */
+function isArrayPath(
+  path: string,
+  fields: PrintRenderField[],
   data?: Record<string, any>,
-): string {
-  const info = parseInfo(dataInfo);
-  if (!info) return '';
-  const region: string = info.region ?? '';
-  if (!region) return '';
-
-  const rows = regionRows(region, fields, data);
-  // 列：占位符覆盖配置优先，否则从数据推断
-  const overrideColumns: TableColumn[] = Array.isArray(info.columns)
-    ? info.columns
-    : [];
-  const columns: TableColumn[] =
-    overrideColumns.length > 0
-      ? overrideColumns.filter((column) => !column.hidden)
-      : inferColumns(rows);
-  if (columns.length === 0) return '';
-
-  const cellStyle = (column: TableColumn) =>
-    `border:1px solid #333;padding:4px 6px;text-align:${tableAlign(column)}`;
-  const head = columns
-    .map(
-      (column) =>
-        `<th style="${cellStyle(column)};background:#f5f5f5;font-weight:600">${columnTitle(column, region, fields)}</th>`,
-    )
-    .join('');
-  const body =
-    rows.length > 0
-      ? rows
-          .map(
-            (row) =>
-              `<tr>${columns
-                .map(
-                  (column) =>
-                    `<td style="${cellStyle(column)}">${renderCell(row, column)}</td>`,
-                )
-                .join('')}</tr>`,
-          )
-          .join('')
-      : `<tr><td colspan="${columns.length}" style="border:1px solid #333;padding:4px 6px;text-align:center;">${$t('infra.printTemplate.message.noSampleValue')}</td></tr>`;
-
-  let foot = '';
-  if (info.showSummary && rows.length > 0) {
-    const summaryFields: string[] =
-      Array.isArray(info.summaryColumns) && info.summaryColumns.length > 0
-        ? info.summaryColumns
-        : columns
-            .filter(
-              (column) =>
-                column.formatter === 'number' ||
-                column.formatter === 'money',
-            )
-            .map((column) => column.field);
-    const totals: Record<string, number> = {};
-    for (const field of summaryFields) {
-      totals[field] = rows.reduce(
-        (sum, row) => sum + toNumber(cellRawValue(row, field)),
-        0,
-      );
+): boolean {
+  if (data) return Array.isArray(getStrictPath(data, path));
+  return fields.some((field) => {
+    if (field.id !== path || !field.sampleValue) return false;
+    try {
+      return Array.isArray(JSON.parse(field.sampleValue));
+    } catch {
+      return false;
     }
-    foot = `<tfoot><tr>${columns
-      .map((column, index) => {
-        const value = summaryFields.includes(column.field)
-          ? formatPrintValue(
-              totals[column.field],
-              column.formatter,
-              column.dictType,
-            )
-          : '';
-        const label = index === 0 ? $t('ui.printTemplateRender.summary') : value;
-        return `<td style="${cellStyle(column)};font-weight:600">${label}</td>`;
-      })
-      .join('')}</tr></tfoot>`;
-  }
-
-  return `<table style="width:100%;border-collapse:collapse;margin:8px 0;"><thead>${head}</thead><tbody>${body}</tbody>${foot}</table>`;
+  });
 }
 
-/** 渲染图片占位符 */
-export function renderImage(dataInfo: string): string {
-  const info = parseInfo(dataInfo);
-  if (!info?.src) return '';
-  const width = info.width ? `width:${info.width}px;` : '';
-  const height = info.height ? `height:${info.height}px;` : '';
-  const fit = info.fit ? `object-fit:${info.fit};` : '';
-  return `<img src="${info.src}" style="${width}${height}${fit}" />`;
+/**
+ * 从一串字段路径里找出最长的数组前缀（表格区域）
+ *
+ * 例如 returnList.receivableList.id -> returnList.receivableList
+ */
+function findRegion(
+  ids: string[],
+  fields: PrintRenderField[],
+  data?: Record<string, any>,
+): string | undefined {
+  for (const id of ids) {
+    const segments = id.split('.');
+    for (let length = segments.length - 1; length > 0; length--) {
+      const prefix = segments.slice(0, length).join('.');
+      if (isArrayPath(prefix, fields, data)) return prefix;
+    }
+  }
+  return undefined;
+}
+
+/** 按字段路径取全局值（打印取数据，预览取示例值） */
+function resolveGlobalValue(
+  id: string,
+  fields: PrintRenderField[],
+  data?: Record<string, any>,
+): any {
+  if (data) return getByPath(data, id);
+  return fields.find((item) => item.id === id)?.sampleValue;
 }
 
 /** 保留 mention 元素自身的 style / class（编辑器里对字段加粗、改字体时会合并到该 span 上） */
@@ -305,7 +149,129 @@ function preserveSpanAttrs(match: string, html: string): string {
   return `<span ${attrs}>${html}</span>`;
 }
 
-/** 渲染模板 HTML：依次替换 mention / table / image 占位符 */
+/** 图片：值是文件地址（或逗号分隔的多个地址），按字段类型 image 渲染为 img */
+function renderImageValue(value: any): string {
+  if (value === null || value === undefined || value === '') return '';
+  return String(value)
+    .split(',')
+    .map((src) => src.trim())
+    .filter(Boolean)
+    .map(
+      (src) =>
+        `<img src="${src}" style="max-width:120px;max-height:120px;object-fit:contain;vertical-align:middle;" />`,
+    )
+    .join(' ');
+}
+
+/** 渲染单个 mention span（保留其 style/class） */
+function renderMentionSpan(
+  match: string,
+  info: Record<string, any>,
+  value: any,
+  fields: PrintRenderField[],
+  emptyText: string,
+): string {
+  const field = fields.find((item) => item.id === info.id);
+  const type = info.type ?? field?.type;
+  // 图片：按字段类型渲染，与格式化器无关
+  if (type === InfraPrintTemplateFieldType.FIELD_TYPE_IMAGE) {
+    const html = renderImageValue(value);
+    return preserveSpanAttrs(
+      match,
+      html || emptyPlaceholder(info.id, emptyText),
+    );
+  }
+  const formatter = info.formatter ?? field?.formatter;
+  const isEmpty = value === null || value === undefined || value === '';
+  // 上下文格式化器（当前用户/当前时间）不依赖字段值
+  if (isContextFormatter(formatter)) {
+    return preserveSpanAttrs(match, formatPrintValue(undefined, formatter));
+  }
+  const formatted = formatPrintValue(
+    value,
+    formatter,
+    info.dictType ?? field?.dictType,
+  );
+  // 字段已配置、只是值为空（如备注）→ 渲染空，不要回显占位符；
+  // 只有「模板里引用了字段配置中不存在的 id」才用占位符提示
+  const html = isEmpty || formatted === '' ? '' : formatted;
+  return preserveSpanAttrs(
+    match,
+    field ? html : emptyPlaceholder(info.id, emptyText),
+  );
+}
+
+/**
+ * 设计器表格：把「表头 + 一行字段」的普通表格按数组重复成多行
+ *
+ * 编辑器里用表格插件画好表头，第二行插入 returnList.receivableList.id 等字段，
+ * 渲染时按最长的数组前缀（returnList.receivableList）取数组，每项重复一行，
+ * 行内字段相对数组元素取值（id -> element.id）。
+ */
+function renderDesignerTables(
+  content: string,
+  fields: PrintRenderField[],
+  data: Record<string, any> | undefined,
+  emptyText: string,
+): string {
+  return content.replaceAll(/<table[^>]*>[\s\S]*?<\/table>/g, (tableHtml) => {
+    let table = tableHtml;
+    const rows = tableHtml.match(/<tr[^>]*>[\s\S]*?<\/tr>/g) ?? [];
+    for (const row of rows) {
+      const infos = [
+        ...row.matchAll(/data-w-e-type="mention"[^>]*data-info="([^"]*)"/g),
+      ]
+        .map((matched) => parseInfo(matched[1] ?? ''))
+        .filter((info): info is Record<string, any> => !!info?.id);
+      if (infos.length === 0) continue;
+      const region = findRegion(
+        infos.map((info) => info.id as string),
+        fields,
+        data,
+      );
+      if (!region) continue;
+      const elements = regionRows(region, fields, data);
+      if (elements.length === 0) {
+        table = table.replace(row, '');
+        continue;
+      }
+      // 同一行元素重复：行内字段相对元素取值，其余字段走全局值
+      const rendered = elements
+        .map((element) =>
+          row.replaceAll(
+            /<span[^>]*data-w-e-type="mention"[^>]*data-info="([^"]*)"[^>]*>[\s\S]*?<\/span>/g,
+            (match: string, dataInfo: string) => {
+              const info = parseInfo(dataInfo);
+              if (!info?.id) return match;
+              const relative = info.id.startsWith(`${region}.`)
+                ? info.id.slice(region.length + 1)
+                : undefined;
+              const value =
+                relative === undefined
+                  ? resolveGlobalValue(info.id, fields, data)
+                  : getByPath(element, relative);
+              return renderMentionSpan(match, info, value, fields, emptyText);
+            },
+          ),
+        )
+        .join('');
+      table = table.replace(row, rendered);
+    }
+    return table;
+  });
+}
+
+/** 渲染图片占位符 */
+export function renderImage(dataInfo: string): string {
+  const info = parseInfo(dataInfo);
+  if (!info?.src) return '';
+  const width = info.width ? `width:${info.width}px;` : '';
+  const height = info.height ? `height:${info.height}px;` : '';
+  const fit = info.fit ? `object-fit:${info.fit};` : '';
+  return `<img src="${info.src}" style="${width}${height}${fit}" />`;
+}
+
+/** 渲染模板 HTML：设计器表格 → 图片 → mention */
 export function renderPrintHtml(
   content: string,
   fields: PrintRenderField[] = [],
@@ -314,41 +280,30 @@ export function renderPrintHtml(
 ): string {
   if (!content) return '';
   const valueMap = buildValueMap(fields, data);
-  return content
+  // 先处理设计器表格（表头 + 一行字段 → 按数组重复成多行），再替换其余占位符
+  const expandedContent = renderDesignerTables(content, fields, data, emptyText);
+  return expandedContent
+    .replaceAll(
+      /<div[^>]*data-w-e-type="image"[^>]*data-info="([^"]*)"[^>]*>[\s\S]*?<\/div>/g,
+      (_match: string, dataInfo: string) => renderImage(dataInfo),
+    )
     .replaceAll(
       /<span[^>]*data-w-e-type="mention"[^>]*data-info="([^"]*)"[^>]*>[\s\S]*?<\/span>/g,
       (match: string, dataInfo: string) => {
         const info = parseInfo(dataInfo);
         if (!info) return match;
         const field = valueMap.get(info.id);
-        const formatter = info.formatter ?? field?.formatter;
-        // 上下文格式化器（当前用户/当前时间）不依赖字段值
-        if (isContextFormatter(formatter)) {
-          return preserveSpanAttrs(
-            match,
-            formatPrintValue(undefined, formatter),
-          );
-        }
-        if (!field) {
-          return preserveSpanAttrs(match, emptyPlaceholder(info.id, emptyText));
-        }
-        const value = formatPrintValue(
-          field.value,
-          formatter,
-          info.dictType ?? field.dictType,
-        );
-        return preserveSpanAttrs(
+        return renderMentionSpan(
           match,
-          value === '' ? emptyPlaceholder(info.id, emptyText) : value,
+          {
+            ...info,
+            formatter: info.formatter ?? field?.formatter,
+            dictType: info.dictType ?? field?.dictType,
+          },
+          field?.value,
+          fields,
+          emptyText,
         );
       },
-    )
-    .replaceAll(
-      /<div[^>]*data-w-e-type="table"[^>]*data-info="([^"]*)"[^>]*>[\s\S]*?<\/div>/g,
-      (_match: string, dataInfo: string) => renderTable(dataInfo, fields, data),
-    )
-    .replaceAll(
-      /<div[^>]*data-w-e-type="image"[^>]*data-info="([^"]*)"[^>]*>[\s\S]*?<\/div>/g,
-      (_match: string, dataInfo: string) => renderImage(dataInfo),
     );
 }

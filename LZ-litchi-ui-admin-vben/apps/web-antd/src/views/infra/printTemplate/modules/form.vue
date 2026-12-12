@@ -30,6 +30,7 @@ import { $t } from '#/locales';
 import { InfraPrintTemplateFiledFormatter } from '#/utils';
 
 import {
+  fieldTypeOptions,
   formatterOptions,
   useFieldConfigColumns,
   useFormSchema,
@@ -323,7 +324,13 @@ function onBack() {
         size="small"
       >
         <template #bodyCell="{ column, index, record }">
-          <template v-if="column.key === 'id'">
+          <template v-if="column.key === 'type'">
+            <I18nSelect
+              v-model:model-value="record.type"
+              :options="fieldTypeOptions"
+            />
+          </template>
+          <template v-else-if="column.key === 'id'">
             <Input v-model:value="record.id" placeholder="order.customerName" />
           </template>
           <template v-else-if="column.key === 'name'">

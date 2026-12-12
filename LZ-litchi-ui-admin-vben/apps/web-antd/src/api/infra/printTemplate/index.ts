@@ -21,6 +21,7 @@ export namespace PrintTemplateApi {
 
   /** 字段加载配置项 */
   export interface FieldConfig {
+    type?: string; // 字段类型：field 表单字段 / tableColumn 表格列 / image 图片
     id?: string; // 字段标识（点路径）；数组字段即明细区域路径，如 outList
     name?: string; // 字段名称
     formatter?: string; // 格式化器

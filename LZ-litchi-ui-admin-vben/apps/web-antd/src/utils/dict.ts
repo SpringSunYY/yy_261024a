@@ -225,6 +225,8 @@ enum DICT_TYPE {
 
   INFRA_PRINT_TEMPLATE_FILED_FORMATTER = 'infra_print_template_filed_formatter', // 打印模板字段格式化
 
+  INFRA_PRINT_TEMPLATE_FIELD_TYPE = 'infra_print_template_field_type', // 打印模板字段类型
+
   SYSTEM_DATA_SCOPE = 'system_data_scope',
   SYSTEM_LOGIN_RESULT = 'system_login_result',
 

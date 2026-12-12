@@ -40,7 +40,9 @@ const props = withDefaults(
     printable: true,
     printId: 'printTemplateView',
     popTitle: '&nbsp;',
-    extraCss: '',
+    // 默认加载 public/print.css（vue3-print-nb 的 extraCss 是要加载的 CSS 文件路径）；
+    // 不传时会先构建默认样式表、再拼接这个具名 CSS
+    extraCss: '/print.css',
   },
 );
 
@@ -134,8 +136,38 @@ const printObj = computed(() => ({
   text-decoration: underline;
 }
 
+/*
+ * TinyMCE 官方规则：content_css / content_style 只在编辑器 iframe 内生效，
+ * 不会写进 HTML，渲染到页面上必须自行加载同一份内容 CSS。
+ * 这里复刻 skin content/default/content.min.css 的表格规则，否则
+ * `border="1"` 在宿主页面（Tailwind/antd reset 会清掉 border、padding）
+ * 下完全无边框 —— 编辑器里看得见、预览/打印看不见。
+ * 规则与编辑器侧保持一致：table[border] 才有边框，border="0" 不画，
+ * table 自带 border-width/style/color 时不覆盖（尊重模板里自设的边框）。
+ * 因为用 :deep()，选择器需在目标元素上再加 .print-area 前缀。
+ */
 .print-area :deep(table) {
   border-collapse: collapse;
+}
+
+.print-area :deep(table:not([cellpadding]) td),
+.print-area :deep(table:not([cellpadding]) th) {
+  padding: 0.4rem;
+}
+
+.print-area :deep(table[border]:not([border="0"]):not([style*="border-width"]) td),
+.print-area :deep(table[border]:not([border="0"]):not([style*="border-width"]) th) {
+  border-width: 1px;
+}
+
+.print-area :deep(table[border]:not([border="0"]):not([style*="border-style"]) td),
+.print-area :deep(table[border]:not([border="0"]):not([style*="border-style"]) th) {
+  border-style: solid;
+}
+
+.print-area :deep(table[border]:not([border="0"]):not([style*="border-color"]) td),
+.print-area :deep(table[border]:not([border="0"]):not([style*="border-color"]) th) {
+  border-color: #ccc;
 }
 
 .print-area :deep(p) {

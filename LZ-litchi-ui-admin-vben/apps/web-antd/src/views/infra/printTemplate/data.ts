@@ -279,9 +279,23 @@ export const formatterOptions = computed(() =>
   ),
 );
 
+/** 字段类型选项（field 表单 / tableColumn 表格列 / image 图片） */
+export const fieldTypeOptions = computed(() =>
+  getDictOptions(DICT_TYPE.INFRA_PRINT_TEMPLATE_FIELD_TYPE, 'string').map(
+    (item) => ({ label: item.label, value: String(item.value) }),
+  ),
+);
+
 /** 字段加载配置表格的列 */
 export function useFieldConfigColumns(): any[] {
   return [
+    {
+      title: $t('infra.printTemplate.field.fieldConfigType'),
+      dataIndex: 'type',
+      key: 'type',
+      align: 'center',
+      width: 130,
+    },
     {
       title: $t('infra.printTemplate.field.fieldConfigId'),
       dataIndex: 'id',

@@ -21,7 +21,7 @@ defineOptions({ name: 'PrintTemplateEditor' });
 const props = withDefaults(defineProps<PrintTemplateEditorProps>(), {
   modelValue: '',
   fieldConfig: () => [],
-  height: 500,
+  height: 800,
   tinymceScriptSrc: `${import.meta.env.VITE_BASE}tinymce/tinymce.min.js`,
   moduleType: MODULE_TYPE_ENUM.INFRA,
   toolbar:
@@ -58,11 +58,9 @@ const TINYMCE_LANG_MAP: Record<string, string> = {
   'en-US': 'en',
   'zh-CN': 'zh-CN',
 };
-const langName = computed(
-  () => TINYMCE_LANG_MAP[locale.value] ?? locale.value,
-);
+const langName = computed(() => TINYMCE_LANG_MAP[locale.value] ?? locale.value);
 
-/** @ 自动补全可选字段（示例值是数组的字段识别为明细区域，可插入表格） */
+/** @ 自动补全可选字段 */
 const mentionList = computed(() =>
   (props.fieldConfig || [])
     .filter((item) => item.id)
@@ -71,16 +69,9 @@ const mentionList = computed(() =>
       name: item.name || (item.id as string),
       formatter: item.formatter,
       dictType: item.dictType,
-      isRegion: isArraySample(item.sampleValue),
+      type: item.type,
     })),
 );
-
-/** 示例值是否是数组（明细区域） */
-function isArraySample(sampleValue?: string): boolean {
-  if (!sampleValue) return false;
-  const text = sampleValue.trim();
-  return text.startsWith('[') && text.endsWith(']');
-}
 
 const tinyInit = computed(() => ({
   height: props.height,
@@ -141,3 +132,29 @@ onBeforeUnmount(() => {
     />
   </div>
 </template>
+
+<style lang="scss">
+/**
+ * TinyMCE 的全部浮层（工具栏下拉 / 悬浮提示 / 右键菜单 / 对话框 + 遮罩）都挂在
+ * `.tox-tinymce-aux` 这个容器里，容器本身是 body 的直接子节点。
+ *
+ * ⚠️ 两个必须处理的点（缺一个都会「菜单弹不出来 / 弹出来点不动」）：
+ *
+ * 1) z-index：vben modal / drawer 的 --popup-z-index = 2000，
+ *    容器默认 1300 会被整个盖住，抬到 3000。
+ *
+ * 2) pointer-events：radix-vue 的 Dialog（vben modal 底层）在 modal 模式下会给
+ *    body 设 `pointer-events: none`（scroll lock），只对自己 portal 里的内容恢复
+ *    auto。TinyMCE 的 aux 容器挂在 body 下、不在 portal 内，于是继承到 none ——
+ *    浮层看得见却完全点不动（下拉菜单、对话框按钮全部失效）。
+ *    这里显式恢复 auto。容器是 width:100% / height:0 的 relative 空壳，
+ *    不会拦住页面其它点击。
+ *
+ * ⚠️ 不要再单独给 .tox-dialog-wrap 或 .tox-menu 写 z-index，
+ *    皮肤内部顺序是 dialog-wrap 1100 < menu 1150，改了就重现「对齐下拉被白遮罩压住」。
+ */
+.tox.tox-silver-sink.tox-tinymce-aux {
+  z-index: 3000 !important;
+  pointer-events: auto !important;
+}
+</style>

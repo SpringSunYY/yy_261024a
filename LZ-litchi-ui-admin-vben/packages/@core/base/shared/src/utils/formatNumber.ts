@@ -29,6 +29,24 @@ export function formatToFraction(num: number | string | undefined): string {
 }
 
 /**
+ * 百分比：保留指定小数位并追加 %
+ *
+ * 例如说：12.50%
+ *
+ * @param num 百分比数值（已是百分数，不再乘以 100）
+ * @param digit 小数位，默认 2
+ */
+export function formatePercent(
+  num: number | string | undefined,
+  digit: number = 2,
+): string {
+  if (isEmpty(num) || isUndefined(num)) return '';
+  const parsed = isString(num) ? Number.parseFloat(num) : num;
+  if (Number.isNaN(parsed)) return '';
+  return `${parsed.toFixed(digit)}%`;
+}
+
+/**
  * 将一个数转换为 1.00 这样
  * 数据呈现的时候使用
  *

@@ -629,6 +629,7 @@
       "content": "模板内容",
       "fieldConfig": "字段加载配置",
       "fieldConfigId": "字段标识",
+      "fieldConfigType": "字段类型",
       "fieldConfigName": "字段名称",
       "fieldConfigFormatter": "格式化器",
       "fieldConfigDictType": "字典类型",

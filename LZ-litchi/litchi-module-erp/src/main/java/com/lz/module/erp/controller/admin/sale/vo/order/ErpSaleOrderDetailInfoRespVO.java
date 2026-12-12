@@ -24,7 +24,7 @@ public class ErpSaleOrderDetailInfoRespVO {
     @Schema(description = "销售订单")
     private ErpSaleOrderRespVO order;
 
-    @Schema(description = "发货通知单（订单项）列表")
+    @Schema(description = "订单明细（订单项）列表")
     private List<ErpSaleOrderItemsRespVO> items;
 
     @Schema(description = "关联的销售出库单列表（含各自的应收单）")

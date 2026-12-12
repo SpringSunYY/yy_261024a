@@ -1,7 +1,12 @@
 import type { PrintRenderField } from './typing';
 
 import { useUserStore } from '@vben/stores';
-import { formatDate, formatDateTime, formateToYuan } from '@vben/utils';
+import {
+  formatDate,
+  formatDateTime,
+  formatePercent,
+  formateToYuan,
+} from '@vben/utils';
 
 import dayjs from 'dayjs';
 
@@ -11,19 +16,20 @@ import { getDictLabel, InfraPrintTemplateFiledFormatter } from '#/utils';
 /**
  * 格式化器注册表：与字典 infra_print_template_filed_formatter 一一对应
  *
- * 值格式化器（依赖字段值）：
- * - text：原样输出
- * - number：数量（千分位，保留 2 位）
- * - money：金额（元）
- * - percent：百分比
- * - date：日期
- * - datetime：时间
- * - dict：字典（配合 dictType）
+ * 值格式化器（依赖字段值），值 = 实际调用的方法名：
+ * - text：原样输出（默认）
+ * - formateToYuan：金额（元）
+ * - formatePercent：百分比
+ * - formatDate：日期
+ * - formatDateTime：时间
+ * - dict：字典（getDictLabel，配合 dictType）
  *
  * 上下文格式化器（不依赖字段值）：
  * - currentUser：当前用户
  * - currentTime：当前时间
  * - currentDate：当前日期
+ *
+ * 图片不是格式化器，由字段类型 image 决定渲染方式。
  */
 type ValueFormatter = (value: any, dictType?: string) => string;
 
@@ -41,22 +47,21 @@ function toTimeValue(value: any): any {
 const VALUE_FORMATTERS: Record<string, ValueFormatter> = {
   [InfraPrintTemplateFiledFormatter.FILED_FORMATTER_TEXT]: (value) =>
     value === null || value === undefined ? '' : String(value),
-  [InfraPrintTemplateFiledFormatter.FILED_FORMATTER_NUMBER]: (value) =>
-    value === null || value === undefined ? '' : String(value),
-  [InfraPrintTemplateFiledFormatter.FILED_FORMATTER_MONEY]: (value) =>
+  [InfraPrintTemplateFiledFormatter.FILED_FORMATTER_FORMATE_TO_YUAN]: (value) =>
     formateToYuan(value, $t),
-  [InfraPrintTemplateFiledFormatter.FILED_FORMATTER_PERCENT]: (value) =>
-    value === null || value === undefined ? '' : String(value),
-  [InfraPrintTemplateFiledFormatter.FILED_FORMATTER_DATE]: (value) =>
+  [InfraPrintTemplateFiledFormatter.FILED_FORMATTER_FORMATE_PERCENT]: (value) =>
+    formatePercent(value),
+  [InfraPrintTemplateFiledFormatter.FILED_FORMATTER_FORMAT_DATE]: (value) =>
     (formatDate(toTimeValue(value)) as string) ?? '',
-  [InfraPrintTemplateFiledFormatter.FILED_FORMATTER_DATETIME]: (value) =>
-    (formatDateTime(toTimeValue(value)) as string) ?? '',
+  [InfraPrintTemplateFiledFormatter.FILED_FORMATTER_FORMAT_DATE_TIME]: (
+    value,
+  ) => (formatDateTime(toTimeValue(value)) as string) ?? '',
   [InfraPrintTemplateFiledFormatter.FILED_FORMATTER_DICT]: (value, dictType) =>
     value === null || value === undefined
       ? ''
-      : dictType
+      : (dictType
         ? getDictLabel(dictType, value) || String(value)
-        : String(value),
+        : String(value)),
 };
 
 /** 上下文格式化器：取当前环境，不依赖字段值 */
@@ -178,6 +183,7 @@ export function getByPath(data: any, path: string): any {
   let current: any = data;
   for (let index = 0; index < segments.length; index++) {
     const segment = segments[index];
+    if (segment === undefined) return undefined;
     if (current === null || current === undefined) return current;
     if (Array.isArray(current)) {
       // 数组：逐个元素取剩余路径并展平
@@ -188,10 +194,7 @@ export function getByPath(data: any, path: string): any {
       });
       return values.filter((value) => value !== null && value !== undefined);
     }
-    if (
-      typeof current === 'object' &&
-      !(segment in current)
-    ) {
+    if (typeof current === 'object' && !(segment in current)) {
       // 兼容包装结构：当前对象没有该字段时，到子对象里继续找
       const rest = segments.slice(index).join('.');
       for (const child of Object.values(current)) {

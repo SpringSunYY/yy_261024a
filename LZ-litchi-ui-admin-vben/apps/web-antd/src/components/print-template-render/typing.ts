@@ -14,4 +14,6 @@ export interface PrintRenderField {
    * - 数组字段（明细区域）：整段数组的 JSON 字符串，表格按它渲染多行
    */
   sampleValue?: string;
+  /** 字段类型（字典 infra_print_template_field_type）：field 表单字段 / tableColumn 表格列 / image 图片 */
+  type?: string;
 }
