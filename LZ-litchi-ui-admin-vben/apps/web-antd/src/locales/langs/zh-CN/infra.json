@@ -666,9 +666,18 @@
       "status": "状态",
       "sourceTarget": "数据源接口",
       "sourceConfig": "数据源配置",
-      "sourceConfigParams": "query 参数",
+      "sourceConfigGroup": "接口配置",
+      "sourceConfigParams": "请求参数",
       "sourceConfigPathParams": "路径插槽",
       "sourceConfigHeaders": "请求头",
+      "sourceTargetHelp": "以 / 开头表示调用本系统内部接口；以 http:// 或 https:// 开头表示调用外部接口",
+      "sourceTargetInvalid": "接口地址必须以 / 或 http(s):// 开头",
+      "sourceTargetInternalTip": "内部接口：会带上当前登录态",
+      "sourceTargetExternalTip": "外部接口：不会带登录态，需对方开放跨域",
+      "sourceConfigParamsEmpty": "参数值支持 $bizId / $userId / $tenantId 变量",
+      "sourceConfigPathParamsEmpty": "地址里没有 {0} {1} 这样的插槽",
+      "sourceConfigPathParamsHelp": "键由接口地址里的 {n} 自动生成，这里只填试请求用的示例值；真实打印时由调用方传入",
+      "sourceConfigHeadersEmpty": "外部接口鉴权头等，内部接口一般无需填写",
       "currentVersion": "当前版本",
       "versionHistory": "版本历史",
       "isDefault": "是否默认",
@@ -681,6 +690,8 @@
       "preview": "预览",
       "addField": "添加字段",
       "editContent": "编辑内容",
+      "addItem": "添加一项",
+      "testSource": "发送一次请求",
       "back": "返回列表"
     },
     "message": {
@@ -689,7 +700,9 @@
       "copySuffix": "_副本",
       "previewTitle": "模板预览",
       "noSampleValue": "未配置示例值",
-      "saveFirstForVersion": "请先保存模板，再保存版本"
+      "saveFirstForVersion": "请先保存模板，再保存版本",
+      "sourceRequestSuccess": "请求成功，耗时 {0}ms，数据已填入下方预览",
+      "sourceRequestFail": "请求失败：{0}"
     },
     "back": {
       "codeDuplicate": "模板编码【{0}】已存在",

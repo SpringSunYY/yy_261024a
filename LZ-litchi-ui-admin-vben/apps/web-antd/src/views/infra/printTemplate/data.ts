@@ -2,10 +2,12 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PrintTemplateApi } from '#/api/infra/printTemplate';
 
-import { computed } from 'vue';
+import { computed, markRaw } from 'vue';
 
 import { $t } from '@vben/locales';
 
+import { z } from '#/adapter/form';
+import { validateSourceTarget } from '#/api/infra/printTemplate';
 import {
   CUSTOM_PAPER,
   DEFAULT_PAPER,
@@ -18,6 +20,8 @@ import {
   InfraPrintTemplateBizType,
   MODULE_TYPE_ENUM,
 } from '#/utils';
+
+import KeyValueEditor from './modules/key-value-editor.vue';
 
 /** 纸张下拉选项：由 PAPER_PRESETS 生成，避免表单与渲染尺寸两处硬编码 */
 function getPaperOptions() {
@@ -129,41 +133,6 @@ export function useFormSchema(): VbenFormSchema[] {
         optionType: 'button',
       },
     },
-    /** 数据源接口 */
-    {
-      fieldName: 'sourceTarget',
-      label: $t('infra.printTemplate.field.sourceTarget'),
-      component: 'Input',
-      componentProps: {
-        placeholder: $t('ui.placeholder.input', [
-          $t('infra.printTemplate.field.sourceTarget'),
-        ]),
-      },
-    },
-    /** 数据源配置 - query 参数 */
-    {
-      fieldName: 'sourceConfigParams',
-      label: $t('infra.printTemplate.field.sourceConfigParams'),
-      component: 'Input',
-      componentProps: {
-        placeholder: '{"id":"$bizId"}',
-      },
-    },
-    /** 数据源配置 - 路径插槽 */
-    {
-      fieldName: 'sourceConfigPathParams',
-      label: $t('infra.printTemplate.field.sourceConfigPathParams'),
-      component: 'Input',
-      componentProps: {
-        placeholder: '{"id":"$bizId"}',
-      },
-    },
-    /** 数据源配置 - 请求头 */
-    {
-      fieldName: 'sourceConfigHeaders',
-      label: $t('infra.printTemplate.field.sourceConfigHeaders'),
-      component: 'Input',
-    },
     /** 是否默认 */
     {
       fieldName: 'isDefault',
@@ -186,6 +155,67 @@ export function useFormSchema(): VbenFormSchema[] {
         placeholder: $t('ui.placeholder.input', [
           $t('infra.printTemplate.field.remark'),
         ]),
+      },
+    },
+  ];
+}
+
+/** 接口配置表单 */
+export function useSourceConfigSchema(): VbenFormSchema[] {
+  return [
+    /** 数据源接口 */
+    {
+      fieldName: 'sourceTarget',
+      label: $t('infra.printTemplate.field.sourceTarget'),
+      component: 'Input',
+      componentProps: {
+        placeholder: '/erp/purchase/order/{0}/detail-info/{1}',
+      },
+      help: $t('infra.printTemplate.field.sourceTargetHelp'),
+      // 只允许 `/` 开头的内部接口，或 http(s):// 开头的外部接口
+      rules: z
+        .string()
+        .refine(
+          (value) => validateSourceTarget(value) !== 'invalid',
+          $t('infra.printTemplate.field.sourceTargetInvalid'),
+        )
+        .optional(),
+    },
+    /** 查询参数 */
+    {
+      fieldName: 'sourceConfigParams',
+      label: $t('infra.printTemplate.field.sourceConfigParams'),
+      component: markRaw(KeyValueEditor),
+      formItemClass: 'col-span-2',
+      componentProps: {
+        emptyText: $t('infra.printTemplate.field.sourceConfigParamsEmpty'),
+        keyPlaceholder: 'id',
+        valuePlaceholder: '$bizId',
+      },
+    },
+    /** 路径插槽：键由地址里的 {0} {1} 自动生成 */
+    {
+      fieldName: 'sourceConfigPathParams',
+      label: $t('infra.printTemplate.field.sourceConfigPathParams'),
+      component: markRaw(KeyValueEditor),
+      formItemClass: 'col-span-2',
+      componentProps: (values: any) => ({
+        emptyText: $t('infra.printTemplate.field.sourceConfigPathParamsEmpty'),
+        slotSource: values.sourceTarget ?? '',
+        valuePlaceholder: '123',
+      }),
+      help: $t('infra.printTemplate.field.sourceConfigPathParamsHelp'),
+    },
+    /** 请求头 */
+    {
+      fieldName: 'sourceConfigHeaders',
+      label: $t('infra.printTemplate.field.sourceConfigHeaders'),
+      component: markRaw(KeyValueEditor),
+      formItemClass: 'col-span-2',
+      componentProps: {
+        emptyText: $t('infra.printTemplate.field.sourceConfigHeadersEmpty'),
+        keyPlaceholder: 'X-Token',
+        valuePlaceholder: 'xxx',
       },
     },
   ];

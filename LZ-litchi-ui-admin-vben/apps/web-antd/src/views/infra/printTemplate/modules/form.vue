@@ -21,7 +21,9 @@ import { useVbenForm } from '#/adapter/form';
 import {
   createPrintTemplate,
   getPrintTemplate,
+  parseKeyValueJson,
   savePrintTemplateVersion,
+  stringifyKeyValue,
   updatePrintTemplate,
 } from '#/api/infra/printTemplate';
 import I18nSelect from '#/components/i18n/i18n-select/i18n-select.vue';
@@ -35,7 +37,9 @@ import {
   useFieldConfigColumns,
   useFormSchema,
   usePrintConfigSchema,
+  useSourceConfigSchema,
 } from '../data';
+import SourceTest from './source-test.vue';
 import TemplateEditor from './template-editor.vue';
 
 defineOptions({ name: 'InfraPrintTemplateEdit' });
@@ -126,6 +130,30 @@ async function onConfirmContent(html: string) {
   await formApi.setFieldValue('content', html);
 }
 
+// ==================== 接口配置表单 ====================
+/** 接口配置的当前值：试请求按钮据此取地址 / 参数 / 插槽 / 请求头 */
+const sourceConfigValues = ref<Record<string, any>>({});
+
+const [SourceConfigForm, sourceConfigFormApi] = useVbenForm({
+  commonConfig: {
+    componentProps: { class: 'w-full' },
+    formItemClass: 'col-span-1',
+    labelWidth: 110,
+  },
+  wrapperClass: 'grid-cols-2',
+  layout: 'horizontal',
+  schema: useSourceConfigSchema(),
+  showDefaultActions: false,
+  handleValuesChange: (values) => {
+    sourceConfigValues.value = values as Record<string, any>;
+  },
+});
+
+/** 试请求成功后，把数据填进预览 */
+function onSourceTestSuccess(data: unknown) {
+  previewDataText.value = JSON.stringify(data, null, 2);
+}
+
 // ==================== 打印配置表单 ====================
 /** 预览用打印配置：跟随表单实时变化，改纸张 / 边距立刻能看到效果 */
 const previewPrintConfig = ref<PrintTemplateApi.PrintConfig>({});
@@ -177,12 +205,15 @@ async function fillData(data: PrintTemplateApi.PrintTemplate) {
   contentValue.value = data.content ?? '';
   // 先重置再回填：切换版本后某些字段可能为空，setValues 只会覆盖传入的字段，旧值会残留
   await formApi.resetForm();
+  await sourceConfigFormApi.resetForm();
   await printConfigFormApi.resetForm();
-  await formApi.setValues({
-    ...data,
-    sourceConfigParams: data.sourceConfig?.params,
-    sourceConfigPathParams: data.sourceConfig?.pathParams,
-    sourceConfigHeaders: data.sourceConfig?.headers,
+  await formApi.setValues(data);
+  // 后端把三项都存成 JSON 字符串，表单里用键值对数组编辑，这里做一次转换
+  await sourceConfigFormApi.setValues({
+    sourceConfigHeaders: parseKeyValueJson(data.sourceConfig?.headers),
+    sourceConfigParams: parseKeyValueJson(data.sourceConfig?.params),
+    sourceConfigPathParams: parseKeyValueJson(data.sourceConfig?.pathParams),
+    sourceTarget: data.sourceTarget,
   });
   await printConfigFormApi.setValues(data.printConfig ?? {});
   previewPrintConfig.value = { ...data.printConfig };
@@ -220,17 +251,15 @@ onMounted(async () => {
 /** 收集表单数据 */
 async function collectData(): Promise<PrintTemplateApi.PrintTemplate> {
   const values: any = await formApi.getValues();
+  const sourceValues: any = await sourceConfigFormApi.getValues();
   const printConfig =
     (await printConfigFormApi.getValues()) as PrintTemplateApi.PrintConfig;
-  // 把扁平的 sourceConfig 字段组装成对象
+  // 三项在表单里是键值对数组，后端以 JSON 字符串存储，提交前序列化
   const sourceConfig: PrintTemplateApi.SourceConfig = {
-    params: values.sourceConfigParams,
-    pathParams: values.sourceConfigPathParams,
-    headers: values.sourceConfigHeaders,
+    headers: stringifyKeyValue(sourceValues.sourceConfigHeaders),
+    params: stringifyKeyValue(sourceValues.sourceConfigParams),
+    pathParams: stringifyKeyValue(sourceValues.sourceConfigPathParams),
   };
-  delete values.sourceConfigParams;
-  delete values.sourceConfigPathParams;
-  delete values.sourceConfigHeaders;
   return {
     ...values,
     id: templateId.value as number,
@@ -239,6 +268,8 @@ async function collectData(): Promise<PrintTemplateApi.PrintTemplate> {
     fieldConfig: fieldConfigList.value,
     printConfig,
     sourceConfig,
+    // 数据源接口在接口配置表单里，不在主表单
+    sourceTarget: sourceValues.sourceTarget,
   };
 }
 
@@ -314,6 +345,18 @@ function onBack() {
           </div>
         </template>
       </Form>
+
+      <Divider orientation="left">
+        {{ $t('infra.printTemplate.field.sourceConfigGroup') }}
+      </Divider>
+      <SourceConfigForm class="w-full" />
+      <div class="flex justify-center">
+        <SourceTest
+          :values="sourceConfigValues"
+          @success="onSourceTestSuccess"
+        />
+      </div>
+
       <Divider orientation="left">
         {{ $t('infra.printTemplate.field.printConfig') }}
       </Divider>

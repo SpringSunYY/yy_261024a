@@ -652,9 +652,18 @@
       "status": "Status",
       "sourceTarget": "Source Target",
       "sourceConfig": "Source Config",
+      "sourceConfigGroup": "API Config",
       "sourceConfigParams": "Query Params",
-      "sourceConfigPathParams": "Path Params",
+      "sourceConfigPathParams": "Path Slots",
       "sourceConfigHeaders": "Headers",
+      "sourceTargetHelp": "Start with / to call an internal API; start with http:// or https:// to call an external API",
+      "sourceTargetInvalid": "The API path must start with / or http(s)://",
+      "sourceTargetInternalTip": "Internal API: the current login is sent along",
+      "sourceTargetExternalTip": "External API: no login is sent; the server must allow CORS",
+      "sourceConfigParamsEmpty": "Values support the $bizId / $userId / $tenantId variables",
+      "sourceConfigPathParamsEmpty": "The path has no {0} {1} slots",
+      "sourceConfigPathParamsHelp": "Keys are derived from the {n} slots in the path; here you only enter sample values for the test request. Real printing passes them in from the caller",
+      "sourceConfigHeadersEmpty": "For external API auth headers; internal APIs usually need none",
       "currentVersion": "Current Version",
       "versionHistory": "Version History",
       "isDefault": "Is Default",
@@ -667,6 +676,8 @@
       "preview": "Preview",
       "addField": "Add Field",
       "editContent": "Edit Content",
+      "addItem": "Add Item",
+      "testSource": "Send Test Request",
       "back": "Back"
     },
     "message": {
@@ -675,7 +686,9 @@
       "copySuffix": "_copy",
       "previewTitle": "Template Preview",
       "noSampleValue": "No sample value",
-      "saveFirstForVersion": "Please save the template first"
+      "saveFirstForVersion": "Please save the template first",
+      "sourceRequestSuccess": "Request succeeded in {0}ms; the data has been filled into the preview below",
+      "sourceRequestFail": "Request failed: {0}"
     },
     "back": {
       "notExists": "Print template not exists",
