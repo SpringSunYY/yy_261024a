@@ -51,4 +51,8 @@ export interface PrintTemplateEditorProps {
   automaticUploads?: boolean;
   /** 图片上传页签 */
   imageUploadtab?: boolean;
+  /** 表格列/行拖拽改宽高（默认启用） */
+  tableResize?: boolean;
+  /** 列宽拖拽策略，默认 preservetable（表格总宽不变） */
+  tableColumnResizing?: 'preservetable' | 'resizetable';
 }

@@ -231,12 +231,11 @@ function renderDesignerTables(
       );
       if (!region) continue;
       const elements = regionRows(region, fields, data);
-      if (elements.length === 0) {
-        table = table.replace(row, '');
-        continue;
-      }
+      // 无数据时保留一行模板行（空列）：直接走下面的 map 会拼出空字符串导致整行消失，
+      // 故用一个空元素兜底渲染一行，行内相对字段渲染为空单元格，全局字段仍走全局值
+      const rowElements = elements.length > 0 ? elements : [{}];
       // 同一行元素重复：行内字段相对元素取值，其余字段走全局值
-      const rendered = elements
+      const rendered = rowElements
         .map((element) =>
           row.replaceAll(
             /<span[^>]*data-w-e-type="mention"[^>]*data-info="([^"]*)"[^>]*>[\s\S]*?<\/span>/g,
@@ -255,9 +254,67 @@ function renderDesignerTables(
           ),
         )
         .join('');
-      table = table.replace(row, rendered);
+      table = table.replace(
+        row,
+        elements.length === 0 ? applyEmptyRowHeight(rendered, row) : rendered,
+      );
     }
     return table;
+  });
+}
+
+/** 从一段 HTML 的开标签 style / height 属性里取显式高度（px 数值字符串） */
+function parseExplicitHeight(openTag: string): string | undefined {
+  return (
+    /height\s*:\s*([\d.]+)px/i.exec(openTag)?.[1] ??
+    /height\s*=\s*"([\d.]+)"|height\s*=\s*'([\d.]+)'/
+      .exec(openTag)
+      ?.slice(1)
+      .find(Boolean)
+  );
+}
+
+/** 单元格是否为空（去掉标签、空白与 &nbsp; 后无文字） */
+function isEmptyCell(inner: string): boolean {
+  return (
+    inner
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;|&#160;/gi, '')
+      .trim() === ''
+  );
+}
+
+/**
+ * 空数据兜底行：把高度补齐到与模板行一致
+ *
+ * 模板行靠内容（文字行）或 <tr style="height:..."> 给出行高；mention 被替换成空值后
+ * 单元格只剩 padding，行高就塌成一个与模板无关的高度。处理：
+ * - 空单元格补 &nbsp;，撑出与有数据时一致的文本行高；
+ * - 模板行（<tr> 或单元格）上显式设定的 height 补到 <tr> 上，
+ *   避免只写在单元格上又被空内容忽略。
+ */
+function applyEmptyRowHeight(renderedRow: string, templateRow: string): string {
+  const filled = renderedRow.replace(
+    /<(td|th)(\s[^>]*)?>([\s\S]*?)<\/\1>/g,
+    (_match, tag: string, attrs: string | undefined, inner: string) =>
+      `<${tag}${attrs ?? ''}>${isEmptyCell(inner) ? '&nbsp;' : inner}</${tag}>`,
+  );
+  const trOpen = /<tr[^>]*>/i.exec(templateRow)?.[0] ?? '';
+  const firstCellOpen = /<t[dh][^>]*>/i.exec(templateRow)?.[0] ?? '';
+  const height =
+    parseExplicitHeight(trOpen) ?? parseExplicitHeight(firstCellOpen);
+  if (!height) return filled;
+  return filled.replace(/<tr([^>]*)>/i, (_match, attrs: string) => {
+    if (/height\s*:/i.test(attrs)) return _match;
+    const styleMatch = /style\s*=\s*"(.*?)"/i.exec(attrs);
+    if (styleMatch) {
+      const merged = attrs.replace(
+        styleMatch[0],
+        `style="${styleMatch[1]}height: ${height}px;"`,
+      );
+      return `<tr${merged}>`;
+    }
+    return `<tr${attrs} style="height: ${height}px;">`;
   });
 }
 

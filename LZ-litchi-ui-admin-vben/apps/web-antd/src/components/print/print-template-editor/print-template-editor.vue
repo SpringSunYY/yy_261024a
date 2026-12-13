@@ -15,6 +15,7 @@ import { MODULE_TYPE_ENUM } from '#/utils';
 
 import { setupImageFreeDrag } from './image-drag';
 import { setupMentionPlugin } from './mention-plugin';
+import { setupTableResizeLabel } from './table-resize-label';
 
 defineOptions({ name: 'PrintTemplateEditor' });
 
@@ -34,6 +35,8 @@ const props = withDefaults(defineProps<PrintTemplateEditorProps>(), {
   pasteDataImages: true,
   automaticUploads: true,
   imageUploadtab: true,
+  tableResize: true,
+  tableColumnResizing: 'preservetable',
 });
 
 const emits = defineEmits<{
@@ -83,11 +86,15 @@ const tinyInit = computed(() => ({
   language: langName.value,
   branding: false,
   statusbar: true,
-  content_style: `${props.contentStyle} body { position: relative; }`,
+  // 表格列/行拖拽手柄官方默认透明（opacity:0）；鼠标悬停到边框上手柄高亮，提示可以拖动。
+  // body 边距改用 padding：TinyMCE 按 margin=0 计算手柄原点，默认 1em margin 会让手柄偏离边框 16px
+  content_style: `${props.contentStyle} body { position: relative; margin: 0; padding: 16px; } .ephox-snooker-resizer-bar:hover{opacity:1}`,
   image_advtab: props.imageAdvtab,
   image_caption: props.imageCaption,
-  // 图片可拖动、可缩放
-  object_resizing: props.objectResizing,
+  // 图片可拖动、可缩放；DOM model 仅当 object_resizing 含 table 时启用原生列/行拖拽手柄，故显式带 table
+  object_resizing: props.objectResizing
+    ? 'table,img,figure.image,div,video,iframe'
+    : false,
   // 粘贴/拖放图片时直接上传，而不是写入 base64
   paste_data_images: props.pasteDataImages,
   automatic_uploads: props.automaticUploads,
@@ -105,10 +112,14 @@ const tinyInit = computed(() => ({
     });
   },
   image_uploadtab: props.imageUploadtab,
+  // TinyMCE DOM model 原生表格拖拽：object_resizing 含 table 且 table_resize_bars=true 时启用列/行边框手柄
+  table_resize_bars: props.tableResize,
+  table_column_resizing: props.tableColumnResizing,
   setup(editor: any) {
     editorRef.value = editor;
     setupMentionPlugin(editor, () => mentionList.value);
     setupImageFreeDrag(editor);
+    setupTableResizeLabel(editor);
   },
 }));
 

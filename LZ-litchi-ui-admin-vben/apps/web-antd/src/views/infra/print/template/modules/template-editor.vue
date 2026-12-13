@@ -24,6 +24,8 @@ const emits = defineEmits<{
 }>();
 
 const valueHtml = ref('');
+/** 本次打开传入的字段配置（以打开时刻的快照为准，不依赖外层 props 透传） */
+const openedFieldConfig = ref<PrintTemplateApi.FieldConfig[]>([]);
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
@@ -32,8 +34,12 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      const { content } = modalApi.getData<{ content: string }>();
+      const { content, fieldConfig } = modalApi.getData<{
+        content: string;
+        fieldConfig?: PrintTemplateApi.FieldConfig[];
+      }>();
       valueHtml.value = content ?? '';
+      openedFieldConfig.value = fieldConfig ?? props.fieldConfig ?? [];
     } finally {
       modalApi.unlock();
     }
@@ -49,7 +55,7 @@ const [Modal, modalApi] = useVbenModal({
   <Modal class="w-3/4" :title="$t('infra.printTemplate.action.editContent')">
     <PrintTemplateEditor
       v-model="valueHtml"
-      :field-config="props.fieldConfig"
+      :field-config="openedFieldConfig"
       :module-type="props.moduleType"
     />
   </Modal>

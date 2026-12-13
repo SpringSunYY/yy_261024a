@@ -124,7 +124,14 @@ const [TemplateEditorModal, templateEditorModalApi] = useVbenModal({
 async function openTemplateEditor() {
   const values: any = await formApi.getValues();
   moduleType.value = values.systemModuleType;
-  templateEditorModalApi.setData({ content: contentValue.value }).open();
+  templateEditorModalApi
+    .setData({
+      content: contentValue.value,
+      // 字段配置必须随打开一起传：connectedComponent 模式下外层 :field-config
+      // 透传到弹窗内层组件并不可靠，改标识后编辑器可能拿到旧列表（@ 仍插旧标识）
+      fieldConfig: fieldConfigList.value,
+    })
+    .open();
 }
 
 /** 编辑器确认：同步到表单与预览 */
