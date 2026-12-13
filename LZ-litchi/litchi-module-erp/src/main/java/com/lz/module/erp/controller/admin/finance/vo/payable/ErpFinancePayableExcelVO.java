@@ -1,10 +1,12 @@
 package com.lz.module.erp.controller.admin.finance.vo.payable;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.lz.framework.common.enums.CommonDictTypeConstants;
 import com.lz.framework.common.validation.i18n.I18nNotEmpty;
 import com.lz.framework.common.validation.i18n.I18nNotNull;
 import com.lz.framework.excel.core.annotations.ExcelColumnSelect;
 import com.lz.framework.excel.core.annotations.ExcelI18n;
 import com.lz.framework.excel.core.convert.DictConvert;
+import com.lz.module.erp.enums.DictTypeConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,6 +15,8 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
+
+import static com.lz.module.erp.enums.DictTypeConstants.ERP_FINANCE_PAYABLE_BIZ_TYPE;
 
 /**
  * 应付单 Excel VO
@@ -46,7 +50,7 @@ public class ErpFinancePayableExcelVO {
     * 是否核销
     */
     @ExcelProperty(value = "是否核销", converter = DictConvert.class)
-    @ExcelColumnSelect(dictType = "common_whether", i18n = true)
+    @ExcelColumnSelect(dictType = CommonDictTypeConstants.COMMON_WHETHER, i18n = true)
     @ExcelI18n(i18nKey = "erp.financePayable.field.isVerification")
     @I18nNotNull(i18nKey = "erp.financePayable.back.isVerification.notNull", message = "是否核销不能为空")
     private Integer isVerification;
@@ -80,7 +84,7 @@ public class ErpFinancePayableExcelVO {
      */
     @ExcelProperty("业务类型")
     @ExcelI18n(i18nKey = "erp.financePayable.field.bizType")
-    @ExcelColumnSelect(dictType = "erp_finance_payable_biz_type", i18n = true)
+    @ExcelColumnSelect(dictType = DictTypeConstants.ERP_FINANCE_PAYABLE_BIZ_TYPE, i18n = true)
     private Integer bizType;
 
     /**
@@ -101,7 +105,7 @@ public class ErpFinancePayableExcelVO {
      * 来源
      */
     @ExcelProperty(value = "来源", converter = DictConvert.class)
-    @ExcelColumnSelect(dictType = "erp_finance_source_type", i18n = true)
+    @ExcelColumnSelect(dictType = DictTypeConstants.ERP_FINANCE_SOURCE_TYPE, i18n = true)
     @ExcelI18n(i18nKey = "erp.financePayable.field.sourceType")
     private Integer sourceType;
 
@@ -109,7 +113,7 @@ public class ErpFinancePayableExcelVO {
     * 应付类型
     */
     @ExcelProperty(value = "应付类型", converter = DictConvert.class)
-    @ExcelColumnSelect(dictType = "erp_finance_type", i18n = true)
+    @ExcelColumnSelect(dictType = DictTypeConstants.ERP_FINANCE_TYPE, i18n = true)
     @ExcelI18n(i18nKey = "erp.financePayable.field.type")
     @I18nNotNull(i18nKey = "erp.financePayable.back.type.notNull", message = "应付类型不能为空")
     private Integer type;

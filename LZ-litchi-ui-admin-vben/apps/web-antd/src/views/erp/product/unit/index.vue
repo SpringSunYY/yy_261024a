@@ -1,9 +1,11 @@
 <script lang="ts" setup>
+import { ref } from 'vue';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpProductUnitApi } from '#/api/erp/product/unit';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { downloadFileFromBlobPart, getCurrentTime } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -29,12 +31,22 @@ function handleRefresh() {
 }
 
 /** 导出表格 */
+const exportLoading = ref(false);
 async function handleExport() {
-  const data = await exportProductUnit(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({
-    fileName: `${$t('erp.unit.list')}.xls`,
-    source: data,
-  });
+  try {
+    exportLoading.value = true;
+    message.loading({
+      content: $t('ui.actionMessage.exporting'),
+      key: 'action_key_msg',
+    });
+    const data = await exportProductUnit(await gridApi.formApi.getValues());
+    downloadFileFromBlobPart({
+      fileName: `${$t('erp.unit.list')}-${getCurrentTime()}.xls`,
+      source: data,
+    });
+  } finally {
+    exportLoading.value = false;
+  }
 }
 
 /** 创建产品单位 */
@@ -118,6 +130,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.DOWNLOAD,
               auth: ['erp:product-unit:export'],
+              loading: exportLoading,
               onClick: handleExport,
             },
           ]"

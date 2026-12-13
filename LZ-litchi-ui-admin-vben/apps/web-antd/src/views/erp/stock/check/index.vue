@@ -7,7 +7,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { downloadFileFromBlobPart, getCurrentTime, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -52,12 +52,22 @@ function handleRefresh() {
 }
 
 /** 导出表格 */
+const exportLoading = ref(false);
 async function handleExport() {
-  const data = await exportStockCheck(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({
-    fileName: `${$t('erp.stockCheck.stockCheck')}.xls`,
-    source: data,
-  });
+  try {
+    exportLoading.value = true;
+    message.loading({
+      content: $t('ui.actionMessage.exporting'),
+      key: 'action_key_msg',
+    });
+    const data = await exportStockCheck(await gridApi.formApi.getValues());
+    downloadFileFromBlobPart({
+      fileName: `${$t('erp.stockCheck.stockCheck')}-${getCurrentTime()}.xls`,
+      source: data,
+    });
+  } finally {
+    exportLoading.value = false;
+  }
 }
 
 /** 新增库存盘点单 */
@@ -222,6 +232,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.DOWNLOAD,
               auth: ['erp:stock-check:export'],
+              loading: exportLoading,
               onClick: handleExport,
             },
             {

@@ -76,7 +76,9 @@ public class ErpSaleOrderItemsServiceImpl implements ErpSaleOrderItemsService {
 
     @Override
     public List<ErpSaleOrderItemsDO> getSaleOrderItemsListByOrderId(Long orderId) {
-        return saleOrderItemsMapper.selectListByOrderId(orderId);
+        List<ErpSaleOrderItemsDO> list = saleOrderItemsMapper.selectListByOrderId(orderId);
+        fillDisplayInfo(list);
+        return list;
     }
 
     @Override
@@ -84,7 +86,9 @@ public class ErpSaleOrderItemsServiceImpl implements ErpSaleOrderItemsService {
         if (CollUtil.isEmpty(orderIds)) {
             return Collections.emptyList();
         }
-        return saleOrderItemsMapper.selectListByOrderIds(orderIds);
+        List<ErpSaleOrderItemsDO> list = saleOrderItemsMapper.selectListByOrderIds(orderIds);
+        fillDisplayInfo(list);
+        return list;
     }
 
     @Override

@@ -17,6 +17,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -101,9 +102,13 @@ public interface ErpFinancePayableMapper extends BaseMapperX<ErpFinancePayableDO
         if (CollUtil.isEmpty(bizIds)) {
             return Collections.emptyList();
         }
-        return selectList(new LambdaQueryWrapper<ErpFinancePayableDO>()
-                .eq(ErpFinancePayableDO::getBizType, bizType)
-                .in(ErpFinancePayableDO::getBizId, bizIds));
+        List<ErpFinancePayableDO> result = new ArrayList<>();
+        for (List<Long> batch : CollUtil.split(bizIds, IN_BATCH_SIZE)) {
+            result.addAll(selectList(new LambdaQueryWrapper<ErpFinancePayableDO>()
+                    .eq(ErpFinancePayableDO::getBizType, bizType)
+                    .in(ErpFinancePayableDO::getBizId, batch)));
+        }
+        return result;
     }
 
     /**

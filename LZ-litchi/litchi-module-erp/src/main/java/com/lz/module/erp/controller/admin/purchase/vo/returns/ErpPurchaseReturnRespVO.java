@@ -1,9 +1,12 @@
 package com.lz.module.erp.controller.admin.purchase.vo.returns;
 
+import com.lz.framework.common.enums.CommonDictTypeConstants;
+import com.lz.framework.excel.core.annotations.ExcelColumnSelect;
 import com.lz.framework.excel.core.annotations.ExcelI18n;
 import com.lz.framework.common.validation.i18n.I18nNotNull;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.lz.framework.excel.core.convert.DictConvert;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -28,7 +31,8 @@ public class ErpPurchaseReturnRespVO {
     private String no;
 
     @Schema(description = "退货状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @ExcelProperty("退货状态")
+    @ExcelProperty(value = "退货状态", converter = DictConvert.class)
+    @ExcelColumnSelect(dictType = CommonDictTypeConstants.COMMON_AUDIT_STATUS, i18n = true)
     @ExcelI18n(i18nKey = "erp.purchaseReturn.field.status")
     private Integer status;
 

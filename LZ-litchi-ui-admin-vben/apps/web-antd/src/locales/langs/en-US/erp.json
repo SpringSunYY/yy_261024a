@@ -605,6 +605,7 @@
   },
   "saleOrder": {
     "saleOrder": "sale order",
+    "saleOrderItems": "sale order items",
     "list": "sale order list",
     "docTitle": "sale: sale order, out, return",
     "field": {
@@ -650,7 +651,8 @@
       "productName": "product name"
     },
     "action": {
-      "batchDelete": "batch delete sale order"
+      "batchDelete": "batch delete sale order",
+      "exportItems": "export items"
     },
     "message": {
       "childFormValidateFailed": "child form validation failed",
@@ -701,6 +703,10 @@
       "remark": "remark",
       "outCount": "out count",
       "returnCount": "return count",
+      "productPrice": "product price",
+      "taxPercent": "tax percent",
+      "taxPrice": "tax price",
+      "totalPrice": "total price",
       "createTime": "create time"
     }
   },

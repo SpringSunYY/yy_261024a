@@ -503,7 +503,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'returnTime',
       title: $t('erp.saleReturn.field.returnTime'),
       width: 160,
-      formatter: 'formatDate',
+      formatter: 'formatDateTime',
     },
     {
       field: 'creatorName',

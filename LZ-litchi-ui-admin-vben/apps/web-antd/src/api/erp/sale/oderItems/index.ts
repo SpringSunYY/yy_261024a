@@ -93,3 +93,11 @@ export function exportSaleOrderItems(
     timeout: 30_000,
   });
 }
+
+/** 按销售订单查询条件导出销售订单明细（在销售订单列表页使用） */
+export function exportSaleOrderItemsBySaleOrder(params: any) {
+  return requestClient.download('/erp/sale-order/export-items-excel', {
+    params,
+    timeout: 30_000,
+  });
+}

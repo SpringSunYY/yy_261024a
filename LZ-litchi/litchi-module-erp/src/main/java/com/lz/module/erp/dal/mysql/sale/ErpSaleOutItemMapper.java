@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -44,13 +45,16 @@ public interface ErpSaleOutItemMapper extends BaseMapperX<ErpSaleOutItemDO> {
         if (CollUtil.isEmpty(outIds)) {
             return Collections.emptyMap();
         }
-        // SQL sum 查询
-        List<Map<String, Object>> result = selectMaps(new QueryWrapper<ErpSaleOutItemDO>()
-                .select("order_item_id, SUM(count) AS sumCount")
-                .groupBy("order_item_id")
-                .in("out_id", outIds));
-        // 获得数量
+        // SQL sum 查询（分批，避免一次性传入过多 ID）
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (List<Long> batch : CollUtil.split(outIds, IN_BATCH_SIZE)) {
+            result.addAll(selectMaps(new QueryWrapper<ErpSaleOutItemDO>()
+                    .select("order_item_id, SUM(count) AS sumCount")
+                    .groupBy("order_item_id")
+                    .in("out_id", batch)));
+        }
         return convertMap(result, obj -> (Long) obj.get("order_item_id"), obj -> (BigDecimal) obj.get("sumCount"));
+
     }
 
 }

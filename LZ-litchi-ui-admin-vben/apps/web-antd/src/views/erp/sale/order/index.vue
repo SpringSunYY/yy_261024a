@@ -8,12 +8,13 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { downloadFileFromBlobPart, getCurrentTime, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getContract } from '#/api/crm/contract';
+import { exportSaleOrderItemsBySaleOrder } from '#/api/erp/sale/oderItems';
 import {
   cancelSaleOrderAudit,
   deleteSaleOrder,
@@ -60,12 +61,47 @@ function handleRefresh() {
 }
 
 /** 导出表格 */
+const exportLoading = ref(false);
 async function handleExport() {
-  const data = await exportSaleOrder(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({
-    fileName: `${$t('erp.saleOrder.saleOrder')}.xls`,
-    source: data,
-  });
+  try {
+    exportLoading.value = true;
+    message.loading({
+      content: $t('ui.actionMessage.exporting'),
+      key: 'action_key_msg',
+    });
+    const data = await exportSaleOrder(await gridApi.formApi.getValues());
+    downloadFileFromBlobPart({
+      fileName: `${$t('erp.saleOrder.saleOrder')}-${getCurrentTime()}.xls`,
+      source: data,
+    });
+  } finally {
+    exportLoading.value = false;
+  }
+}
+
+/** 导出明细（按当前销售订单列表查询条件导出订单项明细） */
+const exportItemsLoading = ref(false);
+async function handleExportItems() {
+  try {
+    exportItemsLoading.value = true;
+    message.loading({
+      content: $t('ui.actionMessage.exporting'),
+      key: 'action_key_msg',
+    });
+    const params: Record<string, any> = await gridApi.formApi.getValues();
+    // 列表搜索表单的客户字段为 supplierId，后端销售订单查询参数为 customerId
+    if (params.supplierId && !params.customerId) {
+      params.customerId = params.supplierId;
+    }
+    delete params.supplierId;
+    const data = await exportSaleOrderItemsBySaleOrder(params);
+    downloadFileFromBlobPart({
+      fileName: `${$t('erp.saleOrder.saleOrderItems')}-${getCurrentTime()}.xls`,
+      source: data,
+    });
+  } finally {
+    exportItemsLoading.value = false;
+  }
 }
 
 /** 新增销售订单 */
@@ -257,7 +293,16 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.DOWNLOAD,
               auth: ['erp:sale-order:export'],
+              loading: exportLoading,
               onClick: handleExport,
+            },
+            {
+              label: $t('erp.saleOrder.action.exportItems'),
+              type: 'primary',
+              icon: ACTION_ICON.DOWNLOAD,
+              auth: ['erp:sale-order:export'],
+              loading: exportItemsLoading,
+              onClick: handleExportItems,
             },
             {
               label: $t('erp.saleOrder.action.batchDelete'),

@@ -604,6 +604,7 @@
   },
   "saleOrder": {
     "saleOrder": "销售订单",
+    "saleOrderItems": "销售订单明细",
     "list": "销售订单列表",
     "docTitle": "【销售】销售订单、出库、退货",
     "field": {
@@ -649,7 +650,8 @@
       "productName": "产品名称"
     },
     "action": {
-      "batchDelete": "批量删除销售订单"
+      "batchDelete": "批量删除销售订单",
+      "exportItems": "导出明细"
     },
     "message": {
       "childFormValidateFailed": "子表单验证失败",
@@ -700,6 +702,10 @@
       "remark": "备注",
       "outCount": "销售出库数量",
       "returnCount": "销售退货数量",
+      "productPrice": "产品单价",
+      "taxPercent": "税率",
+      "taxPrice": "税额",
+      "totalPrice": "总价",
       "createTime": "创建时间"
     }
   },

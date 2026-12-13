@@ -12,7 +12,7 @@ import {
   useVbenModal,
   useVbenModelDrawer,
 } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { downloadFileFromBlobPart, getCurrentTime, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -93,12 +93,22 @@ function handleRefresh() {
 }
 
 /** 导出表格 */
+const exportLoading = ref(false);
 async function handleExport() {
-  const data = await exportSaleOut(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({
-    fileName: `${$t('erp.saleOut.saleOut')}.xls`,
-    source: data,
-  });
+  try {
+    exportLoading.value = true;
+    message.loading({
+      content: $t('ui.actionMessage.exporting'),
+      key: 'action_key_msg',
+    });
+    const data = await exportSaleOut(await gridApi.formApi.getValues());
+    downloadFileFromBlobPart({
+      fileName: `${$t('erp.saleOut.saleOut')}-${getCurrentTime()}.xls`,
+      source: data,
+    });
+  } finally {
+    exportLoading.value = false;
+  }
 }
 
 /** 新增销售出库*/
@@ -267,6 +277,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.DOWNLOAD,
               auth: ['erp:sale-out:export'],
+              loading: exportLoading,
               onClick: handleExport,
             },
             {

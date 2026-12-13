@@ -15,9 +15,9 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
   return [
     { field: 'no', label: $t('erp.stockMove.field.no') },
     {
-      field: 'outTime',
+      field: 'moveTime',
       label: $t('erp.stockMove.field.moveTime'),
-      content: (row) => formatDateTime(row?.outTime) as string,
+      content: (row) => formatDateTime(row?.moveTime) as string,
     },
     {
       field: 'totalCount',

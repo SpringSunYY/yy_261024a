@@ -1,9 +1,11 @@
 <script lang="ts" setup>
+import { ref } from 'vue';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpSupplierApi } from '#/api/erp/purchase/supplier';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { downloadFileFromBlobPart, getCurrentTime } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -52,12 +54,22 @@ async function handleDelete(row: ErpSupplierApi.Supplier) {
 }
 
 /** 导出供应商 */
+const exportLoading = ref(false);
 async function handleExport() {
-  const data = await exportSupplier(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({
-    fileName: `${$t('erp.supplier.list')}.xls`,
-    source: data,
-  });
+  try {
+    exportLoading.value = true;
+    message.loading({
+      content: $t('ui.actionMessage.exporting'),
+      key: 'action_key_msg',
+    });
+    const data = await exportSupplier(await gridApi.formApi.getValues());
+    downloadFileFromBlobPart({
+      fileName: `${$t('erp.supplier.supplier')}-${getCurrentTime()}.xls`,
+      source: data,
+    });
+  } finally {
+    exportLoading.value = false;
+  }
 }
 
 const [FormModal, formModalApi] = useVbenModal({
@@ -122,6 +134,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.DOWNLOAD,
               auth: ['erp:supplier:export'],
+              loading: exportLoading,
               onClick: handleExport,
             },
           ]"

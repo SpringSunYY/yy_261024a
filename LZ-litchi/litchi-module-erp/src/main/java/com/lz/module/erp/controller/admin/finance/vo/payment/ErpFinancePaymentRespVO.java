@@ -17,50 +17,74 @@ import java.util.List;
 public class ErpFinancePaymentRespVO {
 
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "23752")
+    @ExcelProperty("编号")
+    @ExcelI18n(i18nKey = "erp.financePayment.field.id")
     private Long id;
 
     @Schema(description = "付款单号", requiredMode = Schema.RequiredMode.REQUIRED, example = "FKD888")
+    @ExcelProperty("付款单号")
+    @ExcelI18n(i18nKey = "erp.financePayment.field.no")
     private String no;
 
     @Schema(description = "付款状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @ExcelProperty("付款状态")
+    @ExcelI18n(i18nKey = "erp.financePayment.field.status")
     private Integer status;
 
     @Schema(description = "工作流编号", example = "1234")
     private String processInstanceId;
 
     @Schema(description = "付款时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("付款时间")
+    @ExcelI18n(i18nKey = "erp.financePayment.field.paymentTime")
     private LocalDateTime paymentTime;
 
     @Schema(description = "财务人员编号", example = "19690")
     private Long financeUserId;
     @Schema(description = "财务人员名称", example = "张三")
+    @ExcelProperty("财务人员名称")
+    @ExcelI18n(i18nKey = "erp.financePayment.field.financeUserName")
     private String financeUserName;
 
     @Schema(description = "供应商编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "29399")
     private Long supplierId;
     @Schema(description = "供应商名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "小番茄公司")
+    @ExcelProperty("供应商名称")
+    @ExcelI18n(i18nKey = "erp.financePayment.field.supplierName")
     private String supplierName;
 
     @Schema(description = "付款账户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "28989")
     private Long accountId;
     @Schema(description = "付款账户名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
+    @ExcelProperty("付款账户名称")
+    @ExcelI18n(i18nKey = "erp.financePayment.field.accountName")
     private String accountName;
 
     @Schema(description = "合计价格，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "13832")
+    @ExcelProperty("合计价格")
+    @ExcelI18n(i18nKey = "erp.financePayment.field.totalPrice")
     private BigDecimal totalPrice;
 
     @Schema(description = "优惠金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "11600")
+    @ExcelProperty("优惠金额")
+    @ExcelI18n(i18nKey = "erp.financePayment.field.discountPrice")
     private BigDecimal discountPrice;
 
     @Schema(description = "实际价格，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
+    @ExcelProperty("实际价格")
+    @ExcelI18n(i18nKey = "erp.financePayment.field.paymentPrice")
     private BigDecimal paymentPrice;
 
     @Schema(description = "备注", example = "你猜")
+    @ExcelProperty("备注")
+    @ExcelI18n(i18nKey = "erp.financePayment.field.remark")
     private String remark;
 
     @Schema(description = "创建人", example = "荔枝")
     private String creator;
     @Schema(description = "创建人名称", example = "荔枝")
+    @ExcelProperty("创建人名称")
+    @ExcelI18n(i18nKey = "erp.financePayment.field.creatorName")
     private String creatorName;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)

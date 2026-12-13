@@ -296,7 +296,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'inTime',
       title: $t('erp.stockIn.field.inTime'),
       width: 160,
-      formatter: 'formatDate',
+      formatter: 'formatDateTime',
     },
     {
       field: 'creatorName',

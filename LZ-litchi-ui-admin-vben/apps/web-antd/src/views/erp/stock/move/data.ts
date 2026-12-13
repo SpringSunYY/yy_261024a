@@ -299,7 +299,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'moveTime',
       title: $t('erp.stockMove.field.moveTime'),
       width: 160,
-      formatter: 'formatDate',
+      formatter: 'formatDateTime',
     },
     {
       field: 'creatorName',

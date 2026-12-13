@@ -6,7 +6,7 @@ import type { PrintTemplateSelectExpose } from '#/components/print/print';
 import { ref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { downloadFileFromBlobPart, getCurrentTime } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -54,7 +54,7 @@ async function handleExport() {
     });
     const data = await exportSaleOrderItems(await gridApi.formApi.getValues());
     downloadFileFromBlobPart({
-      fileName: `${$t('erp.saleOrderItems.items')}.xls`,
+      fileName: `${$t('erp.saleOrderItems.saleOrderItems')}-${getCurrentTime()}.xls`,
       source: data,
     });
   } finally {
@@ -140,8 +140,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.DOWNLOAD,
               auth: ['erp:sale-order-items:export'],
-              onClick: handleExport,
               loading: exportLoading,
+              onClick: handleExport,
             },
           ]"
         />

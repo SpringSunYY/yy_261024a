@@ -7,7 +7,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Page, useVbenModal, useVbenModelDrawer } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { downloadFileFromBlobPart, getCurrentTime, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -164,7 +164,7 @@ async function handleExport() {
       await gridApi.formApi.getValues(),
     );
     downloadFileFromBlobPart({
-      fileName: `${$t('erp.financeReceivable.financeReceivable')}.xls`,
+      fileName: `${$t('erp.financeReceivable.financeReceivable')}-${getCurrentTime()}.xls`,
       source: data,
     });
   } finally {
@@ -260,8 +260,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.DOWNLOAD,
               auth: ['erp:finance-receivable:export'],
-              onClick: handleExport,
               loading: exportLoading,
+              onClick: handleExport,
             },
             {
               label: $t('ui.actionTitle.deleteBatch', [

@@ -1,5 +1,6 @@
 package com.lz.module.erp.controller.admin.stock.vo.check;
 
+import com.lz.framework.common.enums.CommonDictTypeConstants;
 import com.lz.framework.common.validation.i18n.I18nNotNull;
 import com.lz.framework.excel.core.annotations.ExcelColumnSelect;
 import com.lz.framework.excel.core.annotations.ExcelI18n;
@@ -13,7 +14,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static com.lz.module.erp.enums.DictTypeConstants.AUDIT_STATUS;
 
 @Schema(description = "管理后台 - ERP 库存盘点单 Response VO")
 @Data
@@ -47,7 +47,7 @@ public class ErpStockCheckRespVO {
 
     @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     @ExcelProperty(value = "状态", converter = DictConvert.class)
-    @ExcelColumnSelect(dictType = AUDIT_STATUS, i18n = true)
+    @ExcelColumnSelect(dictType = CommonDictTypeConstants.COMMON_AUDIT_STATUS, i18n = true)
     @ExcelI18n(i18nKey = "erp.stockCheck.field.status")
     private Integer status;
 

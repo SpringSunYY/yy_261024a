@@ -2,6 +2,8 @@ package com.lz.module.erp.controller.admin.sale.vo.out;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.lz.framework.common.enums.CommonDictTypeConstants;
+import com.lz.framework.excel.core.annotations.ExcelColumnSelect;
 import com.lz.framework.excel.core.annotations.ExcelI18n;
 import com.lz.framework.common.validation.i18n.I18nNotNull;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -29,6 +31,7 @@ public class ErpSaleOutRespVO {
 
     @Schema(description = "出库状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
     @ExcelProperty("出库状态")
+    @ExcelColumnSelect(dictType = CommonDictTypeConstants.COMMON_AUDIT_STATUS, i18n = true)
     @ExcelI18n(i18nKey = "erp.saleOut.field.status")
     private Integer status;
 

@@ -20,6 +20,7 @@ import com.github.yulichang.interfaces.MPJBaseJoin;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -30,6 +31,11 @@ import java.util.List;
  * 2. {@link MPJBaseMapper} 为 MyBatis Plus Join 的基础接口，提供连表 Join 能力
  */
 public interface BaseMapperX<T> extends MPJBaseMapper<T> {
+
+    /**
+     * 分批查询时单批最大的 ID 数量，避免一次性传入过多 ID 导致 SQL 过长（MySQL max_allowed_packet / 占位符上限）
+     */
+    int IN_BATCH_SIZE = 500;
 
     default PageResult<T> selectPage(SortablePageParam pageParam, @Param("ew") Wrapper<T> queryWrapper) {
         return selectPage(pageParam, pageParam.getSortingFields(), queryWrapper);
@@ -151,14 +157,28 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
         if (CollUtil.isEmpty(values)) {
             return CollUtil.newArrayList();
         }
-        return selectList(new QueryWrapper<T>().in(field, values));
+        if (values.size() <= IN_BATCH_SIZE) {
+            return selectList(new QueryWrapper<T>().in(field, values));
+        }
+        List<T> result = new ArrayList<>();
+        for (List<?> batch : CollUtil.split(values, IN_BATCH_SIZE)) {
+            result.addAll(selectList(new QueryWrapper<T>().in(field, batch)));
+        }
+        return result;
     }
 
     default List<T> selectList(SFunction<T, ?> field, Collection<?> values) {
         if (CollUtil.isEmpty(values)) {
             return CollUtil.newArrayList();
         }
-        return selectList(new LambdaQueryWrapper<T>().in(field, values));
+        if (values.size() <= IN_BATCH_SIZE) {
+            return selectList(new LambdaQueryWrapper<T>().in(field, values));
+        }
+        List<T> result = new ArrayList<>();
+        for (List<?> batch : CollUtil.split(values, IN_BATCH_SIZE)) {
+            result.addAll(selectList(new LambdaQueryWrapper<T>().in(field, batch)));
+        }
+        return result;
     }
 
     default List<T> selectList(SFunction<T, ?> field1, Object value1, SFunction<T, ?> field2, Object value2) {

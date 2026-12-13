@@ -17,6 +17,7 @@ import com.lz.framework.excel.core.util.ExcelUtils;
 import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderDetailInfoRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderPageReqVO;
+import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderItemExcelVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderSaveReqVO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
@@ -188,6 +189,23 @@ public class ErpSaleOrderController {
         List<ErpSaleOrderRespVO> list = buildSaleOrderVOPageResult(saleOrderService.getSaleOrderPage(pageReqVO)).getList();
         // 导出 Excel
         ExcelUtils.write(response, "销售订单.xls", "数据", ErpSaleOrderRespVO.class, list);
+    }
+
+    @GetMapping("/export-items-excel")
+    @Operation(summary = "导出销售订单明细 Excel")
+    @PreAuthorize("@ss.hasPermission('erp:sale-order:export')")
+    @ApiAccessLog(operateType = EXPORT)
+    public void exportSaleOrderItemsExcel(@Valid ErpSaleOrderPageReqVO pageReqVO,
+                                          HttpServletResponse response) throws IOException {
+        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+        List<ErpSaleOrderDO> orders = saleOrderService.getSaleOrderPage(pageReqVO).getList();
+        List<ErpSaleOrderItemsDO> list = CollUtil.isEmpty(orders) ? Collections.emptyList()
+                : saleOrderItemsService.getSaleOrderItemsListByOrderIds(
+                        convertSet(orders, ErpSaleOrderDO::getId));
+        // 明细已在 Service 层回填订单号、合同号、产品与单位信息，直接导出完整明细信息
+        ExcelUtils.write(response, "销售订单明细.xls", "数据",
+                ErpSaleOrderItemExcelVO.class,
+                BeanUtils.toBean(list, ErpSaleOrderItemExcelVO.class));
     }
 
     private PageResult<ErpSaleOrderRespVO> buildSaleOrderVOPageResult(PageResult<ErpSaleOrderDO> pageResult) {

@@ -288,7 +288,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'checkTime',
       title: $t('erp.stockCheck.field.checkTime'),
       width: 160,
-      formatter: 'formatDate',
+      formatter: 'formatDateTime',
     },
     {
       field: 'creatorName',

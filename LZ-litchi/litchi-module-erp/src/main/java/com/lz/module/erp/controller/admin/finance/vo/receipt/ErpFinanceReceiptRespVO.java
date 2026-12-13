@@ -1,8 +1,10 @@
 package com.lz.module.erp.controller.admin.finance.vo.receipt;
 
+import com.lz.framework.common.enums.CommonDictTypeConstants;
 import com.lz.framework.common.validation.i18n.I18nNotNull;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.lz.framework.excel.core.annotations.ExcelColumnSelect;
 import com.lz.framework.excel.core.annotations.ExcelI18n;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -17,50 +19,75 @@ import java.util.List;
 public class ErpFinanceReceiptRespVO {
 
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "23752")
+    @ExcelProperty("编号")
+    @ExcelI18n(i18nKey = "erp.financeReceipt.field.id")
     private Long id;
 
     @Schema(description = "收款单号", requiredMode = Schema.RequiredMode.REQUIRED, example = "FKD888")
+    @ExcelProperty("收款单号")
+    @ExcelI18n(i18nKey = "erp.financeReceipt.field.no")
     private String no;
 
     @Schema(description = "收款状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @ExcelProperty("收款状态")
+    @ExcelColumnSelect(dictType = CommonDictTypeConstants.COMMON_AUDIT_STATUS, i18n = true)
+    @ExcelI18n(i18nKey = "erp.financeReceipt.field.status")
     private Integer status;
 
     @Schema(description = "工作流编号", example = "1234")
     private String processInstanceId;
 
     @Schema(description = "收款时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("收款时间")
+    @ExcelI18n(i18nKey = "erp.financeReceipt.field.receiptTime")
     private LocalDateTime receiptTime;
 
     @Schema(description = "财务人员编号", example = "19690")
     private Long financeUserId;
     @Schema(description = "财务人员名称", example = "张三")
+    @ExcelProperty("财务人员名称")
+    @ExcelI18n(i18nKey = "erp.financeReceipt.field.financeUserName")
     private String financeUserName;
 
     @Schema(description = "客户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "29399")
     private Long customerId;
     @Schema(description = "客户名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "小番茄公司")
+    @ExcelProperty("客户名称")
+    @ExcelI18n(i18nKey = "erp.financeReceipt.field.customerName")
     private String customerName;
 
     @Schema(description = "收款账户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "28989")
     private Long accountId;
     @Schema(description = "收款账户名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
+    @ExcelProperty("收款账户名称")
+    @ExcelI18n(i18nKey = "erp.financeReceipt.field.accountName")
     private String accountName;
 
     @Schema(description = "合计价格，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "13832")
+    @ExcelProperty("合计价格")
+    @ExcelI18n(i18nKey = "erp.financeReceipt.field.totalPrice")
     private BigDecimal totalPrice;
 
     @Schema(description = "优惠金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "11600")
+    @ExcelProperty("优惠金额")
+    @ExcelI18n(i18nKey = "erp.financeReceipt.field.discountPrice")
     private BigDecimal discountPrice;
 
     @Schema(description = "实际价格，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "10000")
+    @ExcelProperty("实际价格")
+    @ExcelI18n(i18nKey = "erp.financeReceipt.field.receiptPrice")
     private BigDecimal receiptPrice;
 
     @Schema(description = "备注", example = "你猜")
+    @ExcelProperty("备注")
+    @ExcelI18n(i18nKey = "erp.financeReceipt.field.remark")
     private String remark;
 
     @Schema(description = "创建人", example = "荔枝")
     private String creator;
     @Schema(description = "创建人名称", example = "荔枝")
+    @ExcelProperty("创建人名称")
+    @ExcelI18n(i18nKey = "erp.financeReceipt.field.creatorName")
     private String creatorName;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)

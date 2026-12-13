@@ -1,9 +1,13 @@
 <script lang="ts" setup>
+import { ref } from 'vue';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpStockRecordApi } from '#/api/erp/stock/record';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { downloadFileFromBlobPart, getCurrentTime } from '@vben/utils';
+
+import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportStockRecord, getStockRecordPage } from '#/api/erp/stock/record';
@@ -15,12 +19,22 @@ import { useGridColumns, useGridFormSchema } from './data';
 defineOptions({ name: 'ErpStockRecord' });
 
 /** 导出库存明细 */
+const exportLoading = ref(false);
 async function handleExport() {
-  const data = await exportStockRecord(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({
-    fileName: `${$t('erp.stockRecord.stockRecord')}.xls`,
-    source: data,
-  });
+  try {
+    exportLoading.value = true;
+    message.loading({
+      content: $t('ui.actionMessage.exporting'),
+      key: 'action_key_msg',
+    });
+    const data = await exportStockRecord(await gridApi.formApi.getValues());
+    downloadFileFromBlobPart({
+      fileName: `${$t('erp.stockRecord.stockRecord')}-${getCurrentTime()}.xls`,
+      source: data,
+    });
+  } finally {
+    exportLoading.value = false;
+  }
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -72,6 +86,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.DOWNLOAD,
               auth: ['erp:stock-record:export'],
+              loading: exportLoading,
               onClick: handleExport,
             },
           ]"

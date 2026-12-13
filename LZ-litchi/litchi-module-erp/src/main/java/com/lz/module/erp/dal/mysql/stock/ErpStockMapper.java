@@ -12,6 +12,7 @@ import com.lz.module.erp.dal.dataobject.stock.ErpStockDO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -89,19 +90,22 @@ public interface ErpStockMapper extends BaseMapperX<ErpStockDO> {
         if (CollUtil.isEmpty(productIds)) {
             return Collections.emptyMap();
         }
-        List<Map<String, Object>> result = selectMaps(new QueryWrapper<ErpStockDO>()
-                .select("product_id AS productId", "SUM(count) AS sumCount")
-                .in("product_id", productIds)
-                .eq(warehouseId != null, "warehouse_id", warehouseId)
-                .groupBy("product_id"));
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (List<Long> batch : CollUtil.split(productIds, IN_BATCH_SIZE)) {
+            result.addAll(selectMaps(new QueryWrapper<ErpStockDO>()
+                    .select("product_id AS productId", "SUM(count) AS sumCount")
+                    .in("product_id", batch)
+                    .eq(warehouseId != null, "warehouse_id", warehouseId)
+                    .groupBy("product_id")));
+        }
         Map<Long, BigDecimal> countMap = new HashMap<>();
         for (Map<String, Object> row : result) {
             Object productId = row.get("productId");
             if (productId == null) {
                 continue;
             }
-            countMap.put(Long.valueOf(String.valueOf(productId)),
-                    BigDecimal.valueOf(MapUtil.getDouble(row, "sumCount", 0D)));
+            countMap.merge(Long.valueOf(String.valueOf(productId)),
+                    BigDecimal.valueOf(MapUtil.getDouble(row, "sumCount", 0D)), BigDecimal::add);
         }
         return countMap;
     }

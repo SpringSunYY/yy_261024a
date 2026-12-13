@@ -1,5 +1,6 @@
 package com.lz.module.erp.controller.admin.stock.vo.move;
 
+import com.lz.framework.common.enums.CommonDictTypeConstants;
 import com.lz.framework.excel.core.annotations.ExcelColumnSelect;
 import com.lz.framework.excel.core.annotations.ExcelI18n;
 import com.lz.framework.excel.core.convert.DictConvert;
@@ -12,7 +13,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static com.lz.module.erp.enums.DictTypeConstants.AUDIT_STATUS;
 
 @Schema(description = "管理后台 - ERP 库存调拨单 Response VO")
 @Data
@@ -46,7 +46,7 @@ public class ErpStockMoveRespVO {
 
     @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     @ExcelProperty(value = "状态", converter = DictConvert.class)
-    @ExcelColumnSelect(dictType = AUDIT_STATUS, i18n = true)
+    @ExcelColumnSelect(dictType = CommonDictTypeConstants.COMMON_AUDIT_STATUS, i18n = true)
     @ExcelI18n(i18nKey = "erp.stockMove.field.status")
     private Integer status;
 

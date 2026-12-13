@@ -617,7 +617,7 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
       field: 'orderTime',
       title: $t('erp.purchaseIn.field.orderTime'),
       width: 160,
-      formatter: 'formatDate',
+      formatter: 'formatDateTime',
     },
     {
       field: 'creatorName',

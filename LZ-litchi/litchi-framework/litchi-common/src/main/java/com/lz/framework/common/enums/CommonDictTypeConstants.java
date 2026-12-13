@@ -9,4 +9,5 @@ public interface CommonDictTypeConstants {
 
     String COMMON_WHETHER = "common_whether"; // 公共是否
     String COMMON_STATUS = "common_status"; // 公共状态
+    String COMMON_AUDIT_STATUS = "common_audit_status";
 }

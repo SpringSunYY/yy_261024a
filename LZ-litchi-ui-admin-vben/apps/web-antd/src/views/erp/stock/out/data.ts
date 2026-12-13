@@ -325,7 +325,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'outTime',
       title: $t('erp.stockOut.field.outTime'),
       width: 160,
-      formatter: 'formatDate',
+      formatter: 'formatDateTime',
     },
     {
       field: 'creatorName',

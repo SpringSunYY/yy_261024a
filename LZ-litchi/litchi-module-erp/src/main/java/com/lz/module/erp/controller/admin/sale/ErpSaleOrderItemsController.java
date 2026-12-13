@@ -80,6 +80,7 @@ public class ErpSaleOrderItemsController {
     public void exportSaleOrderItemsExcel(@Valid ErpSaleOrderItemsPageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+        pageReqVO.setStatus(CommonAuditStatusEnum.APPROVE.getStatus());//设置为审核通过
         List<ErpSaleOrderItemsDO> list = saleOrderItemsService.getSaleOrderItemsPage(pageReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "发货通知单.xls", "数据", ErpSaleOrderItemsExcelVO.class,
