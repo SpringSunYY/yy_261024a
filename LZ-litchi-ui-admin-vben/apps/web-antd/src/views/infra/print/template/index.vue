@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PrintTemplateApi } from '#/api/infra/printTemplate';
+import type { PrintTemplateApi } from '#/api/infra/print';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -16,7 +16,7 @@ import {
   deletePrintTemplateList,
   exportPrintTemplate,
   getPrintTemplatePage,
-} from '#/api/infra/printTemplate';
+} from '#/api/infra/print';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
 import { pickSort } from '#/utils';
@@ -38,13 +38,13 @@ function handleCreate() {
 
 /** 编辑打印模板 */
 function handleEdit(row: PrintTemplateApi.PrintTemplate) {
-  setPendingExtraTitle(`${row.code}-${$t('common.edit')}`);
+  setPendingExtraTitle(`${row.name}-${$t('common.edit')}`);
   router.push({ name: 'InfraPrintTemplateEdit', query: { id: row.id } });
 }
 
 /** 复制打印模板：带上当前行数据跳到新增页 */
 function handleCopy(row: PrintTemplateApi.PrintTemplate) {
-  setPendingExtraTitle(`${row.code}-${$t('common.copy')}`);
+  setPendingExtraTitle(`${row.name}-${$t('common.copy')}`);
   router.push({ name: 'InfraPrintTemplateEdit', query: { copyId: row.id } });
 }
 

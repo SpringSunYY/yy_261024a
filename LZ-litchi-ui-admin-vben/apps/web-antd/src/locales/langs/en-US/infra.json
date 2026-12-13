@@ -602,10 +602,14 @@
       "exists": "exists"
     }
   },
+  "print": {
+    "menu": "Print"
+  },
   "printTemplate": {
     "printTemplate": "Print Template",
     "list": "Print Template List",
     "menu": "Edit Print Template",
+    "edit": { "menu": "Edit Print Template" },
     "field": {
       "id": "ID",
       "systemModuleType": "Module",
@@ -678,7 +682,8 @@
       "editContent": "Edit Content",
       "addItem": "Add Item",
       "testSource": "Send Test Request",
-      "back": "Back"
+      "back": "Back",
+      "print": "Print"
     },
     "message": {
       "versionSaved": "Saved as version v{0}",
@@ -688,7 +693,13 @@
       "noSampleValue": "No sample value",
       "saveFirstForVersion": "Please save the template first",
       "sourceRequestSuccess": "Request succeeded in {0}ms; the data has been filled into the preview below",
-      "sourceRequestFail": "Request failed: {0}"
+      "sourceRequestFail": "Request failed: {0}",
+      "printTemplateEmpty": "No enabled print template for this business. Configure one in Print Template Management first",
+      "printSelectTemplate": "Please select a print template",
+      "printDataLoading": "Loading print data…",
+      "printDataFail": "Failed to load print data: {0}",
+      "printNoSourceTarget": "This template has no data source API configured, so data cannot be fetched automatically",
+      "default": "Default"
     },
     "back": {
       "notExists": "Print template not exists",

@@ -47,8 +47,6 @@ public class PrintTemplateServiceImpl implements PrintTemplateService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createPrintTemplate(PrintTemplateSaveReqVO createReqVO) {
-        // 校验 code 唯一
-        validateCodeUnique(null, createReqVO.getCode());
         // VO 转 DO，并序列化 JSON 字段
         PrintTemplateDO printTemplate = BeanUtils.toBean(createReqVO, PrintTemplateDO.class);
         fillJsonFields(printTemplate, createReqVO);
@@ -74,8 +72,6 @@ public class PrintTemplateServiceImpl implements PrintTemplateService {
     public void updatePrintTemplate(PrintTemplateSaveReqVO updateReqVO) {
         // 校验存在
         PrintTemplateDO dbTemplate = validatePrintTemplateExists(updateReqVO.getId());
-        // 校验 code 唯一
-        validateCodeUnique(updateReqVO.getId(), updateReqVO.getCode());
         // 更新
         PrintTemplateDO updateObj = BeanUtils.toBean(updateReqVO, PrintTemplateDO.class);
         fillJsonFields(updateObj, updateReqVO);
@@ -124,22 +120,6 @@ public class PrintTemplateServiceImpl implements PrintTemplateService {
             throw exception(PRINT_TEMPLATE_NOT_EXISTS);
         }
         return printTemplate;
-    }
-
-    /**
-     * 校验模板编码唯一（租户由框架自动隔离）
-     *
-     * @param id   当前模板编号（修改时排除自身，新增时传 null）
-     * @param code 模板编码
-     */
-    private void validateCodeUnique(Long id, String code) {
-        if (StrUtil.isBlank(code)) {
-            return;
-        }
-        PrintTemplateDO exists = printTemplateMapper.selectByCode(code);
-        if (exists != null && !Objects.equals(exists.getId(), id)) {
-            throw exception(PRINT_TEMPLATE_CODE_DUPLICATE, code);
-        }
     }
 
     private boolean isDefault(PrintTemplateDO template) {
@@ -270,8 +250,6 @@ public class PrintTemplateServiceImpl implements PrintTemplateService {
     public Integer saveVersion(PrintTemplateSaveReqVO reqVO) {
         // 校验存在
         PrintTemplateDO template = validatePrintTemplateExists(reqVO.getId());
-        // 校验 code 唯一
-        validateCodeUnique(reqVO.getId(), reqVO.getCode());
         // 用当前页面提交的数据更新主表（保存版本的同时，当前数据也要更新）
         PrintTemplateDO updateObj = BeanUtil.toBean(reqVO, PrintTemplateDO.class,
                 CopyOptions.create().setIgnoreProperties("fieldConfig", "printConfig", "sourceConfig"));
@@ -313,6 +291,13 @@ public class PrintTemplateServiceImpl implements PrintTemplateService {
             respVO.setSourceConfig(snapshot.getSourceConfig());
         }
         return respVO;
+    }
+
+    @Override
+    public List<PrintTemplateSimpleRespVO> getPrintTemplateSimpleList(String systemModuleType, String code) {
+        // 只查启用的模板，只返回精简字段
+        return BeanUtils.toBean(printTemplateMapper.selectSimpleList(systemModuleType, code),
+                PrintTemplateSimpleRespVO.class);
     }
 
     @Override

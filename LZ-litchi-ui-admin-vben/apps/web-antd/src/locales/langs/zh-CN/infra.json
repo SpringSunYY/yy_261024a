@@ -616,10 +616,14 @@
       "exists": "集合存在"
     }
   },
+  "print": {
+    "menu": "打印"
+  },
   "printTemplate": {
     "printTemplate": "打印模板",
     "list": "打印模板列表",
     "menu": "打印模板编辑",
+    "edit": { "menu": "打印模板编辑" },
     "field": {
       "id": "模板编号",
       "systemModuleType": "模块",
@@ -692,7 +696,8 @@
       "editContent": "编辑内容",
       "addItem": "添加一项",
       "testSource": "发送一次请求",
-      "back": "返回列表"
+      "back": "返回列表",
+      "print": "打印"
     },
     "message": {
       "versionSaved": "已保存为版本 v{0}",
@@ -702,7 +707,13 @@
       "noSampleValue": "未配置示例值",
       "saveFirstForVersion": "请先保存模板，再保存版本",
       "sourceRequestSuccess": "请求成功，耗时 {0}ms，数据已填入下方预览",
-      "sourceRequestFail": "请求失败：{0}"
+      "sourceRequestFail": "请求失败：{0}",
+      "printTemplateEmpty": "该业务还没有启用的打印模板，请先在打印模板管理里配置",
+      "printSelectTemplate": "请选择打印模板",
+      "printDataLoading": "正在加载打印数据…",
+      "printDataFail": "打印数据加载失败：{0}",
+      "printNoSourceTarget": "该模板未配置数据源接口，无法自动取数",
+      "default": "默认"
     },
     "back": {
       "codeDuplicate": "模板编码【{0}】已存在",

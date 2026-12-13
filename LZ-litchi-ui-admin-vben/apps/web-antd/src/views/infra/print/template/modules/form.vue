@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PrintTemplateApi } from '#/api/infra/printTemplate';
+import type { PrintTemplateApi } from '#/api/infra/print';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -25,9 +25,9 @@ import {
   savePrintTemplateVersion,
   stringifyKeyValue,
   updatePrintTemplate,
-} from '#/api/infra/printTemplate';
+} from '#/api/infra/print';
 import I18nSelect from '#/components/i18n/i18n-select/i18n-select.vue';
-import { PrintTemplateRender } from '#/components/print-template-render';
+import { PrintTemplateRender } from '#/components/print/print-template-render';
 import { $t } from '#/locales';
 import { InfraPrintTemplateFiledFormatter } from '#/utils';
 
@@ -103,11 +103,14 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
   handleValuesChange: (values) => {
     contentValue.value = values.content ?? '';
+    templateName.value = values.name ?? '';
   },
 });
 
 /** 模板内容（用于预览） */
 const contentValue = ref('');
+/** 模板名称（打印标题：名称-时间） */
+const templateName = ref('');
 /** 当前模块类型（图片上传归属模块） */
 const moduleType = ref<string>();
 
@@ -221,6 +224,8 @@ async function fillData(data: PrintTemplateApi.PrintTemplate) {
 
 /** 加载详情（version 为空时加载当前版本） */
 async function loadData(id: number, version?: number) {
+  if (loading.value) return;
+  message.loading($t('common.loadingData'));
   loading.value = true;
   try {
     const data = await getPrintTemplate(id, version);
@@ -442,6 +447,7 @@ function onBack() {
         :fields="fieldConfigList"
         :data="previewData"
         :print-config="previewPrintConfig"
+        :pop-title="templateName"
         :empty-text="$t('infra.printTemplate.message.noSampleValue')"
       />
 

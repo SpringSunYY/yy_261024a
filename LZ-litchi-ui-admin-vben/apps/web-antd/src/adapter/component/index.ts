@@ -34,6 +34,9 @@ import { I18nSelect } from '#/components/i18n/i18n-select';
 import { I18nSelectToString } from '#/components/i18n/i18n-select-to-string';
 import { ImagePreview } from '#/components/image-preview';
 import { NumberRange } from '#/components/number-range';
+import { PrintTemplateSelect } from '#/components/print/print';
+import { PrintTemplateEditor } from '#/components/print/print-template-editor';
+import { PrintTemplateRender } from '#/components/print/print-template-render';
 import { SearchSelect } from '#/components/search-select';
 import { SelectToString } from '#/components/select-to-string';
 import { Tinymce as RichTextarea } from '#/components/tinymce';
@@ -181,6 +184,9 @@ export type ComponentType =
   | 'Mentions'
   | 'NumberRange'
   | 'PrimaryButton'
+  | 'PrintTemplateEditor'
+  | 'PrintTemplateRender'
+  | 'PrintTemplateSelect'
   | 'Radio'
   | 'RadioGroup'
   | 'RangePicker'
@@ -259,6 +265,9 @@ async function initComponentAdapter() {
     PrimaryButton: (props, { attrs, slots }) => {
       return h(Button, { ...props, attrs, type: 'primary' }, slots);
     },
+    PrintTemplateEditor,
+    PrintTemplateRender,
+    PrintTemplateSelect,
     Radio,
     RadioGroup,
     I18nRadio,

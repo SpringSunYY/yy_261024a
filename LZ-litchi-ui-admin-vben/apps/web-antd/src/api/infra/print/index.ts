@@ -65,6 +65,14 @@ export namespace PrintTemplateApi {
     createTime?: string; // 时间
   }
 
+  /** 打印模板精简信息（打印时选择模板用） */
+  export interface PrintTemplateSimple {
+    id: number; // 模板编号
+    name?: string; // 模板名称
+    code?: string; // 模板编码
+    isDefault?: number; // 是否默认
+  }
+
   /** 打印模板信息 */
   export interface PrintTemplate {
     id: number; // 模板编号
@@ -101,6 +109,21 @@ export function getPrintTemplate(id: number, version?: number) {
     {
       params: version === undefined ? { id } : { id, version },
     },
+  );
+}
+
+/**
+ * 查询打印模板精简列表（打印时选择模板用）
+ *
+ * 只返回编号、名称、编码、是否默认，不返回模板内容等大字段；选中后再调 getPrintTemplate 取详情。
+ */
+export function getPrintTemplateSimpleList(params: {
+  code?: string;
+  systemModuleType?: string;
+}) {
+  return requestClient.get<PrintTemplateApi.PrintTemplateSimple[]>(
+    '/infra/print-template/simple-list',
+    { params },
   );
 }
 

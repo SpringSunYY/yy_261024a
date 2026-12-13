@@ -21,10 +21,10 @@ export const CommonAuditStatusEnum = {
 
 // 全局是否枚举
 export const CommonWhether = {
-  /** 是 */
+  /** 否 */
   WHETHER_0: 0,
 
-  /** 否 */
+  /** 是 */
   WHETHER_1: 1,
 } as const;
 

@@ -53,6 +53,17 @@ public interface PrintTemplateService {
     PrintTemplateRespVO getPrintTemplate(Long id, Integer version);
 
     /**
+     * 获得打印模板精简列表（打印时选择模板用）
+     *
+     * <p>只查启用的模板，只返回编号、名称、编码、是否默认。
+     *
+     * @param systemModuleType 模块
+     * @param code             模板编码
+     * @return 精简列表
+     */
+    List<PrintTemplateSimpleRespVO> getPrintTemplateSimpleList(String systemModuleType, String code);
+
+    /**
      * 获得打印模板分页
      *
      * @param pageReqVO 分页查询

@@ -27,11 +27,63 @@ export const InfraApiErrorLogProcessStatusEnum = {
 };
 
 /**
- * 打印业务类型，有关代码，不可修改
+ * 打印模板业务类型
  */
 export const InfraPrintTemplateBizType = {
   /** ERP采购订单 */
-  BIZ_TYPE_1: 1,
+  BIZ_TYPE_1: '1',
+
+  /** ERP销售订单 */
+  BIZ_TYPE_2: '2',
+
+  /** ERP采购入库单 */
+  BIZ_TYPE_3: '3',
+
+  /** ERP采购退货单 */
+  BIZ_TYPE_4: '4',
+
+  /** ERP销售出库单 */
+  BIZ_TYPE_5: '5',
+
+  /** ERP销售退货单 */
+  BIZ_TYPE_6: '6',
+
+  /** ERP发货通知单 */
+  BIZ_TYPE_7: '7',
+
+  /** ERP应付单 */
+  BIZ_TYPE_8: '8',
+
+  /** ERP应收单 */
+  BIZ_TYPE_9: '9',
+
+  /** ERP付款单 */
+  BIZ_TYPE_10: '10',
+
+  /** ERP其它入库单 */
+  BIZ_TYPE_11: '11',
+
+  /** ERP其它出库单 */
+  BIZ_TYPE_12: '12',
+
+  /** ERP库存调拨单 */
+  BIZ_TYPE_13: '13',
+
+  /** ERP库存盘点单 */
+  BIZ_TYPE_14: '14',
+} as const;
+
+/**
+ * 打印模板业务编码（对应 infra_print_template.code）
+ *
+ * 打印时按「模块 MODULE_TYPE_ENUM + 这里的编码」查询该业务启用的模板。
+ */
+export const InfraPrintTemplateCode = {
+  /** ERP 销售订单 */
+  ERP_SALE_ORDER: 'erp_sale_order',
+
+  /** ERP 销售出库 */
+  ERP_SALE_OUT: 'erp_sale_out',
 } as const;
 
 /**

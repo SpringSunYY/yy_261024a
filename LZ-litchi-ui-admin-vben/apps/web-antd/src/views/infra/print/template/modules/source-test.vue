@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PrintTemplateApi } from '#/api/infra/printTemplate';
+import type { PrintTemplateApi } from '#/api/infra/print';
 
 import { computed, ref } from 'vue';
 
@@ -8,7 +8,7 @@ import { Button, message, Typography } from 'ant-design-vue';
 import {
   requestDataSource,
   validateSourceTarget,
-} from '#/api/infra/printTemplate';
+} from '#/api/infra/print';
 import { $t } from '#/locales';
 
 /**

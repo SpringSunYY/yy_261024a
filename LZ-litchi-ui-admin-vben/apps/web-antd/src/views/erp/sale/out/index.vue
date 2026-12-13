@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpSaleOutApi } from '#/api/erp/sale/out';
+import type { PrintTemplateSelectExpose } from '#/components/print/print';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -23,10 +24,15 @@ import {
   getSaleOutPage,
   submitSaleOutAudit,
 } from '#/api/erp/sale/out';
+import { PrintTemplateSelect } from '#/components/print/print';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
+import { InfraPrintTemplateCode, MODULE_TYPE_ENUM } from '#/utils';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
-import {ErpFinanceReceiptBizType, ErpFinanceType} from '#/utils/constants/erp';
+import {
+  ErpFinanceReceiptBizType,
+  ErpFinanceType,
+} from '#/utils/constants/erp';
 import ReceivableForm from '#/views/erp/finance/receivable/modules/form.vue';
 import ReceivableBind from '#/views/erp/finance/receivable/modules/receivable-bind.vue';
 
@@ -174,6 +180,23 @@ function handleDetail(row: ErpSaleOutApi.SaleOut) {
   detailInfoModalApi.setData({ id: row.id }).open();
 }
 
+/** 打印选择器 */
+const printRef = ref<PrintTemplateSelectExpose>();
+
+/**
+ * 打印
+ *
+ * 只传业务编号，由打印页按模板配置的 sourceTarget / sourceConfig 取数。
+ */
+function handlePrint(row: ErpSaleOutApi.SaleOut) {
+  printRef.value?.open({
+    moduleType: MODULE_TYPE_ENUM.ERP,
+    code: InfraPrintTemplateCode.ERP_SALE_OUT,
+    bizId: row.id,
+    bizNo: row.no,
+  });
+}
+
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
@@ -226,6 +249,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       :biz-type="ErpFinanceReceiptBizType.RECEIPT_BIZ_TYPE_2"
       @success="handleRefresh"
     />
+    <PrintTemplateSelect ref="printRef" />
 
     <Grid :table-title="$t('erp.saleOut.list')">
       <template #toolbar-tools>
@@ -311,6 +335,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
               auth: ['erp:sale-out:update-status'],
               onClick: handleProcessDetail.bind(null, row),
               ifShow: row.status !== CommonAuditStatusEnum.DRAFT,
+            },
+            {
+              label: $t('common.print'),
+              type: 'link',
+              icon: ACTION_ICON.PRINT,
+              auth: ['erp:sale-out:print'],
+              onClick: handlePrint.bind(null, row),
             },
             {
               label: $t('crm.contract.action.antiAudit'),

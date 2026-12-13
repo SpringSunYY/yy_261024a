@@ -34,6 +34,11 @@ public class PrintTemplatePageRespVO {
 
     @Schema(description = "状态", example = "1")
     private Integer status;
+    /**
+     * 数据源接口
+     */
+    @Schema(description = "数据源接口")
+    private String sourceTarget;
 
     @Schema(description = "当前版本")
     private Integer currentVersion;

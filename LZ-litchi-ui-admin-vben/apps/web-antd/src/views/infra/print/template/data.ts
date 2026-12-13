@@ -1,18 +1,18 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PrintTemplateApi } from '#/api/infra/printTemplate';
+import type { PrintTemplateApi } from '#/api/infra/print';
 
 import { computed, markRaw } from 'vue';
 
 import { $t } from '@vben/locales';
 
 import { z } from '#/adapter/form';
-import { validateSourceTarget } from '#/api/infra/printTemplate';
+import { validateSourceTarget } from '#/api/infra/print';
 import {
   CUSTOM_PAPER,
   DEFAULT_PAPER,
   PAPER_PRESETS,
-} from '#/components/print-template-render';
+} from '#/components/print/print-template-render';
 import {
   DICT_TYPE,
   getDictOptions,
@@ -96,7 +96,6 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
       component: 'I18nSelect',
       componentProps: {
-        disabled: true,
         options: getDictOptions(
           DICT_TYPE.INFRA_PRINT_TEMPLATE_BIZ_TYPE,
           'number',
@@ -150,12 +149,13 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'remark',
       label: $t('infra.printTemplate.field.remark'),
-      component: 'Input',
+      component: 'Textarea',
       componentProps: {
         placeholder: $t('ui.placeholder.input', [
           $t('infra.printTemplate.field.remark'),
         ]),
       },
+      formItemClass: 'col-span-2',
     },
   ];
 }

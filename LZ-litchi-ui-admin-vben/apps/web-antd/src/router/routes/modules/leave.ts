@@ -1,5 +1,4 @@
 import type { RouteRecordRaw } from 'vue-router';
-import { $t } from '#/locales';
 
 // OA请假相关路由配置
 const routes: RouteRecordRaw[] = [

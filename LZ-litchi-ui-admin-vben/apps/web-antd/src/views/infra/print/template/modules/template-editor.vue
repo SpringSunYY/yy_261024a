@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { PrintTemplateApi } from '#/api/infra/printTemplate';
+import type { PrintTemplateApi } from '#/api/infra/print';
 
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { PrintTemplateEditor } from '#/components/print-template-editor';
+import { PrintTemplateEditor } from '#/components/print/print-template-editor';
 import { $t } from '#/locales';
 
 const props = withDefaults(

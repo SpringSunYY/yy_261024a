@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmContractApi } from '#/api/crm/contract';
 import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
+import type { PrintTemplateSelectExpose } from '#/components/print/print';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -11,15 +13,19 @@ import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
 import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { getContract } from '#/api/crm/contract';
 import {
   cancelSaleOrderAudit,
   deleteSaleOrder,
   exportSaleOrder,
+  getSaleOrderDetailInfo,
   getSaleOrderPage,
   submitSaleOrder,
 } from '#/api/erp/sale/order';
+import { PrintTemplateSelect } from '#/components/print/print';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
+import { InfraPrintTemplateCode, MODULE_TYPE_ENUM } from '#/utils';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
 import { ErpFinanceReceiptBizType } from '#/utils/constants/erp';
 import ReceivableBind from '#/views/erp/finance/receivable/modules/receivable-bind.vue';
@@ -145,6 +151,42 @@ function handleDetail(row: ErpSaleOrderApi.SaleOrder) {
   });
 }
 
+/** 打印选择器 */
+const printRef = ref<PrintTemplateSelectExpose>();
+
+/**
+ * 打印
+ *
+ * 销售订单详情要同时展示订单与合同信息（两个接口），
+ * 因此这里先取好数据、合并成一份，再交给打印组件直接使用。
+ */
+async function handlePrint(row: ErpSaleOrderApi.SaleOrder) {
+  if (!row.id) {
+    return;
+  }
+  const hideLoading = message.loading({
+    content: $t('infra.printTemplate.message.printDataLoading'),
+    duration: 0,
+  });
+  try {
+    const detail = await getSaleOrderDetailInfo(row.id);
+    // 合同信息拼进 contract，模板里用 contract.xxx 引用
+    let contract: CrmContractApi.Contract | undefined;
+    if (detail.order?.crmContractId) {
+      contract = await getContract(detail.order.crmContractId);
+    }
+    printRef.value?.open({
+      moduleType: MODULE_TYPE_ENUM.ERP,
+      code: InfraPrintTemplateCode.ERP_SALE_ORDER,
+      bizId: row.id,
+      bizNo: row.no,
+      data: { ...detail, contract },
+    });
+  } finally {
+    hideLoading();
+  }
+}
+
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
@@ -195,6 +237,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       :biz-type="ErpFinanceReceiptBizType.RECEIPT_BIZ_TYPE_1"
       @success="handleRefresh"
     />
+    <PrintTemplateSelect ref="printRef" />
 
     <Grid :table-title="$t('erp.saleOrder.list')">
       <template #toolbar-tools>
@@ -275,6 +318,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
               auth: ['erp:sale-order:update-status'],
               onClick: handleProcessDetail.bind(null, row),
               ifShow: row.status !== CommonAuditStatusEnum.DRAFT,
+            },
+            {
+              label: $t('common.print'),
+              type: 'link',
+              icon: ACTION_ICON.PRINT,
+              auth: ['erp:sale-order:print'],
+              onClick: handlePrint.bind(null, row),
             },
             {
               label: $t('crm.contract.action.antiAudit'),

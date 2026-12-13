@@ -109,6 +109,22 @@ public class PrintTemplateController {
     }
 
     /**
+     * 获取打印模板精简列表（打印时选择模板用）
+     *
+     * <p>只返回编号、名称、编码、是否默认，选中后再调 /get 获取详情。
+     */
+    @GetMapping("/simple-list")
+    @Operation(summary = "获得打印模板精简列表")
+    @Parameter(name = "systemModuleType", description = "模块", example = "erp")
+    @Parameter(name = "code", description = "模板编码", example = "erp_sale_order")
+    @PreAuthorize("@ss.hasPermission('infra:print-template:query')")
+    public CommonResult<List<PrintTemplateSimpleRespVO>> getPrintTemplateSimpleList(
+            @RequestParam(value = "systemModuleType", required = false) String systemModuleType,
+            @RequestParam(value = "code", required = false) String code) {
+        return success(printTemplateService.getPrintTemplateSimpleList(systemModuleType, code));
+    }
+
+    /**
      * 获取打印模板分页
      */
     @GetMapping("/page")

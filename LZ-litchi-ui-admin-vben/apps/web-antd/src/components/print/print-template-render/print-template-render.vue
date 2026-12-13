@@ -3,6 +3,7 @@ import type { PrintRenderConfig, PrintRenderField } from './typing';
 
 import { computed } from 'vue';
 
+import { formatDateTime } from '@vben/utils';
 import { Button } from 'ant-design-vue';
 // @ts-expect-error - 局部注册 vue3-print-nb 的 v-print 指令
 import vPrintDirective from 'vue3-print-nb';
@@ -78,10 +79,15 @@ const renderedHtml = computed(() =>
 /** 打印配置：复用 BPM 打印的 vue3-print-nb */
 const printObj = computed(() => ({
   id: props.printId,
-  popTitle: props.popTitle,
   extraCss: props.extraCss,
   extraHead: '',
   zIndex: 20_003,
+  // getter：点击打印时才取时间，保证是「打印那一刻」的时分秒
+  get popTitle() {
+    const fileName = props.popTitle?.trim();
+    const time = formatDateTime(new Date());
+    return fileName ? `${fileName}-${time}` : time;
+  },
 }));
 </script>
 

@@ -3,12 +3,14 @@ package com.lz.module.infra.dal.mysql.printTemplate;
 import java.util.*;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.lz.framework.common.enums.CommonStatusEnum;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.lz.framework.mybatis.core.mapper.BaseMapperX;
 import com.lz.module.infra.dal.dataobject.printTemplate.PrintTemplateDO;
 import org.apache.ibatis.annotations.Mapper;
 import com.lz.module.infra.controller.admin.printTemplate.vo.*;
+
 
 /**
  * 打印模板 Mapper
@@ -31,6 +33,7 @@ public interface PrintTemplateMapper extends BaseMapperX<PrintTemplateDO> {
                 PrintTemplateDO::getName, PrintTemplateDO::getCode,
                 PrintTemplateDO::getBizType, PrintTemplateDO::getStatus,
                 PrintTemplateDO::getCurrentVersion,
+                PrintTemplateDO::getSourceTarget,
                 PrintTemplateDO::getIsDefault, PrintTemplateDO::getRemark,
                 PrintTemplateDO::getCreateTime);
         query.eqIfPresent(PrintTemplateDO::getSystemModuleType, reqVO.getSystemModuleType())
@@ -62,6 +65,26 @@ public interface PrintTemplateMapper extends BaseMapperX<PrintTemplateDO> {
 
     default PrintTemplateDO selectByCode(String code) {
         return selectOne(PrintTemplateDO::getCode, code);
+    }
+
+    /**
+     * 精简列表查询（打印时选择模板用）
+     *
+     * <p>只查启用的模板，只查询 id / name / code / is_default 四列，
+     * content / field_config 等大字段一律不查。
+     */
+    default List<PrintTemplateDO> selectSimpleList(String systemModuleType, String code) {
+        LambdaQueryWrapperX<PrintTemplateDO> query = new LambdaQueryWrapperX<>();
+        query.select(PrintTemplateDO::getId, PrintTemplateDO::getName,
+                PrintTemplateDO::getCode, PrintTemplateDO::getIsDefault);
+        query.eqIfPresent(PrintTemplateDO::getSystemModuleType, systemModuleType)
+                .eqIfPresent(PrintTemplateDO::getCode, code)
+                // 只返回启用的模板（CommonStatusEnum.ENABLE = 0）
+                .eq(PrintTemplateDO::getStatus, CommonStatusEnum.ENABLE.getStatus())
+                // 默认模板排前面
+                .orderByDesc(PrintTemplateDO::getIsDefault)
+                .orderByDesc(PrintTemplateDO::getId);
+        return selectList(query);
     }
 
     /**
