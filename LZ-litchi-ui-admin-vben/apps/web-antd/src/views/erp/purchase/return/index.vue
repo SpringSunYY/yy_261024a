@@ -1,6 +1,7 @@
 ﻿<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpPurchaseReturnApi } from '#/api/erp/purchase/return';
+import type { PrintTemplateSelectExpose } from '#/components/print/print';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -23,8 +24,10 @@ import {
   getPurchaseReturnPage,
   submitPurchaseReturnAudit,
 } from '#/api/erp/purchase/return';
+import { PrintTemplateSelect } from '#/components/print/print';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
+import { InfraPrintTemplateCode, MODULE_TYPE_ENUM } from '#/utils';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
 import {
   ErpFinancePaymentBizType,
@@ -182,6 +185,23 @@ async function handleExport() {
   });
 }
 
+/** 打印选择器 */
+const printRef = ref<PrintTemplateSelectExpose>();
+
+/**
+ * 打印
+ *
+ * 只传业务编号，由打印页按模板配置的 sourceTarget / sourceConfig 取数。
+ */
+function handlePrint(row: ErpPurchaseReturnApi.PurchaseReturn) {
+  printRef.value?.open({
+    moduleType: MODULE_TYPE_ENUM.ERP,
+    code: InfraPrintTemplateCode.ERP_PURCHASE_RETURN,
+    bizId: row.id,
+    bizNo: row.no,
+  });
+}
+
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
@@ -235,6 +255,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       @success="handleRefresh"
     />
 
+    <PrintTemplateSelect ref="printRef" />
     <Grid :table-title="$t('erp.purchaseReturn.list')">
       <template #toolbar-tools>
         <TableAction
@@ -321,6 +342,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
               auth: ['erp:purchase-return:update-status'],
               onClick: handleProcessDetail.bind(null, row),
               ifShow: row.status !== CommonAuditStatusEnum.DRAFT,
+            },
+            {
+              label: $t('common.print'),
+              type: 'link',
+              icon: ACTION_ICON.PRINT,
+              auth: ['erp:purchase-return:print'],
+              onClick: handlePrint.bind(null, row),
             },
             {
               label: $t('crm.contract.action.antiAudit'),

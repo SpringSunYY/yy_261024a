@@ -79,11 +79,50 @@ export const InfraPrintTemplateBizType = {
  * 打印时按「模块 MODULE_TYPE_ENUM + 这里的编码」查询该业务启用的模板。
  */
 export const InfraPrintTemplateCode = {
+  /** ERP 采购订单 */
+  ERP_PURCHASE_ORDER: 'erp_purchase_order',
+
+  /** ERP 采购入库 */
+  ERP_PURCHASE_IN: 'erp_purchase_in',
+
+  /** ERP 采购退货 */
+  ERP_PURCHASE_RETURN: 'erp_purchase_return',
+
   /** ERP 销售订单 */
   ERP_SALE_ORDER: 'erp_sale_order',
 
+  /** ERP 发货通知单（销售订单明细） */
+  ERP_SALE_ORDER_ITEMS: 'erp_sale_order_items',
+
   /** ERP 销售出库 */
   ERP_SALE_OUT: 'erp_sale_out',
+
+  /** ERP 销售退货 */
+  ERP_SALE_RETURN: 'erp_sale_return',
+
+  /** ERP 应付单 */
+  ERP_FINANCE_PAYABLE: 'erp_finance_payable',
+
+  /** ERP 应收单 */
+  ERP_FINANCE_RECEIVABLE: 'erp_finance_receivable',
+
+  /** ERP 付款单 */
+  ERP_FINANCE_PAYMENT: 'erp_finance_payment',
+
+  /** ERP 收款单 */
+  ERP_FINANCE_RECEIPT: 'erp_finance_receipt',
+
+  /** ERP 其它入库 */
+  ERP_STOCK_IN: 'erp_stock_in',
+
+  /** ERP 其它出库 */
+  ERP_STOCK_OUT: 'erp_stock_out',
+
+  /** ERP 库存调拨 */
+  ERP_STOCK_MOVE: 'erp_stock_move',
+
+  /** ERP 库存盘点 */
+  ERP_STOCK_CHECK: 'erp_stock_check',
 } as const;
 
 /**

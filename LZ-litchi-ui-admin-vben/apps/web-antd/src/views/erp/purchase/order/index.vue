@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpPurchaseOrderApi } from '#/api/erp/purchase/order';
+import type { PrintTemplateSelectExpose } from '#/components/print/print';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -18,8 +19,10 @@ import {
   getPurchaseOrderPage,
   submitPurchaseOrderAudit,
 } from '#/api/erp/purchase/order';
+import { PrintTemplateSelect } from '#/components/print/print';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
+import { InfraPrintTemplateCode, MODULE_TYPE_ENUM } from '#/utils';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
 import { ErpFinancePaymentBizType } from '#/utils/constants/erp';
 import PayableBind from '#/views/erp/finance/payable/modules/payable-bind.vue';
@@ -145,6 +148,23 @@ function handleDetail(row: ErpPurchaseOrderApi.PurchaseOrder) {
   });
 }
 
+/** 打印选择器 */
+const printRef = ref<PrintTemplateSelectExpose>();
+
+/**
+ * 打印
+ *
+ * 只传业务编号，由打印页按模板配置的 sourceTarget / sourceConfig 取数。
+ */
+function handlePrint(row: ErpPurchaseOrderApi.PurchaseOrder) {
+  printRef.value?.open({
+    moduleType: MODULE_TYPE_ENUM.ERP,
+    code: InfraPrintTemplateCode.ERP_PURCHASE_ORDER,
+    bizId: row.id,
+    bizNo: row.no,
+  });
+}
+
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
@@ -196,6 +216,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       @success="handleRefresh"
     />
 
+    <PrintTemplateSelect ref="printRef" />
     <Grid :table-title="$t('erp.purchaseOrder.list')">
       <template #toolbar-tools>
         <TableAction
@@ -275,6 +296,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
               auth: ['erp:purchase-order:update-status'],
               onClick: handleProcessDetail.bind(null, row),
               ifShow: row.status !== CommonAuditStatusEnum.DRAFT,
+            },
+            {
+              label: $t('common.print'),
+              type: 'link',
+              icon: ACTION_ICON.PRINT,
+              auth: ['erp:purchase-order:print'],
+              onClick: handlePrint.bind(null, row),
             },
             {
               label: $t('crm.contract.action.antiAudit'),

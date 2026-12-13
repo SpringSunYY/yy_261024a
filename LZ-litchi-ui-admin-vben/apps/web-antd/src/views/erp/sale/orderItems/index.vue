@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { SaleOrderItemsApi } from '#/api/erp/sale/oderItems';
+import type { PrintTemplateSelectExpose } from '#/components/print/print';
 
 import { ref } from 'vue';
 
@@ -14,8 +15,9 @@ import {
   exportSaleOrderItems,
   getSaleOrderItemsPage,
 } from '#/api/erp/sale/oderItems';
+import { PrintTemplateSelect } from '#/components/print/print';
 import { $t } from '#/locales';
-import { pickSort } from '#/utils';
+import { InfraPrintTemplateCode, MODULE_TYPE_ENUM, pickSort } from '#/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import DetailInfo from './modules/detail-info.vue';
@@ -58,6 +60,23 @@ async function handleExport() {
   } finally {
     exportLoading.value = false;
   }
+}
+
+/** 打印选择器 */
+const printRef = ref<PrintTemplateSelectExpose>();
+
+/**
+ * 打印
+ *
+ * 只传业务编号，由打印页按模板配置的 sourceTarget / sourceConfig 取数。
+ */
+function handlePrint(row: SaleOrderItemsApi.SaleOrderItems) {
+  printRef.value?.open({
+    moduleType: MODULE_TYPE_ENUM.ERP,
+    code: InfraPrintTemplateCode.ERP_SALE_ORDER_ITEMS,
+    bizId: row.id,
+    bizNo: row.orderNo ?? row.id,
+  });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -109,6 +128,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   <Page auto-content-height>
     <DetailModal />
 
+    <PrintTemplateSelect ref="printRef" />
     <Grid :table-title="$t('erp.saleOrderItems.list')">
       <template #toolbar-tools>
         <TableAction
@@ -135,6 +155,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.VIEW,
               auth: ['erp:sale-order-items:query'],
               onClick: handleDetail.bind(null, row),
+            },
+            {
+              label: $t('common.print'),
+              type: 'link',
+              icon: ACTION_ICON.PRINT,
+              auth: ['erp:sale-order-items:print'],
+              onClick: handlePrint.bind(null, row),
             },
           ]"
         />

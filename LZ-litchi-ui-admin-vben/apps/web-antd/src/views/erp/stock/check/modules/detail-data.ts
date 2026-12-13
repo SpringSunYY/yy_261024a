@@ -27,7 +27,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     {
       field: 'totalPrice',
       label: $t('erp.stockCheck.field.totalAmount'),
-      content: (row) => formateToYuan(row?.totalPrice) as string,
+      content: (row) => formateToYuan(row?.totalPrice, $t) as string,
     },
     {
       field: 'status',
