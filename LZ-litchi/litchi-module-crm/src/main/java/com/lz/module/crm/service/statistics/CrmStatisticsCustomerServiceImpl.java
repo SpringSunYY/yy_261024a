@@ -333,8 +333,8 @@ public class CrmStatisticsCustomerServiceImpl implements CrmStatisticsCustomerSe
         }
         reqVO.setUserIds(userIds);
 
-        // 2. 获取客户产品统计数据
-        // TODO @dhb52：未读取产品名
+        // 2. 获取客户产品统计数据（产品名已在 SQL 中返回为 product_name，并通过
+        //    map-underscore-to-camel-case 映射到 VO 的 productName，无需再单独读取）
         return customerMapper.selectCustomerDealCycleGroupByProductId(reqVO);
     }
 

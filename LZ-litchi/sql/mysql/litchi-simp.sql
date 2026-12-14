@@ -2390,7 +2390,7 @@ CREATE TABLE `crm_contract`  (
   `discount_percent` decimal(24, 6) NULL DEFAULT NULL COMMENT '整单折扣',
   `total_price` decimal(10, 2) NULL DEFAULT NULL COMMENT '合同总金额',
   `total_receivable_price` decimal(10, 2) NULL DEFAULT NULL COMMENT '已回款金额，单位：元',
-  `total_unreceivable_price` decimal(10, 2) NULL DEFAULT NULL COMMENT '未回款金额，单位：元',
+  `total_un_receivable_price` decimal(10, 2) NULL DEFAULT NULL COMMENT '未回款金额，单位：元',
   `sign_contact_id` bigint NULL DEFAULT NULL COMMENT '联系人编号',
   `sign_user_id` bigint NULL DEFAULT NULL COMMENT '公司签约人',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',

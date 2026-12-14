@@ -79,14 +79,14 @@
          GROUP BY owner_user_id
     </select>
 
-    <!-- 回款金额直接取合同上的已回款金额（total_receivable_price），未回款金额取合同上的未回款金额（total_unreceivable_price）；
+    <!-- 回款金额直接取合同上的已回款金额（total_receivable_price），未回款金额取合同上的未回款金额（total_un_receivable_price）；
          口径说明：合同金额是累计快照，按合同下单日期（order_date）归属到统计区间，与 selectContractPriceGroupByUser 保持一致，
          不再按回款流水（crm_receivable.return_time）的发生时间统计。 -->
     <select id="selectReceivablePriceGroupByUser"
             resultType="com.lz.module.crm.controller.admin.statistics.vo.customer.CrmStatisticsCustomerSummaryByUserRespVO">
         SELECT owner_user_id,
                IFNULL(SUM(total_receivable_price), 0) AS receivable_price,
-               IFNULL(SUM(total_unreceivable_price), 0) AS unreceivable_price
+               IFNULL(SUM(total_un_receivable_price), 0) AS unreceivable_price
           FROM crm_contract
          WHERE deleted = 0
            AND audit_status = ${@com.lz.framework.common.enums.CommonAuditStatusEnum@APPROVE.status}
@@ -181,7 +181,7 @@
                contract.total_price,
                contract.order_date,
                IFNULL(contract.total_receivable_price, 0) AS receivable_price,
-               IFNULL(contract.total_unreceivable_price, 0) AS unreceivable_price
+               IFNULL(contract.total_un_receivable_price, 0) AS unreceivable_price
           FROM crm_customer AS customer
                 INNER JOIN crm_contract AS contract ON customer.id = contract.customer_id
          WHERE customer.deleted = 0 AND contract.deleted = 0
@@ -245,26 +245,39 @@
             customer.area_code
     </select>
 
+    <!-- 合同与 ERP 销售订单为一体化数据（合同创建时同步生成销售订单，erp_sale_order.crm_contract_id = crm_contract.id，
+         审批状态同步），因此本统计的产品改取销售订单的产品：erp_sale_order_items.product_id -> erp_product，
+         不再取 crm_contract_product / crm_product。成交周期仍以合同下单日期（contract.order_date）为准，
+         与 selectCustomerDealCycleGroupByDate / ByUser / ByareaCode 口径一致。
+         内层按「客户 + 合同 + 产品」去重，避免同一合同同一产品多行订单明细把平均周期重复计入。 -->
     <select id="selectCustomerDealCycleGroupByProductId"
             resultType="com.lz.module.crm.controller.admin.statistics.vo.customer.CrmStatisticsCustomerDealCycleByProductRespVO">
-        SELECT product.name                                                                                 AS product_name,
-               IFNULL(TRUNCATE(AVG(TIMESTAMPDIFF(DAY, customer.create_time, contract.order_date)), 1), 0)   AS customer_deal_cycle,
-               COUNT(DISTINCT customer.id)                                                                  AS customer_deal_count
-          FROM crm_customer AS customer
-                LEFT JOIN crm_contract AS contract ON customer.id = contract.customer_id
-                LEFT JOIN crm_contract_product AS contract_product ON contract_product.contract_id = contract.id
-                LEFT JOIN crm_product AS product ON contract_product.product_id = product.id
-         WHERE customer.deleted = 0
-           AND contract.deleted = 0
-           AND contract_product.deleted = 0
-           AND product.deleted = 0
-           AND contract.audit_status = ${@com.lz.framework.common.enums.CommonAuditStatusEnum@APPROVE.status}
-           AND customer.owner_user_id IN
-                 <foreach collection="userIds" item="userId" open="(" close=")" separator=",">
-                     #{userId}
-                 </foreach>
-           AND customer.create_time BETWEEN #{times[0],javaType=java.time.LocalDateTime} AND #{times[1],javaType=java.time.LocalDateTime}
-        GROUP BY product.id
+        SELECT product_name,
+               IFNULL(TRUNCATE(AVG(deal_cycle_days), 1), 0) AS customer_deal_cycle,
+               COUNT(DISTINCT customer_id) AS customer_deal_count
+          FROM (
+                SELECT DISTINCT customer.id AS customer_id,
+                                product.id AS product_id,
+                                product.name AS product_name,
+                                TIMESTAMPDIFF(DAY, customer.create_time, contract.order_date) AS deal_cycle_days
+                  FROM crm_customer AS customer
+                       INNER JOIN crm_contract AS contract ON contract.customer_id = customer.id
+                       INNER JOIN erp_sale_order AS sale_order ON sale_order.crm_contract_id = contract.id
+                       INNER JOIN erp_sale_order_items AS sale_order_item ON sale_order_item.order_id = sale_order.id
+                       INNER JOIN erp_product AS product ON product.id = sale_order_item.product_id
+                 WHERE customer.deleted = 0
+                   AND contract.deleted = 0
+                   AND sale_order.deleted = 0
+                   AND sale_order_item.deleted = 0
+                   AND product.deleted = 0
+                   AND contract.audit_status = ${@com.lz.framework.common.enums.CommonAuditStatusEnum@APPROVE.status}
+                   AND customer.owner_user_id IN
+                         <foreach collection="userIds" item="userId" open="(" close=")" separator=",">
+                             #{userId}
+                         </foreach>
+                   AND customer.create_time BETWEEN #{times[0],javaType=java.time.LocalDateTime} AND #{times[1],javaType=java.time.LocalDateTime}
+               ) AS deal
+        GROUP BY product_id, product_name
     </select>
 
 </mapper>
