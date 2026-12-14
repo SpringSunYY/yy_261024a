@@ -365,7 +365,10 @@ public class CrmContractServiceImpl implements CrmContractService {
         }
         contractMapper.updateById(new CrmContractDO().setId(contract.getId())
                 .setTotalProductPrice(saleOrder.getTotalProductPrice())
-                .setTotalPrice(saleOrder.getTotalPrice()));
+                .setTotalPrice(saleOrder.getTotalPrice())
+                .setTotalReceivablePrice(saleOrder.getReceiptPrice())
+                .setTotalUnReceivablePrice(calculateTotalUnReceivablePrice(
+                        saleOrder.getTotalPrice(), saleOrder.getReceiptPrice())));
     }
 
     @Override
@@ -543,7 +546,14 @@ public class CrmContractServiceImpl implements CrmContractService {
         if (id == null) {
             return;
         }
-        contractMapper.updateById(new CrmContractDO().setId(id).setTotalReceivablePrice(totalReceivablePrice));
+        CrmContractDO contract = contractMapper.selectById(id);
+        if (contract == null) {
+            return;
+        }
+        contractMapper.updateById(new CrmContractDO().setId(id)
+                .setTotalReceivablePrice(totalReceivablePrice)
+                .setTotalUnReceivablePrice(calculateTotalUnReceivablePrice(
+                        contract.getTotalPrice(), totalReceivablePrice)));
     }
 
     @Override
@@ -552,10 +562,26 @@ public class CrmContractServiceImpl implements CrmContractService {
         if (id == null) {
             return;
         }
+        CrmContractDO contract = contractMapper.selectById(id);
+        if (contract == null) {
+            return;
+        }
         contractMapper.updateById(new CrmContractDO().setId(id)
                 .setTotalProductPrice(totalProductPrice)
                 .setDiscountPercent(discountPercent)
-                .setTotalPrice(totalPrice));
+                .setTotalPrice(totalPrice)
+                .setTotalUnReceivablePrice(calculateTotalUnReceivablePrice(
+                        totalPrice, contract.getTotalReceivablePrice())));
+    }
+
+    /**
+     * 计算未回款金额 = 合同总金额 - 已回款金额，小于 0 时取 0
+     */
+    private static BigDecimal calculateTotalUnReceivablePrice(BigDecimal totalPrice, BigDecimal totalReceivablePrice) {
+        BigDecimal total = totalPrice == null ? BigDecimal.ZERO : totalPrice;
+        BigDecimal receivable = totalReceivablePrice == null ? BigDecimal.ZERO : totalReceivablePrice;
+        BigDecimal unreceivable = total.subtract(receivable);
+        return unreceivable.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : unreceivable;
     }
 
     /**
@@ -599,6 +625,8 @@ public class CrmContractServiceImpl implements CrmContractService {
             // 客户不存在，或初次成交时间已存在，则不更新
             return;
         }
+        //同时更新成交状态
+        customer.setDealStatus(true);
         customerService.updateCustomerFirstTransactionTime(customer.getId(), LocalDateTime.now());
     }
 

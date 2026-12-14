@@ -79,18 +79,22 @@
          GROUP BY owner_user_id
     </select>
 
+    <!-- 回款金额直接取合同上的已回款金额（total_receivable_price），未回款金额取合同上的未回款金额（total_unreceivable_price）；
+         口径说明：合同金额是累计快照，按合同下单日期（order_date）归属到统计区间，与 selectContractPriceGroupByUser 保持一致，
+         不再按回款流水（crm_receivable.return_time）的发生时间统计。 -->
     <select id="selectReceivablePriceGroupByUser"
             resultType="com.lz.module.crm.controller.admin.statistics.vo.customer.CrmStatisticsCustomerSummaryByUserRespVO">
         SELECT owner_user_id,
-               IFNULL(SUM(price), 0) AS receivable_price
-          FROM crm_receivable
+               IFNULL(SUM(total_receivable_price), 0) AS receivable_price,
+               IFNULL(SUM(total_unreceivable_price), 0) AS unreceivable_price
+          FROM crm_contract
          WHERE deleted = 0
            AND audit_status = ${@com.lz.framework.common.enums.CommonAuditStatusEnum@APPROVE.status}
            AND owner_user_id IN
                 <foreach collection="userIds" item="userId" open="(" close=")" separator=",">
                     #{userId}
                 </foreach>
-           AND return_time BETWEEN #{times[0],javaType=java.time.LocalDateTime} AND #{times[1],javaType=java.time.LocalDateTime}
+           AND order_date BETWEEN #{times[0],javaType=java.time.LocalDateTime} AND #{times[1],javaType=java.time.LocalDateTime}
          GROUP BY owner_user_id
     </select>
 
@@ -176,11 +180,11 @@
                contract.name AS contract_name,
                contract.total_price,
                contract.order_date,
-               IFNULL(receivable.price, 0) AS receivable_price
+               IFNULL(contract.total_receivable_price, 0) AS receivable_price,
+               IFNULL(contract.total_unreceivable_price, 0) AS unreceivable_price
           FROM crm_customer AS customer
                 INNER JOIN crm_contract AS contract ON customer.id = contract.customer_id
-                LEFT JOIN crm_receivable AS receivable ON contract.id = receivable.contract_id
-         WHERE customer.deleted = 0 AND contract.deleted = 0 AND receivable.deleted = 0
+         WHERE customer.deleted = 0 AND contract.deleted = 0
            AND contract.audit_status = ${@com.lz.framework.common.enums.CommonAuditStatusEnum@APPROVE.status}
            AND customer.owner_user_id IN
                 <foreach collection="userIds" item="userId" open="(" close=")" separator=",">

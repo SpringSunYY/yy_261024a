@@ -254,6 +254,11 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
             throw exception(CUSTOMER_UPDATE_DEAL_STATUS_FAIL);
         }
 
+        //判断是否成交时间为空
+        if ( customer.getFirstTransactionTime() == null) {
+            customer.setFirstTransactionTime(LocalDateTime.now());
+        }
+
         // 2. 更新客户的成交状态
         customerMapper.updateById(new CrmCustomerDO().setId(id).setDealStatus(dealStatus));
 

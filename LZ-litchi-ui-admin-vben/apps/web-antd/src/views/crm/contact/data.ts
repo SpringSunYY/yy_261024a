@@ -4,9 +4,10 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { getSimpleContactList } from '#/api/crm/contact';
 import { getCustomerSimpleList } from '#/api/crm/customer';
 import { getAreaTree } from '#/api/infra/area';
-import { getSimpleUserList } from '#/api/system/user';
+import { getSimpleUserPage } from '#/api/system/user';
 import { $t } from '#/locales';
 import { DICT_TYPE, getDictOptions } from '#/utils';
+import { useCustomerSelectProps } from '#/views/crm/customer/data';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -31,14 +32,14 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: $t('crm.contact.field.ownerUserId'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       rules: 'required',
       componentProps: {
-        api: () => getSimpleUserList(),
-        fieldNames: {
-          label: 'nickname',
-          value: 'id',
-        },
+        api: (params: any) => getSimpleUserPage(params),
+        resultField: 'list',
+        labelField: 'nickname',
+        valueField: 'id',
+        keywordField: 'nickname',
         placeholder: $t('ui.placeholder.select', [
           $t('crm.contact.field.ownerUserId'),
         ]),
@@ -47,14 +48,11 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: $t('crm.contact.field.customerName'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       rules: 'required',
       componentProps: {
-        api: () => getCustomerSimpleList(),
-        fieldNames: {
-          label: 'name',
-          value: 'id',
-        },
+        // 联动：选择负责人后，只搜索该负责人下的客户
+        ...useCustomerSelectProps(['ownerUserId']),
         placeholder: $t('ui.placeholder.select', [
           $t('crm.contact.field.customerName'),
         ]),

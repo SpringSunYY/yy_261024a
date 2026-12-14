@@ -16,17 +16,19 @@
         GROUP BY owner_user_id
     </select>
 
+    <!-- 回款金额直接取合同上的已回款金额（total_receivable_price），不再查回款流水表 crm_receivable；
+         口径说明：合同金额是累计快照，按合同下单日期（order_date）归属到统计区间，与 selectContractPriceRank 保持一致。 -->
     <select id="selectReceivablePriceRank"
             resultType="com.lz.module.crm.controller.admin.statistics.vo.rank.CrmStatisticsRankRespVO">
-        SELECT IFNULL(SUM(price), 0) AS count, owner_user_id
-        FROM crm_receivable
+        SELECT IFNULL(SUM(total_receivable_price), 0) AS count, owner_user_id
+        FROM crm_contract
         WHERE deleted = 0
         AND audit_status = ${@com.lz.framework.common.enums.CommonAuditStatusEnum@APPROVE.status}
         AND owner_user_id in
             <foreach collection="userIds" item="userId" open="(" close=")" separator=",">
                 #{userId}
             </foreach>
-        AND return_time between #{times[0],javaType=java.time.LocalDateTime} and #{times[1],javaType=java.time.LocalDateTime}
+        AND order_date between #{times[0],javaType=java.time.LocalDateTime} and #{times[1],javaType=java.time.LocalDateTime}
         GROUP BY owner_user_id
     </select>
 
@@ -96,7 +98,7 @@
             <foreach collection="userIds" item="userId" open="(" close=")" separator=",">
                 #{userId}
             </foreach>
-        AND cfur.create_time between #{times[0],javaType=java.time.LocalDateTime} and #{times[1],javaType=java.time.LocalDateTime}
+        AND cfur.contact_time between #{times[0],javaType=java.time.LocalDateTime} and #{times[1],javaType=java.time.LocalDateTime}
         GROUP BY cc.owner_user_id
     </select>
 
@@ -111,7 +113,7 @@
             <foreach collection="userIds" item="userId" open="(" close=")" separator=",">
                 #{userId}
             </foreach>
-        AND cfur.create_time between #{times[0],javaType=java.time.LocalDateTime} and #{times[1],javaType=java.time.LocalDateTime}
+        AND cfur.contact_time between #{times[0],javaType=java.time.LocalDateTime} and #{times[1],javaType=java.time.LocalDateTime}
         GROUP BY cc.owner_user_id
     </select>
 

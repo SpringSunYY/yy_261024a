@@ -40,15 +40,36 @@ public class DataPermissionContextHolder {
     /**
      * 出栈 DataPermission 注解
      *
-     * @return DataPermission 注解
+     * @return DataPermission 注解；栈为空（嵌套调用已提前出栈）时返回 null，不再抛出 NoSuchElementException
      */
     public static DataPermission remove() {
-        DataPermission dataPermission = DATA_PERMISSIONS.get().removeLast();
+        LinkedList<DataPermission> permissions = DATA_PERMISSIONS.get();
+        DataPermission dataPermission = permissions.pollLast();
         // 无元素时，清空 ThreadLocal
-        if (DATA_PERMISSIONS.get().isEmpty()) {
+        if (permissions.isEmpty()) {
             DATA_PERMISSIONS.remove();
         }
         return dataPermission;
+    }
+
+    /**
+     * 出栈指定的 DataPermission 注解
+     *
+     * <p>嵌套调用时，栈顶不一定是当前方法的注解（可能已被内层提前出栈），
+     * 按栈顺序盲目 {@link #remove()} 会误删外层注解，导致外层出栈时栈已为空。
+     * 故这里只移除栈中最后一个等于 {@code dataPermission} 的元素，避免误删。
+     *
+     * @param dataPermission DataPermission 注解
+     * @return 是否成功移除
+     */
+    public static boolean remove(DataPermission dataPermission) {
+        LinkedList<DataPermission> permissions = DATA_PERMISSIONS.get();
+        boolean result = permissions.removeLastOccurrence(dataPermission);
+        // 无元素时，清空 ThreadLocal
+        if (permissions.isEmpty()) {
+            DATA_PERMISSIONS.remove();
+        }
+        return result;
     }
 
     /**

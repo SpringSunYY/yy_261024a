@@ -22,8 +22,8 @@ export namespace CrmStatisticsCustomerApi {
     customerDealCount: number;
     contractPrice: number;
     receivablePrice: number;
+    unreceivablePrice: number;
     receivableRate: string;
-    receivableNotPrice?: number;
   }
 
   /** 客户跟进次数分析(按日期) */
@@ -52,6 +52,7 @@ export namespace CrmStatisticsCustomerApi {
     contractName: string;
     totalPrice: number;
     receivablePrice: number;
+    unreceivablePrice: number;
     customerType: string;
     customerSource: string;
     ownerUserName: string;

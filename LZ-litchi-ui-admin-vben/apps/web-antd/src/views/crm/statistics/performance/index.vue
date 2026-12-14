@@ -36,7 +36,7 @@ const formState = reactive({
   deptId: undefined as number | undefined,
   userId: undefined as number | undefined,
   times: [
-    dayjs().subtract(14, 'day').startOf('day'),
+    dayjs().subtract(365, 'day').startOf('day'),
     dayjs().subtract(1, 'day').endOf('day'),
   ] as [ReturnType<typeof dayjs>, ReturnType<typeof dayjs>],
 });

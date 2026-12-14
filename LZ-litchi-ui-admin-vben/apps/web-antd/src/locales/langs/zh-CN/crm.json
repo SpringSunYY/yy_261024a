@@ -377,6 +377,7 @@
       "discountPercent": "整单折扣（%）",
       "totalPrice": "折扣后金额",
       "totalReceivablePrice": "已回款金额",
+      "totalUnReceivablePrice": "未回款金额",
       "unpaidPrice": "未回款金额",
       "signContactName": "客户签约人",
       "signUserName": "公司签约人",

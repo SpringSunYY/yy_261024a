@@ -51,6 +51,7 @@ export namespace CrmContractApi {
     discountPercent: number;
     totalPrice: number;
     totalReceivablePrice: number;
+    totalUnReceivablePrice: number;
     signContactId: number;
     signContactName?: string;
     signUserId: number;

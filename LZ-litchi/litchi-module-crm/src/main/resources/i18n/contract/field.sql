@@ -241,6 +241,17 @@ DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.field.totalRece
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
 VALUES ('合同-已回款金额', 'crm.contract.field.totalReceivablePrice', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_FILED, '已回款金额', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
+-- 20.1 未回款金额
+DELETE FROM infra_i18n_key WHERE message_key = 'crm.contract.field.totalUnReceivablePrice';
+INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-未回款金额', 'crm.contract.field.totalUnReceivablePrice', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_FILED, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.field.totalUnReceivablePrice' AND locale = @LOCALE_EN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-未回款金额', 'crm.contract.field.totalUnReceivablePrice', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_FILED, 'total unreceivable price', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+DELETE FROM infra_i18n_message WHERE message_key = 'crm.contract.field.totalUnReceivablePrice' AND locale = @LOCALE_ZH_CN;
+INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
+VALUES ('合同-未回款金额', 'crm.contract.field.totalUnReceivablePrice', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_FILED, '未回款金额', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+
 -- 21. 客户签约人
 DELETE FROM infra_i18n_key WHERE message_key = 'crm.contract.field.signContactName';
 INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)

@@ -377,6 +377,7 @@
       "discountPercent": "discount (%)",
       "totalPrice": "discounted amount",
       "totalReceivablePrice": "received amount",
+      "totalUnReceivablePrice": "unreceived amount",
       "unpaidPrice": "unpaid amount",
       "signContactName": "customer signer",
       "signUserName": "company signer",

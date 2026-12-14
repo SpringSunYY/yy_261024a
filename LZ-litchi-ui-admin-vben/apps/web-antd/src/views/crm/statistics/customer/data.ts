@@ -40,7 +40,7 @@ export const customerSummaryColumns: VxeTableGridOptions['columns'] = [
     formatter: 'formatToYuan',
   },
   {
-    field: 'receivableNotPrice',
+    field: 'unreceivablePrice',
     title: $t('crm.statistics.portrait.receivableNotPrice'),
     minWidth: 120,
     formatter: 'formatToYuan',
@@ -200,6 +200,12 @@ export const conversionStatColumns: VxeTableGridOptions['columns'] = [
   {
     field: 'receivablePrice',
     title: $t('crm.statistics.portrait.receivablePrice'),
+    minWidth: 120,
+    formatter: 'formatToYuan',
+  },
+  {
+    field: 'unreceivablePrice',
+    title: $t('crm.statistics.portrait.receivableNotPrice'),
     minWidth: 120,
     formatter: 'formatToYuan',
   },

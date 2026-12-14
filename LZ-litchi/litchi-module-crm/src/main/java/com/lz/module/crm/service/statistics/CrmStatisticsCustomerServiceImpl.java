@@ -97,9 +97,12 @@ public class CrmStatisticsCustomerServiceImpl implements CrmStatisticsCustomerSe
                     .reduce(BigDecimal.ZERO, (sum, vo) -> sum.add(vo.getContractPrice()), BigDecimal::add);
             BigDecimal receivablePrice = receivablePriceList.stream().filter(vo -> userId.equals(vo.getOwnerUserId()))
                     .reduce(BigDecimal.ZERO, (sum, vo) -> sum.add(vo.getReceivablePrice()), BigDecimal::add);
+            BigDecimal unreceivablePrice = receivablePriceList.stream().filter(vo -> userId.equals(vo.getOwnerUserId()))
+                    .reduce(BigDecimal.ZERO, (sum, vo) -> sum.add(vo.getUnreceivablePrice()), BigDecimal::add);
             return (CrmStatisticsCustomerSummaryByUserRespVO) new CrmStatisticsCustomerSummaryByUserRespVO()
                     .setCustomerCreateCount(customerCreateCount).setCustomerDealCount(customerDealCount)
-                    .setContractPrice(contractPrice).setReceivablePrice(receivablePrice).setOwnerUserId(userId);
+                    .setContractPrice(contractPrice).setReceivablePrice(receivablePrice)
+                    .setUnreceivablePrice(unreceivablePrice).setOwnerUserId(userId);
         });
         // 3.2 拼接用户信息
         appendUserInfo(summaryList);

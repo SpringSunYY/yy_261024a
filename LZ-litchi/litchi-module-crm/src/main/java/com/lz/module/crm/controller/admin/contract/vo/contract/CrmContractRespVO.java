@@ -137,6 +137,11 @@ public class CrmContractRespVO {
     @ExcelI18n(i18nKey = "crm.contract.field.totalReceivablePrice")
     private BigDecimal totalReceivablePrice;
 
+    @Schema(description = "未回款金额", example = "5617")
+    @ExcelProperty("未回款金额")
+    @ExcelI18n(i18nKey = "crm.contract.field.totalUnReceivablePrice")
+    private BigDecimal totalUnReceivablePrice;
+
     @Schema(description = "客户签约人编号", example = "18546")
     private Long signContactId;
     @Schema(description = "客户签约人", example = "小豆")

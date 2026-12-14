@@ -140,7 +140,6 @@ async function loadData() {
         item.contractPrice > 0
           ? ((item.receivablePrice / item.contractPrice) * 100).toFixed(2)
           : '0.00',
-      receivableNotPrice: item.contractPrice - item.receivablePrice,
     }));
 
     chartData.value = dateRes;

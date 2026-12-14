@@ -5,11 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
-import {
-  erpPriceInputFormatter,
-  floatToFixed2,
-  formatDateTime,
-} from '@vben/utils';
+import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
 
 import I18nDictTag from '#/components/i18n/i18n-dict-tag/i18n-dict-tag.vue';
 import { $t } from '#/locales';
@@ -39,7 +35,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
   ];
 }
 
-/** 详情基本信息的配置 */
+/** 合同详情基本信息的配置 */
 export function useDetailBaseSchema(): DescriptionItemSchema[] {
   return [
     {
@@ -59,6 +55,12 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       label: $t('crm.contract.field.businessName'),
     },
     {
+      field: 'totalProductPrice',
+      label: $t('crm.contract.field.totalProductPrice'),
+      content: (data) =>
+        erpPriceInputFormatter(data?.totalProductPrice) as string,
+    },
+    {
       field: 'totalPrice',
       label: $t('crm.contract.field.totalPrice'),
       content: (data) => erpPriceInputFormatter(data?.totalPrice) as string,
@@ -68,6 +70,12 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       label: $t('crm.contract.field.totalReceivablePrice'),
       content: (data) =>
         erpPriceInputFormatter(data?.totalReceivablePrice) as string,
+    },
+    {
+      field: 'totalUnReceivablePrice',
+      label: $t('crm.contract.field.totalUnReceivablePrice'),
+      content: (data) =>
+        erpPriceInputFormatter(data?.totalUnReceivablePrice) as string,
     },
     {
       field: 'orderDate',
@@ -154,12 +162,10 @@ export function useDetailListColumns(): VxeTableGridOptions['columns'] {
       formatter: 'formatToYuan',
     },
     {
-      title: $t('crm.contract.field.unpaidPrice'),
-      field: 'unpaidPrice',
+      title: $t('crm.contract.field.totalUnReceivablePrice'),
+      field: 'totalUnReceivablePrice',
       minWidth: 150,
-      formatter: ({ row }) => {
-        return floatToFixed2(row.totalPrice - row.totalReceivablePrice);
-      },
+      formatter: 'formatToYuan',
     },
     {
       title: $t('crm.contract.field.ownerUserName'),

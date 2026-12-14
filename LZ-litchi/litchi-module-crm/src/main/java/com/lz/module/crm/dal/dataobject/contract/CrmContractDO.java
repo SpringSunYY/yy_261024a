@@ -7,7 +7,6 @@ import com.lz.framework.mybatis.core.dataobject.BaseDO;
 import com.lz.module.crm.dal.dataobject.business.CrmBusinessDO;
 import com.lz.module.crm.dal.dataobject.contact.CrmContactDO;
 import com.lz.module.crm.dal.dataobject.customer.CrmCustomerDO;
-import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -127,6 +126,13 @@ public class CrmContractDO extends BaseDO {
      * 由 ERP 侧在销售订单已收金额变化时同步更新。
      */
     private BigDecimal totalReceivablePrice;
+
+    /**
+     * 未回款金额，单位：元
+     * <p>合同对应的销售订单未收到的款项合计（含定金预收款与出库单回款，减去退货退款）。
+     * 由 ERP 侧在销售订单已收金额变化时同步更新。
+     */
+    private BigDecimal totalUnReceivablePrice;
     /**
      * 客户签约人，非必须
      * <p>

@@ -40,9 +40,9 @@ public class DataPermissionAnnotationInterceptor implements MethodInterceptor {
             // 执行逻辑
             return methodInvocation.proceed();
         } finally {
-            // 出栈
+            // 出栈：只移除本方法的注解，避免嵌套调用时误删外层注解导致栈提前为空
             if (dataPermission != null) {
-                DataPermissionContextHolder.remove();
+                DataPermissionContextHolder.remove(dataPermission);
             }
         }
     }

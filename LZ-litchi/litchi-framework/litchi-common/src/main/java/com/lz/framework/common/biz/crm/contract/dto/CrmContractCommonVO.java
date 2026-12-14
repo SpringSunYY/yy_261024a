@@ -65,6 +65,9 @@ public class CrmContractCommonVO {
     @Schema(description = "已回款金额，单位：元", example = "2000.00")
     private BigDecimal totalReceivablePrice;
 
+    @Schema(description = "未回款金额，单位：元", example = "3617.00")
+    private BigDecimal totalUnReceivablePrice;
+
     @Schema(description = "客户签约人编号", example = "18546")
     private Long signContactId;
 

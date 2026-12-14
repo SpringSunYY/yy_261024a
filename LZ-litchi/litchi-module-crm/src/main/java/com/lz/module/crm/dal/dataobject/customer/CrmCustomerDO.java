@@ -1,5 +1,6 @@
 package com.lz.module.crm.dal.dataobject.customer;
 
+import com.lz.framework.ip.core.Area;
 import com.lz.framework.mybatis.core.dataobject.BaseDO;
 import com.lz.module.crm.enums.DictTypeConstants;
 import com.baomidou.mybatisplus.annotation.KeySequence;
@@ -102,9 +103,9 @@ public class CrmCustomerDO extends BaseDO {
     /**
      * 所在地
      *
-     * 关联 {@link com.lz.framework.ip.core.Area#getId()} 字段
+     * 关联 {@link Area#getCode()} 字段
      */
-    private String areaCode;;
+    private String areaCode;
     /**
      * 详细地址
      */

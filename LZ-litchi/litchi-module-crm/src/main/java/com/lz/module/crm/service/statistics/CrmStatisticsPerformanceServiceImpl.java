@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -59,8 +61,12 @@ public class CrmStatisticsPerformanceServiceImpl implements CrmStatisticsPerform
     /**
      * 获得员工业绩数据
      *
-     * 1. 获得今年 + 去年的数据
-     * 2. 遍历今年的月份，逐个拼接去年的月份数据
+     * 1. 将查询开始时间往前扩展一年，以便取到上月 / 去年同月的数据做对比
+     * 2. 按原始查询区间的每个月份组装数据（当前月、上月、去年同月）
+     * <p>
+     * 注意：不能用开始年份固定生成 1~12 月。前端「最近一年」等时间段会跨年
+     * （例如 2025-12-14 ~ 2026-12-14），按开始年份生成会把结束年份（如 202612）
+     * 的数据丢弃，表现为“最近三个月有数据、最近一年当月没数据”。
      *
      * @param performanceReqVO  参数
      * @param performanceFunction 员工业绩统计方法
@@ -76,19 +82,21 @@ public class CrmStatisticsPerformanceServiceImpl implements CrmStatisticsPerform
         }
         performanceReqVO.setUserIds(userIds);
 
-        // 2. 获得业绩数据
-        int year = performanceReqVO.getTimes()[0].getYear(); // 获取查询的年份
+        // 2. 获得业绩数据（开始时间往前扩展一年，用于上月 / 去年同月对比）
+        YearMonth startMonth = YearMonth.from(performanceReqVO.getTimes()[0]);
+        YearMonth endMonth = YearMonth.from(performanceReqVO.getTimes()[1]);
         performanceReqVO.getTimes()[0] = performanceReqVO.getTimes()[0].minusYears(1);
         List<CrmStatisticsPerformanceRespVO> performanceList = performanceFunction.apply(performanceReqVO);
         Map<String, BigDecimal> performanceMap = convertMap(performanceList, CrmStatisticsPerformanceRespVO::getTime,
                 CrmStatisticsPerformanceRespVO::getCurrentMonthCount);
 
-        // 3. 组装数据返回
+        // 3. 按原始查询区间逐月组装数据返回
+        DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("yyyyMM");
         List<CrmStatisticsPerformanceRespVO> result = new ArrayList<>();
-        for (int month = 1; month <= 12; month++) {
-            String currentMonth = String.format("%d%02d", year, month);
-            String lastMonth = month == 1 ? String.format("%d%02d", year - 1, 12) : String.format("%d%02d", year, month - 1);
-            String lastYear = String.format("%d%02d", year - 1, month);
+        for (YearMonth month = startMonth; !month.isAfter(endMonth); month = month.plusMonths(1)) {
+            String currentMonth = month.format(monthFormatter);
+            String lastMonth = month.minusMonths(1).format(monthFormatter);
+            String lastYear = month.minusYears(1).format(monthFormatter);
             result.add(new CrmStatisticsPerformanceRespVO().setTime(currentMonth)
                     .setCurrentMonthCount(performanceMap.getOrDefault(currentMonth, BigDecimal.ZERO))
                     .setLastMonthCount(performanceMap.getOrDefault(lastMonth, BigDecimal.ZERO))

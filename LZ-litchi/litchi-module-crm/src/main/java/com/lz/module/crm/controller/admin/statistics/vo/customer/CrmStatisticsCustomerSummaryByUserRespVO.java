@@ -21,4 +21,7 @@ public class CrmStatisticsCustomerSummaryByUserRespVO extends CrmStatisticsCusto
     @Schema(description = "回款金额", requiredMode = Schema.RequiredMode.REQUIRED, example = "100.00")
     private BigDecimal receivablePrice;
 
+    @Schema(description = "未回款金额", requiredMode = Schema.RequiredMode.REQUIRED, example = "100.00")
+    private BigDecimal unreceivablePrice;
+
 }

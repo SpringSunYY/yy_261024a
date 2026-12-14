@@ -67,7 +67,7 @@ public class DataPermissionUtils {
     }
 
     public static void removeDataPermission(){
-        DataPermissionContextHolder.remove();
+        DataPermissionContextHolder.remove(getDisableDataPermissionDisable());
     }
 
 }

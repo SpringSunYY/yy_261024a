@@ -273,7 +273,8 @@ public class CrmContractController {
         return success(convertList(pageResult.getList(), contract -> new CrmContractRespVO() // 只返回 id、name 等精简字段
                 .setId(contract.getId()).setName(contract.getName()).setAuditStatus(contract.getAuditStatus())
                 .setTotalPrice(contract.getTotalPrice())
-                .setTotalReceivablePrice(contract.getTotalReceivablePrice())));
+                .setTotalReceivablePrice(contract.getTotalReceivablePrice())
+                .setTotalUnReceivablePrice(contract.getTotalUnReceivablePrice())));
     }
 
 }
