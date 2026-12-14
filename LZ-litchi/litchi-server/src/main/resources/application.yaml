@@ -320,12 +320,16 @@ litchi:
     ignore-urls:
       - /admin-api/system/area/**
       - /admin-api/system/tenant-package-subscribe/**
+      - /admin-api/crm/customer-source/**
+      - /admin-api/infra/print-template/**
     ignore-visit-urls:
       - /admin-api/system/user/profile/**
       - /admin-api/system/auth/**
       - /admin-api/trade/*
     ignore-tables:
       - system-area
+      - crm_customer_source
+      - infra_print_template
     ignore-caches: #以这些开头
       - user_role_ids
       - permission_menu_ids
@@ -337,6 +341,7 @@ litchi:
       - area
       - dict
       - i18n
+      - crm:customer:source
   sms-code: # 短信验证码相关的配置项
     expire-times: 10m
     send-frequency: 1m

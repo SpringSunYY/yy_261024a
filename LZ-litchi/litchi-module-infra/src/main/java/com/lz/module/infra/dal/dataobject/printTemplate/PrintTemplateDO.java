@@ -1,5 +1,6 @@
 package com.lz.module.infra.dal.dataobject.printTemplate;
 
+import com.lz.framework.tenant.core.aop.TenantIgnore;
 import com.lz.module.infra.enums.printTemplate.InfraPrintTemplateBizTypeEnum;
 import lombok.*;
 import java.util.*;
@@ -21,6 +22,7 @@ import com.lz.framework.mybatis.core.dataobject.BaseDO;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@TenantIgnore // 租户忽略
 public class PrintTemplateDO extends BaseDO {
 
     /**
@@ -95,3 +97,5 @@ public class PrintTemplateDO extends BaseDO {
 
 
 }
+
+

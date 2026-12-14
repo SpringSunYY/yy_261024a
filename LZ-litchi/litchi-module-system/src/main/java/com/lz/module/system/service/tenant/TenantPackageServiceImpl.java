@@ -215,7 +215,7 @@ public class TenantPackageServiceImpl implements TenantPackageService {
 
     private void validateTenantUsed(String code) {
         List<TenantPackageSubscribeDO> tenantPackageSubscribeDOS = tenantPackageSubscribeService.selectSubscribeByCurrentDateAndPackageCode(code);
-        if (ArrayUtils.isNotEmpty(tenantPackageSubscribeDOS)) {
+        if (CollectionUtils.isNotEmpty(tenantPackageSubscribeDOS)) {
             throw exception(TENANT_PACKAGE_USED);
         }
     }

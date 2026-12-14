@@ -32,14 +32,14 @@ public class TenantPackageController {
 
     @PostMapping("/create")
     @Operation(summary = "创建租户套餐")
-    @PreAuthorize("@ss.hasPermission('system:tenant-package:create')")
+    @PreAuthorize("@ss.hasPermission('system:tenantPackage:create')")
     public CommonResult<Long> createTenantPackage(@Valid @RequestBody TenantPackageSaveReqVO createReqVO) {
         return success(tenantPackageService.createTenantPackage(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新租户套餐")
-    @PreAuthorize("@ss.hasPermission('system:tenant-package:update')")
+    @PreAuthorize("@ss.hasPermission('system:tenantPackage:update')")
     @DemoMode(allowed = DemoModeEnum.PUT, forbiddenFieldValues = {"id=1","id=2","id=3","id=4","id=5"})
     public CommonResult<Boolean> updateTenantPackage(@Valid @RequestBody TenantPackageSaveReqVO updateReqVO) {
         tenantPackageService.updateTenantPackage(updateReqVO);
@@ -48,7 +48,7 @@ public class TenantPackageController {
 
     @PutMapping("/grant")
     @Operation(summary = "授权租户套餐")
-    @PreAuthorize("@ss.hasPermission('system:tenant-package:update')")
+    @PreAuthorize("@ss.hasPermission('system:tenantPackage:update')")
     @DemoMode(allowed = DemoModeEnum.PUT, forbiddenFieldValues = {"id=1","id=2","id=3","id=4","id=5"})
     public CommonResult<Boolean> grantTenantPackage(@Valid @RequestBody TenantPackageGrantReqVO grantReqVO) {
         tenantPackageService.grantTenantPackage(grantReqVO);
@@ -58,7 +58,7 @@ public class TenantPackageController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除租户套餐")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('system:tenant-package:delete')")
+    @PreAuthorize("@ss.hasPermission('system:tenantPackage:delete')")
     @DemoMode(allowed = DemoModeEnum.DELETE, forbiddenDeleteIds = {"1","2","3","4","5"})
     public CommonResult<Boolean> deleteTenantPackage(@RequestParam("id") Long id) {
         tenantPackageService.deleteTenantPackage(id);
@@ -68,7 +68,7 @@ public class TenantPackageController {
     @DeleteMapping("/delete-list")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @Operation(summary = "批量删除租户套餐")
-    @PreAuthorize("@ss.hasPermission('system:tenant-package:delete')")
+    @PreAuthorize("@ss.hasPermission('system:tenantPackage:delete')")
     @DemoMode(allowed = DemoModeEnum.DELETE, forbiddenDeleteIds = {"1","2","3","4","5"})
     public CommonResult<Boolean> deleteTenantPackageList(@RequestParam("ids") List<Long> ids) {
         tenantPackageService.deleteTenantPackageList(ids);
@@ -78,7 +78,7 @@ public class TenantPackageController {
     @GetMapping("/get")
     @Operation(summary = "获得租户套餐")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('system:tenant-package:query')")
+    @PreAuthorize("@ss.hasPermission('system:tenantPackage:query')")
     public CommonResult<TenantPackageRespVO> getTenantPackage(@RequestParam("id") Long id) {
         TenantPackageDO tenantPackage = tenantPackageService.getTenantPackage(id);
         return success(BeanUtils.toBean(tenantPackage, TenantPackageRespVO.class));
@@ -86,13 +86,14 @@ public class TenantPackageController {
 
     @GetMapping("/page")
     @Operation(summary = "获得租户套餐分页")
-    @PreAuthorize("@ss.hasPermission('system:tenant-package:query')")
+    @PreAuthorize("@ss.hasPermission('system:tenantPackage:query')")
     public CommonResult<PageResult<TenantPackageRespVO>> getTenantPackagePage(@Valid TenantPackagePageReqVO pageVO) {
         PageResult<TenantPackageDO> pageResult = tenantPackageService.getTenantPackagePage(pageVO);
         return success(BeanUtils.toBean(pageResult, TenantPackageRespVO.class));
     }
 
     @GetMapping({"/get-simple-list", "simple-list"})
+    @PreAuthorize("@ss.hasAnyPermissions('system:tenant:visit', 'system:tenantPackage:query')")
     @Operation(summary = "获取租户套餐精简信息列表", description = "只包含被开启的租户套餐，主要用于前端的下拉选项")
     public CommonResult<PageResult<TenantPackageSimpleRespVO>> getTenantPackageList(@Valid TenantPackagePageReqVO pageVO) {
         PageResult<TenantPackageDO> pageResult = tenantPackageService.getTenantPackagePage(pageVO);

@@ -18,21 +18,21 @@ public interface CrmRedisKeyConstants {
     /**
      * 客户来源祖籍name
      */
-    public static final String CUSTOMER_SOURCE_ANCESTOR_NAME = "customer:source:ancestor:name";
+    public static final String CUSTOMER_SOURCE_ANCESTOR_NAME = "crm:customer:source:ancestor:name";
 
     /**
      * 客户来源完整树（只包含开启状态的来源）
      *
      * <p>缓存名后缀为 ttl，单位：d 天、h 小时、m 分钟、s 秒
      */
-    public static final String CUSTOMER_SOURCE_TREE = "customer:source:tree#30m";
+    public static final String CUSTOMER_SOURCE_TREE = "crm:customer:source:tree#30m";
 
     /**
      * 客户来源名称（根据来源编号获得）
      *
      * <p>缓存名后缀为 ttl，单位：d 天、h 小时、m 分钟、s 秒
      */
-    public static final String CUSTOMER_SOURCE_NAME = "customer:source:name#30m";
+    public static final String CUSTOMER_SOURCE_NAME = "crm:customer:source:name#30m";
 
     /**
      * 客户来源全量列表（包含关闭状态）
@@ -41,6 +41,6 @@ public interface CrmRedisKeyConstants {
      *
      * <p>缓存名后缀为 ttl，单位：d 天、h 小时、m 分钟、s 秒
      */
-    public static final String CUSTOMER_SOURCE_ALL = "customer:source:all#30m";
+    public static final String CUSTOMER_SOURCE_ALL = "crm:customer:source:all#30m";
 
 }

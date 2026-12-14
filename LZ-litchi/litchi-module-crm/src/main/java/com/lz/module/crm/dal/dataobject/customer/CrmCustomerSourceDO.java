@@ -1,5 +1,6 @@
 package com.lz.module.crm.dal.dataobject.customer;
 
+import com.lz.framework.tenant.core.aop.TenantIgnore;
 import lombok.*;
 import com.baomidou.mybatisplus.annotation.*;
 import com.lz.framework.mybatis.core.dataobject.BaseDO;
@@ -17,6 +18,7 @@ import com.lz.framework.mybatis.core.dataobject.BaseDO;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@TenantIgnore // 租户忽略
 public class CrmCustomerSourceDO extends BaseDO {
 
     public static final Long PARENT_ID_ROOT = 0L;
