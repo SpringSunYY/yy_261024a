@@ -63,3 +63,51 @@ export const CrmAutoAssignRuleTriggerActions = {
   /** 公海分配 */
   TRIGGER_ACTIONS_4: 4,
 } as const;
+
+/**
+ * ERP各业务负责人流转记录，有关代码，不可更改
+ */
+export const CrmOwnerRecordBizType = {
+  /** 客户 */
+  BIZ_TYPE_1: 1,
+
+  /** 联系人 */
+  BIZ_TYPE_2: 2,
+
+  /** 合同 */
+  BIZ_TYPE_3: 3,
+
+  /** 商机 */
+  BIZ_TYPE_4: 4,
+
+  /** 线索 */
+  BIZ_TYPE_5: 5,
+} as const;
+
+/**
+ * ERP各业务负责人流转记录，有关代码，不可更改
+ */
+export const CrmOwnerRecordActionType = {
+  /** 新增 */
+  ACTION_TYPE_1: 1,
+
+  /** 转移 */
+  ACTION_TYPE_2: 2,
+
+  /** 领取公海 */
+  ACTION_TYPE_3: 3,
+
+  /** 放入公海 */
+  ACTION_TYPE_4: 4,
+} as const;
+
+/**
+ * ERP各业务负责人流转记录，有关代码，不可更改
+ */
+export const CrmOwnerRecordAssignType = {
+  /** 手动分配 */
+  ASSIGN_TYPE_1: 1,
+
+  /** 自动分配 */
+  ASSIGN_TYPE_2: 2,
+} as const;

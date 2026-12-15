@@ -19,7 +19,8 @@ const getTitle = computed(() => {
     ? $t('ui.actionTitle.edit', [$t('crm.contact.contact')])
     : $t('ui.actionTitle.create', [$t('crm.contact.contact')]);
 });
-
+/** 是否正在初始化表单（加载详情），此时不触发级联清空 */
+const isInitializing = ref(false);
 const [Form, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
@@ -31,7 +32,35 @@ const [Form, formApi] = useVbenForm({
   layout: 'horizontal',
   schema: useFormSchema(),
   showDefaultActions: false,
+  handleValuesChange: (changedFields) => {
+    // 加载详情/初始化表单时，不触发级联清空
+    if (isInitializing.value) {
+      return;
+    }
+
+    // 目的：更换负责人后，清空下级数据，避免负责人与客户/商机/联系人不匹配
+    if (changedFields.includes('ownerUserId')) {
+      clearField('customerId');
+      clearField('parentId');
+    }
+    // 目的：更换客户后，清空下级数据
+    if (changedFields.includes('customerId')) {
+      clearField('parentId');
+    }
+  },
 });
+
+/**
+ * 清空表单字段
+ *
+ * @param fieldName 字段名
+ */
+function clearField(fieldName: keyof CrmContactApi.Contact) {
+  formApi.setFieldValue(fieldName, undefined);
+  if (formData.value) {
+    Reflect.set(formData.value, fieldName, undefined);
+  }
+}
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
@@ -78,6 +107,7 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
+      isInitializing.value = false;
     }
   },
 });

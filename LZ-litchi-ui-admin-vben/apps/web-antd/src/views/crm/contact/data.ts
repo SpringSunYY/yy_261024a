@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { getSimpleContactList } from '#/api/crm/contact';
+import { getContactSimplePage } from '#/api/crm/contact';
 import { getCustomerSimpleList } from '#/api/crm/customer';
 import { getAreaTree } from '#/api/infra/area';
 import { getSimpleUserPage } from '#/api/system/user';
@@ -137,13 +137,14 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'parentId',
       label: $t('crm.contact.field.parentId'),
-      component: 'ApiSelect',
+      component: 'SearchSelect',
       componentProps: {
-        api: () => getSimpleContactList(),
-        fieldNames: {
-          label: 'name',
-          value: 'id',
-        },
+        api: (params: any) => getContactSimplePage(params),
+        keywordField: 'name',
+        resultField: 'list',
+        labelField: 'name',
+        valueField: 'id',
+        filterFields: ['customerId'],
         placeholder: $t('ui.placeholder.select', [
           $t('crm.contact.field.parentId'),
         ]),

@@ -1152,8 +1152,7 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         }
         Long lockCount = customerMapper.selectCountByLockStatusAndOwnerUserId(true, userId);
         Integer maxCount = simpVO.getMaxCount();
-        assert maxCount != null;
-        if (lockCount >= maxCount) {
+        if (maxCount!=null&&lockCount >= maxCount) {
             // 判断是部门还是用户
             if (Objects.equals(simpVO.getApplicableType(),
                     CrmCustomerLimitConfigApplicableTypeEnum.CUSTOMER_LIMIT_CONFIG_APPLICABLE_TYPE_2.getValue())) {

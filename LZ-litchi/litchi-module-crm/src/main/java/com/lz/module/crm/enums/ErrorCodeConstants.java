@@ -125,4 +125,8 @@ public interface ErrorCodeConstants {
     ErrorCode AUTO_ASSIGN_RULE_ASSIGNEE_NOT_EXISTS = new ErrorCode(1_020_016_002, "crm.autoAssignRule.back.assigneeNotExists", "当前分配员工【{}】不在规则人员明细中");
     ErrorCode AUTO_ASSIGN_RULE_QUOTA_EXCEED = new ErrorCode(1_020_016_003, "crm.autoAssignRule.back.quotaExceed", "当前分配员工额度【{}】不能大于该员工的分配数值【{}】");
     ErrorCode AUTO_ASSIGN_RULE_USER_NOT_EXISTS = new ErrorCode(1_020_016_004, "crm.autoAssignRuleUser.back.notExists", "CRM 规则人员明细不存在");
+
+
+    // ========== CRM 负责人流转记录 ==========
+    ErrorCode OWNER_RECORD_NOT_EXISTS = new ErrorCode(1_020_017_001, "crm.ownerRecord.back.notExists", "CRM 负责人流转记录不存在");
 }
