@@ -169,6 +169,73 @@
          GROUP BY follow_up_type
     </select>
 
+    <!-- 公海统计取负责人流转记录 crm_owner_record（客户业务）：进入公海按放入时的老负责人统计，
+         领取公海按领取后的当前负责人统计；同一客户同一天多次放入/领取只计一次（COUNT DISTINCT biz_id）。
+         userIds 为本次统计的部门人员范围（进入公海/领取人须在范围内才计入），时间按流转记录创建时间归属。 -->
+    <select id="selectPoolCustomerPutCountByDate"
+            resultType="com.lz.module.crm.controller.admin.statistics.vo.customer.CrmStatisticsPoolSummaryByDateRespVO">
+        SELECT DATE_FORMAT(create_time, '%Y-%m-%d') AS time,
+               COUNT(DISTINCT biz_id) AS customer_put_count
+          FROM crm_owner_record
+         WHERE deleted = 0
+           AND biz_type = ${@com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordBizTypeEnum@BIZ_TYPE_1.status}
+           AND action_type = ${@com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordActionTypeEnum@ACTION_TYPE_4.status}
+           AND old_owner_user_id IN
+                <foreach collection="userIds" item="userId" open="(" close=")" separator=",">
+                    #{userId}
+                </foreach>
+           AND create_time BETWEEN #{times[0],javaType=java.time.LocalDateTime} AND #{times[1],javaType=java.time.LocalDateTime}
+         GROUP BY time
+    </select>
+
+    <select id="selectPoolCustomerTakeCountByDate"
+            resultType="com.lz.module.crm.controller.admin.statistics.vo.customer.CrmStatisticsPoolSummaryByDateRespVO">
+        SELECT DATE_FORMAT(create_time, '%Y-%m-%d') AS time,
+               COUNT(DISTINCT biz_id) AS customer_take_count
+          FROM crm_owner_record
+         WHERE deleted = 0
+           AND biz_type = ${@com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordBizTypeEnum@BIZ_TYPE_1.status}
+           AND action_type = ${@com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordActionTypeEnum@ACTION_TYPE_3.status}
+           AND current_owner_user_id IN
+                <foreach collection="userIds" item="userId" open="(" close=")" separator=",">
+                    #{userId}
+                </foreach>
+           AND create_time BETWEEN #{times[0],javaType=java.time.LocalDateTime} AND #{times[1],javaType=java.time.LocalDateTime}
+         GROUP BY time
+    </select>
+
+    <select id="selectPoolCustomerPutCountByUser"
+            resultType="com.lz.module.crm.controller.admin.statistics.vo.customer.CrmStatisticsPoolSummaryByUserRespVO">
+        SELECT old_owner_user_id AS owner_user_id,
+               COUNT(DISTINCT biz_id) AS customer_put_count
+          FROM crm_owner_record
+         WHERE deleted = 0
+           AND biz_type = ${@com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordBizTypeEnum@BIZ_TYPE_1.status}
+           AND action_type = ${@com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordActionTypeEnum@ACTION_TYPE_4.status}
+           AND old_owner_user_id IN
+                <foreach collection="userIds" item="userId" open="(" close=")" separator=",">
+                    #{userId}
+                </foreach>
+           AND create_time BETWEEN #{times[0],javaType=java.time.LocalDateTime} AND #{times[1],javaType=java.time.LocalDateTime}
+         GROUP BY old_owner_user_id
+    </select>
+
+    <select id="selectPoolCustomerTakeCountByUser"
+            resultType="com.lz.module.crm.controller.admin.statistics.vo.customer.CrmStatisticsPoolSummaryByUserRespVO">
+        SELECT current_owner_user_id AS owner_user_id,
+               COUNT(DISTINCT biz_id) AS customer_take_count
+          FROM crm_owner_record
+         WHERE deleted = 0
+           AND biz_type = ${@com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordBizTypeEnum@BIZ_TYPE_1.status}
+           AND action_type = ${@com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordActionTypeEnum@ACTION_TYPE_3.status}
+           AND current_owner_user_id IN
+                <foreach collection="userIds" item="userId" open="(" close=")" separator=",">
+                    #{userId}
+                </foreach>
+           AND create_time BETWEEN #{times[0],javaType=java.time.LocalDateTime} AND #{times[1],javaType=java.time.LocalDateTime}
+         GROUP BY current_owner_user_id
+    </select>
+
     <select id="selectContractSummary"
             resultType="com.lz.module.crm.controller.admin.statistics.vo.customer.CrmStatisticsCustomerContractSummaryRespVO">
         SELECT customer.name AS customer_name,

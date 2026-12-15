@@ -5,6 +5,7 @@ import com.lz.framework.common.validation.i18n.I18nNotNull;
 import com.lz.framework.excel.core.annotations.ExcelColumnSelect;
 import com.lz.framework.excel.core.annotations.ExcelI18n;
 import com.lz.framework.excel.core.convert.DictConvert;
+import com.lz.module.crm.enums.DictTypeConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,7 +31,7 @@ public class CrmOwnerRecordExcelVO {
     * 业务类型
     */
     @ExcelProperty(value = "业务类型", converter = DictConvert.class)
-    @ExcelColumnSelect(dictType = "crm_owner_record_biz_type", i18n = true)
+    @ExcelColumnSelect(dictType = DictTypeConstants.CRM_OWNER_RECORD_BIZ_TYPE, i18n = true)
     @ExcelI18n(i18nKey = "crm.ownerRecord.field.bizType")
     private Integer bizType;
 
@@ -52,7 +53,7 @@ public class CrmOwnerRecordExcelVO {
     * 动作类型
     */
     @ExcelProperty(value = "动作类型", converter = DictConvert.class)
-    @ExcelColumnSelect(dictType = "crm_owner_record_action_type", i18n = true)
+    @ExcelColumnSelect(dictType = DictTypeConstants.CRM_OWNER_RECORD_ACTION_TYPE, i18n = true)
     @ExcelI18n(i18nKey = "crm.ownerRecord.field.actionType")
     @I18nNotNull(i18nKey = "crm.ownerRecord.back.actionType.notNull", message = "动作类型不能为空")
     private Integer actionType;
@@ -61,7 +62,7 @@ public class CrmOwnerRecordExcelVO {
     * 分配类型
     */
     @ExcelProperty(value = "分配类型", converter = DictConvert.class)
-    @ExcelColumnSelect(dictType = "crm_owner_record_assign_type", i18n = true)
+    @ExcelColumnSelect(dictType = DictTypeConstants.CRM_OWNER_RECORD_ASSIGN_TYPE, i18n = true)
     @ExcelI18n(i18nKey = "crm.ownerRecord.field.assignType")
     @I18nNotNull(i18nKey = "crm.ownerRecord.back.assignType.notNull", message = "分配类型不能为空")
     private Integer assignType;

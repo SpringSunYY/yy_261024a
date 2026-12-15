@@ -30,7 +30,7 @@ public class CrmOwnerRecordDO extends BaseDO {
     /**
      * 业务类型
      *
-     * 枚举 {@link TODO crm_owner_record_biz_type 对应的类}
+     * 枚举 {@link com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordBizTypeEnum 对应的类}
      */
     private Integer bizType;
     /**
@@ -40,13 +40,13 @@ public class CrmOwnerRecordDO extends BaseDO {
     /**
      * 动作类型
      *
-     * 枚举 {@link TODO crm_owner_record_action_type 对应的类}
+     * 枚举 {@link com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordActionTypeEnum 对应的类}
      */
     private Integer actionType;
     /**
      * 分配类型
      *
-     * 枚举 {@link TODO crm_owner_record_assign_type 对应的类}
+     * 枚举 {@link com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordAssignTypeEnum 对应的类}
      */
     private Integer assignType;
     /**
