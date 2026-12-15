@@ -50,6 +50,7 @@ public interface CrmBusinessMapper extends BaseMapperX<CrmBusinessDO> {
                 CrmBusinessDO::getId, userId, pageReqVO.getSceneType());
         // 拼接自身的查询条件
         query.selectAll(CrmBusinessDO.class)
+                .eqIfPresent(CrmBusinessDO::getId, pageReqVO.getId())
                 .likeIfPresent(CrmBusinessDO::getName, pageReqVO.getName())
                 .eqIfPresent(CrmBusinessDO::getOwnerUserId, pageReqVO.getOwnerUserId())
                 .eqIfPresent(CrmBusinessDO::getCustomerId, pageReqVO.getCustomerId())

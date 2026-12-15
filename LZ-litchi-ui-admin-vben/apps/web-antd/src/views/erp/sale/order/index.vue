@@ -7,7 +7,7 @@ import type { PrintTemplateSelectExpose } from '#/components/print/print';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModelDrawer } from '@vben/common-ui';
 import { downloadFileFromBlobPart, getCurrentTime, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
@@ -39,7 +39,7 @@ defineOptions({ name: 'ErpSaleOrder' });
 
 const { push } = useRouter();
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
   connectedComponent: ContractSaleOrderForm,
   destroyOnClose: true,
 });
@@ -106,12 +106,12 @@ async function handleExportItems() {
 
 /** 新增销售订单 */
 function handleCreate() {
-  formModalApi.setData({ entry: 'erp', type: 'create' }).open();
+  formModalDrawerApi.setData({ entry: 'erp', type: 'create' }).open();
 }
 
 /** 编辑销售订单 */
 function handleEdit(row: ErpSaleOrderApi.SaleOrder) {
-  formModalApi.setData({ entry: 'erp', type: 'edit', id: row.id }).open();
+  formModalDrawerApi.setData({ entry: 'erp', type: 'edit', id: row.id }).open();
 }
 
 /** 删除销售订单 */
@@ -267,7 +267,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal entry="erp" @success="handleRefresh" />
+    <FormModalDrawer entry="erp" @success="handleRefresh" />
     <ReceivableBind
       ref="receivableBindRef"
       :biz-type="ErpFinanceReceiptBizType.RECEIPT_BIZ_TYPE_1"

@@ -16,6 +16,9 @@ import java.math.BigDecimal;
 @ToString(callSuper = true)
 public class ErpAccountPageReqVO extends PageParam {
 
+    @Schema(description = "账户编号", example = "1024")
+    private Long id;
+
     @Schema(description = "账户编码", example = "A88")
     private String no;
 

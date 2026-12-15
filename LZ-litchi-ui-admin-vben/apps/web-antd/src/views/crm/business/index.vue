@@ -92,7 +92,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async ({ page }, formValues) => {
           return await getBusinessPage({
-            page: page.currentPage,
+            pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
           });
@@ -123,7 +123,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="onRefresh" />
+    <FormModal @success="onRefresh" class="w-[60%]" />
     <Grid :table-title="$t('crm.business.list')">
       <template #toolbar-tools>
         <TableAction

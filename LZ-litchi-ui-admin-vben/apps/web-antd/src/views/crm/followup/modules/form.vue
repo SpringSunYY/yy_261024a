@@ -70,7 +70,7 @@ const [Form, formApi] = useVbenForm({
         buttonStyle: 'solid',
         optionType: 'button',
       },
-      defaultValue: CommonWhether.WHETHER_0,
+      defaultValue: CommonWhether.WHETHER_1,
     },
     /**
      * 联系时间

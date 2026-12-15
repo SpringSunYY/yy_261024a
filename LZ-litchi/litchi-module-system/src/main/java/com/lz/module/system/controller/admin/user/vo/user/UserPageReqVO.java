@@ -19,6 +19,9 @@ import static com.lz.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_
 @EqualsAndHashCode(callSuper = true)
 public class UserPageReqVO extends PageParam {
 
+    @Schema(description = "用户编号", example = "1024")
+    private Long id;
+
     @Schema(description = "用户账号，模糊匹配", example = "litchi")
     private String username;
 

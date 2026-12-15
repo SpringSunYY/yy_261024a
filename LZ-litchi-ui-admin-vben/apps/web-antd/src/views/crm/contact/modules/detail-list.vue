@@ -29,6 +29,7 @@ const props = defineProps<{
   bizType: number; // 业务类型
   businessId?: number; // 特殊：商机编号；在【商机】详情中，可以传递商机编号，默认新建的联系人关联到该商机
   customerId?: number; // 特殊：客户编号；在【商机】详情中，可以传递客户编号，默认新建的联系人关联到该客户
+  ownerUserId?: number; // 特殊：负责人编号；在【商机】详情中，可以传递负责人编号，默认新建的联系人关联到该负责人
 }>();
 
 const { push } = useRouter();
@@ -56,12 +57,20 @@ function onRefresh() {
 /** 创建联系人 */
 function handleCreate() {
   formModalApi
-    .setData({ customerId: props.customerId, businessId: props.businessId })
+    .setData({
+      customerId: props.customerId,
+      ownerUserId: props.ownerUserId,
+      businessId: props.businessId,
+    })
     .open();
 }
 
 function handleCreateContact() {
-  detailListModalApi.setData({ customerId: props.customerId }).open();
+  detailListModalApi
+    .setData({
+      customerId: props.customerId,
+    })
+    .open();
 }
 
 async function handleDeleteContactBusinessList() {
@@ -125,14 +134,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
         query: async ({ page }, formValues) => {
           if (props.bizType === BizTypeEnum.CRM_CUSTOMER) {
             return await getContactPageByCustomer({
-              page: page.currentPage,
+              pageNo: page.currentPage,
               pageSize: page.pageSize,
               customerId: props.bizId,
               ...formValues,
             });
           } else if (props.bizType === BizTypeEnum.CRM_BUSINESS) {
             return await getContactPageByBusiness({
-              page: page.currentPage,
+              pageNo: page.currentPage,
               pageSize: page.pageSize,
               businessId: props.bizId,
               ...formValues,
@@ -174,21 +183,22 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               onClick: handleCreate,
+              auth: ['crm:contact:create'],
             },
             {
-              label: $t('crm.business.message.disassociate'),
+              label: $t('crm.business.message.associate'),
               icon: ACTION_ICON.ADD,
-              type: 'default',
-              auth: ['crm:contact:create-business'],
-              ifShow: () => !!businessId,
+              type: 'primary',
+              auth: ['crm:contact:delete'],
+              ifShow: () => !!props.businessId,
               onClick: handleCreateContact,
             },
             {
               label: $t('crm.business.message.disassociate'),
               icon: ACTION_ICON.ADD,
               type: 'default',
-              auth: ['crm:contact:create-business'],
-              ifShow: () => !!businessId,
+              auth: ['crm:contact:delete'],
+              ifShow: () => !!props.businessId,
               onClick: handleDeleteContactBusinessList,
             },
           ]"

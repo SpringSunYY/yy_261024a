@@ -10,6 +10,7 @@ export namespace CrmContactApi {
     id: number; // 编号
     name: string; // 联系人名称
     customerId: number; // 客户编号
+    businessId: number; // 商机编号
     customerName?: string; // 客户名称
     contactLastTime: Date; // 最后跟进时间
     contactLastContent: string; // 最后跟进内容

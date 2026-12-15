@@ -6,7 +6,7 @@ import type { PrintTemplateSelectExpose } from '#/components/print/print';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModelDrawer } from '@vben/common-ui';
 import { downloadFileFromBlobPart, getCurrentTime, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
@@ -35,7 +35,7 @@ defineOptions({ name: 'ErpPurchaseOrder' });
 /** ERP 采购订单列表 */
 const { push } = useRouter();
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
   connectedComponent: Form,
   destroyOnClose: true,
 });
@@ -77,12 +77,12 @@ async function handleExport() {
 
 /** 新增采购订单 */
 function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+  formModalDrawerApi.setData({ type: 'create' }).open();
 }
 
 /** 编辑采购订单 */
 function handleEdit(row: ErpPurchaseOrderApi.PurchaseOrder) {
-  formModalApi.setData({ type: 'edit', id: row.id }).open();
+  formModalDrawerApi.setData({ type: 'edit', id: row.id }).open();
 }
 
 /** 删除采购订单 */
@@ -219,7 +219,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
+    <FormModalDrawer @success="handleRefresh" />
     <PayableBind
       ref="payableBindRef"
       :biz-type="ErpFinancePaymentBizType.PAYMENT_BIZ_TYPE_1"

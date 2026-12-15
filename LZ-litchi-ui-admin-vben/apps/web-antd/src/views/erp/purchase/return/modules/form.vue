@@ -4,7 +4,7 @@ import type { ErpPurchaseReturnApi } from '#/api/erp/purchase/return';
 
 import { computed, ref } from 'vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useVbenModelDrawer } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
@@ -22,17 +22,19 @@ import ItemForm from './item-form.vue';
 import PurchaseOrderSelect from './purchase-order-select.vue';
 
 const emit = defineEmits(['success']);
-const formData = ref<
-  ErpPurchaseReturnApi.PurchaseReturn & {
-    accountId?: number;
-    discountPercent?: number;
-    fileUrl?: string;
-    order?: ErpPurchaseOrderApi.PurchaseOrder;
-    orderId?: number;
-    orderNo?: string;
-    supplierId?: number;
-  }
->({
+
+/** 采购退货表单数据类型 */
+type PurchaseReturnFormData = ErpPurchaseReturnApi.PurchaseReturn & {
+  accountId?: number;
+  discountPercent?: number;
+  fileUrl?: string;
+  order?: ErpPurchaseOrderApi.PurchaseOrder;
+  orderId?: number;
+  orderNo?: string;
+  supplierId?: number;
+};
+
+const formData = ref<PurchaseReturnFormData>({
   id: undefined,
   no: undefined,
   accountId: undefined,
@@ -117,7 +119,6 @@ async function handleUpdateOrder(order: ErpPurchaseOrderApi.PurchaseOrder) {
   const currentValues = await formApi.getValues();
   formData.value = {
     ...currentValues,
-    ...formData.value,
     orderId: order.id,
     orderNo: order.no!,
     supplierId: order.supplierId!,
@@ -125,7 +126,7 @@ async function handleUpdateOrder(order: ErpPurchaseOrderApi.PurchaseOrder) {
     remark: order.remark!,
     discountPercent: order.discountPercent!,
     fileUrl: order.fileUrl!,
-  };
+  } as PurchaseReturnFormData;
   // 将订单项设置到退货单项
   order.items!.forEach((item: any) => {
     item.totalCount = item.count;
@@ -140,7 +141,7 @@ async function handleUpdateOrder(order: ErpPurchaseOrderApi.PurchaseOrder) {
 }
 
 /** 创建或更新采购退货 */
-const [Modal, modalApi] = useVbenModal({
+const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
   async onConfirm() {
     const { valid } = await formApi.validate();
     if (!valid) {
@@ -159,7 +160,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    modalApi.lock();
+    formModalDrawerApi.lock();
     // 提交表单
     const data =
       (await formApi.getValues()) as ErpPurchaseReturnApi.PurchaseReturn;
@@ -168,11 +169,11 @@ const [Modal, modalApi] = useVbenModal({
         ? createPurchaseReturn(data)
         : updatePurchaseReturn(data));
       // 关闭并提示
-      await modalApi.close();
+      await formModalDrawerApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
-      modalApi.unlock();
+      formModalDrawerApi.unlock();
     }
   },
   async onOpenChange(isOpen: boolean) {
@@ -181,7 +182,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData<{ id?: number; type: string }>();
+    const data = formModalDrawerApi.getData<{ id?: number; type: string }>();
     formType.value = data.type;
     formApi.setDisabled(formType.value === 'detail');
     formApi.updateSchema(useFormSchema(formType.value));
@@ -194,20 +195,20 @@ const [Modal, modalApi] = useVbenModal({
       }
       return;
     }
-    modalApi.lock();
+    formModalDrawerApi.lock();
     try {
       formData.value = await getPurchaseReturn(data.id);
       // 设置到 values
       await formApi.setValues(formData.value, false);
     } finally {
-      modalApi.unlock();
+      formModalDrawerApi.unlock();
     }
   },
 });
 </script>
 
 <template>
-  <Modal
+  <FormModalDrawer
     :title="getTitle"
     class="w-3/4"
     :show-confirm-button="formType !== 'detail'"
@@ -233,5 +234,5 @@ const [Modal, modalApi] = useVbenModal({
         />
       </template>
     </Form>
-  </Modal>
+  </FormModalDrawer>
 </template>

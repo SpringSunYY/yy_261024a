@@ -70,6 +70,7 @@ public interface CrmCustomerMapper extends BaseMapperX<CrmCustomerDO> {
         }
         // 拼接自身的查询条件
         query.selectAll(CrmCustomerDO.class)
+                .eqIfPresent(CrmCustomerDO::getId, pageReqVO.getId())
                 .likeIfPresent(CrmCustomerDO::getName, pageReqVO.getName())
                 .eqIfPresent(CrmCustomerDO::getOwnerUserId, pageReqVO.getOwnerUserId())
                 .eqIfPresent(CrmCustomerDO::getMobile, pageReqVO.getMobile())
@@ -77,7 +78,11 @@ public interface CrmCustomerMapper extends BaseMapperX<CrmCustomerDO> {
                 .eqIfPresent(CrmCustomerDO::getLevel, pageReqVO.getLevel())
                 .eqIfPresent(CrmCustomerDO::getSource, pageReqVO.getSource())
                 .eqIfPresent(CrmCustomerDO::getFollowUpStatus, pageReqVO.getFollowUpStatus())
-                .eqIfPresent(CrmCustomerDO::getCreateTime, pageReqVO.getCreateTime());
+                .betweenIfPresent(CrmCustomerDO::getFirstTransactionTime, pageReqVO.getFirstTransactionTime())
+                .betweenIfPresent(CrmCustomerDO::getContactLastTime, pageReqVO.getContactLastTime())
+                .betweenIfPresent(CrmCustomerDO::getContactNextTime, pageReqVO.getContactNextTime())
+                .betweenIfPresent(CrmCustomerDO::getCreateTime, pageReqVO.getCreateTime())
+                .orderByDesc(CrmCustomerDO::getId);
 
         // backlog 查询
         if (ObjUtil.isNotNull(pageReqVO.getContactStatus())) {

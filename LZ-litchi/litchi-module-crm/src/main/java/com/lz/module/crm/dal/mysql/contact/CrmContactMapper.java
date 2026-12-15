@@ -59,6 +59,7 @@ public interface CrmContactMapper extends BaseMapperX<CrmContactDO> {
                 CrmContactDO::getId, userId, pageReqVO.getSceneType());
         // 拼接自身的查询条件
         query.selectAll(CrmContactDO.class)
+                .eqIfPresent(CrmContactDO::getId, pageReqVO.getId())
                 .likeIfPresent(CrmContactDO::getName, pageReqVO.getName())
                 .eqIfPresent(CrmContactDO::getCustomerId, pageReqVO.getCustomerId())
                 .eqIfPresent(CrmContactDO::getOwnerUserId, pageReqVO.getOwnerUserId())

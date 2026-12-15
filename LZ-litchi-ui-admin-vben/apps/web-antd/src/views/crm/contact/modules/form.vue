@@ -32,7 +32,7 @@ const [Form, formApi] = useVbenForm({
   layout: 'horizontal',
   schema: useFormSchema(),
   showDefaultActions: false,
-  //@ts-ignore 必须要values
+  // @ts-ignore 必须要values
   handleValuesChange: (values, changedFields) => {
     // 加载详情/初始化表单时，不触发级联清空
     if (isInitializing.value) {
@@ -84,29 +84,49 @@ const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
       formData.value = undefined;
+      isInitializing.value = false;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData<CrmContactApi.Contact>();
-    if (!data) {
-      return;
-    }
-    // 如果有customerId,先设置
-    if (data.customerId) {
-      await formApi.setValues({
-        customerId: data.customerId,
-      });
-    }
-    if (!data.id) {
-      return;
-    }
-    modalApi.lock();
+    // 初始化期间拦截级联清空：setValues 会同步触发 handleValuesChange，
+    // 必须在任何 setValues 之前置位，否则后设置的 ownerUserId 会把先设的 customerId 清掉
+    isInitializing.value = true;
     try {
-      formData.value = await getContact(data.id as number);
-      // 设置到 values
-      await formApi.setValues(formData.value);
+      // 加载数据
+      const data = modalApi.getData<CrmContactApi.Contact>();
+      if (!data) {
+        return;
+      }
+      // 先设置负责人，再设置客户（客户选项依赖负责人）
+      if (data.ownerUserId) {
+        await formApi.setValues({
+          ownerUserId: data.ownerUserId,
+        });
+      }
+      if (data.customerId) {
+        await formApi.setValues({
+          customerId: data.customerId,
+        });
+      }
+      if (data.businessId) {
+        await formApi.setValues(
+          {
+            businessId: data.businessId,
+          },
+          false,
+        );
+      }
+      if (!data.id) {
+        return;
+      }
+      modalApi.lock();
+      try {
+        formData.value = await getContact(data.id as number);
+        // 设置到 values
+        await formApi.setValues(formData.value);
+      } finally {
+        modalApi.unlock();
+      }
     } finally {
-      modalApi.unlock();
       isInitializing.value = false;
     }
   },

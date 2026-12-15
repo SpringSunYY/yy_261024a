@@ -135,6 +135,7 @@ public class CrmContactController {
 
     @GetMapping("/page-by-customer")
     @Operation(summary = "获得联系人分页，基于指定客户")
+    @PreAuthorize("@ss.hasPermission('crm:contact:query')")
     public CommonResult<PageResult<CrmContactRespVO>> getContactPageByCustomer(@Valid CrmContactPageReqVO pageVO) {
         Assert.notNull(pageVO.getCustomerId(), "客户编号不能为空");
         PageResult<CrmContactDO> pageResult = contactService.getContactPageByCustomerId(pageVO);
@@ -143,6 +144,7 @@ public class CrmContactController {
 
     @GetMapping("/page-by-business")
     @Operation(summary = "获得联系人分页，基于指定商机")
+    @PreAuthorize("@ss.hasPermission('crm:contact:query')")
     public CommonResult<PageResult<CrmContactRespVO>> getContactPageByBusiness(@Valid CrmContactPageReqVO pageVO) {
         Assert.notNull(pageVO.getBusinessId(), "商机编号不能为空");
         PageResult<CrmContactDO> pageResult = contactService.getContactPageByBusinessId(pageVO);
@@ -205,7 +207,7 @@ public class CrmContactController {
 
     @PostMapping("/create-business-list")
     @Operation(summary = "创建联系人与商机的关联")
-    @PreAuthorize("@ss.hasPermission('crm:contact:create-business')")
+    @PreAuthorize("@ss.hasPermission('crm:contact:create')")
     public CommonResult<Boolean> createContactBusinessList(@Valid @RequestBody CrmContactBusinessReqVO createReqVO) {
         contactBusinessLinkService.createContactBusinessList(createReqVO);
         return success(true);
@@ -214,7 +216,7 @@ public class CrmContactController {
 
     @PostMapping("/create-business-list2")
     @Operation(summary = "创建联系人与商机的关联")
-    @PreAuthorize("@ss.hasPermission('crm:contact:create-business')")
+    @PreAuthorize("@ss.hasPermission('crm:contact:create')")
     public CommonResult<Boolean> createContactBusinessList2(@Valid @RequestBody CrmContactBusiness2ReqVO createReqVO) {
         contactBusinessLinkService.createContactBusinessList2(createReqVO);
         return success(true);
@@ -222,7 +224,7 @@ public class CrmContactController {
 
     @DeleteMapping("/delete-business-list")
     @Operation(summary = "删除联系人与联系人的关联")
-    @PreAuthorize("@ss.hasPermission('crm:contact:delete-business')")
+    @PreAuthorize("@ss.hasPermission('crm:contact:delete')")
     public CommonResult<Boolean> deleteContactBusinessList(@Valid @RequestBody CrmContactBusinessReqVO deleteReqVO) {
         contactBusinessLinkService.deleteContactBusinessList(deleteReqVO);
         return success(true);
@@ -230,7 +232,7 @@ public class CrmContactController {
 
     @DeleteMapping("/delete-business-list2")
     @Operation(summary = "删除联系人与联系人的关联")
-    @PreAuthorize("@ss.hasPermission('crm:contact:delete-business')")
+    @PreAuthorize("@ss.hasPermission('crm:contact:delete')")
     public CommonResult<Boolean> deleteContactBusinessList(@Valid @RequestBody CrmContactBusiness2ReqVO deleteReqVO) {
         contactBusinessLinkService.deleteContactBusinessList2(deleteReqVO);
         return success(true);

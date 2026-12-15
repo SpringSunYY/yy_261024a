@@ -148,7 +148,7 @@ async function handleQuit() {
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useGridColumns(),
-    height: 'auto',
+    height: '600px',
     pagerConfig: {
       enabled: false,
     },

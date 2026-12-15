@@ -45,7 +45,7 @@ defineOptions({ name: 'ErpPurchaseReturn' });
 /** ERP 采购退货列表 */
 const { push } = useRouter();
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
   connectedComponent: Form,
   destroyOnClose: true,
 });
@@ -108,12 +108,12 @@ function handleRowCheckboxChange({
 
 /** 新增采购退货 */
 function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+  formModalDrawerApi.setData({ type: 'create' }).open();
 }
 
 /** 编辑采购退货 */
 function handleEdit(row: ErpPurchaseReturnApi.PurchaseReturn) {
-  formModalApi.setData({ type: 'edit', id: row.id }).open();
+  formModalDrawerApi.setData({ type: 'edit', id: row.id }).open();
 }
 
 /** 查看详情 */
@@ -256,7 +256,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
+    <FormModalDrawer @success="handleRefresh" />
     <DetailInfoModal />
     <PayableFormModal @success="handleRefresh" />
     <PayableBind

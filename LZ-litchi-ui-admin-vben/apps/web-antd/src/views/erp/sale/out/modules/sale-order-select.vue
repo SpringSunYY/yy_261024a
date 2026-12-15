@@ -39,7 +39,7 @@ const [Grid] = useVbenVxeGrid({
   },
   gridOptions: {
     columns: useOrderGridColumns(),
-    height: '500px',
+    height: '600px',
     keepSource: true,
     proxyConfig: {
       ajax: {

@@ -4,7 +4,7 @@ import type { ErpPurchaseOrderApi } from '#/api/erp/purchase/order';
 
 import { computed, ref } from 'vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useVbenModelDrawer } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
@@ -113,9 +113,11 @@ const handleUpdateTotalPrice = (totalPrice: number) => {
 };
 
 /** 选择采购订单 */
-const handleUpdateOrder = (order: ErpPurchaseOrderApi.PurchaseOrder) => {
+const handleUpdateOrder = async (order: ErpPurchaseOrderApi.PurchaseOrder) => {
+  // 以表单当前实际值作为基底，避免覆盖用户已填写的出库时间等字段
+  const currentValues = await formApi.getValues();
   formData.value = {
-    ...formData.value,
+    ...currentValues,
     orderId: order.id,
     orderNo: order.no!,
     supplierId: order.supplierId!,
@@ -138,7 +140,7 @@ const handleUpdateOrder = (order: ErpPurchaseOrderApi.PurchaseOrder) => {
 };
 
 /** 创建或更新采购入库 */
-const [Modal, modalApi] = useVbenModal({
+const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
   async onConfirm() {
     const { valid } = await formApi.validate();
     if (!valid) {
@@ -156,7 +158,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    modalApi.lock();
+    formModalDrawerApi.lock();
     // 提交表单
     const data = (await formApi.getValues()) as ErpPurchaseInApi.PurchaseIn;
     try {
@@ -164,11 +166,11 @@ const [Modal, modalApi] = useVbenModal({
         ? createPurchaseIn(data)
         : updatePurchaseIn(data));
       // 关闭并提示
-      await modalApi.close();
+      await formModalDrawerApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
-      modalApi.unlock();
+      formModalDrawerApi.unlock();
     }
   },
   async onOpenChange(isOpen: boolean) {
@@ -177,7 +179,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData<{ id?: number; type: string }>();
+    const data = formModalDrawerApi.getData<{ id?: number; type: string }>();
     formType.value = data.type;
     formApi.setDisabled(formType.value === 'detail');
     formApi.updateSchema(useFormSchema(formType.value));
@@ -190,20 +192,20 @@ const [Modal, modalApi] = useVbenModal({
       }
       return;
     }
-    modalApi.lock();
+    formModalDrawerApi.lock();
     try {
       formData.value = await getPurchaseIn(data.id);
       // 设置到 values
       await formApi.setValues(formData.value, false);
     } finally {
-      modalApi.unlock();
+      formModalDrawerApi.unlock();
     }
   },
 });
 </script>
 
 <template>
-  <Modal
+  <FormModalDrawer
     :title="getTitle"
     class="w-3/4"
     :show-confirm-button="formType !== 'detail'"
@@ -229,5 +231,5 @@ const [Modal, modalApi] = useVbenModal({
         />
       </template>
     </Form>
-  </Modal>
+  </FormModalDrawer>
 </template>

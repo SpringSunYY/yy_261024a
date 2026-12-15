@@ -12186,6 +12186,12 @@ INSERT INTO `system_menu` VALUES (5086, '新增搜图', 'infra.vector.image.acti
 INSERT INTO `system_menu` VALUES (5087, '查询', 'infra.vectorImage.action.query', 'infra:vectorImage:query', 3, 1, 5085, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '1', '2026-07-05 19:09:00', '1', '2026-07-05 19:09:00', b'0');
 INSERT INTO `system_menu` VALUES (5088, '删除', 'infra.vectorImage.action.delete', 'infra:vectorImage:delete', 3, 3, 5085, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '1', '2026-07-05 19:09:00', '1', '2026-07-05 19:09:00', b'0');
 INSERT INTO `system_menu` VALUES (5089, '以图搜图', 'infra.vectorImage.action.search', 'infra:vectorImage:search', 3, 4, 5085, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '1', '2026-07-05 19:09:00', '1', '2026-07-05 19:09:00', b'0');
+INSERT INTO `system_menu` VALUES (5090, '数据权限查询', 'crm.permission.action.query', 'crm:permission:query', 3, 1, 2397, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2026-12-16 01:45:00', '', '2026-12-16 01:45:00', b'0');
+INSERT INTO `system_menu` VALUES (5091, '负责人流转记录查询', 'crm.owner-record.action.query', 'crm:owner-record:query', 3, 2, 2397, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2026-12-16 01:45:00', '', '2026-12-16 01:45:00', b'0');
+INSERT INTO `system_menu` VALUES (5092, '负责人流转记录创建', 'crm.owner-record.action.create', 'crm:owner-record:create', 3, 3, 2397, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2026-12-16 01:45:00', '', '2026-12-16 01:45:00', b'0');
+INSERT INTO `system_menu` VALUES (5093, '负责人流转记录更新', 'crm.owner-record.action.update', 'crm:owner-record:update', 3, 4, 2397, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2026-12-16 01:45:00', '', '2026-12-16 01:45:00', b'0');
+INSERT INTO `system_menu` VALUES (5094, '负责人流转记录删除', 'crm.owner-record.action.delete', 'crm:owner-record:delete', 3, 5, 2397, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2026-12-16 01:45:00', '', '2026-12-16 01:45:00', b'0');
+INSERT INTO `system_menu` VALUES (5095, '负责人流转记录导出', 'crm.owner-record.action.export', 'crm:owner-record:export', 3, 6, 2397, '', '', '', NULL, 0, b'1', b'1', b'1', 'BasicLayout', b'0', NULL, '', '2026-12-16 01:45:00', '', '2026-12-16 01:45:00', b'0');
 
 -- ----------------------------
 -- Table structure for system_notice

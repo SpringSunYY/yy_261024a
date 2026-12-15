@@ -6,7 +6,12 @@ import type { PrintTemplateSelectExpose } from '#/components/print/print';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import {
+  DocAlert,
+  Page,
+  useVbenModal,
+  useVbenModelDrawer,
+} from '@vben/common-ui';
 import { downloadFileFromBlobPart, getCurrentTime, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
@@ -34,7 +39,7 @@ defineOptions({ name: 'ErpStockCheck' });
 /** ERP 库存盘点单列表 */
 const { push } = useRouter();
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
   connectedComponent: Form,
   destroyOnClose: true,
 });
@@ -72,12 +77,12 @@ async function handleExport() {
 
 /** 新增库存盘点单 */
 function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+  formModalDrawerApi.setData({ type: 'create' }).open();
 }
 
 /** 编辑库存盘点单 */
 function handleEdit(row: ErpStockCheckApi.StockCheck) {
-  formModalApi.setData({ type: 'edit', id: row.id }).open();
+  formModalDrawerApi.setData({ type: 'edit', id: row.id }).open();
 }
 
 /** 删除库存盘点单 */
@@ -210,7 +215,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
+    <FormModalDrawer @success="handleRefresh" />
     <DetailInfoModal />
 
     <PrintTemplateSelect ref="printRef" />

@@ -5,7 +5,7 @@ import type { CrmContractApi } from '#/api/crm/contract';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useVbenModelDrawer } from '@vben/common-ui';
 
 import { Button } from 'ant-design-vue';
 
@@ -17,19 +17,22 @@ import {
 import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
+import ContractSaleOrderForm from '#/views/erp/sale/order/modules/contract-sale-order-form.vue';
 
 import { useDetailListColumns } from './detail-info';
-import Form from './form.vue';
 
 const props = defineProps<{
   bizId: number; // 业务编号
   bizType: number; // 业务类型
+  businessId?: number; // 特殊：商机编号；在【商机】详情中，默认新建合同关联该商机
+  customerId?: number; // 特殊：客户编号；在【客户/商机】详情中，默认新建合同关联该客户
+  ownerUserId?: number; // 特殊：负责人编号；在【客户/商机】详情中，默认新建合同的负责人
 }>();
 
 const { push } = useRouter();
 
-const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
+  connectedComponent: ContractSaleOrderForm,
   destroyOnClose: true,
 });
 
@@ -43,9 +46,17 @@ function onRefresh() {
   gridApi.query();
 }
 
-/** 创建合同 */
+/** 创建合同：与合同列表页一致使用合同+销售订单一体化表单，并预绑定客户、负责人、商机 */
 function handleCreate() {
-  formModalApi.setData(null).open();
+  formModalDrawerApi
+    .setData({
+      entry: 'crm',
+      type: 'create',
+      customerId: props.customerId,
+      ownerUserId: props.ownerUserId,
+      businessId: props.businessId,
+    })
+    .open();
 }
 
 /** 查看合同详情 */
@@ -64,14 +75,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
         query: async ({ page }, formValues) => {
           if (props.bizType === BizTypeEnum.CRM_CUSTOMER) {
             return await getContractPageByCustomer({
-              page: page.currentPage,
+              pageNo: page.currentPage,
               pageSize: page.pageSize,
               customerId: props.bizId,
               ...formValues,
             });
-          } else if (props.bizType === BizTypeEnum.CRM_CONTACT) {
+          } else if (props.bizType === BizTypeEnum.CRM_BUSINESS) {
             return await getContractPageByBusiness({
-              page: page.currentPage,
+              pageNo: page.currentPage,
               pageSize: page.pageSize,
               businessId: props.bizId,
               ...formValues,
@@ -99,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <div>
-    <FormModal @success="onRefresh" />
+    <FormModalDrawer entry="crm" @success="onRefresh" />
     <Grid>
       <template #toolbar-tools>
         <TableAction

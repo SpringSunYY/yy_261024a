@@ -52,7 +52,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useFormItemColumns(props.disabled),
     data: tableData.value,
-    minHeight: 250,
+    minHeight: 300,
     autoResize: true,
     border: true,
     rowConfig: {

@@ -2,12 +2,14 @@
 import type { CrmContractApi } from '#/api/crm/contract';
 import type { SystemOperateLogApi } from '#/api/system/operate-log';
 
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import { useAccess } from '@vben/access';
 import { Page, useVbenModal } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
 import { ArrowLeft } from '@vben/icons';
+import { useUserStore } from '@vben/stores';
 
 import { Button, Card, message, Popconfirm, Tabs } from 'ant-design-vue';
 
@@ -16,20 +18,26 @@ import {
   getContract,
   submitContract,
 } from '#/api/crm/contract';
-import { getOperateLogPage } from '#/api/crm/operateLog';
-import { BizTypeEnum } from '#/api/crm/permission';
+import {
+  BizTypeEnum,
+  getPermissionList,
+  PermissionLevelEnum,
+} from '#/api/crm/permission';
 import { useDescription } from '#/components/description';
 import { AsyncOperateLog } from '#/components/operate-log';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
+import { CrmOwnerRecordBizType } from '#/utils/constants/crm';
 import { ContractDetailsInfo } from '#/views/crm/contract';
 import { FollowUp } from '#/views/crm/followup';
+import { OwnerRecordDetailsList } from '#/views/crm/ownerRecord';
 import { PermissionList, TransferForm } from '#/views/crm/permission';
 import { ProductDetailsList } from '#/views/crm/product';
 import ContractSaleOrderForm from '#/views/erp/sale/order/modules/contract-sale-order-form.vue';
 
 import { useDetailSchema } from './detail-info';
+import {getOperateLogPage} from "#/api/crm/operateLog";
 
 const loading = ref(false);
 
@@ -41,13 +49,29 @@ const contractId = ref(0);
 
 const contract = ref<CrmContractApi.Contract>({} as CrmContractApi.Contract);
 const contractLogList = ref<SystemOperateLogApi.OperateLog[]>([]);
-const permissionListRef = ref<InstanceType<typeof PermissionList>>();
 
-// 校验负责人权限和编辑权限
-const validateOwnerUser = computed(
-  () => permissionListRef.value?.validateOwnerUser,
-);
-const validateWrite = computed(() => permissionListRef.value?.validateWrite);
+const { hasAccessByCodes } = useAccess();
+const userStore = useUserStore();
+// 负责人/读写校验：由当前页直接拉取权限列表得出，不依赖团队成员 Tab 是否已渲染
+const validateOwnerUser = ref(false);
+const validateWrite = ref(false);
+
+/** 拉取权限列表，刷新负责人/读写状态（供顶部编辑、转移等按钮判断） */
+async function refreshPermissionState() {
+  try {
+    const list = await getPermissionList({
+      bizId: contractId.value,
+      bizType: BizTypeEnum.CRM_CONTRACT,
+    });
+    const mine = list.find((item) => item.userId === userStore.userInfo?.id);
+    validateOwnerUser.value = mine?.level === PermissionLevelEnum.OWNER;
+    validateWrite.value =
+      validateOwnerUser.value || mine?.level === PermissionLevelEnum.WRITE;
+  } catch {
+    validateOwnerUser.value = false;
+    validateWrite.value = false;
+  }
+}
 
 const [Description] = useDescription({
   componentProps: {
@@ -72,12 +96,12 @@ const [TransferModal, transferModalApi] = useVbenModal({
 async function loadContractDetail() {
   loading.value = true;
   contract.value = await getContract(contractId.value);
-  // 操作日志
   const logList = await getOperateLogPage({
     bizType: BizTypeEnum.CRM_CONTRACT,
     bizId: contractId.value,
   });
   contractLogList.value = logList.list;
+  void refreshPermissionState();
   loading.value = false;
 }
 
@@ -218,27 +242,24 @@ onMounted(() => {
     <Card class="mt-4 min-h-[60%]">
       <Tabs>
         <Tabs.TabPane
+          v-if="hasAccessByCodes(['crm:contract:query'])"
           :tab="$t('crm.contract.tab.detail')"
           key="1"
-          :force-render="true"
         >
           <ContractDetailsInfo :contract="contract" />
         </Tabs.TabPane>
-        <Tabs.TabPane
-          :tab="$t('crm.contract.tab.followUp')"
-          key="2"
-          :force-render="true"
-        >
+        <Tabs.TabPane :tab="$t('crm.contract.tab.followUp')" key="2">
           <FollowUp :biz-id="contractId" :biz-type="BizTypeEnum.CRM_CONTRACT" />
         </Tabs.TabPane>
         <Tabs.TabPane
+          v-if="hasAccessByCodes(['crm:product:query'])"
           :tab="$t('crm.contract.tab.product')"
           key="3"
-          :force-render="true"
         >
           <ProductDetailsList
             :biz-id="contractId"
             :biz-type="BizTypeEnum.CRM_CONTRACT"
+            :contract="contract"
           />
         </Tabs.TabPane>
         <!-- 合同与销售订单为一体化数据，销售订单已在「详情」Tab 中展示 -->
@@ -257,12 +278,11 @@ onMounted(() => {
         <!--          />-->
         <!--        </Tabs.TabPane>-->
         <Tabs.TabPane
+          v-if="hasAccessByCodes(['crm:permission:query'])"
           :tab="$t('crm.contract.tab.teamMember')"
           key="5"
-          :force-render="true"
         >
           <PermissionList
-            ref="permissionListRef"
             :biz-id="contractId"
             :biz-type="BizTypeEnum.CRM_CONTRACT"
             :show-action="true"
@@ -270,10 +290,16 @@ onMounted(() => {
           />
         </Tabs.TabPane>
         <Tabs.TabPane
-          :tab="$t('crm.contract.tab.operateLog')"
+          v-if="hasAccessByCodes(['crm:owner-record:query'])"
+          :tab="$t('crm.contract.tab.ownerRecord')"
           key="6"
-          :force-render="true"
         >
+          <OwnerRecordDetailsList
+            :biz-id="contractId"
+            :biz-type="CrmOwnerRecordBizType.BIZ_TYPE_3"
+          />
+        </Tabs.TabPane>
+        <Tabs.TabPane :tab="$t('crm.contract.tab.operateLog')" key="7">
           <AsyncOperateLog :log-list="contractLogList" />
         </Tabs.TabPane>
       </Tabs>

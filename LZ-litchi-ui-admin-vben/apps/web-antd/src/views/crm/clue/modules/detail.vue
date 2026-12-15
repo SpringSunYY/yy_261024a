@@ -2,9 +2,10 @@
 import type { CrmClueApi } from '#/api/crm/clue';
 import type { SystemOperateLogApi } from '#/api/system/operate-log';
 
-import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
+import { defineAsyncComponent, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import { useAccess } from '@vben/access';
 import {
   confirm,
   Page,
@@ -13,20 +14,27 @@ import {
 } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
 import { ArrowLeft } from '@vben/icons';
+import { useUserStore } from '@vben/stores';
 
 import { Button, Card, message, Tabs } from 'ant-design-vue';
 
 import { getClue, transformClue } from '#/api/crm/clue';
-import { getOperateLogPage } from '#/api/crm/operateLog';
-import { BizTypeEnum } from '#/api/crm/permission';
+import {
+  BizTypeEnum,
+  getPermissionList,
+  PermissionLevelEnum,
+} from '#/api/crm/permission';
 import { useDescription } from '#/components/description';
 import { AsyncOperateLog } from '#/components/operate-log';
 import { $t } from '#/locales';
+import { CrmOwnerRecordBizType } from '#/utils/constants/crm';
 import { FollowUp } from '#/views/crm/followup';
+import { OwnerRecordDetailsList } from '#/views/crm/ownerRecord';
 import { PermissionList, TransferForm } from '#/views/crm/permission';
 
 import { useDetailSchema } from './detail-data';
 import ClueForm from './form.vue';
+import {getOperateLogPage} from "#/api/crm/operateLog";
 
 const ClueDetailsInfo = defineAsyncComponent(() => import('./detail-info.vue'));
 
@@ -40,13 +48,29 @@ const clueId = ref(0);
 
 const clue = ref<CrmClueApi.Clue>({} as CrmClueApi.Clue);
 const clueLogList = ref<SystemOperateLogApi.OperateLog[]>([]);
-const permissionListRef = ref<InstanceType<typeof PermissionList>>();
 
-// 校验负责人权限和编辑权限
-const validateOwnerUser = computed(
-  () => permissionListRef.value?.validateOwnerUser,
-);
-const validateWrite = computed(() => permissionListRef.value?.validateWrite);
+const { hasAccessByCodes } = useAccess();
+const userStore = useUserStore();
+// 负责人/读写校验：由当前页直接拉取权限列表得出，不依赖团队成员 Tab 是否已渲染
+const validateOwnerUser = ref(false);
+const validateWrite = ref(false);
+
+/** 拉取权限列表，刷新负责人/读写状态（供顶部编辑、转移等按钮判断） */
+async function refreshPermissionState() {
+  try {
+    const list = await getPermissionList({
+      bizId: clueId.value,
+      bizType: BizTypeEnum.CRM_CLUE,
+    });
+    const mine = list.find((item) => item.userId === userStore.userInfo?.id);
+    validateOwnerUser.value = mine?.level === PermissionLevelEnum.OWNER;
+    validateWrite.value =
+      validateOwnerUser.value || mine?.level === PermissionLevelEnum.WRITE;
+  } catch {
+    validateOwnerUser.value = false;
+    validateWrite.value = false;
+  }
+}
 
 const [Description] = useDescription({
   componentProps: {
@@ -72,12 +96,12 @@ async function loadClueDetail() {
   loading.value = true;
   const data = await getClue(clueId.value);
   clue.value = data;
-  // 操作日志
   const logList = await getOperateLogPage({
     bizType: BizTypeEnum.CRM_CLUE,
     bizId: clueId.value,
   });
   clueLogList.value = logList.list;
+  void refreshPermissionState();
   loading.value = false;
 }
 
@@ -94,10 +118,12 @@ function handleEdit() {
 
 /** 转移线索 */
 function handleTransfer() {
-  transferModalApi.setData({
-    bizType: BizTypeEnum.CRM_CLUE,
-    id: clueId.value,
-  }).open();
+  transferModalApi
+    .setData({
+      bizType: BizTypeEnum.CRM_CLUE,
+      id: clueId.value,
+    })
+    .open();
 }
 
 /** 转化为客户 */
@@ -166,26 +192,21 @@ onMounted(() => {
     <Card class="mt-4 min-h-[60%]">
       <Tabs>
         <Tabs.TabPane
+          v-if="hasAccessByCodes(['crm:clue:query'])"
           :tab="$t('crm.clue.tab.detail')"
           key="1"
-          :force-render="true"
         >
           <ClueDetailsInfo :clue="clue" />
         </Tabs.TabPane>
-        <Tabs.TabPane
-          :tab="$t('crm.clue.tab.followUp')"
-          key="2"
-          :force-render="true"
-        >
+        <Tabs.TabPane :tab="$t('crm.clue.tab.followUp')" key="2">
           <FollowUp :biz-id="clueId" :biz-type="BizTypeEnum.CRM_CLUE" />
         </Tabs.TabPane>
         <Tabs.TabPane
+          v-if="hasAccessByCodes(['crm:permission:query'])"
           :tab="$t('crm.clue.tab.teamMember')"
           key="3"
-          :force-render="true"
         >
           <PermissionList
-            ref="permissionListRef"
             :biz-id="clueId"
             :biz-type="BizTypeEnum.CRM_CLUE"
             :show-action="true"
@@ -193,10 +214,16 @@ onMounted(() => {
           />
         </Tabs.TabPane>
         <Tabs.TabPane
-          :tab="$t('crm.clue.tab.operateLog')"
+          v-if="hasAccessByCodes(['crm:owner-record:query'])"
+          :tab="$t('crm.clue.tab.ownerRecord')"
           key="4"
-          :force-render="true"
         >
+          <OwnerRecordDetailsList
+            :biz-id="clueId"
+            :biz-type="CrmOwnerRecordBizType.BIZ_TYPE_5"
+          />
+        </Tabs.TabPane>
+        <Tabs.TabPane :tab="$t('crm.clue.tab.operateLog')" key="5">
           <AsyncOperateLog :log-list="clueLogList" />
         </Tabs.TabPane>
       </Tabs>

@@ -82,7 +82,8 @@
       "business": "商机",
       "contract": "合同",
       "receivable": "回款",
-      "operateLog": "操作日志"
+      "operateLog": "操作日志",
+      "ownerRecord": "流转记录"
     },
     "description": {
       "baseInfo": "基本信息",
@@ -207,7 +208,8 @@
       "detail": "详细资料",
       "followUp": "线索跟进",
       "teamMember": "团队成员",
-      "operateLog": "操作日志"
+      "operateLog": "操作日志",
+      "ownerRecord": "流转记录"
     },
     "description": {
       "baseInfo": "基本信息",
@@ -260,7 +262,8 @@
       "followUp": "跟进记录",
       "teamMember": "团队成员",
       "business": "商机",
-      "operateLog": "操作日志"
+      "operateLog": "操作日志",
+      "ownerRecord": "流转记录"
     },
     "description": {
       "baseInfo": "基本信息",
@@ -317,7 +320,8 @@
       "product": "产品",
       "contract": "合同",
       "teamMember": "团队成员",
-      "operateLog": "操作日志"
+      "operateLog": "操作日志",
+      "ownerRecord": "流转记录"
     },
     "description": {
       "baseInfo": "基本信息",
@@ -400,7 +404,8 @@
       "saleOrder": "销售订单",
       "receivable": "回款",
       "teamMember": "团队成员",
-      "operateLog": "操作日志"
+      "operateLog": "操作日志",
+      "ownerRecord": "流转记录"
     },
     "description": {
       "baseInfo": "基本信息",
@@ -836,5 +841,23 @@
       "customerName": "客户名称",
       "productName": "产品名称"
     }
+  },
+  "ownerRecord": {
+    "field": {
+      "id": "编号",
+      "bizType": "业务类型",
+      "bizId": "业务编号",
+      "bizName": "业务名称",
+      "actionType": "动作类型",
+      "assignType": "分配类型",
+      "oldOwnerUserId": "老负责人",
+      "oldOwnerUserName": "老负责人姓名",
+      "currentOwnerUserId": "当前负责人",
+      "currentOwnerUserName": "当前负责人姓名",
+      "remark": "备注",
+      "createTime": "创建时间"
+    },
+    "ownerRecord": "负责人流转记录",
+    "list": "负责人流转记录列表"
   }
 }

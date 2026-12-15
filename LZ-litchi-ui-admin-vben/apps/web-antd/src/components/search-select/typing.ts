@@ -8,6 +8,8 @@ export interface SearchSelectOption {
 }
 
 export interface SearchSelectProps {
+  /** 绑定值（表单通过 v-model:value 传入；编辑回显时详情后到，靠它触发首次按 valueField 查询） */
+  value?: any;
   /** 获取选项数据的接口，参数为 { pageNo, pageSize, [keywordField], ...params/联动参数 } */
   api?: (arg?: any) => Promise<any>;
   /** 结果字段名（分页结果里列表的字段名） */
@@ -49,6 +51,13 @@ export interface SearchSelectProps {
   /** 每页条数 */
   pageSize?: number;
   /**
+   * 是否首次查询时根据 valueField 用已绑定值查询，默认 true
+   * 如 valueField=id 且已绑定值=1024，首次请求参数带 { id: 1024 }，
+   * 保证编辑回显时该条数据必定在结果中；后续搜索不再带该条件。
+   * 后端分页接口需支持按该字段过滤（如 id 精确匹配）。
+   */
+  firstQueryByValueField?: boolean;
+  /**
    * 自定义选项渲染
    *
    * 参数为下拉选项的数据（包含 label、value 以及接口返回的其他字段）。
@@ -57,6 +66,8 @@ export interface SearchSelectProps {
 }
 
 export interface SearchSelectEmits {
+  /** 绑定值变化 */
+  'update:value': [value: any];
   /** 选项变化 */
   optionsChange: [options: SearchSelectOption[]];
   /** 选中值变化 */

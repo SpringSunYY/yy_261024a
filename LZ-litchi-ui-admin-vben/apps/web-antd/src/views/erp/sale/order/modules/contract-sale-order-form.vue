@@ -10,7 +10,7 @@
  */
 import { computed, nextTick, ref } from 'vue';
 
-import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { useVbenForm, useVbenModelDrawer } from '@vben/common-ui';
 import { erpPriceMultiply } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
@@ -220,7 +220,7 @@ function handleUpdateTotalPrice(totalPrice: number) {
   formApi.setValues({ totalPrice });
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
   async onConfirm() {
     const { valid } = await formApi.validate();
     if (!valid) {
@@ -239,7 +239,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    modalApi.lock();
+    modalDrawerApi.lock();
     // 提交表单
     const data = (await formApi.getValues()) as any;
     data.products = formData.value?.products;
@@ -252,11 +252,11 @@ const [Modal, modalApi] = useVbenModal({
       // 说明：合同接口内部会同步维护对应的 ERP 销售订单及其订单项
       await (formData.value?.id ? updateContract(data) : createContract(data));
       // 关闭并提示
-      await modalApi.close();
+      await modalDrawerApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
-      modalApi.unlock();
+      modalDrawerApi.unlock();
     }
   },
   async onOpenChange(isOpen: boolean) {
@@ -265,12 +265,33 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData<{ id?: number; type: string }>();
-    formType.value = data.type || (data.id ? 'edit' : 'create');
-    formId.value = data.id;
+    const data = modalDrawerApi.getData<{
+      id?: number;
+      type: string;
+      customerId?: number;
+      ownerUserId?: number;
+      businessId?: number;
+    }>();
+    formType.value = data?.type || (data?.id ? 'edit' : 'create');
+    formId.value = data?.id;
     formApi.setDisabled(formType.value === 'detail');
     formApi.updateSchema(useFormSchema(formType.value));
     if (!data || !data.id) {
+      // 新增：先在初始化拦截下预填负责人/客户/商机（顺序与联系人一致，避免级联清空）
+      isInitializing.value = true;
+      try {
+        if (data?.ownerUserId) {
+          await formApi.setValues({ ownerUserId: data.ownerUserId });
+        }
+        if (data?.customerId) {
+          await formApi.setValues({ customerId: data.customerId });
+        }
+        if (data?.businessId) {
+          await formApi.setValues({ businessId: data.businessId });
+        }
+      } finally {
+        isInitializing.value = false;
+      }
       // 新增时，默认选中账户
       const accountList = await getAccountSimpleList();
       const defaultAccount = accountList.find((item) => item.defaultStatus);
@@ -279,7 +300,7 @@ const [Modal, modalApi] = useVbenModal({
       }
       return;
     }
-    modalApi.lock();
+    modalDrawerApi.lock();
     isInitializing.value = true;
     try {
       // 合同与销售订单为一体化数据：
@@ -310,14 +331,14 @@ const [Modal, modalApi] = useVbenModal({
       await nextTick();
     } finally {
       isInitializing.value = false;
-      modalApi.unlock();
+      modalDrawerApi.unlock();
     }
   },
 });
 </script>
 
 <template>
-  <Modal
+  <ModalDrawer
     :title="getTitle"
     class="w-3/4"
     :show-confirm-button="formType !== 'detail'"
@@ -335,5 +356,5 @@ const [Modal, modalApi] = useVbenModal({
         />
       </template>
     </Form>
-  </Modal>
+  </ModalDrawer>
 </template>

@@ -29,6 +29,7 @@ const props = defineProps<{
   bizType: number;
   contactId?: number;
   customerId?: number;
+  ownerUserId?: number;
 }>();
 
 const { push } = useRouter();
@@ -56,7 +57,11 @@ function onRefresh() {
 /** 创建商机 */
 function handleCreate() {
   formModalApi
-    .setData({ customerId: props.customerId, contactId: props.contactId })
+    .setData({
+      customerId: props.customerId,
+      ownerUserId: props.ownerUserId,
+      contactId: props.contactId,
+    })
     .open();
 }
 
@@ -125,14 +130,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
         query: async ({ page }, formValues) => {
           if (props.bizType === BizTypeEnum.CRM_CUSTOMER) {
             return await getBusinessPageByCustomer({
-              page: page.currentPage,
+              pageNo: page.currentPage,
               pageSize: page.pageSize,
               customerId: props.customerId,
               ...formValues,
             });
           } else if (props.bizType === BizTypeEnum.CRM_CONTACT) {
             return await getBusinessPageByContact({
-              page: page.currentPage,
+              pageNo: page.currentPage,
               pageSize: page.pageSize,
               contactId: props.contactId,
               ...formValues,

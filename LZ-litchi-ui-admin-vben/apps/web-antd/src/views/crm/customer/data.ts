@@ -255,13 +255,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'firstTransactionTime',
       title: $t('crm.customer.field.firstTransactionTime'),
-      minWidth: 120,
       formatter: 'formatDateTime',
     },
     {
       field: 'updateTime',
       title: $t('crm.customer.field.updateTime'),
       formatter: 'formatDateTime',
+      visible: false,
     },
     {
       field: 'createTime',

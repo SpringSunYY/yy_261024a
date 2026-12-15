@@ -1,27 +1,30 @@
 <script setup lang="ts">
-import type { CrmContactApi } from '#/api/crm/contact';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type {CrmContactApi} from '#/api/crm/contact';
+import {getContact} from '#/api/crm/contact';
+import type {SystemOperateLogApi} from '#/api/system/operate-log';
 
-import { onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import {onMounted, ref} from 'vue';
+import {useRoute, useRouter} from 'vue-router';
 
-import { Page, useVbenModal } from '@vben/common-ui';
-import { useTabs } from '@vben/hooks';
+import {useAccess} from '@vben/access';
+import {Page, useVbenModal} from '@vben/common-ui';
+import {useTabs} from '@vben/hooks';
+import {useUserStore} from '@vben/stores';
 
-import { Button, Card, Tabs } from 'ant-design-vue';
+import {Button, Card, Tabs} from 'ant-design-vue';
+import {BizTypeEnum, getPermissionList, PermissionLevelEnum,} from '#/api/crm/permission';
+import {useDescription} from '#/components/description';
+import {AsyncOperateLog} from '#/components/operate-log';
+import {$t} from '#/locales';
+import {CrmOwnerRecordBizType} from '#/utils/constants/crm';
+import {BusinessDetailsList} from '#/views/crm/business';
+import {ContactDetailsInfo, ContactForm} from '#/views/crm/contact';
+import {FollowUp} from '#/views/crm/followup';
+import {OwnerRecordDetailsList} from '#/views/crm/ownerRecord';
+import {PermissionList, TransferForm} from '#/views/crm/permission';
 
-import { getContact } from '#/api/crm/contact';
-import { getOperateLogPage } from '#/api/crm/operateLog';
-import { BizTypeEnum } from '#/api/crm/permission';
-import { useDescription } from '#/components/description';
-import { AsyncOperateLog } from '#/components/operate-log';
-import { $t } from '#/locales';
-import { BusinessDetailsList } from '#/views/crm/business';
-import { ContactDetailsInfo, ContactForm } from '#/views/crm/contact';
-import { FollowUp } from '#/views/crm/followup';
-import { PermissionList, TransferForm } from '#/views/crm/permission';
-
-import { useDetailSchema } from './detail-data';
+import {useDetailSchema} from './detail-data';
+import {getOperateLogPage} from "#/api/crm/operateLog";
 
 const loading = ref(false);
 
@@ -33,7 +36,29 @@ const contactId = ref(0);
 
 const contact = ref<CrmContactApi.Contact>({} as CrmContactApi.Contact);
 const contactLogList = ref<SystemOperateLogApi.OperateLog[]>([]);
-const permissionListRef = ref<InstanceType<typeof PermissionList>>();
+
+const { hasAccessByCodes } = useAccess();
+const userStore = useUserStore();
+// 负责人/读写校验：由当前页直接拉取权限列表得出，不依赖团队成员 Tab 是否已渲染
+const validateOwnerUser = ref(false);
+const validateWrite = ref(false);
+
+/** 拉取权限列表，刷新负责人/读写状态（供顶部编辑、转移等按钮判断） */
+async function refreshPermissionState() {
+  try {
+    const list = await getPermissionList({
+      bizId: contactId.value,
+      bizType: BizTypeEnum.CRM_CONTACT,
+    });
+    const mine = list.find((item) => item.userId === userStore.userInfo?.id);
+    validateOwnerUser.value = mine?.level === PermissionLevelEnum.OWNER;
+    validateWrite.value =
+      validateOwnerUser.value || mine?.level === PermissionLevelEnum.WRITE;
+  } catch {
+    validateOwnerUser.value = false;
+    validateWrite.value = false;
+  }
+}
 
 const [Description] = useDescription({
   componentProps: {
@@ -58,13 +83,13 @@ const [TransferModal, transferModalApi] = useVbenModal({
 async function loadContactDetail() {
   loading.value = true;
   contactId.value = Number(route.params.id);
-  const data = await getContact(contactId.value);
+  contact.value = await getContact(contactId.value);
   const logList = await getOperateLogPage({
     bizType: BizTypeEnum.CRM_CONTACT,
     bizId: contactId.value,
   });
   contactLogList.value = logList.list;
-  contact.value = data;
+  void refreshPermissionState();
   loading.value = false;
 }
 
@@ -81,10 +106,12 @@ function handleEdit() {
 
 /** 转移 */
 function handleTransfer() {
-  transferModalApi.setData({
-    bizType: BizTypeEnum.CRM_CONTACT,
-    id: contactId.value,
-  }).open();
+  transferModalApi
+    .setData({
+      bizType: BizTypeEnum.CRM_CONTACT,
+      id: contactId.value,
+    })
+    .open();
 }
 
 // 加载数据
@@ -100,18 +127,10 @@ onMounted(() => {
     <TransferModal @success="loadContactDetail" />
     <template #extra>
       <div class="flex items-center gap-2">
-        <Button
-          v-if="permissionListRef?.validateWrite"
-          type="primary"
-          @click="handleEdit"
-        >
+        <Button v-if="validateWrite" type="primary" @click="handleEdit">
           {{ $t('ui.actionTitle.edit') }}
         </Button>
-        <Button
-          v-if="permissionListRef?.validateOwnerUser"
-          type="primary"
-          @click="handleTransfer"
-        >
+        <Button v-if="validateOwnerUser" type="primary" @click="handleTransfer">
           {{ $t('crm.contact.action.transfer') }}
         </Button>
       </div>
@@ -122,26 +141,21 @@ onMounted(() => {
     <Card class="mt-4 min-h-[60%]">
       <Tabs>
         <Tabs.TabPane
+          v-if="hasAccessByCodes(['crm:contact:query'])"
           :tab="$t('crm.contact.tab.detail')"
           key="1"
-          :force-render="true"
         >
           <ContactDetailsInfo :contact="contact" />
         </Tabs.TabPane>
-        <Tabs.TabPane
-          :tab="$t('crm.contact.tab.followUp')"
-          key="2"
-          :force-render="true"
-        >
+        <Tabs.TabPane :tab="$t('crm.contact.tab.followUp')" key="2">
           <FollowUp :biz-id="contactId" :biz-type="BizTypeEnum.CRM_CONTACT" />
         </Tabs.TabPane>
         <Tabs.TabPane
+          v-if="hasAccessByCodes(['crm:permission:query'])"
           :tab="$t('crm.contact.tab.teamMember')"
           key="3"
-          :force-render="true"
         >
           <PermissionList
-            ref="permissionListRef"
             :biz-id="contactId"
             :biz-type="BizTypeEnum.CRM_CONTACT"
             :show-action="true"
@@ -149,9 +163,9 @@ onMounted(() => {
           />
         </Tabs.TabPane>
         <Tabs.TabPane
+          v-if="hasAccessByCodes(['crm:business:query'])"
           :tab="$t('crm.contact.tab.business')"
           key="4"
-          :force-render="true"
         >
           <BusinessDetailsList
             :biz-id="contactId"
@@ -161,10 +175,16 @@ onMounted(() => {
           />
         </Tabs.TabPane>
         <Tabs.TabPane
-          :tab="$t('crm.contact.tab.operateLog')"
+          v-if="hasAccessByCodes(['crm:owner-record:query'])"
+          :tab="$t('crm.contact.tab.ownerRecord')"
           key="5"
-          :force-render="true"
         >
+          <OwnerRecordDetailsList
+            :biz-id="contactId"
+            :biz-type="CrmOwnerRecordBizType.BIZ_TYPE_2"
+          />
+        </Tabs.TabPane>
+        <Tabs.TabPane :tab="$t('crm.contact.tab.operateLog')" key="6">
           <AsyncOperateLog :log-list="contactLogList" />
         </Tabs.TabPane>
       </Tabs>

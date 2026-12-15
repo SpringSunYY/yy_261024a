@@ -14,6 +14,9 @@ import lombok.ToString;
 @ToString(callSuper = true)
 public class CrmBusinessPageReqVO extends PageParam {
 
+    @Schema(description = "商机编号", example = "10795")
+    private Long id;
+
     @Schema(description = "商机名称，模糊匹配", example = "李四")
     private String name;
 

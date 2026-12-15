@@ -93,6 +93,7 @@ public class CrmPermissionController {
             @Parameter(name = "bizType", description = "CRM 类型", required = true, example = "2"),
             @Parameter(name = "bizId", description = "CRM 类型数据编号", required = true, example = "1024")
     })
+    @CrmPermission(bizTypeValue = "#bizType", bizId = "#bizId", level = CrmPermissionLevelEnum.READ)
     public CommonResult<List<CrmPermissionRespVO>> getPermissionList(@RequestParam("bizType") Integer bizType,
                                                                      @RequestParam("bizId") Long bizId) {
         List<CrmPermissionDO> permissions = permissionService.getPermissionListByBiz(bizType, bizId);

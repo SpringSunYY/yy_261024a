@@ -261,3 +261,57 @@ export function useGridColumns(): VxeTableGridOptions<OwnerRecordApi.OwnerRecord
     },
   ];
 }
+
+/** 详情页流转记录列表的字段 */
+export function useDetailGridColumns(): VxeTableGridOptions<OwnerRecordApi.OwnerRecord>['columns'] {
+  return [
+    /** 动作类型 */
+    {
+      field: 'actionType',
+      title: $t('crm.ownerRecord.field.actionType'),
+      minWidth: 120,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.CRM_OWNER_RECORD_ACTION_TYPE },
+      },
+    },
+    /** 分配类型 */
+    {
+      field: 'assignType',
+      title: $t('crm.ownerRecord.field.assignType'),
+      minWidth: 120,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.CRM_OWNER_RECORD_ASSIGN_TYPE },
+      },
+    },
+    /** 老负责人 */
+    {
+      field: 'oldOwnerUserName',
+      title: $t('crm.ownerRecord.field.oldOwnerUserId'),
+      minWidth: 140,
+      formatter: ({ row }) => row.oldOwnerUserName ?? row.oldOwnerUserId ?? '',
+    },
+    /** 当前负责人 */
+    {
+      field: 'currentOwnerUserName',
+      title: $t('crm.ownerRecord.field.currentOwnerUserId'),
+      minWidth: 140,
+      formatter: ({ row }) =>
+        row.currentOwnerUserName ?? row.currentOwnerUserId ?? '',
+    },
+    /** 备注 */
+    {
+      field: 'remark',
+      title: $t('crm.ownerRecord.field.remark'),
+      minWidth: 160,
+    },
+    /** 创建时间 */
+    {
+      field: 'createTime',
+      title: $t('crm.ownerRecord.field.createTime'),
+      minWidth: 180,
+      formatter: 'formatDateTime',
+    },
+  ];
+}

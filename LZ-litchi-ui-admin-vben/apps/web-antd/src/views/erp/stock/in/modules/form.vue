@@ -3,7 +3,7 @@ import type { ErpStockInApi } from '#/api/erp/stock/in';
 
 import { computed, ref } from 'vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import { useVbenModelDrawer } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
@@ -44,7 +44,7 @@ const [Form, formApi] = useVbenForm({
 
 /** 更新入库单项 */
 function handleUpdateItems(items: ErpStockInApi.StockInItem[]) {
-  formData.value = modalApi.getData<ErpStockInApi.StockIn>();
+  formData.value = formModalDrawerApi.getData<ErpStockInApi.StockIn>();
   formData.value.items = items;
   formApi.setValues({
     items,
@@ -52,7 +52,7 @@ function handleUpdateItems(items: ErpStockInApi.StockInItem[]) {
 }
 
 /** 创建或更新其它入库单 */
-const [Modal, modalApi] = useVbenModal({
+const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
   async onConfirm() {
     const { valid } = await formApi.validate();
     if (!valid) {
@@ -70,7 +70,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    modalApi.lock();
+    formModalDrawerApi.lock();
     // 提交表单
     const data = (await formApi.getValues()) as ErpStockInApi.StockIn;
     try {
@@ -78,11 +78,11 @@ const [Modal, modalApi] = useVbenModal({
         ? createStockIn(data)
         : updateStockIn(data));
       // 关闭并提示
-      await modalApi.close();
+      await formModalDrawerApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
-      modalApi.unlock();
+      formModalDrawerApi.unlock();
     }
   },
   async onOpenChange(isOpen: boolean) {
@@ -91,27 +91,27 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData<{ id?: number; type: string }>();
+    const data = formModalDrawerApi.getData<{ id?: number; type: string }>();
     formType.value = data.type;
     formApi.setDisabled(formType.value === 'detail');
     formApi.updateSchema(useFormSchema(formType.value));
     if (!data || !data.id) {
       return;
     }
-    modalApi.lock();
+    formModalDrawerApi.lock();
     try {
       formData.value = await getStockIn(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
-      modalApi.unlock();
+      formModalDrawerApi.unlock();
     }
   },
 });
 </script>
 
 <template>
-  <Modal
+  <FormModalDrawer
     :title="getTitle"
     class="w-3/4"
     :show-confirm-button="formType !== 'detail'"
@@ -126,5 +126,5 @@ const [Modal, modalApi] = useVbenModal({
         />
       </template>
     </Form>
-  </Modal>
+  </FormModalDrawer>
 </template>

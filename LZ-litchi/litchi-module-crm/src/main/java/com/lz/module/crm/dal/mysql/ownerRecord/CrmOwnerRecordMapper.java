@@ -20,6 +20,7 @@ public interface CrmOwnerRecordMapper extends BaseMapperX<CrmOwnerRecordDO> {
     default PageResult<CrmOwnerRecordDO> selectPage(CrmOwnerRecordPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<CrmOwnerRecordDO>()
                 .eqIfPresent(CrmOwnerRecordDO::getBizType, reqVO.getBizType())
+                .eqIfPresent(CrmOwnerRecordDO::getBizId, reqVO.getBizId())
                 .eqIfPresent(CrmOwnerRecordDO::getActionType, reqVO.getActionType())
                 .eqIfPresent(CrmOwnerRecordDO::getAssignType, reqVO.getAssignType())
                 .betweenIfPresent(CrmOwnerRecordDO::getCreateTime, reqVO.getCreateTime())

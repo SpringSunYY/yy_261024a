@@ -82,7 +82,8 @@
       "business": "business",
       "contract": "contracts",
       "receivable": "receivables",
-      "operateLog": "operation logs"
+      "operateLog": "operation logs",
+      "ownerRecord": "owner records"
     },
     "description": {
       "baseInfo": "basic info",
@@ -207,7 +208,8 @@
       "detail": "details",
       "followUp": "follow-up records",
       "teamMember": "team members",
-      "operateLog": "operation logs"
+      "operateLog": "operation logs",
+      "ownerRecord": "owner records"
     },
     "description": {
       "baseInfo": "basic info",
@@ -260,7 +262,8 @@
       "followUp": "follow-up records",
       "teamMember": "team members",
       "business": "business",
-      "operateLog": "operation logs"
+      "operateLog": "operation logs",
+      "ownerRecord": "owner records"
     },
     "description": {
       "baseInfo": "basic info",
@@ -317,7 +320,8 @@
       "product": "products",
       "contract": "contracts",
       "teamMember": "team members",
-      "operateLog": "operation logs"
+      "operateLog": "operation logs",
+      "ownerRecord": "owner records"
     },
     "description": {
       "baseInfo": "basic info",
@@ -400,7 +404,8 @@
       "saleOrder": "sale orders",
       "receivable": "receivables",
       "teamMember": "team members",
-      "operateLog": "operation logs"
+      "operateLog": "operation logs",
+      "ownerRecord": "owner records"
     },
     "description": {
       "baseInfo": "basic info",
@@ -836,5 +841,23 @@
       "productName": "product name",
       "businessWinCount": "win business count"
     }
+  },
+  "ownerRecord": {
+    "field": {
+      "id": "ID",
+      "bizType": "Business Type",
+      "bizId": "Business ID",
+      "bizName": "Business Name",
+      "actionType": "Action Type",
+      "assignType": "Assign Type",
+      "oldOwnerUserId": "Previous Owner",
+      "oldOwnerUserName": "Previous Owner Name",
+      "currentOwnerUserId": "Current Owner",
+      "currentOwnerUserName": "Current Owner Name",
+      "remark": "Remark",
+      "createTime": "Create Time"
+    },
+    "ownerRecord": "owner record",
+    "list": "owner record list"
   }
 }

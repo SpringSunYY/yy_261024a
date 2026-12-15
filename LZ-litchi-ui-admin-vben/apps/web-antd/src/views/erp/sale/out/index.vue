@@ -45,7 +45,7 @@ defineOptions({ name: 'ErpSaleOut' });
 /** ERP 销售出库列表*/
 const { push } = useRouter();
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
   connectedComponent: Form,
   destroyOnClose: true,
 });
@@ -113,12 +113,12 @@ async function handleExport() {
 
 /** 新增销售出库*/
 function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+  formModalDrawerApi.setData({ type: 'create' }).open();
 }
 
 /** 编辑销售出库*/
 function handleEdit(row: ErpSaleOutApi.SaleOut) {
-  formModalApi.setData({ type: 'edit', id: row.id }).open();
+  formModalDrawerApi.setData({ type: 'edit', id: row.id }).open();
 }
 
 /** 删除销售出库*/
@@ -251,7 +251,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
+    <FormModalDrawer @success="handleRefresh" />
     <DetailInfoModal />
     <ReceivableFormModal @success="handleRefresh" />
     <ReceivableBind

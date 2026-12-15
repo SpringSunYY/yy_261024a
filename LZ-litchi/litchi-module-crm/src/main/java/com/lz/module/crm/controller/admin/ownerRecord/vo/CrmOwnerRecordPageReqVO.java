@@ -28,6 +28,12 @@ public class CrmOwnerRecordPageReqVO extends PageParam {
     private Integer bizType;
 
     /**
+    * 业务编号
+    */
+    @Schema(description = "业务编号", example = "1")
+    private Long bizId;
+
+    /**
     * 动作类型
     */
     @Schema(description = "动作类型", example = "1")
