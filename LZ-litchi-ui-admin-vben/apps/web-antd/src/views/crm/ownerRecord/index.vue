@@ -34,11 +34,13 @@ function onRefresh() {
 }
 
 /** 创建CRM 负责人流转记录 */
+// @ts-ignore
 function handleCreate() {
   formModalDrawerApi.setData({}).open();
 }
 
 /** 编辑CRM 负责人流转记录 */
+// @ts-ignore
 function handleEdit(row: OwnerRecordApi.OwnerRecord) {
   formModalDrawerApi.setData(row).open();
 }
@@ -62,6 +64,7 @@ async function handleDelete(row: OwnerRecordApi.OwnerRecord) {
 }
 
 /** 批量删除CRM 负责人流转记录 */
+// @ts-ignore
 async function handleDeleteBatch() {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting'),

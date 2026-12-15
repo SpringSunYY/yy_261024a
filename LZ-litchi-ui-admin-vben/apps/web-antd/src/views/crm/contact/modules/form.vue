@@ -32,12 +32,12 @@ const [Form, formApi] = useVbenForm({
   layout: 'horizontal',
   schema: useFormSchema(),
   showDefaultActions: false,
-  handleValuesChange: (changedFields) => {
+  //@ts-ignore 必须要values
+  handleValuesChange: (values, changedFields) => {
     // 加载详情/初始化表单时，不触发级联清空
     if (isInitializing.value) {
       return;
     }
-
     // 目的：更换负责人后，清空下级数据，避免负责人与客户/商机/联系人不匹配
     if (changedFields.includes('ownerUserId')) {
       clearField('customerId');

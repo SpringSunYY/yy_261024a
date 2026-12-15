@@ -18,6 +18,11 @@ import com.lz.module.crm.service.customer.CrmCustomerService;
 import com.lz.module.crm.service.customer.CrmCustomerSourceService;
 import com.lz.module.crm.service.customer.bo.CrmCustomerCreateReqBO;
 import com.lz.module.crm.service.followup.CrmFollowUpRecordService;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordActionTypeEnum;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordAssignTypeEnum;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordBizTypeEnum;
+import com.lz.module.crm.service.ownerRecord.CrmOwnerRecordService;
+
 import com.lz.module.crm.service.followup.bo.CrmFollowUpCreateReqBO;
 import com.lz.module.crm.service.permission.CrmPermissionService;
 import com.lz.module.crm.service.permission.bo.CrmPermissionCreateReqBO;
@@ -67,6 +72,9 @@ public class CrmClueServiceImpl implements CrmClueService {
 
     @Resource
     private AdminUserApi adminUserApi;
+    @Resource
+    private CrmOwnerRecordService ownerRecordService;
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -82,7 +90,12 @@ public class CrmClueServiceImpl implements CrmClueService {
         CrmClueDO clue = BeanUtils.toBean(createReqVO, CrmClueDO.class);
         clueMapper.insert(clue);
 
-        // 3. 创建数据权限
+        // 3. 记录负责人流转：新增，老负责人为空，手动分配
+        ownerRecordService.recordOwnerRecord(CrmOwnerRecordBizTypeEnum.BIZ_TYPE_5.getStatus(), clue.getId(),
+                CrmOwnerRecordActionTypeEnum.ACTION_TYPE_1.getStatus(), CrmOwnerRecordAssignTypeEnum.ASSIGN_TYPE_1.getStatus(),
+                null, clue.getOwnerUserId(), null);
+
+        // 4. 创建数据权限
         CrmPermissionCreateReqBO createReqBO = new CrmPermissionCreateReqBO().setBizType(CrmBizTypeEnum.CRM_CLUE.getType())
                 .setBizId(clue.getId()).setUserId(clue.getOwnerUserId()).setLevel(CrmPermissionLevelEnum.OWNER.getLevel());
         crmPermissionService.createPermission(createReqBO);
@@ -175,6 +188,11 @@ public class CrmClueServiceImpl implements CrmClueService {
                         reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()));
         // 2.2 设置新的负责人
         clueMapper.updateById(new CrmClueDO().setId(reqVO.getId()).setOwnerUserId(reqVO.getNewOwnerUserId()));
+
+        // 记录负责人流转：转移，手动分配
+        ownerRecordService.recordOwnerRecord(CrmOwnerRecordBizTypeEnum.BIZ_TYPE_5.getStatus(), reqVO.getId(),
+                CrmOwnerRecordActionTypeEnum.ACTION_TYPE_2.getStatus(), CrmOwnerRecordAssignTypeEnum.ASSIGN_TYPE_1.getStatus(),
+                clue.getOwnerUserId(), reqVO.getNewOwnerUserId(), null);
 
         // 3. 记录转移日志
         LogRecordContext.putVariable("clue", clue);

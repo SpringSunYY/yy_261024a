@@ -199,6 +199,11 @@ export function useGridColumns(): VxeTableGridOptions<OwnerRecordApi.OwnerRecord
       title: $t('crm.ownerRecord.field.bizId'),
       minWidth: 120,
     },
+    {
+      field: 'bizName',
+      title: $t('crm.ownerRecord.field.bizName'),
+      minWidth: 120,
+    },
     /** 动作类型 */
     {
       field: 'actionType',
@@ -221,15 +226,18 @@ export function useGridColumns(): VxeTableGridOptions<OwnerRecordApi.OwnerRecord
     },
     /** 老负责人 */
     {
-      field: 'oldOwnerUserId',
+      field: 'oldOwnerUserName',
       title: $t('crm.ownerRecord.field.oldOwnerUserId'),
       minWidth: 120,
+      formatter: ({ row }) => row.oldOwnerUserName ?? row.oldOwnerUserId ?? '',
     },
     /** 当前负责人 */
     {
-      field: 'currentOwnerUserId',
+      field: 'currentOwnerUserName',
       title: $t('crm.ownerRecord.field.currentOwnerUserId'),
       minWidth: 120,
+      formatter: ({ row }) =>
+        row.currentOwnerUserName ?? row.currentOwnerUserId ?? '',
     },
     /** 备注 */
     {

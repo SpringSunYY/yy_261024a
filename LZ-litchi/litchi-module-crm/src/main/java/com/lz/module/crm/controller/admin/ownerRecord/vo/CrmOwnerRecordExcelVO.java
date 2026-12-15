@@ -42,6 +42,13 @@ public class CrmOwnerRecordExcelVO {
     private Long bizId;
 
     /**
+    * 业务名称（回显）
+    */
+    @ExcelProperty("业务名称")
+    @ExcelI18n(i18nKey = "crm.ownerRecord.field.bizName")
+    private String bizName;
+
+    /**
     * 动作类型
     */
     @ExcelProperty(value = "动作类型", converter = DictConvert.class)
@@ -67,7 +74,21 @@ public class CrmOwnerRecordExcelVO {
     private Long oldOwnerUserId;
 
     /**
+    * 老负责人姓名（回显）
+    */
+    @ExcelProperty("老负责人姓名")
+    @ExcelI18n(i18nKey = "crm.ownerRecord.field.oldOwnerUserName")
+    private String oldOwnerUserName;
+
+    /**
     * 当前负责人
+    */
+    @ExcelProperty("当前负责人姓名")
+    @ExcelI18n(i18nKey = "crm.ownerRecord.field.currentOwnerUserName")
+    private String currentOwnerUserName;
+
+    /**
+    * 当前负责人编号
     */
     @ExcelProperty("当前负责人")
     @ExcelI18n(i18nKey = "crm.ownerRecord.field.currentOwnerUserId")

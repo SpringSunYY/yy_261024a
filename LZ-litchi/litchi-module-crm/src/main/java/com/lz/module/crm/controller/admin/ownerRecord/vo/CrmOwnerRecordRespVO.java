@@ -39,6 +39,12 @@ public class CrmOwnerRecordRespVO {
     private Integer actionType;
 
     /**
+     * 业务名称（根据 bizType + bizId 回显）
+     */
+    @Schema(description = "业务名称")
+    private String bizName;
+
+    /**
      * 分配类型
      */
     @Schema(description = "分配类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
@@ -51,10 +57,22 @@ public class CrmOwnerRecordRespVO {
     private Long oldOwnerUserId;
 
     /**
+     * 老负责人姓名（回显）
+     */
+    @Schema(description = "老负责人姓名")
+    private String oldOwnerUserName;
+
+    /**
      * 当前负责人
      */
     @Schema(description = "当前负责人", requiredMode = Schema.RequiredMode.REQUIRED, example = "29864")
     private Long currentOwnerUserId;
+
+    /**
+     * 当前负责人姓名（回显）
+     */
+    @Schema(description = "当前负责人姓名")
+    private String currentOwnerUserName;
 
     /**
      * 备注

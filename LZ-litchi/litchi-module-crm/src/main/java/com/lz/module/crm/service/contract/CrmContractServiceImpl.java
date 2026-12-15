@@ -35,6 +35,11 @@ import com.lz.module.crm.service.clue.CrmClueService;
 import com.lz.module.crm.service.contact.CrmContactService;
 import com.lz.module.crm.service.customer.CrmCustomerService;
 import com.lz.module.crm.service.permission.CrmPermissionService;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordActionTypeEnum;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordAssignTypeEnum;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordBizTypeEnum;
+import com.lz.module.crm.service.ownerRecord.CrmOwnerRecordService;
+
 import com.lz.module.crm.service.permission.bo.CrmPermissionCreateReqBO;
 import com.lz.module.crm.service.permission.bo.CrmPermissionTransferReqBO;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -94,6 +99,9 @@ public class CrmContractServiceImpl implements CrmContractService {
     @Resource
     private AdminUserApi adminUserApi;
     @Resource
+    private CrmOwnerRecordService ownerRecordService;
+
+    @Resource
     private BpmProcessInstanceApi bpmProcessInstanceApi;
     /**
      * ERP 产品 API：合同的产品使用 ERP 产品
@@ -130,6 +138,11 @@ public class CrmContractServiceImpl implements CrmContractService {
         contract.setErpSaleOrderId(saleOrderId);
         // 2.3 同步合同金额（以 ERP 销售订单的金额为准，保证两者口径一致）
         syncContractAmount(contract, saleOrderId);
+
+        // 记录负责人流转：新增，老负责人为空，手动分配
+        ownerRecordService.recordOwnerRecord(CrmOwnerRecordBizTypeEnum.BIZ_TYPE_3.getStatus(), contract.getId(),
+                CrmOwnerRecordActionTypeEnum.ACTION_TYPE_1.getStatus(), CrmOwnerRecordAssignTypeEnum.ASSIGN_TYPE_1.getStatus(),
+                null, contract.getOwnerUserId(), null);
 
         // 3. 创建数据权限
         crmPermissionService.createPermission(new CrmPermissionCreateReqBO().setUserId(contract.getOwnerUserId())
@@ -411,6 +424,12 @@ public class CrmContractServiceImpl implements CrmContractService {
                 reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()));
         // 2.2 设置负责人
         contractMapper.updateById(new CrmContractDO().setId(reqVO.getId()).setOwnerUserId(reqVO.getNewOwnerUserId()));
+
+        // 记录负责人流转：转移；客户连带转入时跟随客户的分配类型，独立转移按手动分配
+        ownerRecordService.recordOwnerRecord(CrmOwnerRecordBizTypeEnum.BIZ_TYPE_3.getStatus(), reqVO.getId(),
+                CrmOwnerRecordActionTypeEnum.ACTION_TYPE_2.getStatus(),
+                reqVO.getAssignType() != null ? reqVO.getAssignType() : CrmOwnerRecordAssignTypeEnum.ASSIGN_TYPE_1.getStatus(),
+                contract.getOwnerUserId(), reqVO.getNewOwnerUserId(), null);
 
         // 3. 记录转移日志
         LogRecordContext.putVariable("contract", contract);

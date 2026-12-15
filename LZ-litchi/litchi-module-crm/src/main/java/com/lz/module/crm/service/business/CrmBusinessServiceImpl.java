@@ -27,6 +27,11 @@ import com.lz.module.crm.service.contact.CrmContactService;
 import com.lz.module.crm.service.contract.CrmContractService;
 import com.lz.module.crm.service.customer.CrmCustomerService;
 import com.lz.module.crm.service.permission.CrmPermissionService;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordActionTypeEnum;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordAssignTypeEnum;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordBizTypeEnum;
+import com.lz.module.crm.service.ownerRecord.CrmOwnerRecordService;
+
 import com.lz.module.crm.service.permission.bo.CrmPermissionCreateReqBO;
 import com.lz.module.crm.service.permission.bo.CrmPermissionTransferReqBO;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -84,6 +89,9 @@ public class CrmBusinessServiceImpl implements CrmBusinessService {
 
     @Resource
     private AdminUserApi adminUserApi;
+    @Resource
+    private CrmOwnerRecordService ownerRecordService;
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -105,6 +113,11 @@ public class CrmBusinessServiceImpl implements CrmBusinessService {
             businessProducts.forEach(item -> item.setBusinessId(business.getId()));
             businessProductMapper.insertBatch(businessProducts);
         }
+
+        // 记录负责人流转：新增，老负责人为空，手动分配
+        ownerRecordService.recordOwnerRecord(CrmOwnerRecordBizTypeEnum.BIZ_TYPE_4.getStatus(), business.getId(),
+                CrmOwnerRecordActionTypeEnum.ACTION_TYPE_1.getStatus(), CrmOwnerRecordAssignTypeEnum.ASSIGN_TYPE_1.getStatus(),
+                null, business.getOwnerUserId(), null);
 
         // 3. 创建数据权限
         permissionService.createPermission(new CrmPermissionCreateReqBO().setUserId(business.getOwnerUserId())
@@ -321,6 +334,12 @@ public class CrmBusinessServiceImpl implements CrmBusinessService {
                 reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()));
         // 2.2 设置新的负责人
         businessMapper.updateOwnerUserIdById(reqVO.getId(), reqVO.getNewOwnerUserId());
+
+        // 记录负责人流转：转移；客户连带转入时跟随客户的分配类型，独立转移按手动分配
+        ownerRecordService.recordOwnerRecord(CrmOwnerRecordBizTypeEnum.BIZ_TYPE_4.getStatus(), reqVO.getId(),
+                CrmOwnerRecordActionTypeEnum.ACTION_TYPE_2.getStatus(),
+                reqVO.getAssignType() != null ? reqVO.getAssignType() : CrmOwnerRecordAssignTypeEnum.ASSIGN_TYPE_1.getStatus(),
+                business.getOwnerUserId(), reqVO.getNewOwnerUserId(), null);
 
         // 记录操作日志上下文
         LogRecordContext.putVariable("business", business);

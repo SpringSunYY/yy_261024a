@@ -9,10 +9,13 @@ export namespace OwnerRecordApi {
     id: number; // 编号
     bizType: number; // 业务类型
     bizId: number; // 业务编号
+    bizName?: string; // 业务名称（回显）
     actionType?: number; // 动作类型
     assignType?: number; // 分配类型
     oldOwnerUserId: number; // 老负责人
+    oldOwnerUserName?: string; // 老负责人姓名（回显）
     currentOwnerUserId?: number; // 当前负责人
+    currentOwnerUserName?: string; // 当前负责人姓名（回显）
     remark: string; // 备注
   }
 }

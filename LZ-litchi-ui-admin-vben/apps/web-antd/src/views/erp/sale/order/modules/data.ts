@@ -112,8 +112,8 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
       component: 'DatePicker',
       rules: 'required',
       componentProps: {
-        showTime: false,
-        format: 'YYYY-MM-DD',
+        showTime: true,
+        format: 'YYYY-MM-DD HH:mm:ss',
         valueFormat: 'x',
         placeholder: $t('ui.placeholder.date', [
           $t('crm.contract.field.orderDate'),

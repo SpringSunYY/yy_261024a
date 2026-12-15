@@ -101,8 +101,7 @@ public class CrmOwnerRecordController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('crm:owner-record:query')")
     public CommonResult<CrmOwnerRecordRespVO> getOwnerRecord(@RequestParam("id") Long id) {
-        CrmOwnerRecordDO ownerRecord = ownerRecordService.getOwnerRecord(id);
-        return success(BeanUtils.toBean(ownerRecord, CrmOwnerRecordRespVO.class));
+        return success(ownerRecordService.getOwnerRecordResp(id));
     }
 
     /**
@@ -112,8 +111,7 @@ public class CrmOwnerRecordController {
     @Operation(summary = "获得CRM 负责人流转记录分页")
     @PreAuthorize("@ss.hasPermission('crm:owner-record:query')")
     public CommonResult<PageResult<CrmOwnerRecordRespVO>> getOwnerRecordPage(@Valid CrmOwnerRecordPageReqVO pageReqVO) {
-        PageResult<CrmOwnerRecordDO> pageResult = ownerRecordService.getOwnerRecordPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, CrmOwnerRecordRespVO.class));
+        return success(ownerRecordService.getOwnerRecordRespPage(pageReqVO));
     }
 
     /**
@@ -126,10 +124,9 @@ public class CrmOwnerRecordController {
     public void exportOwnerRecordExcel(@Valid CrmOwnerRecordPageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<CrmOwnerRecordDO> list = ownerRecordService.getOwnerRecordPage(pageReqVO).getList();
-        // 导出 Excel
+        // 导出 Excel（业务名称、负责人姓名已在 Service 按 IN 批量回显）
         ExcelUtils.write(response, "CRM 负责人流转记录.xls", "数据", CrmOwnerRecordExcelVO.class,
-                        BeanUtils.toBean(list, CrmOwnerRecordExcelVO.class));
+                        ownerRecordService.getOwnerRecordExcelList(pageReqVO));
     }
 
 
