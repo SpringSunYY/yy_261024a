@@ -4,7 +4,7 @@ import type { OwnerRecordApi } from '#/api/crm/ownerRecord';
 
 import { watch } from 'vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getOwnerRecordPage } from '#/api/crm/ownerRecord';
 
 import { useDetailGridColumns } from '../data';
@@ -45,6 +45,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     toolbarConfig: {
       refresh: { code: 'query' },
+      search: true,
     },
   } as VxeTableGridOptions<OwnerRecordApi.OwnerRecord>,
 });
@@ -61,6 +62,10 @@ defineExpose({ onRefresh });
 
 <template>
   <div>
-    <Grid />
+    <Grid>
+      <template #toolbar-tools>
+        <TableAction :actions="[]" />
+      </template>
+    </Grid>
   </div>
 </template>

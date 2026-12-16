@@ -443,7 +443,8 @@
       "dealStatus": "deal status",
       "createTime": "create time",
       "updateTime": "update time",
-      "creatorName": "creator"
+      "creatorName": "creator",
+      "ownerUserName": "owner"
     }
   },
   "customerPoolConfig": {

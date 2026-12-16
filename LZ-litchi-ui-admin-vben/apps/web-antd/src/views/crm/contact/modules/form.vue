@@ -1,16 +1,16 @@
 <script lang="ts" setup>
-import type { CrmContactApi } from '#/api/crm/contact';
+import type {CrmContactApi} from '#/api/crm/contact';
 
-import { computed, ref } from 'vue';
+import {computed, nextTick, ref} from 'vue';
 
-import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import {useVbenForm, useVbenModal} from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import {message} from 'ant-design-vue';
 
-import { createContact, getContact, updateContact } from '#/api/crm/contact';
-import { $t } from '#/locales';
+import {createContact, getContact, updateContact} from '#/api/crm/contact';
+import {$t} from '#/locales';
 
-import { useFormSchema } from '../data';
+import {useFormSchema} from '../data';
 
 const emit = defineEmits(['success']);
 const formData = ref<CrmContactApi.Contact>();
@@ -64,7 +64,7 @@ function clearField(fieldName: keyof CrmContactApi.Contact) {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    const { valid } = await formApi.validate();
+    const {valid} = await formApi.validate();
     if (!valid) {
       return;
     }
@@ -96,25 +96,16 @@ const [Modal, modalApi] = useVbenModal({
       if (!data) {
         return;
       }
-      // 先设置负责人，再设置客户（客户选项依赖负责人）
-      if (data.ownerUserId) {
-        await formApi.setValues({
-          ownerUserId: data.ownerUserId,
-        });
-      }
-      if (data.customerId) {
-        await formApi.setValues({
+      await formApi.setValues(
+        {
+          businessId: data.businessId,
           customerId: data.customerId,
-        });
-      }
-      if (data.businessId) {
-        await formApi.setValues(
-          {
-            businessId: data.businessId,
-          },
-          false,
-        );
-      }
+          ownerUserId: data.ownerUserId,
+        },
+        false,
+      );
+      await nextTick();
+      await nextTick();
       if (!data.id) {
         return;
       }
@@ -123,6 +114,8 @@ const [Modal, modalApi] = useVbenModal({
         formData.value = await getContact(data.id as number);
         // 设置到 values
         await formApi.setValues(formData.value);
+        await nextTick();
+        await nextTick();
       } finally {
         modalApi.unlock();
       }
@@ -135,6 +128,6 @@ const [Modal, modalApi] = useVbenModal({
 
 <template>
   <Modal :title="getTitle" class="w-[40%]">
-    <Form class="mx-4" />
+    <Form class="mx-4"/>
   </Modal>
 </template>

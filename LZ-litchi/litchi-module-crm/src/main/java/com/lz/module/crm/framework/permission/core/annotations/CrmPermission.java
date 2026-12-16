@@ -34,6 +34,11 @@ public @interface CrmPermission {
     String bizTypeValue() default "";
 
     /**
+     * 是否校验权限的 Spring EL 表达式，默认空表示始终校验
+     */
+    String validate() default "";
+
+    /**
      * 数据编号，通过 Spring EL 表达式获取
      */
     String bizId();

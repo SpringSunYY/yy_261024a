@@ -229,7 +229,7 @@ public class CrmBusinessController {
     @Operation(summary = "商机转移")
     @PreAuthorize("@ss.hasPermission('crm:business:update')")
     public CommonResult<Boolean> transferBusiness(@Valid @RequestBody CrmBusinessTransferReqVO reqVO) {
-        businessService.transferBusiness(reqVO, getLoginUserId());
+        businessService.transferBusiness(reqVO, getLoginUserId(), true);
         return success(true);
     }
 

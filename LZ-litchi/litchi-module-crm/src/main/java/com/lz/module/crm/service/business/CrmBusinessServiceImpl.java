@@ -53,6 +53,7 @@ import java.util.Map;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
+import static com.lz.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static com.lz.module.crm.enums.ErrorCodeConstants.*;
 import static com.lz.module.crm.enums.LogRecordConstants.*;
 
@@ -102,6 +103,8 @@ public class CrmBusinessServiceImpl implements CrmBusinessService {
         List<CrmBusinessProductDO> businessProducts = validateBusinessProducts(createReqVO.getProducts());
         // 1.2 校验关联字段
         validateRelationDataExists(createReqVO);
+        // 1.3 校验客户团队写权限（客户负责人 / 读写权限 / CRM 管理员）
+        permissionService.validateCustomerWritePermission(createReqVO.getCustomerId(), userId);
 
         // 2.1 插入商机
         CrmBusinessDO business = BeanUtils.toBean(createReqVO, CrmBusinessDO.class);
@@ -148,6 +151,8 @@ public class CrmBusinessServiceImpl implements CrmBusinessService {
         List<CrmBusinessProductDO> businessProducts = validateBusinessProducts(updateReqVO.getProducts());
         // 1.3 校验关联字段
         validateRelationDataExists(updateReqVO);
+        // 1.4 校验客户团队写权限（客户负责人 / 读写权限 / CRM 管理员）
+        permissionService.validateCustomerWritePermission(oldBusiness.getCustomerId(), getLoginUserId());
 
         // 2.1 更新商机
         CrmBusinessDO updateObj = BeanUtils.toBean(updateReqVO, CrmBusinessDO.class);
@@ -168,8 +173,10 @@ public class CrmBusinessServiceImpl implements CrmBusinessService {
     public void updateBusinessFollowUp(Long id, LocalDateTime contactNextTime, String contactLastContent) {
         // 1. 校验存在
         CrmBusinessDO business = validateBusinessExists(id);
+        // 2. 校验客户团队写权限（客户负责人 / 读写权限 / CRM 管理员）
+        permissionService.validateCustomerWritePermission(business.getCustomerId(), getLoginUserId());
 
-        // 2. 更新联系人的跟进信息
+        // 3. 更新商机的跟进信息
         businessMapper.updateById(new CrmBusinessDO().setId(id).setFollowUpStatus(true).setContactNextTime(contactNextTime)
                 .setContactLastTime(LocalDateTime.now()));
 
@@ -324,14 +331,16 @@ public class CrmBusinessServiceImpl implements CrmBusinessService {
     @Transactional(rollbackFor = Exception.class)
     @LogRecord(type = CRM_BUSINESS_TYPE, subType = CRM_BUSINESS_TRANSFER_SUB_TYPE, bizNo = "{{#reqVO.id}}",
             success = CRM_BUSINESS_TRANSFER_SUCCESS)
-    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#reqVO.id", level = CrmPermissionLevelEnum.OWNER)
-    public void transferBusiness(CrmBusinessTransferReqVO reqVO, Long userId) {
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#reqVO.id", level = CrmPermissionLevelEnum.OWNER,
+            validate = "#validatePermission")
+    public void transferBusiness(CrmBusinessTransferReqVO reqVO, Long userId, boolean validatePermission) {
         // 1 校验商机是否存在
         CrmBusinessDO business = validateBusinessExists(reqVO.getId());
 
         // 2.1 数据权限转移
         permissionService.transferPermission(new CrmPermissionTransferReqBO(userId, CrmBizTypeEnum.CRM_BUSINESS.getType(),
-                reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()));
+                reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel())
+                .setValidatePermission(validatePermission));
         // 2.2 设置新的负责人
         businessMapper.updateOwnerUserIdById(reqVO.getId(), reqVO.getNewOwnerUserId());
 

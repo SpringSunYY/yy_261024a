@@ -7,6 +7,9 @@ import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.module.crm.controller.admin.followup.vo.CrmFollowUpRecordPageReqVO;
 import com.lz.module.crm.controller.admin.followup.vo.CrmFollowUpRecordSaveReqVO;
+import com.lz.module.crm.dal.dataobject.business.CrmBusinessDO;
+import com.lz.module.crm.dal.dataobject.contact.CrmContactDO;
+import com.lz.module.crm.dal.dataobject.contract.CrmContractDO;
 import com.lz.module.crm.dal.dataobject.customer.CrmCustomerDO;
 import com.lz.module.crm.dal.dataobject.followup.CrmFollowUpRecordDO;
 import com.lz.module.crm.dal.mysql.followup.CrmFollowUpRecordMapper;
@@ -20,6 +23,7 @@ import com.lz.module.crm.service.contract.CrmContractService;
 import com.lz.module.crm.service.customer.CrmCustomerService;
 import com.lz.module.crm.service.followup.bo.CrmFollowUpCreateReqBO;
 import com.lz.module.crm.service.permission.CrmPermissionService;
+import com.lz.module.crm.util.CrmPermissionUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
@@ -31,6 +35,7 @@ import java.util.Collection;
 import java.util.List;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.lz.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static com.lz.module.crm.enums.ErrorCodeConstants.FOLLOW_UP_RECORD_DELETE_DENIED;
 import static com.lz.module.crm.enums.ErrorCodeConstants.FOLLOW_UP_RECORD_NOT_EXISTS;
 
@@ -74,6 +79,8 @@ public class CrmFollowUpRecordServiceImpl implements CrmFollowUpRecordService {
     @Override
     @CrmPermission(bizTypeValue = "#createReqVO.bizType", bizId = "#createReqVO.bizId", level = CrmPermissionLevelEnum.WRITE)
     public Long createFollowUpRecord(CrmFollowUpRecordSaveReqVO createReqVO) {
+        // 0. 校验客户团队写权限（客户负责人 / 读写权限 / CRM 管理员）
+        validateFollowUpCustomerWritePermission(createReqVO.getBizType(), createReqVO.getBizId(), getLoginUserId());
         // 1. 创建更进记录
         CrmFollowUpRecordDO record = BeanUtils.toBean(createReqVO, CrmFollowUpRecordDO.class);
         crmFollowUpRecordMapper.insert(record);
@@ -202,6 +209,33 @@ public class CrmFollowUpRecordServiceImpl implements CrmFollowUpRecordService {
         return countConsecutiveFail(recordList);
     }
 
+    private void validateFollowUpCustomerWritePermission(Integer bizType, Long bizId, Long userId) {
+        if (ObjUtil.equal(CrmBizTypeEnum.CRM_CUSTOMER.getType(), bizType)) {
+            permissionService.validateCustomerWritePermission(bizId, userId);
+            return;
+        }
+        Long customerId = null;
+        Long bizOwnerUserId = null;
+        if (ObjUtil.equal(CrmBizTypeEnum.CRM_BUSINESS.getType(), bizType)) {
+            CrmBusinessDO business = businessService.getBusiness(bizId);
+            customerId = business != null ? business.getCustomerId() : null;
+            bizOwnerUserId = business != null ? business.getOwnerUserId() : null;
+        } else if (ObjUtil.equal(CrmBizTypeEnum.CRM_CONTACT.getType(), bizType)) {
+            CrmContactDO contact = contactService.getContact(bizId);
+            customerId = contact != null ? contact.getCustomerId() : null;
+            bizOwnerUserId = contact != null ? contact.getOwnerUserId() : null;
+        } else if (ObjUtil.equal(CrmBizTypeEnum.CRM_CONTRACT.getType(), bizType)) {
+            CrmContractDO contract = contractService.getContract(bizId);
+            customerId = contract != null ? contract.getCustomerId() : null;
+            bizOwnerUserId = contract != null ? contract.getOwnerUserId() : null;
+        }
+        // 关联业务自身的负责人，可以直接操作
+        if (ObjUtil.equal(bizOwnerUserId, userId)) {
+            return;
+        }
+        permissionService.validateCustomerWritePermission(customerId, userId);
+    }
+
     @Override
     public void createFollowUpRecordBatch(List<CrmFollowUpCreateReqBO> list) {
         if (CollUtil.isEmpty(list)) {
@@ -215,7 +249,9 @@ public class CrmFollowUpRecordServiceImpl implements CrmFollowUpRecordService {
         // 校验存在
         CrmFollowUpRecordDO followUpRecord = validateFollowUpRecordExists(id);
         // 校验权限
-        if (!permissionService.hasPermission(followUpRecord.getBizType(), followUpRecord.getBizId(), userId, CrmPermissionLevelEnum.OWNER)) {
+        validateFollowUpCustomerWritePermission(followUpRecord.getBizType(), followUpRecord.getBizId(), userId);
+        if (!permissionService.hasPermission(followUpRecord.getBizType(), followUpRecord.getBizId(), userId, CrmPermissionLevelEnum.OWNER)
+                && !CrmPermissionUtils.isCrmAdmin()) {
             throw exception(FOLLOW_UP_RECORD_DELETE_DENIED);
         }
 

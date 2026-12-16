@@ -38,9 +38,13 @@ public enum CrmBizTypeEnum implements ArrayValuable<Integer> {
      */
     private final String name;
 
-    public static String getNameByType(Integer type) {
-        CrmBizTypeEnum typeEnum = CollUtil.findOne(CollUtil.newArrayList(CrmBizTypeEnum.values()),
+    public static CrmBizTypeEnum getByType(Integer type) {
+        return CollUtil.findOne(CollUtil.newArrayList(CrmBizTypeEnum.values()),
                 item -> ObjUtil.equal(item.type, type));
+    }
+
+    public static String getNameByType(Integer type) {
+        CrmBizTypeEnum typeEnum = getByType(type);
         return typeEnum == null ? null : typeEnum.getName();
     }
 

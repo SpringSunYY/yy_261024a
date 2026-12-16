@@ -99,6 +99,10 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       content: (data) => formatDateTime(data?.contactNextTime) as string,
     },
     {
+      field: 'ownerUserName',
+      label: $t('crm.customer.field.ownerUserName'),
+    },
+    {
       field: 'remark',
       label: $t('crm.customer.field.remark'),
     },

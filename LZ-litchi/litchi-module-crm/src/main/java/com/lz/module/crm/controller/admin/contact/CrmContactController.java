@@ -199,7 +199,7 @@ public class CrmContactController {
     @Operation(summary = "联系人转移")
     @PreAuthorize("@ss.hasPermission('crm:contact:update')")
     public CommonResult<Boolean> transferContact(@Valid @RequestBody CrmContactTransferReqVO reqVO) {
-        contactService.transferContact(reqVO, getLoginUserId());
+        contactService.transferContact(reqVO, getLoginUserId(), true);
         return success(true);
     }
 

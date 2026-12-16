@@ -51,10 +51,11 @@ public interface CrmContractService {
     /**
      * 合同转移
      *
-     * @param reqVO  请求
-     * @param userId 用户编号
+     * @param reqVO              请求
+     * @param userId             用户编号
+     * @param validatePermission 是否校验合同自身权限；客户连带转移时传 false
      */
-    void transferContract(CrmContractTransferReqVO reqVO, Long userId);
+    void transferContract(CrmContractTransferReqVO reqVO, Long userId, boolean validatePermission);
 
     /**
      * 更新合同相关的更进信息

@@ -2,7 +2,7 @@
 import type { CrmCustomerApi } from '#/api/crm/customer';
 import type { SystemOperateLogApi } from '#/api/system/operate-log';
 
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
@@ -61,9 +61,17 @@ const customerLogList = ref<SystemOperateLogApi.OperateLog[]>([]);
 
 const { hasAccessByCodes } = useAccess();
 const userStore = useUserStore();
-// 负责人/读写校验：由当前页直接拉取权限列表得出，不依赖团队成员 Tab 是否已渲染
 const validateOwnerUser = ref(false);
 const validateWrite = ref(false);
+const validatePoolSelf = computed(() => {
+  const owner = customer.value.ownerUserId;
+  return (
+    owner !== undefined &&
+    owner !== null &&
+    owner === userStore.userInfo?.id &&
+    hasAccessByCodes(['crm:customer:pool:self'])
+  );
+});
 
 /** 拉取权限列表，刷新负责人/读写状态（供顶部编辑、转移等按钮判断） */
 async function refreshPermissionState() {
@@ -266,7 +274,10 @@ onMounted(() => {
           {{ $t('crm.customer.action.lock') }}
         </Button>
         <Button
-          v-if="customer.pool"
+          v-if="
+            customer.pool &&
+            (hasAccessByCodes(['crm:customer:pool:all']) || validatePoolSelf)
+          "
           type="primary"
           @click="handleReceive"
           v-access:code="['crm:customer:receive']"
@@ -274,7 +285,10 @@ onMounted(() => {
           {{ $t('crm.customer.action.receive') }}
         </Button>
         <Button
-          v-if="customer.pool"
+          v-if="
+            customer.pool &&
+            (hasAccessByCodes(['crm:customer:pool:all']) || validatePoolSelf)
+          "
           type="primary"
           @click="handleDistributeForm"
           v-access:code="['crm:customer:distribute']"

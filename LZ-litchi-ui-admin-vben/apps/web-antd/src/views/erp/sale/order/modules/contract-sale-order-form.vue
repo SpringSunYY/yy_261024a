@@ -72,6 +72,7 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
   handleValuesChange: (values, changedFields) => {
     // 加载详情/初始化表单时，不触发级联清空
+    console.log('handleValuesChange', isInitializing.value);
     if (isInitializing.value) {
       return;
     }
@@ -97,6 +98,7 @@ const [Form, formApi] = useVbenForm({
     if (changedFields.includes('customerId')) {
       clearField('businessId');
       clearField('signContactId');
+      clearProducts();
     }
     // 目的：选择商机后，回填商机的产品信息
     if (changedFields.includes('businessId')) {
@@ -223,6 +225,7 @@ function handleUpdateTotalPrice(totalPrice: number) {
 const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
   async onConfirm() {
     const { valid } = await formApi.validate();
+    isInitializing.value = true;
     if (!valid) {
       return;
     }
@@ -260,48 +263,38 @@ const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
     }
   },
   async onOpenChange(isOpen: boolean) {
+    // 先在初始化拦截下预填负责人/客户/商机（顺序与联系人一致，避免级联清空）
+    isInitializing.value = true;
     if (!isOpen) {
       formData.value = undefined;
+      isInitializing.value = false;
       return;
     }
     // 加载数据
     const data = modalDrawerApi.getData<{
-      id?: number;
-      type: string;
-      customerId?: number;
-      ownerUserId?: number;
       businessId?: number;
+      customerId?: number;
+      id?: number;
+      ownerUserId?: number;
+      type: string;
     }>();
     formType.value = data?.type || (data?.id ? 'edit' : 'create');
     formId.value = data?.id;
     formApi.setDisabled(formType.value === 'detail');
     formApi.updateSchema(useFormSchema(formType.value));
     if (!data || !data.id) {
-      // 新增：先在初始化拦截下预填负责人/客户/商机（顺序与联系人一致，避免级联清空）
-      isInitializing.value = true;
-      try {
-        if (data?.ownerUserId) {
-          await formApi.setValues({ ownerUserId: data.ownerUserId });
-        }
-        if (data?.customerId) {
-          await formApi.setValues({ customerId: data.customerId });
-        }
-        if (data?.businessId) {
-          await formApi.setValues({ businessId: data.businessId });
-        }
-      } finally {
-        isInitializing.value = false;
-      }
       // 新增时，默认选中账户
       const accountList = await getAccountSimpleList();
       const defaultAccount = accountList.find((item) => item.defaultStatus);
-      if (defaultAccount?.id !== undefined) {
-        await formApi.setValues({ accountId: defaultAccount.id });
-      }
+      await (defaultAccount?.id === undefined
+        ? formApi.setValues(data)
+        : formApi.setValues({ ...data, accountId: defaultAccount.id }));
+      await nextTick();
+      await nextTick();
+      isInitializing.value = false;
       return;
     }
     modalDrawerApi.lock();
-    isInitializing.value = true;
     try {
       // 合同与销售订单为一体化数据：
       // - CRM 入口：直接加载合同

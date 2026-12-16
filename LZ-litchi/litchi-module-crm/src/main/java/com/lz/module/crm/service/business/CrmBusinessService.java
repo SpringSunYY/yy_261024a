@@ -78,10 +78,11 @@ public interface CrmBusinessService {
     /**
      * 商机转移
      *
-     * @param reqVO  请求
-     * @param userId 用户编号
+     * @param reqVO              请求
+     * @param userId             用户编号
+     * @param validatePermission 是否校验商机自身权限；客户连带转移时传 false
      */
-    void transferBusiness(CrmBusinessTransferReqVO reqVO, Long userId);
+    void transferBusiness(CrmBusinessTransferReqVO reqVO, Long userId, boolean validatePermission);
 
     /**
      * 获得商机

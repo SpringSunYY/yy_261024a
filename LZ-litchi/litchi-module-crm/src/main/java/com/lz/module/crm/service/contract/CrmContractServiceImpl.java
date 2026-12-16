@@ -60,6 +60,7 @@ import java.util.Objects;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
+import static com.lz.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static com.lz.module.crm.enums.ErrorCodeConstants.*;
 import static com.lz.module.crm.enums.LogRecordConstants.*;
 
@@ -121,7 +122,9 @@ public class CrmContractServiceImpl implements CrmContractService {
     public Long createContract(CrmContractSaveReqVO createReqVO, Long userId) {
         // 1.1 校验关联字段
         validateRelationDataExists(createReqVO);
-        // 1.2 校验产品项的有效性
+        // 1.2 校验客户团队写权限（客户负责人 / 读写权限 / CRM 管理员）
+        crmPermissionService.validateCustomerWritePermission(createReqVO.getCustomerId(), userId);
+        // 1.3 校验产品项的有效性
         validateContractProducts(createReqVO.getProducts());
         // 1.3 生成序号
         String no = noRedisDAO.generate(CrmNoRedisDAO.CONTRACT_NO_PREFIX);
@@ -173,6 +176,8 @@ public class CrmContractServiceImpl implements CrmContractService {
         validateContractProducts(updateReqVO.getProducts());
         // 1.4 校验关联字段
         validateRelationDataExists(updateReqVO);
+        // 1.5 校验客户团队写权限（客户负责人 / 读写权限 / CRM 管理员）
+        crmPermissionService.validateCustomerWritePermission(contract.getCustomerId(), getLoginUserId());
 
         // 2.1 更新关联的 ERP 销售订单（同时更新其订单项）
         createOrUpdateSaleOrder(updateReqVO, contract.getId(), contract.getErpSaleOrderId());
@@ -414,14 +419,16 @@ public class CrmContractServiceImpl implements CrmContractService {
     @Transactional(rollbackFor = Exception.class)
     @LogRecord(type = CRM_CONTRACT_TYPE, subType = CRM_CONTRACT_TRANSFER_SUB_TYPE, bizNo = "{{#reqVO.id}}",
             success = CRM_CONTRACT_TRANSFER_SUCCESS)
-    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTRACT, bizId = "#reqVO.id", level = CrmPermissionLevelEnum.OWNER)
-    public void transferContract(CrmContractTransferReqVO reqVO, Long userId) {
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTRACT, bizId = "#reqVO.id", level = CrmPermissionLevelEnum.OWNER,
+            validate = "#validatePermission")
+    public void transferContract(CrmContractTransferReqVO reqVO, Long userId, boolean validatePermission) {
         // 1. 校验合同是否存在
         CrmContractDO contract = validateContractExists(reqVO.getId());
 
         // 2.1 数据权限转移
         crmPermissionService.transferPermission(new CrmPermissionTransferReqBO(userId, CrmBizTypeEnum.CRM_CONTRACT.getType(),
-                reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()));
+                reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel())
+                .setValidatePermission(validatePermission));
         // 2.2 设置负责人
         contractMapper.updateById(new CrmContractDO().setId(reqVO.getId()).setOwnerUserId(reqVO.getNewOwnerUserId()));
 
@@ -442,8 +449,10 @@ public class CrmContractServiceImpl implements CrmContractService {
     public void updateContractFollowUp(Long id, LocalDateTime contactNextTime, String contactLastContent) {
         // 1. 校验存在
         CrmContractDO contract = validateContractExists(id);
+        // 2. 校验客户团队写权限（客户负责人 / 读写权限 / CRM 管理员）
+        crmPermissionService.validateCustomerWritePermission(contract.getCustomerId(), getLoginUserId());
 
-        // 2. 更新联系人的跟进信息
+        // 3. 更新合同的跟进信息
         contractMapper.updateById(new CrmContractDO().setId(id).setContactLastTime(LocalDateTime.now()));
 
         // 3. 记录操作日志上下文

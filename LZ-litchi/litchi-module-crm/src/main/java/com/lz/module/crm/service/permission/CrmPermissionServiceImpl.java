@@ -2,14 +2,18 @@ package com.lz.module.crm.service.permission;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.StrUtil;
 import com.lz.framework.common.util.collection.CollectionUtils;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.module.crm.controller.admin.permission.vo.CrmPermissionSaveReqVO;
 import com.lz.module.crm.controller.admin.permission.vo.CrmPermissionUpdateReqVO;
 import com.lz.module.crm.dal.dataobject.business.CrmBusinessDO;
+import com.lz.module.crm.dal.dataobject.clue.CrmClueDO;
 import com.lz.module.crm.dal.dataobject.contact.CrmContactDO;
 import com.lz.module.crm.dal.dataobject.contract.CrmContractDO;
+import com.lz.module.crm.dal.dataobject.customer.CrmCustomerDO;
 import com.lz.module.crm.dal.dataobject.permission.CrmPermissionDO;
+import com.lz.module.crm.dal.mysql.clue.CrmClueMapper;
 import com.lz.module.crm.dal.mysql.permission.CrmPermissionMapper;
 import com.lz.module.crm.enums.common.CrmBizTypeEnum;
 import com.lz.module.crm.enums.permission.CrmPermissionLevelEnum;
@@ -17,6 +21,7 @@ import com.lz.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.lz.module.crm.service.business.CrmBusinessService;
 import com.lz.module.crm.service.contact.CrmContactService;
 import com.lz.module.crm.service.contract.CrmContractService;
+import com.lz.module.crm.service.customer.CrmCustomerService;
 import com.lz.module.crm.service.permission.bo.CrmPermissionCreateReqBO;
 import com.lz.module.crm.service.permission.bo.CrmPermissionTransferReqBO;
 import com.lz.module.crm.util.CrmPermissionUtils;
@@ -55,6 +60,12 @@ public class CrmPermissionServiceImpl implements CrmPermissionService {
     @Resource
     @Lazy // 解决依赖循环
     private CrmContractService contractService;
+    @Resource
+    @Lazy // 解决依赖循环
+    private CrmCustomerService customerService;
+    @Resource
+    @Lazy // 解决依赖循环
+    private CrmClueMapper clueMapper;
     @Resource
     private AdminUserApi adminUserApi;
 
@@ -207,16 +218,22 @@ public class CrmPermissionServiceImpl implements CrmPermissionService {
     @Transactional(rollbackFor = Exception.class)
     public void transferPermission(CrmPermissionTransferReqBO transferReqBO) {
         // 1. 校验数据权限：是否是负责人，只有负责人才可以转移
-        CrmPermissionDO oldPermission = permissionMapper.selectByBizTypeAndBizIdByUserId(
-                transferReqBO.getBizType(), transferReqBO.getBizId(), transferReqBO.getUserId());
-        String bizTypeName = CrmBizTypeEnum.getNameByType(transferReqBO.getBizType());
-        if (oldPermission == null // 不是拥有者，并且不是超管
-                || (!isOwner(oldPermission.getLevel()) && !CrmPermissionUtils.isCrmAdmin())) {
-            throw exception(CRM_PERMISSION_DENIED, bizTypeName);
-        }
-        // 1.1 校验转移对象是否已经是该负责人
-        if (ObjUtil.equal(transferReqBO.getNewOwnerUserId(), oldPermission.getUserId())) {
-            throw exception(CRM_PERMISSION_MODEL_TRANSFER_FAIL_OWNER_USER_EXISTS, bizTypeName);
+        String bizDisplayName = getBizDisplayName(transferReqBO.getBizType(), transferReqBO.getBizId());
+        CrmPermissionDO oldPermission;
+        if (transferReqBO.isValidatePermission()) {
+            oldPermission = permissionMapper.selectByBizTypeAndBizIdByUserId(
+                    transferReqBO.getBizType(), transferReqBO.getBizId(), transferReqBO.getUserId());
+            if (oldPermission == null // 不是拥有者，并且不是超管
+                    || (!isOwner(oldPermission.getLevel()) && !CrmPermissionUtils.isCrmAdmin())) {
+                throw exception(CRM_PERMISSION_DENIED, bizDisplayName);
+             }
+            // 1.1 校验转移对象是否已经是该负责人
+            if (ObjUtil.equal(transferReqBO.getNewOwnerUserId(), oldPermission.getUserId())) {
+                throw exception(CRM_PERMISSION_MODEL_TRANSFER_FAIL_OWNER_USER_EXISTS, bizDisplayName);
+            }
+        } else {
+            oldPermission = permissionMapper.selectByBizTypeAndBizIdByUserId(
+                    transferReqBO.getBizType(), transferReqBO.getBizId(), transferReqBO.getUserId());
         }
         // 1.2 校验新负责人是否存在
         adminUserApi.validateUserList(Collections.singletonList(transferReqBO.getNewOwnerUserId()));
@@ -325,6 +342,70 @@ public class CrmPermissionServiceImpl implements CrmPermissionService {
         List<CrmPermissionDO> permissionList = permissionMapper.selectByBizTypeAndBizId(bizType, bizId);
         return anyMatch(permissionList, permission ->
                 ObjUtil.equal(permission.getUserId(), userId) && ObjUtil.equal(permission.getLevel(), level.getLevel()));
+    }
+
+    @Override
+    public String getBizDisplayName(Integer bizType, Long bizId) {
+        String bizTypeName = CrmBizTypeEnum.getNameByType(bizType);
+        if (StrUtil.isBlank(bizTypeName)) {
+            return "数据";
+        }
+        if (bizId == null) {
+            return bizTypeName;
+        }
+        CrmBizTypeEnum bizTypeEnum = CrmBizTypeEnum.getByType(bizType);
+        String name = bizTypeEnum == null ? null : switch (bizTypeEnum) {
+            case CRM_CUSTOMER -> getCustomerName(bizId);
+            case CRM_CONTACT -> getContactName(bizId);
+            case CRM_BUSINESS -> getBusinessName(bizId);
+            case CRM_CONTRACT -> getContractName(bizId);
+            case CRM_CLUE -> getClueName(bizId);
+            default -> null;
+        };
+        return StrUtil.isBlank(name) ? bizTypeName : bizTypeName + "【" + name + "】";
+    }
+
+    private String getCustomerName(Long customerId) {
+        CrmCustomerDO customer = customerService.getCustomerList(Collections.singleton(customerId))
+                .stream().findFirst().orElse(null);
+        return customer == null ? null : customer.getName();
+    }
+
+    private String getContactName(Long contactId) {
+        CrmContactDO contact = contactService.getContactList(Collections.singleton(contactId))
+                .stream().findFirst().orElse(null);
+        return contact == null ? null : contact.getName();
+    }
+
+    private String getBusinessName(Long businessId) {
+        CrmBusinessDO business = businessService.getBusinessList(Collections.singleton(businessId))
+                .stream().findFirst().orElse(null);
+        return business == null ? null : business.getName();
+    }
+
+    private String getContractName(Long contractId) {
+        CrmContractDO contract = contractService.getContractList(Collections.singleton(contractId))
+                .stream().findFirst().orElse(null);
+        return contract == null ? null : contract.getName();
+    }
+
+    private String getClueName(Long clueId) {
+        CrmClueDO clue = clueMapper.selectById(clueId);
+        return clue == null ? null : clue.getName();
+    }
+
+    @Override
+    public void validateCustomerWritePermission(Long customerId, Long userId) {
+        if (customerId == null || CrmPermissionUtils.isCrmAdmin()) {
+            return;
+        }
+        CrmPermissionDO permission = permissionMapper.selectByBizTypeAndBizIdByUserId(
+                CrmBizTypeEnum.CRM_CUSTOMER.getType(), customerId, userId);
+        if (permission == null
+                || (!CrmPermissionLevelEnum.isOwner(permission.getLevel())
+                && !CrmPermissionLevelEnum.isWrite(permission.getLevel()))) {
+            throw exception(CRM_PERMISSION_DENIED, getBizDisplayName(CrmBizTypeEnum.CRM_CUSTOMER.getType(), customerId));
+        }
     }
 
     public CrmPermissionDO hasAnyPermission(Integer bizType, Long bizId, Long userId) {

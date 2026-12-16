@@ -128,4 +128,21 @@ public interface CrmPermissionService {
      */
     boolean hasPermission(Integer bizType, Long bizId, Long userId, CrmPermissionLevelEnum level);
 
+    /**
+     * 获取 CRM 数据的展示名称，用于权限提示等场景
+     *
+     * @param bizType 数据类型，关联 {@link CrmBizTypeEnum}
+     * @param bizId   数据编号
+     * @return 数据名称（格式：业务类型【名称】）
+     */
+    String getBizDisplayName(Integer bizType, Long bizId);
+
+    /**
+     * 校验用户是否拥有指定客户数据的写权限（负责人、读写权限或 CRM 管理员）
+     *
+     * @param customerId 客户编号
+     * @param userId     用户编号
+     */
+    void validateCustomerWritePermission(Long customerId, Long userId);
+
 }

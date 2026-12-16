@@ -185,7 +185,7 @@ public class CrmContractController {
     @Operation(summary = "合同转移")
     @PreAuthorize("@ss.hasPermission('crm:contract:update')")
     public CommonResult<Boolean> transferContract(@Valid @RequestBody CrmContractTransferReqVO reqVO) {
-        contractService.transferContract(reqVO, getLoginUserId());
+        contractService.transferContract(reqVO, getLoginUserId(), true);
         return success(true);
     }
 

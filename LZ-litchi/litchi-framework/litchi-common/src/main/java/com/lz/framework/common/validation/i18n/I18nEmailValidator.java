@@ -1,5 +1,6 @@
 package com.lz.framework.common.validation.i18n;
 
+import cn.hutool.core.util.StrUtil;
 import com.lz.framework.common.util.i18n.I18nUtils;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -26,7 +27,7 @@ public class I18nEmailValidator implements ConstraintValidator<I18nEmail, String
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
-        if (value == null) {
+        if (StrUtil.isEmpty(value) || StrUtil.isBlank(value)) {
             return true;
         }
 

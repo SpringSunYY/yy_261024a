@@ -439,6 +439,7 @@
       "contactNextTime": "下次联系时间",
       "contactLastTime": "最后跟进时间",
       "contactLastContent": "最后跟进记录",
+      "ownerUserName": "负责人",
       "remark": "备注",
       "dealStatus": "成交状态",
       "createTime": "创建时间",

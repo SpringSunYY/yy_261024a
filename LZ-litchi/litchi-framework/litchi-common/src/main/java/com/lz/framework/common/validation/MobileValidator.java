@@ -24,14 +24,14 @@ public class MobileValidator implements ConstraintValidator<Mobile, String> {
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
         // 如果手机号为空，默认不校验，即校验通过
-        if (StrUtil.isEmpty(value)) {
+        if (StrUtil.isEmpty(value) || StrUtil.isBlank(value)) {
             return true;
         }
         // 校验手机
         boolean valid = ValidationUtils.isMobile(value);
         if (!valid) {
             context.disableDefaultConstraintViolation();
-            context.buildConstraintViolationWithTemplate(I18nUtils.getMessage(i18nKey,message))
+            context.buildConstraintViolationWithTemplate(I18nUtils.getMessage(i18nKey, message))
                     .addConstraintViolation();
         }
         return valid;

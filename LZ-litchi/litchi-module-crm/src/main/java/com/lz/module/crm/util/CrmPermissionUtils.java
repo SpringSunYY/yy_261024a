@@ -3,6 +3,7 @@ package com.lz.module.crm.util;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.lz.module.crm.dal.dataobject.permission.CrmPermissionDO;
+import com.lz.module.crm.enums.CrmPermissionConstants;
 import com.lz.module.crm.enums.common.CrmBizTypeEnum;
 import com.lz.module.crm.enums.common.CrmSceneTypeEnum;
 import com.lz.module.crm.enums.permission.CrmPermissionLevelEnum;
@@ -33,7 +34,7 @@ public class CrmPermissionUtils {
      */
     public static boolean isCrmAdmin() {
         PermissionApi permissionApi = SpringUtil.getBean(PermissionApi.class);
-        return permissionApi.hasAnyRoles(getLoginUserId(), RoleCodeEnum.CRM_ADMIN.getCode());
+        return permissionApi.hasAnyPermissions(getLoginUserId(), CrmPermissionConstants.BUSINESS_ADMIN);
     }
 
     /**

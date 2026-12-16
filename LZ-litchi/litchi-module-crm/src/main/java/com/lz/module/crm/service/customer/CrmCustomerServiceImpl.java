@@ -5,11 +5,13 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.lz.framework.common.enums.CommonStatusEnum;
 import com.lz.framework.common.exception.ServiceException;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.framework.common.util.object.ObjectUtils;
+import com.lz.framework.security.core.service.SecurityFrameworkService;
 import com.lz.module.crm.controller.admin.business.vo.business.CrmBusinessTransferReqVO;
 import com.lz.module.crm.controller.admin.contact.vo.CrmContactTransferReqVO;
 import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractTransferReqVO;
@@ -27,18 +29,17 @@ import com.lz.module.crm.enums.common.CrmBizTypeEnum;
 import com.lz.module.crm.enums.common.CrmSceneTypeEnum;
 import com.lz.module.crm.enums.customer.CrmAutoAssignRuleTriggerActionsEnum;
 import com.lz.module.crm.enums.customer.CrmCustomerLimitConfigApplicableTypeEnum;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordActionTypeEnum;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordAssignTypeEnum;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordBizTypeEnum;
 import com.lz.module.crm.enums.permission.CrmPermissionLevelEnum;
 import com.lz.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.lz.module.crm.service.business.CrmBusinessService;
 import com.lz.module.crm.service.contact.CrmContactService;
 import com.lz.module.crm.service.contract.CrmContractService;
 import com.lz.module.crm.service.customer.bo.CrmCustomerCreateReqBO;
-import com.lz.module.crm.service.permission.CrmPermissionService;
-import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordActionTypeEnum;
-import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordAssignTypeEnum;
-import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordBizTypeEnum;
 import com.lz.module.crm.service.ownerRecord.CrmOwnerRecordService;
-
+import com.lz.module.crm.service.permission.CrmPermissionService;
 import com.lz.module.crm.service.permission.bo.CrmPermissionCreateReqBO;
 import com.lz.module.crm.service.permission.bo.CrmPermissionTransferReqBO;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -58,6 +59,9 @@ import java.util.*;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.filterList;
+import static com.lz.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+import static com.lz.module.crm.enums.CrmPermissionConstants.CUSTOMER_POOL_ALL;
+import static com.lz.module.crm.enums.CrmPermissionConstants.CUSTOMER_POOL_SELF;
 import static com.lz.module.crm.enums.ErrorCodeConstants.*;
 import static com.lz.module.crm.enums.LogRecordConstants.*;
 import static com.lz.module.crm.enums.customer.CrmCustomerLimitConfigTypeEnum.CUSTOMER_LOCK_LIMIT;
@@ -103,6 +107,9 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
     private CrmAutoAssignRuleService autoAssignRuleService;
     @Resource
     private CrmOwnerRecordService ownerRecordService;
+
+    @Resource
+    private SecurityFrameworkService securityFrameworkService;
 
 
     @Override
@@ -175,14 +182,14 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
      *
      * <p>1. 前端指定了负责人：直接校验其拥有的客户数是否达到上限，达到上限则直接报错，不做自动分配；
      * <p>2. 前端未指定负责人：走自动分配规则获取负责人，并校验其拥有的客户数是否达到上限，
-     *    达到上限则跳过该负责人，继续获取下一个负责人，直到找到可用的负责人为止；
+     * 达到上限则跳过该负责人，继续获取下一个负责人，直到找到可用的负责人为止；
      * <p>3. 若所有可分配的负责人均已达到上限（或没有可分配的负责人），则报错「没有可分配的负责人」。
      *
-     * @param ownerUserId  前端指定的负责人编号，为空时走自动分配
-     * @param source       客户来源编号
-     * @param industryId   所属行业编号
-     * @param level        客户等级
-     * @param triggerAction 触发动作（新增 / 导入 / 转移），决定自动分配规则是否命中
+     * @param ownerUserId        前端指定的负责人编号，为空时走自动分配
+     * @param source             客户来源编号
+     * @param industryId         所属行业编号
+     * @param level              客户等级
+     * @param triggerAction      触发动作（新增 / 导入 / 转移），决定自动分配规则是否命中
      * @param excludeOwnerUserId 需要排除的负责人编号，为空表示不排除
      * @return 负责人编号
      */
@@ -277,13 +284,18 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
             throw exception(CUSTOMER_UPDATE_DEAL_STATUS_FAIL);
         }
 
-        //判断是否成交时间为空
-        if ( customer.getFirstTransactionTime() == null) {
-            customer.setFirstTransactionTime(LocalDateTime.now());
-        }
-
         // 2. 更新客户的成交状态
-        customerMapper.updateById(new CrmCustomerDO().setId(id).setDealStatus(dealStatus));
+        LambdaUpdateWrapper<CrmCustomerDO> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(CrmCustomerDO::getId, id);
+        updateWrapper.set(CrmCustomerDO::getDealStatus, dealStatus);
+        //判断是否成交时间为空
+        if (customer.getFirstTransactionTime() == null && dealStatus) {
+            updateWrapper.set(CrmCustomerDO::getFirstTransactionTime, LocalDateTime.now());
+        }
+        if (!dealStatus) {
+            updateWrapper.set(CrmCustomerDO::getFirstTransactionTime, null);
+        }
+        customerMapper.update(updateWrapper);
 
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("customerName", customer.getName());
@@ -292,9 +304,6 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
 
     @Override
     public void updateCustomerFirstTransactionTime(Long id, LocalDateTime firstTransactionTime) {
-        // 1.1 校验存在
-        validateCustomerExists(id);
-        // 1.2 更新客户的初次成交时间（调用方保证仅在初次成交时间为空时调用）
         customerMapper.updateById(new CrmCustomerDO().setId(id).setFirstTransactionTime(firstTransactionTime));
     }
 
@@ -407,9 +416,9 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
     /**
      * 同时转移客户的关联业务（联系人 / 商机 / 合同）
      *
-     * @param customer               客户
-     * @param newOwnerUserId         新的负责人编号
-     * @param toBizTypes             需要转移的业务类型
+     * @param customer                客户
+     * @param newOwnerUserId          新的负责人编号
+     * @param toBizTypes              需要转移的业务类型
      * @param oldOwnerPermissionLevel 老负责人的权限级别，为 null 时表示移除
      */
     private void transferRelatedBiz(CrmCustomerDO customer, Long newOwnerUserId, List<Integer> toBizTypes,
@@ -418,23 +427,23 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         Long oldOwnerUserId = customer.getOwnerUserId();
         if (toBizTypes.contains(CrmBizTypeEnum.CRM_CONTACT.getType())) {
             List<CrmContactDO> contactList = contactService.getContactListByCustomerIdOwnerUserId(customerId, oldOwnerUserId);
-            contactList.forEach(item -> transferRelatedBizItem(() -> contactService.transferContact(
-                    new CrmContactTransferReqVO(item.getId(), newOwnerUserId, oldOwnerPermissionLevel)
-                            .setAssignType(CrmOwnerRecordAssignTypeEnum.ASSIGN_TYPE_2.getStatus()), oldOwnerUserId),
+                    contactList.forEach(item -> transferRelatedBizItem(() -> contactService.transferContact(
+                            new CrmContactTransferReqVO(item.getId(), newOwnerUserId, oldOwnerPermissionLevel)
+                                    .setAssignType(CrmOwnerRecordAssignTypeEnum.ASSIGN_TYPE_2.getStatus()), oldOwnerUserId, false),
                     "联系人", item.getId()));
         }
         if (toBizTypes.contains(CrmBizTypeEnum.CRM_BUSINESS.getType())) {
             List<CrmBusinessDO> businessList = businessService.getBusinessListByCustomerIdOwnerUserId(customerId, oldOwnerUserId);
-            businessList.forEach(item -> transferRelatedBizItem(() -> businessService.transferBusiness(
-                    new CrmBusinessTransferReqVO(item.getId(), newOwnerUserId, oldOwnerPermissionLevel)
-                            .setAssignType(CrmOwnerRecordAssignTypeEnum.ASSIGN_TYPE_2.getStatus()), oldOwnerUserId),
+                    businessList.forEach(item -> transferRelatedBizItem(() -> businessService.transferBusiness(
+                            new CrmBusinessTransferReqVO(item.getId(), newOwnerUserId, oldOwnerPermissionLevel)
+                                    .setAssignType(CrmOwnerRecordAssignTypeEnum.ASSIGN_TYPE_2.getStatus()), oldOwnerUserId, false),
                     "商机", item.getId()));
         }
         if (toBizTypes.contains(CrmBizTypeEnum.CRM_CONTRACT.getType())) {
             List<CrmContractDO> contractList = contractService.getContractListByCustomerIdOwnerUserId(customerId, oldOwnerUserId);
-            contractList.forEach(item -> transferRelatedBizItem(() -> contractService.transferContract(
-                    new CrmContractTransferReqVO(item.getId(), newOwnerUserId, oldOwnerPermissionLevel)
-                            .setAssignType(CrmOwnerRecordAssignTypeEnum.ASSIGN_TYPE_2.getStatus()), oldOwnerUserId),
+                    contractList.forEach(item -> transferRelatedBizItem(() -> contractService.transferContract(
+                            new CrmContractTransferReqVO(item.getId(), newOwnerUserId, oldOwnerPermissionLevel)
+                                    .setAssignType(CrmOwnerRecordAssignTypeEnum.ASSIGN_TYPE_2.getStatus()), oldOwnerUserId, false),
                     "合同", item.getId()));
         }
     }
@@ -445,9 +454,9 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
      * <p>自动分配是系统行为，单个联系人 / 商机 / 合同转移失败（例如权限校验不通过），
      * 不应该导致整个客户的自动转交失败，因此这里吞掉异常，只记录日志。
      *
-     * @param action     转移动作
+     * @param action      转移动作
      * @param bizTypeName 业务类型名称
-     * @param bizId      业务编号
+     * @param bizId       业务编号
      */
     private void transferRelatedBizItem(Runnable action, String bizTypeName, Long bizId) {
         try {
@@ -568,17 +577,17 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         if (reqVO.getToBizTypes().contains(CrmBizTypeEnum.CRM_CONTACT.getType())) {
             List<CrmContactDO> contactList = contactService.getContactListByCustomerIdOwnerUserId(reqVO.getId(), userId);
             contactList.forEach(item -> contactService.transferContact(new CrmContactTransferReqVO(item.getId(), reqVO.getNewOwnerUserId(),
-                    reqVO.getOldOwnerPermissionLevel()).setAssignType(assignType), userId));
+                    reqVO.getOldOwnerPermissionLevel()).setAssignType(assignType), userId, false));
         }
         if (reqVO.getToBizTypes().contains(CrmBizTypeEnum.CRM_BUSINESS.getType())) {
             List<CrmBusinessDO> businessList = businessService.getBusinessListByCustomerIdOwnerUserId(reqVO.getId(), userId);
             businessList.forEach(item -> businessService.transferBusiness(new CrmBusinessTransferReqVO(item.getId(), reqVO.getNewOwnerUserId(),
-                    reqVO.getOldOwnerPermissionLevel()).setAssignType(assignType), userId));
+                    reqVO.getOldOwnerPermissionLevel()).setAssignType(assignType), userId, false));
         }
         if (reqVO.getToBizTypes().contains(CrmBizTypeEnum.CRM_CONTRACT.getType())) {
             List<CrmContractDO> contractList = contractService.getContractListByCustomerIdOwnerUserId(reqVO.getId(), userId);
             contractList.forEach(item -> contractService.transferContract(new CrmContractTransferReqVO(item.getId(), reqVO.getNewOwnerUserId(),
-                    reqVO.getOldOwnerPermissionLevel()).setAssignType(assignType), userId));
+                    reqVO.getOldOwnerPermissionLevel()).setAssignType(assignType), userId, false));
         }
     }
 
@@ -767,13 +776,12 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         }
         // 1.2 校验负责人是否存在
         adminUserApi.validateUserList(singletonList(ownerUserId));
-        // 1.3 校验状态
+        // 1.3 校验状态；self 权限只能操作自己负责的公海客户
+        Long loginUserId = getLoginUserId();
         customers.forEach(customer -> {
-            // 校验是否在公海中
             validateCustomerInPool(customer);
-            // 校验是否锁定
+            validateCustomerPoolScope(customer, loginUserId);
             validateCustomerIsLocked(customer, false);
-            // 校验成交状态
             validateCustomerDeal(customer);
         });
         // 1.4  校验负责人是否到达上限
@@ -822,13 +830,12 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         if (ObjUtil.isNotEmpty(ownerUserId)) {
             adminUserApi.validateUserList(singletonList(ownerUserId));
         }
-        // 1.3 校验状态
+        // 1.3 校验状态；self 权限只能操作自己负责的公海客户
+        Long loginUserId = getLoginUserId();
         customers.forEach(customer -> {
-            // 校验是否在公海中
             validateCustomerInPool(customer);
-            // 校验是否锁定
+            validateCustomerPoolScope(customer, loginUserId);
             validateCustomerIsLocked(customer, false);
-            // 校验成交状态
             validateCustomerDeal(customer);
         });
 
@@ -909,19 +916,19 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
     protected void putCustomerPool(CrmCustomerDO customer, Integer assignType) {
         // 1. 标记为公海数据：pool = true
         // 注意：这里只更新 pool 字段，不动 ownerUserId 与 ownerTime；
-        //      但若放入公海时负责人已被更改，流转记录仍按「老负责人 -> 当前负责人」如实记录，
-        //      因此更新后重新读取客户负责人作为当前负责人。
+        //      负责人字段在公海中仅作为「公海管理员」标识，不代表还拥有 CRM 数据权限。
         Long oldOwnerUserId = customer.getOwnerUserId();
         int updateOwnerUserIncr = customerMapper.updatePoolById(customer.getId(), Boolean.TRUE);
         if (updateOwnerUserIncr == 0) {
             throw exception(CUSTOMER_UPDATE_OWNER_USER_FAIL);
         }
-        CrmCustomerDO updatedCustomer = customerMapper.selectById(customer.getId());
-        Long currentOwnerUserId = updatedCustomer != null ? updatedCustomer.getOwnerUserId() : oldOwnerUserId;
-        // 记录负责人流转：放入公海；手动放入=手动分配，规则自动放入=自动分配
+        // 2. 删除该客户全部团队成员权限（包括负责人），负责人字段保持不变
+        permissionService.deletePermission(CrmBizTypeEnum.CRM_CUSTOMER.getType(), customer.getId());
+        // 3. 记录负责人流转：放入公海；手动放入=手动分配，规则自动放入=自动分配
+        //    这里记录的是字段上的公海管理员，不是数据权限负责人
         ownerRecordService.recordOwnerRecord(CrmOwnerRecordBizTypeEnum.BIZ_TYPE_1.getStatus(), customer.getId(),
                 CrmOwnerRecordActionTypeEnum.ACTION_TYPE_4.getStatus(), assignType,
-                oldOwnerUserId, currentOwnerUserId, null);
+                oldOwnerUserId, oldOwnerUserId, null);
     }
 
     @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_RECEIVE_SUB_TYPE, bizNo = "{{#customer.id}}",
@@ -968,7 +975,11 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
     @Override
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#id", level = CrmPermissionLevelEnum.READ)
     public CrmCustomerDO getCustomer(Long id) {
-        return customerMapper.selectById(id);
+        CrmCustomerDO customer = customerMapper.selectById(id);
+        if (customer != null && Boolean.TRUE.equals(customer.getPool())) {
+            validateCustomerPoolScope(customer, getLoginUserId());
+        }
+        return customer;
     }
 
     @Override
@@ -981,6 +992,15 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
 
     @Override
     public PageResult<CrmCustomerDO> getCustomerPage(CrmCustomerPageReqVO pageReqVO, Long userId) {
+        if (Boolean.TRUE.equals(pageReqVO.getPool())) {
+            if (hasCustomerPoolAllPermission()) {
+                // 全部范围：不追加负责人过滤
+            } else if (securityFrameworkService.hasPermission(CUSTOMER_POOL_SELF)) {
+                pageReqVO.setOwnerUserId(userId);
+            } else {
+                return PageResult.empty();
+            }
+        }
         return customerMapper.selectPage(pageReqVO, userId);
     }
 
@@ -1132,6 +1152,26 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         }
     }
 
+    /**
+     * 校验公海客户的 self/all 操作范围
+     *
+     * <p>有 all 权限可操作全部公海客户；否则要求有 self 权限，
+     * 且当前用户必须等于客户字段上保留的「公海管理员」（ownerUserId）。
+     */
+    private void validateCustomerPoolScope(CrmCustomerDO customer, Long userId) {
+        if (hasCustomerPoolAllPermission()) {
+            return;
+        }
+        if (!securityFrameworkService.hasPermission(CUSTOMER_POOL_SELF)
+                || !Objects.equals(customer.getOwnerUserId(), userId)) {
+            throw exception(CRM_PERMISSION_DENIED, "公海客户");
+        }
+    }
+
+    private boolean hasCustomerPoolAllPermission() {
+        return securityFrameworkService.hasPermission(CUSTOMER_POOL_ALL);
+    }
+
     private CrmCustomerDO validateCustomerExists(Long id) {
         CrmCustomerDO customerDO = customerMapper.selectById(id);
         if (customerDO == null) {
@@ -1219,7 +1259,7 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         }
         Long lockCount = customerMapper.selectCountByLockStatusAndOwnerUserId(true, userId);
         Integer maxCount = simpVO.getMaxCount();
-        if (maxCount!=null&&lockCount >= maxCount) {
+        if (maxCount != null && lockCount >= maxCount) {
             // 判断是部门还是用户
             if (Objects.equals(simpVO.getApplicableType(),
                     CrmCustomerLimitConfigApplicableTypeEnum.CUSTOMER_LIMIT_CONFIG_APPLICABLE_TYPE_2.getValue())) {

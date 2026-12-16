@@ -165,7 +165,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <div>
-    <FormModal @success="onRefresh" />
+    <FormModal @success="onRefresh" class="w-[60%]" />
     <DetailListModal
       :customer-id="customerId"
       @success="handleCreateContactBusinessList"

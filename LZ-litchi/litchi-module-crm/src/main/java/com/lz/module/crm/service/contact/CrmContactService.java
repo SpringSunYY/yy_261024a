@@ -49,10 +49,11 @@ public interface CrmContactService {
     /**
      * 联系人转移
      *
-     * @param reqVO  请求
-     * @param userId 用户编号
+     * @param reqVO             请求
+     * @param userId            用户编号
+     * @param validatePermission 是否校验联系人自身权限；客户连带转移时传 false
      */
-    void transferContact(CrmContactTransferReqVO reqVO, Long userId);
+    void transferContact(CrmContactTransferReqVO reqVO, Long userId, boolean validatePermission);
 
     /**
      * 更新指定客户的联系人的负责人

@@ -3,11 +3,10 @@ package com.lz.module.crm.service.permission.bo;
 import com.lz.framework.common.validation.InEnum;
 import com.lz.module.crm.enums.common.CrmBizTypeEnum;
 import com.lz.module.crm.enums.permission.CrmPermissionLevelEnum;
-import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import jakarta.validation.constraints.NotNull;
-import lombok.NoArgsConstructor;
 
 /**
  * 数据权限转移 Request BO
@@ -16,7 +15,6 @@ import lombok.NoArgsConstructor;
  */
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public class CrmPermissionTransferReqBO {
 
     /**
@@ -49,5 +47,19 @@ public class CrmPermissionTransferReqBO {
      * 关联 {@link CrmPermissionLevelEnum}
      */
     private Long oldOwnerPermissionLevel;
+
+    /**
+     * 是否校验当前用户的转移权限。客户连带转移关联业务时为 false
+     */
+    private boolean validatePermission = true;
+
+    public CrmPermissionTransferReqBO(Long userId, Integer bizType, Long bizId, Long newOwnerUserId,
+                                      Long oldOwnerPermissionLevel) {
+        this.userId = userId;
+        this.bizType = bizType;
+        this.bizId = bizId;
+        this.newOwnerUserId = newOwnerUserId;
+        this.oldOwnerPermissionLevel = oldOwnerPermissionLevel;
+    }
 
 }

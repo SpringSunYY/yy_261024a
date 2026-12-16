@@ -163,5 +163,10 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'creatorName',
       minWidth: 100,
     },
+    {
+      title: $t('crm.customerPool.field.ownerUserName'),
+      field: 'ownerUserName',
+      minWidth: 100,
+    },
   ];
 }

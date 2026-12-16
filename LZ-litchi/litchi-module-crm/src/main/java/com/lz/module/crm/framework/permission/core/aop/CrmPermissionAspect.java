@@ -6,7 +6,6 @@ import cn.hutool.core.util.StrUtil;
 import com.lz.framework.common.util.spring.SpringExpressionUtils;
 import com.lz.framework.web.core.util.WebFrameworkUtils;
 import com.lz.module.crm.dal.dataobject.permission.CrmPermissionDO;
-import com.lz.module.crm.enums.common.CrmBizTypeEnum;
 import com.lz.module.crm.enums.permission.CrmPermissionLevelEnum;
 import com.lz.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.lz.module.crm.service.permission.CrmPermissionService;
@@ -24,7 +23,6 @@ import java.util.*;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.*;
-import static com.lz.framework.common.util.json.JsonUtils.toJsonString;
 import static com.lz.module.crm.enums.ErrorCodeConstants.CRM_PERMISSION_DENIED;
 
 /**
@@ -45,8 +43,13 @@ public class CrmPermissionAspect {
 
     @Before("@annotation(crmPermission)")
     public void doBefore(JoinPoint joinPoint, CrmPermission crmPermission) {
-        // 1.1 获取相关属性值
+        // 0. 客户连带转移关联业务时，由客户权限统一放行
         Map<String, Object> expressionValues = parseExpressions(joinPoint, crmPermission);
+        if (StrUtil.isNotEmpty(crmPermission.validate())
+                && !Boolean.TRUE.equals(expressionValues.get(crmPermission.validate()))) {
+            return;
+        }
+        // 1.1 获取相关属性值
         Integer bizType = StrUtil.isEmpty(crmPermission.bizTypeValue()) ?
                 crmPermission.bizType()[0].getType() : (Integer) expressionValues.get(crmPermission.bizTypeValue()); // 模块类型
         // 1.2 处理兼容多个 bizId 的情况
@@ -62,10 +65,10 @@ public class CrmPermissionAspect {
         // 2. 逐个校验权限
         List<CrmPermissionDO> permissionList = crmPermissionService.getPermissionListByBiz(bizType, bizIds);
         Map<Long, List<CrmPermissionDO>> multiMap = convertMultiMap(permissionList, CrmPermissionDO::getBizId);
-        bizIds.forEach(bizId -> validatePermission(bizType, multiMap.get(bizId), permissionLevel));
+        bizIds.forEach(bizId -> validatePermission(bizType, bizId, multiMap.get(bizId), permissionLevel));
     }
 
-    private void validatePermission(Integer bizType, List<CrmPermissionDO> bizPermissions, Long permissionLevel) {
+    private void validatePermission(Integer bizType, Long bizId, List<CrmPermissionDO> bizPermissions, Long permissionLevel) {
         // 1. 如果是超级管理员则直接通过
         if (CrmPermissionUtils.isCrmAdmin()) {
             return;
@@ -77,7 +80,7 @@ public class CrmPermissionAspect {
                 return;
             }
             // 没有数据权限的情况下超出了读权限直接报错，避免后面校验空指针
-            throw exception(CRM_PERMISSION_DENIED, CrmBizTypeEnum.getNameByType(bizType));
+            throw exception(CRM_PERMISSION_DENIED, crmPermissionService.getBizDisplayName(bizType, bizId));
         } else { // 1.2 有数据权限但是没有负责人的情况
             if (!anyMatch(bizPermissions, item -> CrmPermissionLevelEnum.isOwner(item.getLevel()))
                 && CrmPermissionLevelEnum.isRead(permissionLevel)) {
@@ -105,9 +108,7 @@ public class CrmPermissionAspect {
         }
 
         // 4. 没有权限，抛出异常
-        log.info("[doBefore][userId({}) 要求权限({}) 实际权限({}) 数据校验错误]", // 打个 info 日志，方便后续排查问题、审计
-                userId, permissionLevel, toJsonString(userPermission));
-        throw exception(CRM_PERMISSION_DENIED, CrmBizTypeEnum.getNameByType(bizType));
+        throw exception(CRM_PERMISSION_DENIED, crmPermissionService.getBizDisplayName(bizType, bizId));
     }
 
     /**
@@ -154,6 +155,9 @@ public class CrmPermissionAspect {
         expressionStrings.add(crmPermission.bizId());
         if (StrUtil.isNotEmpty(crmPermission.bizTypeValue())) { // 为空则表示 bizType 有值
             expressionStrings.add(crmPermission.bizTypeValue());
+        }
+        if (StrUtil.isNotEmpty(crmPermission.validate())) {
+            expressionStrings.add(crmPermission.validate());
         }
         // 2. 执行解析
         return SpringExpressionUtils.parseExpressions(joinPoint, expressionStrings);

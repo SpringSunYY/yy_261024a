@@ -43,6 +43,7 @@ import static com.lz.framework.common.exception.util.ServiceExceptionUtil.except
 import static com.lz.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
 import static com.lz.framework.common.util.collection.CollectionUtils.convertList;
 import static com.lz.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.lz.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static com.lz.module.crm.enums.ErrorCodeConstants.*;
 import static com.lz.module.crm.enums.LogRecordConstants.*;
 import static java.util.Collections.singletonList;
@@ -85,8 +86,10 @@ public class CrmContactServiceImpl implements CrmContactService {
         createReqVO.setId(null);
         // 1. 校验关联数据
         validateRelationDataExists(createReqVO);
+        // 2. 校验客户团队写权限（客户负责人 / 读写权限 / CRM 管理员）
+        permissionService.validateCustomerWritePermission(createReqVO.getCustomerId(), userId);
 
-        // 2. 插入联系人
+        // 3. 插入联系人
         CrmContactDO contact = BeanUtils.toBean(createReqVO, CrmContactDO.class);
         contactMapper.insert(contact);
 
@@ -121,6 +124,8 @@ public class CrmContactServiceImpl implements CrmContactService {
         CrmContactDO oldContact = validateContactExists(updateReqVO.getId());
         // 1.2 校验关联数据
         validateRelationDataExists(updateReqVO);
+        // 1.3 校验客户团队写权限（客户负责人 / 读写权限 / CRM 管理员）
+        permissionService.validateCustomerWritePermission(oldContact.getCustomerId(), getLoginUserId());
 
         // 2. 更新联系人
         CrmContactDO updateObj = BeanUtils.toBean(updateReqVO, CrmContactDO.class);
@@ -192,14 +197,16 @@ public class CrmContactServiceImpl implements CrmContactService {
     @Transactional(rollbackFor = Exception.class)
     @LogRecord(type = CRM_CONTACT_TYPE, subType = CRM_CONTACT_TRANSFER_SUB_TYPE, bizNo = "{{#reqVO.id}}",
             success = CRM_CONTACT_TRANSFER_SUCCESS)
-    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTACT, bizId = "#reqVO.id", level = CrmPermissionLevelEnum.OWNER)
-    public void transferContact(CrmContactTransferReqVO reqVO, Long userId) {
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTACT, bizId = "#reqVO.id", level = CrmPermissionLevelEnum.OWNER,
+            validate = "#validatePermission")
+    public void transferContact(CrmContactTransferReqVO reqVO, Long userId, boolean validatePermission) {
         // 1 校验联系人是否存在
         CrmContactDO contact = validateContactExists(reqVO.getId());
 
         // 2.1 数据权限转移
         permissionService.transferPermission(new CrmPermissionTransferReqBO(userId, CrmBizTypeEnum.CRM_CONTACT.getType(),
-                reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()));
+                reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel())
+                .setValidatePermission(validatePermission));
         // 2.2 设置新的负责人
         contactMapper.updateById(new CrmContactDO().setId(reqVO.getId()).setOwnerUserId(reqVO.getNewOwnerUserId()));
 
@@ -254,8 +261,10 @@ public class CrmContactServiceImpl implements CrmContactService {
     public void updateContactFollowUp(Long id, LocalDateTime contactNextTime, String contactLastContent) {
         // 1. 校验存在
         CrmContactDO contact = validateContactExists(id);
+        // 2. 校验客户团队写权限（客户负责人 / 读写权限 / CRM 管理员）
+        permissionService.validateCustomerWritePermission(contact.getCustomerId(), getLoginUserId());
 
-        // 2. 更新联系人的跟进信息
+        // 3. 更新联系人的跟进信息
         contactMapper.updateById(new CrmContactDO().setId(id).setContactNextTime(contactNextTime)
                 .setContactLastTime(LocalDateTime.now()).setContactLastContent(contactLastContent));
 
