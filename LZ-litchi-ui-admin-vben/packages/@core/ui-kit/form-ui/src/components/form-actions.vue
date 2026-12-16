@@ -10,7 +10,7 @@ import { injectFormProps } from '../use-form-context';
 
 const [rootProps, form] = injectFormProps();
 
-const collapsed = defineModel({ default: false });
+const collapsed = defineModel({ default: true });
 
 const resetButtonOptions = computed(() => {
   return {
