@@ -114,7 +114,8 @@
     "tabPane": {
       "myResponsible": "my responsible",
       "myParticipant": "my participant",
-      "subordinateResponsible": "subordinate's responsible"
+      "subordinateResponsible": "subordinate's responsible",
+      "all": "all"
     }
   },
   "customerSource": {
@@ -223,6 +224,12 @@
     "option": {
       "transformNo": "not transformed",
       "transformYes": "transformed"
+    },
+    "tabPane": {
+      "myResponsible": "my responsible",
+      "myParticipant": "my participant",
+      "subordinateResponsible": "subordinate's responsible",
+      "all": "all"
     }
   },
   "contact": {
@@ -274,10 +281,11 @@
       "disassociateConfirm": "are you sure you want to disassociate {0}?",
       "associateTitle": "associate contact"
     },
-    "option": {
+    "tabPane": {
       "myResponsible": "my responsible",
       "myParticipant": "my participant",
-      "subordinateResponsible": "subordinate's responsible"
+      "subordinateResponsible": "subordinate's responsible",
+      "all": "all"
     }
   },
   "business": {
@@ -334,6 +342,12 @@
       "disassociate": "disassociate",
       "associateTitle": "associate business",
       "changeStatusTitle": "change business status"
+    },
+    "tabPane": {
+      "myResponsible": "my responsible",
+      "myParticipant": "my participant",
+      "subordinateResponsible": "subordinate's responsible",
+      "all": "all"
     }
   },
   "businessStatus": {
@@ -411,11 +425,6 @@
       "baseInfo": "basic info",
       "systemInfo": "system info"
     },
-    "option": {
-      "myResponsible": "my responsible",
-      "myParticipant": "my participant",
-      "subordinateResponsible": "subordinate's responsible"
-    },
     "config": {
       "title": "contract settings",
       "notifyEnabled": "advance reminder settings",
@@ -423,6 +432,12 @@
       "remind": "remind",
       "notRemind": "do not remind",
       "daysTip": "days reminder"
+    },
+    "tabPane": {
+      "myResponsible": "my responsible",
+      "myParticipant": "my participant",
+      "subordinateResponsible": "subordinate's responsible",
+      "all": "all"
     }
   },
   "customerPool": {

@@ -2,9 +2,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmContractApi } from '#/api/crm/contract';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { useAccess } from '@vben/access';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
 
@@ -21,12 +22,15 @@ import {
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
 import { CommonAuditStatusEnum } from '#/utils/constants/common';
+import { CrmPermissionCode, CrmSceneType } from '#/utils/constants/crm';
 import ContractSaleOrderForm from '#/views/erp/sale/order/modules/contract-sale-order-form.vue';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
 const { push } = useRouter();
-const sceneType = ref('1');
+const { hasAccessByCodes } = useAccess();
+const sceneType = ref<string>(CrmSceneType.OWNER);
+const hasBusinessAdmin = computed(() => hasAccessByCodes([CrmPermissionCode.BUSINESS_ADMIN]));
 
 const exportFileName = $t('crm.contract.contract');
 
@@ -42,7 +46,7 @@ function onRefresh() {
 
 /** 导出表格 */
 async function handleExport() {
-  const data = await exportContract(await gridApi.formApi.getValues());
+  const data = await exportContract({ ...(await gridApi.formApi.getValues()), sceneType: sceneType.value });
   downloadFileFromBlobPart({ fileName: `${exportFileName}.xls`, source: data });
 }
 
@@ -197,16 +201,21 @@ function onChangeSceneType(key: number | string) {
       <template #top>
         <Tabs class="border-none" @change="onChangeSceneType">
           <Tabs.TabPane
-            :tab="$t('crm.contract.option.myResponsible')"
+            :tab="$t('crm.contract.tabPane.myResponsible')"
             key="1"
           />
           <Tabs.TabPane
-            :tab="$t('crm.contract.option.myParticipant')"
+            :tab="$t('crm.contract.tabPane.myParticipant')"
             key="2"
           />
           <Tabs.TabPane
-            :tab="$t('crm.contract.option.subordinateResponsible')"
+            :tab="$t('crm.contract.tabPane.subordinateResponsible')"
             key="3"
+          />
+          <Tabs.TabPane
+            v-if="hasBusinessAdmin"
+            :tab="$t('crm.contract.tabPane.all')"
+            key="4"
           />
         </Tabs>
       </template>

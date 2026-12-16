@@ -2,9 +2,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmContactApi } from '#/api/crm/contact';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { useAccess } from '@vben/access';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
 
@@ -18,12 +19,15 @@ import {
 } from '#/api/crm/contact';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
+import { CrmPermissionCode, CrmSceneType } from '#/utils/constants/crm';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
 const { push } = useRouter();
-const sceneType = ref('1');
+const { hasAccessByCodes } = useAccess();
+const sceneType = ref<string>(CrmSceneType.OWNER);
+const hasBusinessAdmin = computed(() => hasAccessByCodes([CrmPermissionCode.BUSINESS_ADMIN]));
 
 const exportFileName = $t('crm.contact.contact');
 
@@ -39,7 +43,7 @@ function onRefresh() {
 
 /** 导出表格 */
 async function handleExport() {
-  const data = await exportContact(await gridApi.formApi.getValues());
+  const data = await exportContact({ ...(await gridApi.formApi.getValues()), sceneType: sceneType.value });
   downloadFileFromBlobPart({ fileName: `${exportFileName}.xls`, source: data });
 }
 
@@ -136,11 +140,22 @@ function onChangeSceneType(key: number | string) {
     <Grid>
       <template #top>
         <Tabs class="border-none" @change="onChangeSceneType">
-          <Tabs.TabPane :tab="$t('crm.contact.option.myResponsible')" key="1" />
-          <Tabs.TabPane :tab="$t('crm.contact.option.myParticipant')" key="2" />
           <Tabs.TabPane
-            :tab="$t('crm.contact.option.subordinateResponsible')"
+            :tab="$t('crm.contact.tabPane.myResponsible')"
+            key="1"
+          />
+          <Tabs.TabPane
+            :tab="$t('crm.contact.tabPane.myParticipant')"
+            key="2"
+          />
+          <Tabs.TabPane
+            :tab="$t('crm.contact.tabPane.subordinateResponsible')"
             key="3"
+          />
+          <Tabs.TabPane
+            v-if="hasBusinessAdmin"
+            :tab="$t('crm.contact.tabPane.all')"
+            key="4"
           />
         </Tabs>
       </template>

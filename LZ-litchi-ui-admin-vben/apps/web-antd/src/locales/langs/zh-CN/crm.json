@@ -114,7 +114,8 @@
     "tabPane": {
       "myResponsible": "我负责的",
       "myParticipant": "我参与的",
-      "subordinateResponsible": "下属负责的"
+      "subordinateResponsible": "下属负责的",
+      "all": "全部"
     }
   },
   "customerSource": {
@@ -223,6 +224,12 @@
     "option": {
       "transformNo": "未转化",
       "transformYes": "已转化"
+    },
+    "tabPane": {
+      "myResponsible": "我负责的",
+      "myParticipant": "我参与的",
+      "subordinateResponsible": "下属负责的",
+      "all": "全部"
     }
   },
   "contact": {
@@ -274,10 +281,11 @@
       "disassociateConfirm": "确定要将 {0} 解除关联吗？",
       "associateTitle": "关联联系人"
     },
-    "option": {
+    "tabPane": {
       "myResponsible": "我负责的",
       "myParticipant": "我参与的",
-      "subordinateResponsible": "下属负责的"
+      "subordinateResponsible": "下属负责的",
+      "all": "全部"
     }
   },
   "business": {
@@ -334,6 +342,12 @@
       "disassociate": "解除关联",
       "associateTitle": "关联商机",
       "changeStatusTitle": "变更商机状态"
+    },
+    "tabPane": {
+      "myResponsible": "我负责的",
+      "myParticipant": "我参与的",
+      "subordinateResponsible": "下属负责的",
+      "all": "全部"
     }
   },
   "businessStatus": {
@@ -411,11 +425,6 @@
       "baseInfo": "基本信息",
       "systemInfo": "系统信息"
     },
-    "option": {
-      "myResponsible": "我负责的",
-      "myParticipant": "我参与的",
-      "subordinateResponsible": "下属负责的"
-    },
     "config": {
       "title": "合同配置设置",
       "notifyEnabled": "提前提醒设置",
@@ -423,6 +432,12 @@
       "remind": "提醒",
       "notRemind": "不提醒",
       "daysTip": "天提醒"
+    },
+    "tabPane": {
+      "myResponsible": "我负责的",
+      "myParticipant": "我参与的",
+      "subordinateResponsible": "下属负责的",
+      "all": "全部"
     }
   },
   "customerPool": {

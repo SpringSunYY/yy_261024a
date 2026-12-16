@@ -2,22 +2,28 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmClueApi } from '#/api/crm/clue';
 
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { useAccess } from '@vben/access';
 import { DocAlert, Page, useVbenModelDrawer } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
 
-import { Button, message } from 'ant-design-vue';
+import { Button, message, Tabs } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteClue, exportClue, getCluePage } from '#/api/crm/clue';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
+import { CrmPermissionCode, CrmSceneType } from '#/utils/constants/crm';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
 const { push } = useRouter();
+const { hasAccessByCodes } = useAccess();
+const sceneType = ref<string>(CrmSceneType.OWNER);
+const hasBusinessAdmin = computed(() => hasAccessByCodes([CrmPermissionCode.BUSINESS_ADMIN]));
 
 const tableTitle = $t('crm.clue.list');
 const exportFileName = $t('crm.clue.clue');
@@ -62,7 +68,7 @@ async function handleDelete(row: CrmClueApi.Clue) {
 
 /** 导出表格 */
 async function handleExport() {
-  const data = await exportClue(await gridApi.formApi.getValues());
+  const data = await exportClue({ ...(await gridApi.formApi.getValues()), sceneType: sceneType.value });
   downloadFileFromBlobPart({ fileName: `${exportFileName}.xls`, source: data });
 }
 
@@ -86,6 +92,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           return await getCluePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
+            sceneType: sceneType.value,
             ...formValues,
           });
         },
@@ -100,6 +107,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<CrmClueApi.Clue>,
 });
+
+function onChangeSceneType(key: number | string) {
+  sceneType.value = key.toString();
+  gridApi.query();
+}
 </script>
 
 <template>
@@ -117,6 +129,21 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
     <FormModalDrawer @success="onRefresh" />
     <Grid :table-title="tableTitle">
+      <template #top>
+        <Tabs class="border-none" @change="onChangeSceneType">
+          <Tabs.TabPane :tab="$t('crm.clue.tabPane.myResponsible')" key="1" />
+          <Tabs.TabPane :tab="$t('crm.clue.tabPane.myParticipant')" key="2" />
+          <Tabs.TabPane
+            :tab="$t('crm.clue.tabPane.subordinateResponsible')"
+            key="3"
+          />
+          <Tabs.TabPane
+            v-if="hasBusinessAdmin"
+            :tab="$t('crm.clue.tabPane.all')"
+            key="4"
+          />
+        </Tabs>
+      </template>
       <template #toolbar-tools>
         <TableAction
           :actions="[

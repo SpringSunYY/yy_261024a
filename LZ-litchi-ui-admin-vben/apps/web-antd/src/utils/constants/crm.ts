@@ -22,6 +22,27 @@ export const DEFAULT_STATUSES = [
   },
 ];
 
+/** CRM权限标识常量 */
+export const CrmPermissionCode = {
+  /** 业务管理员：可管理客户下的所有业务 */
+  BUSINESS_ADMIN: 'crm:business:admin',
+} as const;
+
+/** CRM列表Tab场景类型 */
+export const CrmSceneType = {
+  /** 我负责的 */
+  OWNER: '1',
+
+  /** 我参与的 */
+  INVOLVED: '2',
+
+  /** 下属负责的 */
+  SUBORDINATE: '3',
+
+  /** 全部（需业务管理员权限） */
+  ALL: '4',
+} as const;
+
 /** CRM自动分配规则 */
 export const CrmAutoAssignRuleIsRoundRobin = {
   /** 循环分配 */

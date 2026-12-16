@@ -91,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
   gridOptions: {
     columns: useDetailListColumns(),
-    height: 600,
+    height: 550,
     keepSource: true,
     proxyConfig: {
       ajax: {

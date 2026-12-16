@@ -16,7 +16,7 @@ import {BizTypeEnum, getPermissionList, PermissionLevelEnum,} from '#/api/crm/pe
 import {useDescription} from '#/components/description';
 import {AsyncOperateLog} from '#/components/operate-log';
 import {$t} from '#/locales';
-import {CrmOwnerRecordBizType} from '#/utils/constants/crm';
+import { CrmOwnerRecordBizType, CrmPermissionCode } from '#/utils/constants/crm';
 import {BusinessDetailsList} from '#/views/crm/business';
 import {ContactDetailsInfo, ContactForm} from '#/views/crm/contact';
 import {FollowUp} from '#/views/crm/followup';
@@ -45,18 +45,23 @@ const validateWrite = ref(false);
 
 /** 拉取权限列表，刷新负责人/读写状态（供顶部编辑、转移等按钮判断） */
 async function refreshPermissionState() {
+  // 业务管理员按负责人处理，即使没有团队成员记录也可以操作
+  const canWrite = hasAccessByCodes([CrmPermissionCode.BUSINESS_ADMIN]);
   try {
     const list = await getPermissionList({
       bizId: contactId.value,
       bizType: BizTypeEnum.CRM_CONTACT,
     });
     const mine = list.find((item) => item.userId === userStore.userInfo?.id);
-    validateOwnerUser.value = mine?.level === PermissionLevelEnum.OWNER;
+    validateOwnerUser.value =
+      canWrite || mine?.level === PermissionLevelEnum.OWNER;
     validateWrite.value =
-      validateOwnerUser.value || mine?.level === PermissionLevelEnum.WRITE;
+      validateOwnerUser.value ||
+      canWrite ||
+      mine?.level === PermissionLevelEnum.WRITE;
   } catch {
-    validateOwnerUser.value = false;
-    validateWrite.value = false;
+    validateOwnerUser.value = canWrite;
+    validateWrite.value = canWrite;
   }
 }
 

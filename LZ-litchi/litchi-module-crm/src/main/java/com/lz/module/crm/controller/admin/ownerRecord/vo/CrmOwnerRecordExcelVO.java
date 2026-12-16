@@ -81,12 +81,6 @@ public class CrmOwnerRecordExcelVO {
     @ExcelI18n(i18nKey = "crm.ownerRecord.field.oldOwnerUserName")
     private String oldOwnerUserName;
 
-    /**
-    * 当前负责人
-    */
-    @ExcelProperty("当前负责人姓名")
-    @ExcelI18n(i18nKey = "crm.ownerRecord.field.currentOwnerUserName")
-    private String currentOwnerUserName;
 
     /**
     * 当前负责人编号
@@ -95,6 +89,13 @@ public class CrmOwnerRecordExcelVO {
     @ExcelI18n(i18nKey = "crm.ownerRecord.field.currentOwnerUserId")
     @I18nNotNull(i18nKey = "crm.ownerRecord.back.currentOwnerUserId.notNull", message = "当前负责人不能为空")
     private Long currentOwnerUserId;
+
+    /**
+     * 当前负责人
+     */
+    @ExcelProperty("当前负责人姓名")
+    @ExcelI18n(i18nKey = "crm.ownerRecord.field.currentOwnerUserName")
+    private String currentOwnerUserName;
 
     /**
     * 备注

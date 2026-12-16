@@ -2,9 +2,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmCustomerApi } from '#/api/crm/customer';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { useAccess } from '@vben/access';
 import {
   DocAlert,
   Page,
@@ -23,6 +24,7 @@ import {
 } from '#/api/crm/customer';
 import { $t } from '#/locales';
 import { setPendingExtraTitle } from '#/router/state';
+import { CrmPermissionCode, CrmSceneType } from '#/utils/constants/crm';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import DuplicateModal from './modules/duplicate-modal.vue';
@@ -30,8 +32,11 @@ import Form from './modules/form.vue';
 import ImportForm from './modules/import-form.vue';
 
 const { push } = useRouter();
-const sceneType = ref('1');
-
+const { hasAccessByCodes } = useAccess();
+const sceneType = ref<string>(CrmSceneType.OWNER);
+const hasBusinessAdmin = computed(() =>
+  hasAccessByCodes([CrmPermissionCode.BUSINESS_ADMIN]),
+);
 const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
   connectedComponent: Form,
   destroyOnClose: true,
@@ -69,7 +74,7 @@ const exportLoading = ref(false);
 async function handleExport() {
   try {
     exportLoading.value = true;
-    const data = await exportCustomer(await gridApi.formApi.getValues());
+    const data = await exportCustomer({ ...(await gridApi.formApi.getValues()), sceneType: sceneType.value });
     downloadFileFromBlobPart({
       fileName: `${$t('crm.customer.customer')}.xls`,
       source: data,
@@ -179,6 +184,11 @@ function onChangeSceneType(key: number | string) {
           <Tabs.TabPane
             :tab="$t('crm.customer.tabPane.subordinateResponsible')"
             key="3"
+          />
+          <Tabs.TabPane
+            v-if="hasBusinessAdmin"
+            :tab="$t('crm.customer.tabPane.all')"
+            key="4"
           />
         </Tabs>
       </template>

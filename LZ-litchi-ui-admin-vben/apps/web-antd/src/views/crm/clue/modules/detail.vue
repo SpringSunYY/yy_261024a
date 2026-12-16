@@ -19,6 +19,7 @@ import { useUserStore } from '@vben/stores';
 import { Button, Card, message, Tabs } from 'ant-design-vue';
 
 import { getClue, transformClue } from '#/api/crm/clue';
+import { getOperateLogPage } from '#/api/crm/operateLog';
 import {
   BizTypeEnum,
   getPermissionList,
@@ -27,14 +28,16 @@ import {
 import { useDescription } from '#/components/description';
 import { AsyncOperateLog } from '#/components/operate-log';
 import { $t } from '#/locales';
-import { CrmOwnerRecordBizType } from '#/utils/constants/crm';
+import {
+  CrmOwnerRecordBizType,
+  CrmPermissionCode,
+} from '#/utils/constants/crm';
 import { FollowUp } from '#/views/crm/followup';
 import { OwnerRecordDetailsList } from '#/views/crm/ownerRecord';
 import { PermissionList, TransferForm } from '#/views/crm/permission';
 
 import { useDetailSchema } from './detail-data';
 import ClueForm from './form.vue';
-import {getOperateLogPage} from "#/api/crm/operateLog";
 
 const ClueDetailsInfo = defineAsyncComponent(() => import('./detail-info.vue'));
 
@@ -51,24 +54,31 @@ const clueLogList = ref<SystemOperateLogApi.OperateLog[]>([]);
 
 const { hasAccessByCodes } = useAccess();
 const userStore = useUserStore();
+const isBusinessAdmin = ref(false);
 // 负责人/读写校验：由当前页直接拉取权限列表得出，不依赖团队成员 Tab 是否已渲染
 const validateOwnerUser = ref(false);
 const validateWrite = ref(false);
 
 /** 拉取权限列表，刷新负责人/读写状态（供顶部编辑、转移等按钮判断） */
 async function refreshPermissionState() {
+  // 业务管理员按负责人处理，即使线索没有团队成员记录也可以操作
+  isBusinessAdmin.value = hasAccessByCodes([CrmPermissionCode.BUSINESS_ADMIN]);
+  const canWrite = isBusinessAdmin.value;
   try {
     const list = await getPermissionList({
       bizId: clueId.value,
       bizType: BizTypeEnum.CRM_CLUE,
     });
     const mine = list.find((item) => item.userId === userStore.userInfo?.id);
-    validateOwnerUser.value = mine?.level === PermissionLevelEnum.OWNER;
+    validateOwnerUser.value =
+      canWrite || mine?.level === PermissionLevelEnum.OWNER;
     validateWrite.value =
-      validateOwnerUser.value || mine?.level === PermissionLevelEnum.WRITE;
+      validateOwnerUser.value ||
+      canWrite ||
+      mine?.level === PermissionLevelEnum.WRITE;
   } catch {
-    validateOwnerUser.value = false;
-    validateWrite.value = false;
+    validateOwnerUser.value = canWrite;
+    validateWrite.value = canWrite;
   }
 }
 
@@ -143,6 +153,7 @@ async function handleTransform(): Promise<boolean> {
       return false;
     }
     message.success($t('crm.clue.message.transformSuccess'));
+    await loadClueDetail();
     return true;
   } catch {
     return false;
@@ -199,13 +210,13 @@ onMounted(() => {
           <ClueDetailsInfo :clue="clue" />
         </Tabs.TabPane>
         <Tabs.TabPane :tab="$t('crm.clue.tab.followUp')" key="2">
-          <FollowUp :biz-id="clueId" :biz-type="BizTypeEnum.CRM_CLUE" />
+          <FollowUp
+            :biz-id="clueId"
+            :biz-type="BizTypeEnum.CRM_CLUE"
+            :can-write="validateWrite"
+          />
         </Tabs.TabPane>
-        <Tabs.TabPane
-          v-if="hasAccessByCodes(['crm:permission:query'])"
-          :tab="$t('crm.clue.tab.teamMember')"
-          key="3"
-        >
+        <Tabs.TabPane :tab="$t('crm.clue.tab.teamMember')" key="3">
           <PermissionList
             :biz-id="clueId"
             :biz-type="BizTypeEnum.CRM_CLUE"

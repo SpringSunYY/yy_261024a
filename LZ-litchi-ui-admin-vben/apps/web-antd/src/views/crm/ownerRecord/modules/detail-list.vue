@@ -26,7 +26,7 @@ function onRefresh() {
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useDetailGridColumns(),
-    height: 'auto',
+    height: '500px',
     proxyConfig: {
       ajax: {
         query: async ({ page }) => {

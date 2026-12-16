@@ -24,10 +24,16 @@ import FollowUpRecordForm from './modules/form.vue';
 /** 跟进记录列表 */
 defineOptions({ name: 'FollowUpRecord' });
 
-const props = defineProps<{
-  bizId: number;
-  bizType: number;
-}>();
+const props = withDefaults(
+  defineProps<{
+    bizId: number;
+    bizType: number;
+    canWrite?: boolean;
+  }>(),
+  {
+    canWrite: true,
+  },
+);
 
 const { push } = useRouter();
 
@@ -174,6 +180,7 @@ watch(
               label: $t('crm.followup.action.write'),
               type: 'primary',
               icon: ACTION_ICON.EDIT,
+              ifShow: props.canWrite,
               onClick: handleCreate,
             },
           ]"

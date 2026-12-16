@@ -304,7 +304,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: $t('crm.contact.field.post'),
     },
     {
-      field: 'detailAddress',
+      field: 'areaName',
       title: $t('crm.contact.field.areaName'),
     },
     {

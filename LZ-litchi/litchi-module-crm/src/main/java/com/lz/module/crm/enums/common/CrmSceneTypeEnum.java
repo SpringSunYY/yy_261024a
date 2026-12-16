@@ -18,7 +18,8 @@ public enum CrmSceneTypeEnum implements ArrayValuable<Integer> {
 
     OWNER(1, "我负责的"),
     INVOLVED(2, "我参与的"),
-    SUBORDINATE(3, "下属负责的");
+    SUBORDINATE(3, "下属负责的"),
+    ALL(4, "全部");
 
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(CrmSceneTypeEnum::getType).toArray(Integer[]::new);
 
@@ -41,6 +42,10 @@ public enum CrmSceneTypeEnum implements ArrayValuable<Integer> {
 
     public static boolean isSubordinate(Integer type) {
         return ObjUtil.equal(SUBORDINATE.getType(), type);
+    }
+
+    public static boolean isAll(Integer type) {
+        return ObjUtil.equal(ALL.getType(), type);
     }
 
     @Override

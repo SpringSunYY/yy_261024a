@@ -5,7 +5,7 @@ import type { OwnerRecordApi } from '#/api/crm/ownerRecord';
 import { ref } from 'vue';
 
 import { Page, useVbenModelDrawer } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { downloadFileFromBlobPart, getCurrentTime } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -102,7 +102,7 @@ async function handleExport() {
     });
     const data = await exportOwnerRecord(await gridApi.formApi.getValues());
     downloadFileFromBlobPart({
-      fileName: `${$t('crm.ownerRecord.ownerRecord')}.xls`,
+      fileName: `${$t('crm.ownerRecord.ownerRecord')}-${getCurrentTime()}.xls`,
       source: data,
     });
   } finally {
