@@ -10,8 +10,8 @@ import { Input, message } from 'ant-design-vue';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { $t } from '#/locales';
+import { useFormReceivableItemColumns } from '#/views/erp/finance/receivable/data';
 
-import { useFormItemColumns } from '../data';
 import ReceivableSelect from './receivable-select.vue';
 
 interface Props {
@@ -52,7 +52,7 @@ const summaries = computed(() => {
 /** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
-    columns: useFormItemColumns(props.disabled),
+    columns: useFormReceivableItemColumns(props.disabled),
     data: tableData.value,
     minHeight: 300,
     autoResize: true,

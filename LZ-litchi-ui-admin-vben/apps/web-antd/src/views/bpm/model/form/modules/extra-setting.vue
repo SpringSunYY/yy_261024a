@@ -184,6 +184,120 @@ const formFieldOptions4Summary = computed(() => {
 const unParsedFormFields = ref<string[]>([]); // 未解析的表单字段
 provide('formFields', unParsedFormFields); // 暴露给子组件 HttpRequestSetting 使用
 
+/** 本地业务表单的详情配置模块（用于读取 @ 自动补全字段） */
+const localDetailDataModules = import.meta.glob(
+  '../../../../**/modules/detail-data.ts',
+);
+
+/** 归一化动态 import 的 key，兼容 ../../../../xxx、src/views/xxx 等前缀 */
+function normalizeModuleKey(key: string): string {
+  return key
+    .replaceAll('\\', '/')
+    .replace(/^(?:\.\.\/)+/, '')
+    .replace(/^\.\//, '')
+    .replace(/^\/?src\//, '')
+    .replace(/^\/?views\//, '');
+}
+
+/** 归一化业务表单查看路径 */
+function normalizeLocalFormPath(componentPath: string): string {
+  if (!componentPath) {
+    return '';
+  }
+  let path = componentPath.trim().replaceAll('\\', '/');
+  path = path.split('?')[0]!.split('#')[0]!;
+  path = path.replace(/^\/?src\/views\//, '').replace(/^\/?views\//, '');
+  path = path.replace(/^\//, '');
+  if (!/\.(?:vue|tsx|jsx|ts)$/i.test(path)) {
+    path = `${path}.vue`;
+  }
+  return path;
+}
+
+/** 取标题的纯文本 */
+function getLocalFieldTitle(title: unknown): string {
+  if (typeof title === 'string') {
+    return title;
+  }
+  if (Array.isArray(title)) {
+    return title
+      .map((item) => getLocalFieldTitle(item))
+      .filter(Boolean)
+      .join('');
+  }
+  if (title && typeof title === 'object') {
+    const record = title as Record<string, any>;
+    return (
+      getLocalFieldTitle(record.children) ||
+      getLocalFieldTitle(record.props?.content) ||
+      ''
+    );
+  }
+  return '';
+}
+
+/** 从本地详情配置模块中解析 @ 自动补全字段 */
+async function loadLocalFormFields(viewPath: string) {
+  const path = normalizeLocalFormPath(viewPath);
+  if (!path) {
+    return [];
+  }
+  const normalizedPath = path.replace(/\.(?:vue|tsx|jsx|ts)$/i, '');
+  const suffix = path.includes('/modules/')
+    ? `${normalizedPath.slice(0, normalizedPath.lastIndexOf('/modules/'))}/modules/detail-data.ts`
+    : `${normalizedPath.slice(0, normalizedPath.lastIndexOf('/') + 1)}detail-data.ts`;
+  const moduleKey = Object.keys(localDetailDataModules).find((key) =>
+    normalizeModuleKey(key).endsWith(suffix),
+  );
+  if (!moduleKey) {
+    console.warn(`[customPrintTemplate] 未找到本地表单字段配置：${suffix}`, {
+      viewPath: path,
+      available: Object.keys(localDetailDataModules).map((key) =>
+        normalizeModuleKey(key),
+      ),
+    });
+    return [];
+  }
+
+  const module = (await localDetailDataModules[moduleKey]!()) as Record<
+    string,
+    unknown
+  >;
+  const fields: Array<{ field: string; title: string }> = [];
+  const fieldSet = new Set<string>();
+
+  for (const [name, value] of Object.entries(module)) {
+    if (!name.startsWith('use') || typeof value !== 'function') {
+      continue;
+    }
+    let items: any;
+    try {
+      items = (value as () => unknown)();
+    } catch {
+      continue;
+    }
+    if (!Array.isArray(items)) {
+      continue;
+    }
+    const isColumn = name.toLowerCase().includes('columns');
+    for (const item of items) {
+      const field = String(
+        isColumn
+          ? ((typeof item?.dataIndex === 'string'
+              ? item.dataIndex
+              : item?.key) ?? '')
+          : (item?.field ?? ''),
+      );
+      const title = getLocalFieldTitle(isColumn ? item?.title : item?.label);
+      if (field && title && !fieldSet.has(field)) {
+        fieldSet.add(field);
+        fields.push({ field, title });
+      }
+    }
+  }
+  return fields;
+}
+
 /** 兼容以前未配置更多设置的流程 */
 function initData() {
   if (!modelData.value.processIdRule) {
@@ -233,27 +347,14 @@ function initData() {
   }
 }
 
-/** 监听表单 ID 变化，加载表单数据 */
+/** 监听表单 ID / 业务表单查看路径变化，加载表单字段 */
 watch(
-  () => modelData.value.formId,
-  async (newFormId) => {
-    if (newFormId && modelData.value.formType === BpmModelFormType.NORMAL) {
-      const data = await getFormDetail(newFormId);
-      const result: Array<{ field: string; title: string }> = [];
-      if (data?.fields) {
-        unParsedFormFields.value = data.fields;
-        data.fields.forEach((fieldStr: string) => {
-          parseFormFields(JSON.parse(fieldStr), result);
-        });
-      } else {
-        unParsedFormFields.value = [];
-      }
-      formFields.value = result;
-    } else {
-      formFields.value = [];
-      unParsedFormFields.value = [];
-    }
-  },
+  () => [
+    modelData.value.formType,
+    modelData.value.formId,
+    modelData.value.formCustomViewPath,
+  ],
+  refreshFormFields,
   { immediate: true },
 );
 const formRef = ref(); // 表单引用
@@ -269,8 +370,39 @@ const [PrintTemplateModal, printTemplateModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+async function refreshFormFields() {
+  if (modelData.value.formType === BpmModelFormType.CUSTOM) {
+    formFields.value = await loadLocalFormFields(
+      modelData.value.formCustomViewPath,
+    );
+    unParsedFormFields.value = formFields.value.map((it) => it.field);
+    return;
+  }
+  if (
+    modelData.value.formId &&
+    modelData.value.formType === BpmModelFormType.NORMAL
+  ) {
+    const data = await getFormDetail(modelData.value.formId);
+    const result: Array<{ field: string; title: string }> = [];
+    if (data?.fields) {
+      unParsedFormFields.value = data.fields;
+      data.fields.forEach((fieldStr: string) => {
+        parseFormFields(JSON.parse(fieldStr), result);
+      });
+      formFields.value = result;
+    } else {
+      formFields.value = [];
+      unParsedFormFields.value = [];
+    }
+    return;
+  }
+  formFields.value = [];
+  unParsedFormFields.value = [];
+}
+
 /** 弹出自定义打印模板弹窗 */
-function openPrintTemplateModal() {
+async function openPrintTemplateModal() {
+  await refreshFormFields();
   printTemplateModalApi
     .setData({ template: modelData.value.printTemplateSetting.template })
     .open();

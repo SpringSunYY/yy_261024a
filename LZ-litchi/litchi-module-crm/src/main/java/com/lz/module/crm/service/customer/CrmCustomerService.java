@@ -122,6 +122,14 @@ public interface CrmCustomerService {
     PageResult<CrmCustomerDO> getCustomerPage(CrmCustomerPageReqVO pageReqVO, Long userId);
 
     /**
+     * 获得客户分页（下拉选择器专用）
+     *
+     * <p>业务管理员可查询全部客户；普通用户仅可查询自己负责或拥有写权限的客户。
+     * 不走通用分页的场景权限过滤，避免精简选择器拿不到已授权客户。
+     */
+    PageResult<CrmCustomerDO> getCustomerSimplePage(CrmCustomerPageReqVO pageReqVO, Long userId);
+
+    /**
      * 客户查重分页：按手机号 / 客户名称查询，【不受数据权限限制】
      *
      * @param pageReqVO 分页查询

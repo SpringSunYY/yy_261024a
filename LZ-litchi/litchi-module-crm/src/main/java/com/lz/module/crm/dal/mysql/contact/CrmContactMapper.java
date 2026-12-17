@@ -52,6 +52,18 @@ public interface CrmContactMapper extends BaseMapperX<CrmContactDO> {
                 .orderByDesc(CrmContactDO::getId));
     }
 
+    default PageResult<CrmContactDO> selectSimplePageForSelect(CrmContactPageReqVO pageReqVO, Long userId) {
+        MPJLambdaWrapperX<CrmContactDO> query = new MPJLambdaWrapperX<>();
+        CrmPermissionUtils.appendContactSelectPermissionCondition(query, userId);
+        query.eqIfPresent(CrmContactDO::getId, pageReqVO.getId())
+                .likeIfPresent(CrmContactDO::getName, pageReqVO.getName())
+                .eqIfPresent(CrmContactDO::getCustomerId, pageReqVO.getCustomerId())
+                .eqIfPresent(CrmContactDO::getOwnerUserId, pageReqVO.getOwnerUserId())
+                .eqIfPresent(CrmContactDO::getMobile, pageReqVO.getMobile())
+                .orderByDesc(CrmContactDO::getId);
+        return selectJoinPage(pageReqVO, CrmContactDO.class, query);
+    }
+
     default PageResult<CrmContactDO> selectPage(CrmContactPageReqVO pageReqVO, Long userId) {
         MPJLambdaWrapperX<CrmContactDO> query = new MPJLambdaWrapperX<>();
         // 拼接数据权限的查询条件

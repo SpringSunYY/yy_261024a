@@ -25,14 +25,11 @@
       "paidPrice": "paid amount",
       "purchaseInNo": "in no",
       "purchaseReturnNo": "return no",
-      "payableNo": "payable no",
-      "payableType": "payable type",
       "bizType": "biz type",
       "orderNo": "related order",
       "inTime": "in time",
       "returnTime": "return time",
-      "seq": "seq",
-      "verificationRemark": "system remark"
+      "seq": "seq"
     },
     "action": {
       "batchDelete": "batch delete payment"
@@ -57,8 +54,6 @@
       "unpaidPrice": "unpaid amount",
       "unRefundPrice": "unrefund amount",
       "shouldPayPrice": "should pay amount",
-      "totalPayablePrice": "total payable amount",
-      "actualPayablePrice": "actual payable amount",
       "shouldReturnPrice": "should return amount",
       "refundedPrice": "refunded amount",
       "selectPurchaseIn": "select purchase in",
@@ -102,15 +97,13 @@
       "saleOutNo": "out no",
       "saleReturnNo": "return no",
       "receivableNo": "receivable no",
-      "receivableType": "receivable type",
       "bizType": "biz type",
       "orderNo": "related order",
       "outTime": "out time",
       "returnTime": "return time",
       "receiptStatus": "receipt status",
       "refundStatus": "refund status",
-      "seq": "seq",
-      "verificationRemark": "system remark"
+      "seq": "seq"
     },
     "action": {
       "batchDelete": "batch delete receipt"
@@ -135,8 +128,6 @@
       "unreceiptPrice": "unreceipt amount",
       "unRefundPrice": "unrefund amount",
       "shouldReceivePrice": "should receive amount",
-      "totalReceivablePrice": "total receivable amount",
-      "actualReceivablePrice": "actual receivable amount",
       "shouldReturnPrice": "should return amount",
       "refundedPrice": "refunded amount",
       "selectSaleOut": "select sale out",
@@ -191,7 +182,6 @@
       "bizTime": "document time",
       "fileUrl": "attachment",
       "remark": "remark",
-      "verificationRemark": "system remark",
       "createTime": "create time"
     },
     "action": {
@@ -224,6 +214,7 @@
     "list": "receivable list",
     "docTitle": "finance: payable, receivable",
     "field": {
+      "seq": "seq",
       "id": "id",
       "no": "receivable no",
       "receiptId": "receipt no",
@@ -249,7 +240,6 @@
       "bizTime": "document time",
       "fileUrl": "attachment",
       "remark": "remark",
-      "verificationRemark": "system remark",
       "createTime": "create time"
     },
     "action": {

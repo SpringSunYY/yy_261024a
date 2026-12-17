@@ -11,7 +11,8 @@ import { getFinanceReceivableVerificationList } from '#/api/erp/finance/receivab
 import { $t } from '#/locales';
 
 import { resetFormAndQuery } from '../../components/grid-query';
-import { useReceivableGridColumns, useReceivableGridFormSchema } from '../data';
+import { useReceivableGridFormSchema } from '../data';
+import {useReceivableGridColumns} from "#/views/erp/finance/receivable/data";
 
 const emit = defineEmits<{
   success: [rows: FinanceReceivableApi.FinanceReceivable[]];

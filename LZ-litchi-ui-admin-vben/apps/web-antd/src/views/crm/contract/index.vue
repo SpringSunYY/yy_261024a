@@ -6,7 +6,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
-import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModelDrawer } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
 
 import { Button, message, Tabs } from 'ant-design-vue';
@@ -30,11 +30,13 @@ import { useGridColumns, useGridFormSchema } from './data';
 const { push } = useRouter();
 const { hasAccessByCodes } = useAccess();
 const sceneType = ref<string>(CrmSceneType.OWNER);
-const hasBusinessAdmin = computed(() => hasAccessByCodes([CrmPermissionCode.BUSINESS_ADMIN]));
+const hasBusinessAdmin = computed(() =>
+  hasAccessByCodes([CrmPermissionCode.BUSINESS_ADMIN]),
+);
 
 const exportFileName = $t('crm.contract.contract');
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
   connectedComponent: ContractSaleOrderForm,
   destroyOnClose: true,
 });
@@ -46,18 +48,21 @@ function onRefresh() {
 
 /** 导出表格 */
 async function handleExport() {
-  const data = await exportContract({ ...(await gridApi.formApi.getValues()), sceneType: sceneType.value });
+  const data = await exportContract({
+    ...(await gridApi.formApi.getValues()),
+    sceneType: sceneType.value,
+  });
   downloadFileFromBlobPart({ fileName: `${exportFileName}.xls`, source: data });
 }
 
 /** 创建合同 */
 function handleCreate() {
-  formModalApi.setData({ entry: 'crm', type: 'create' }).open();
+  formModalDrawerApi.setData({ entry: 'crm', type: 'create' }).open();
 }
 
 /** 编辑合同 */
 function handleEdit(row: CrmContractApi.Contract) {
-  formModalApi.setData({ entry: 'crm', type: 'edit', id: row.id }).open();
+  formModalDrawerApi.setData({ entry: 'crm', type: 'edit', id: row.id }).open();
 }
 
 /** 删除合同 */
@@ -196,7 +201,7 @@ function onChangeSceneType(key: number | string) {
       />
     </template>
 
-    <FormModal entry="crm" @success="onRefresh" />
+    <FormModalDrawer entry="crm" @success="onRefresh" />
     <Grid>
       <template #top>
         <Tabs class="border-none" @change="onChangeSceneType">

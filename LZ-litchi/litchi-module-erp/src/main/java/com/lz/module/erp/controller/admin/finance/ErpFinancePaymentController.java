@@ -17,7 +17,6 @@ import com.lz.module.erp.dal.dataobject.finance.ErpFinancePaymentDO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinancePayableDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpSupplierDO;
 import com.lz.module.erp.service.finance.ErpAccountService;
-import com.lz.module.erp.service.finance.ErpFinanceDepositUtil;
 import com.lz.module.erp.service.finance.ErpFinancePaymentService;
 import com.lz.module.erp.service.purchase.ErpSupplierService;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -181,7 +180,7 @@ public class ErpFinancePaymentController {
             // 本次付款金额 = 实际应付金额（用户在明细行不可修改）
             vo.setTotalPrice(payable.getActualPrice());
             // actualPriceRemark：系统自动生成的说明（定金抵扣说明）
-            vo.setVerificationRemark(payable.getActualPriceRemark());
+            vo.setActualPriceRemark(payable.getActualPriceRemark());
             // remark：应付单自己备注（用户填写的）
             vo.setRemark(payable.getRemark());
             vo.setType(payable.getType());

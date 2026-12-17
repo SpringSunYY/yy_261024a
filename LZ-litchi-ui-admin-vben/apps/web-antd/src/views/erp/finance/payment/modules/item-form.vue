@@ -93,11 +93,11 @@ watch(
           exist.totalPrice = item.actualPrice ?? exist.totalPrice;
           exist.bizTotalPrice = item.bizTotalPrice ?? exist.bizTotalPrice;
           exist.actualPrice = item.actualPrice ?? exist.actualPrice;
+          exist.actualPriceRemark =
+            item.actualPriceRemark ?? exist.actualPriceRemark;
           exist.no = item.no ?? exist.no;
           exist.bizNo = item.bizNo ?? exist.bizNo;
           exist.remark = item.remark;
-          exist.verificationRemark =
-            item.verificationRemark ?? exist.verificationRemark;
         }
       });
       return;
@@ -166,8 +166,8 @@ const handleAddPayable = async (rows: FinancePayableApi.FinancePayable[]) => {
       exist.no = row.no ?? exist.no;
       exist.bizType = row.bizType ?? exist.bizType;
       exist.bizNo = row.bizNo ?? exist.bizNo;
-      exist.verificationRemark =
-        row.actualPriceRemark ?? exist.verificationRemark;
+      exist.actualPriceRemark =
+        row.actualPriceRemark ?? exist.actualPriceRemark;
       return;
     }
     tableData.value.push({
@@ -183,7 +183,7 @@ const handleAddPayable = async (rows: FinancePayableApi.FinancePayable[]) => {
       totalPrice: row.actualPrice ?? 0,
       remark: undefined,
       // 系统自动生成的说明（定金抵扣说明），只读展示
-      verificationRemark: row.actualPriceRemark,
+      actualPriceRemark: row.actualPriceRemark,
     });
   });
   // 注意：此处必须显式刷新表格，否则 VxeGrid 不会感知到行数变化

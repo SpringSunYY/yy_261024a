@@ -203,69 +203,6 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
   ];
 }
 
-/** 表单的明细表格列（应收单） */
-export function useFormItemColumns(
-  disabled: boolean,
-): VxeTableGridOptions['columns'] {
-  return [
-    {
-      type: 'seq',
-      title: $t('erp.receipt.field.seq'),
-      minWidth: 50,
-      fixed: 'left',
-    },
-    {
-      field: 'no',
-      title: $t('erp.receipt.field.receivableNo'),
-      minWidth: 180,
-    },
-    {
-      field: 'bizType',
-      title: $t('erp.financeReceivable.field.bizType'),
-      minWidth: 120,
-      cellRender: {
-        name: 'CellI18nDict',
-        props: { type: DICT_TYPE.ERP_FINANCE_RECEIVABLE_BIZ_TYPE },
-      },
-    },
-    {
-      field: 'bizNo',
-      title: $t('erp.financeReceivable.field.bizNo'),
-      minWidth: 160,
-    },
-    {
-      field: 'receiptPrice',
-      title: $t('erp.financeReceivable.field.receiptPrice'),
-      minWidth: 110,
-      formatter: 'formatToYuan',
-    },
-    {
-      field: 'actualPrice',
-      title: $t('erp.financeReceivable.field.actualPrice'),
-      minWidth: 110,
-      formatter: 'formatToYuan',
-    },
-    {
-      field: 'remark',
-      title: $t('erp.receipt.field.remark'),
-      minWidth: 150,
-      slots: { default: 'remark' },
-    },
-    {
-      field: 'verificationRemark',
-      title: $t('erp.receipt.field.verificationRemark'),
-      minWidth: 180,
-    },
-    {
-      title: $t('common.operation'),
-      width: 50,
-      fixed: 'right',
-      slots: { default: 'actions' },
-      visible: !disabled,
-    },
-  ];
-}
-
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
@@ -456,63 +393,6 @@ export function useReceivableGridFormSchema(): VbenFormSchema[] {
           $t('erp.receipt.field.receivableNo'),
         ]),
         allowClear: true,
-      },
-    },
-  ];
-}
-
-/** 应收单选择列表的字段 */
-export function useReceivableGridColumns(): VxeTableGridOptions['columns'] {
-  return [
-    {
-      type: 'checkbox',
-      width: 50,
-      fixed: 'left',
-    },
-    {
-      field: 'no',
-      title: $t('erp.receipt.field.receivableNo'),
-      width: 180,
-      fixed: 'left',
-    },
-    {
-      field: 'customerName',
-      title: $t('erp.receipt.field.customerIdName'),
-      minWidth: 120,
-    },
-    {
-      field: 'bizNo',
-      title: $t('erp.financeReceivable.field.bizNo'),
-      minWidth: 160,
-    },
-    {
-      field: 'receiptPrice',
-      title: $t('erp.receipt.message.totalReceivablePrice'),
-      formatter: 'formatToYuan',
-      minWidth: 120,
-    },
-    {
-      field: 'actualPrice',
-      title: $t('erp.receipt.message.actualReceivablePrice'),
-      formatter: 'formatToYuan',
-      minWidth: 120,
-    },
-    {
-      field: 'type',
-      title: $t('erp.receipt.field.receivableType'),
-      minWidth: 100,
-      cellRender: {
-        name: 'CellI18nDict',
-        props: { type: DICT_TYPE.ERP_FINANCE_TYPE },
-      },
-    },
-    {
-      field: 'status',
-      title: $t('erp.receipt.field.status'),
-      minWidth: 100,
-      cellRender: {
-        name: 'CellI18nDict',
-        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
       },
     },
   ];

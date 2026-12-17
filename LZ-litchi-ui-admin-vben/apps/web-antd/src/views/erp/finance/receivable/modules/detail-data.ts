@@ -48,7 +48,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     },
     {
       field: 'actualPrice',
-      label: $t('erp.receipt.message.actualReceivablePrice'),
+      label: $t('erp.financeReceivable.field.actualPrice'),
       content: (row) => formateToYuan(row?.actualPrice, $t) as string,
     },
     {
@@ -116,6 +116,17 @@ export function useFinanceReceivableDetailInfoColumns(): TableColumnsType {
       align: 'center',
     },
     {
+      title: $t('erp.financeReceivable.field.bizType'),
+      dataIndex: 'bizType',
+      key: 'bizType',
+      align: 'center',
+      customRender: ({ value }: { value: number }) =>
+        h(I18nDictTag, {
+          type: DICT_TYPE.ERP_FINANCE_RECEIVABLE_BIZ_TYPE,
+          value,
+        }),
+    },
+    {
       title: $t('erp.financeReceivable.field.bizNo'),
       dataIndex: 'bizNo',
       key: 'bizNo',
@@ -172,6 +183,13 @@ export function useFinanceReceivableDetailInfoColumns(): TableColumnsType {
       customRender: ({ value }: { value: number }) =>
         h(I18nDictTag, { type: DICT_TYPE.COMMON_AUDIT_STATUS, value }),
       align: 'center',
+    },
+    {
+      title: $t('erp.financeReceivable.field.actualPriceRemark'),
+      dataIndex: 'actualPriceRemark',
+      key: 'actualPriceRemark',
+      align: 'center',
+      ellipsis: true,
     },
   ];
 }

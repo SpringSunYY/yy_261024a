@@ -252,7 +252,6 @@ export function useFormItemColumns(
     {
       field: 'totalCount',
       title: $t('erp.purchaseIn.field.originalCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.inCount !== undefined,
@@ -260,7 +259,6 @@ export function useFormItemColumns(
     {
       field: 'inCount',
       title: $t('erp.purchaseIn.field.inCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.returnCount !== undefined,
@@ -507,7 +505,6 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: $t('erp.purchaseIn.field.totalCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {
@@ -627,13 +624,11 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: $t('erp.purchaseIn.field.totalCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {
       field: 'inCount',
       title: $t('erp.purchaseIn.field.inCount2'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {

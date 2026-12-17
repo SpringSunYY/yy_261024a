@@ -11,7 +11,6 @@ import com.lz.framework.common.exception.ServiceException;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.framework.common.util.object.ObjectUtils;
-import com.lz.framework.security.core.service.SecurityFrameworkService;
 import com.lz.module.crm.controller.admin.business.vo.business.CrmBusinessTransferReqVO;
 import com.lz.module.crm.controller.admin.contact.vo.CrmContactTransferReqVO;
 import com.lz.module.crm.controller.admin.contract.vo.contract.CrmContractTransferReqVO;
@@ -42,6 +41,7 @@ import com.lz.module.crm.service.ownerRecord.CrmOwnerRecordService;
 import com.lz.module.crm.service.permission.CrmPermissionService;
 import com.lz.module.crm.service.permission.bo.CrmPermissionCreateReqBO;
 import com.lz.module.crm.service.permission.bo.CrmPermissionTransferReqBO;
+import com.lz.module.crm.util.CrmPermissionUtils;
 import com.lz.module.system.api.user.AdminUserApi;
 import com.lz.module.system.api.user.dto.AdminUserRespDTO;
 import com.mzt.logapi.context.LogRecordContext;
@@ -60,8 +60,6 @@ import java.util.*;
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.common.util.collection.CollectionUtils.filterList;
 import static com.lz.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
-import static com.lz.module.crm.enums.CrmPermissionConstants.CUSTOMER_POOL_ALL;
-import static com.lz.module.crm.enums.CrmPermissionConstants.CUSTOMER_POOL_SELF;
 import static com.lz.module.crm.enums.ErrorCodeConstants.*;
 import static com.lz.module.crm.enums.LogRecordConstants.*;
 import static com.lz.module.crm.enums.customer.CrmCustomerLimitConfigTypeEnum.CUSTOMER_LOCK_LIMIT;
@@ -107,11 +105,6 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
     private CrmAutoAssignRuleService autoAssignRuleService;
     @Resource
     private CrmOwnerRecordService ownerRecordService;
-
-    @Resource
-    private SecurityFrameworkService securityFrameworkService;
-
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_CREATE_SUB_TYPE, bizNo = "{{#customer.id}}",
@@ -993,15 +986,17 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
     @Override
     public PageResult<CrmCustomerDO> getCustomerPage(CrmCustomerPageReqVO pageReqVO, Long userId) {
         if (Boolean.TRUE.equals(pageReqVO.getPool())) {
-            if (hasCustomerPoolAllPermission()) {
-                // 全部范围：不追加负责人过滤
-            } else if (securityFrameworkService.hasPermission(CUSTOMER_POOL_SELF)) {
+            // 业务管理员可查看全部公海客户，其他用户默认仅查看自己负责的公海客户
+            if (!CrmPermissionUtils.isCrmAdmin()) {
                 pageReqVO.setOwnerUserId(userId);
-            } else {
-                return PageResult.empty();
             }
         }
         return customerMapper.selectPage(pageReqVO, userId);
+    }
+
+    @Override
+    public PageResult<CrmCustomerDO> getCustomerSimplePage(CrmCustomerPageReqVO pageReqVO, Long userId) {
+        return customerMapper.selectSimplePageForSelect(pageReqVO, userId);
     }
 
     @Override
@@ -1153,23 +1148,15 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
     }
 
     /**
-     * 校验公海客户的 self/all 操作范围
-     *
-     * <p>有 all 权限可操作全部公海客户；否则要求有 self 权限，
-     * 且当前用户必须等于客户字段上保留的「公海管理员」（ownerUserId）。
+     * 校验公海客户操作范围：业务管理员可操作全部，其他用户仅可操作自己负责的客户。
      */
     private void validateCustomerPoolScope(CrmCustomerDO customer, Long userId) {
-        if (hasCustomerPoolAllPermission()) {
+        if (CrmPermissionUtils.isCrmAdmin()) {
             return;
         }
-        if (!securityFrameworkService.hasPermission(CUSTOMER_POOL_SELF)
-                || !Objects.equals(customer.getOwnerUserId(), userId)) {
+        if (!Objects.equals(customer.getOwnerUserId(), userId)) {
             throw exception(CRM_PERMISSION_DENIED, "公海客户");
         }
-    }
-
-    private boolean hasCustomerPoolAllPermission() {
-        return securityFrameworkService.hasPermission(CUSTOMER_POOL_ALL);
     }
 
     private CrmCustomerDO validateCustomerExists(Long id) {

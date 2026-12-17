@@ -43,6 +43,17 @@ public interface CrmBusinessMapper extends BaseMapperX<CrmBusinessDO> {
                 .orderByDesc(CrmBusinessDO::getId));
     }
 
+    default PageResult<CrmBusinessDO> selectSimplePageForSelect(CrmBusinessPageReqVO pageReqVO, Long userId) {
+        MPJLambdaWrapperX<CrmBusinessDO> query = new MPJLambdaWrapperX<>();
+        CrmPermissionUtils.appendBusinessSelectPermissionCondition(query, userId);
+        query.eqIfPresent(CrmBusinessDO::getId, pageReqVO.getId())
+                .likeIfPresent(CrmBusinessDO::getName, pageReqVO.getName())
+                .eqIfPresent(CrmBusinessDO::getOwnerUserId, pageReqVO.getOwnerUserId())
+                .eqIfPresent(CrmBusinessDO::getCustomerId, pageReqVO.getCustomerId())
+                .orderByDesc(CrmBusinessDO::getId);
+        return selectJoinPage(pageReqVO, CrmBusinessDO.class, query);
+    }
+
     default PageResult<CrmBusinessDO> selectPage(CrmBusinessPageReqVO pageReqVO, Long userId) {
         MPJLambdaWrapperX<CrmBusinessDO> query = new MPJLambdaWrapperX<>();
         // 拼接数据权限的查询条件

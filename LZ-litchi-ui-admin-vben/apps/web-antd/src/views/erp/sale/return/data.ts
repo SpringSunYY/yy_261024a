@@ -513,7 +513,6 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: $t('erp.saleReturn.field.totalCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {
@@ -631,13 +630,11 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: $t('erp.saleOrder.field.totalCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {
       field: 'returnCount',
       title: $t('erp.saleOrder.field.returnCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {

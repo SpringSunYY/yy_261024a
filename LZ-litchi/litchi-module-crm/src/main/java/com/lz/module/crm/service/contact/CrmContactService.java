@@ -134,6 +134,13 @@ public interface CrmContactService {
     PageResult<CrmContactDO> getContactPage(CrmContactPageReqVO pageReqVO, Long userId);
 
     /**
+     * 获得联系人分页（下拉选择器专用）
+     *
+     * <p>业务管理员可查询全部联系人；普通用户仅可查询自己负责或拥有写权限的联系人。
+     */
+    PageResult<CrmContactDO> getContactSimplePage(CrmContactPageReqVO pageReqVO, Long userId);
+
+    /**
      * 获得联系人分页
      *
      * 数据权限：基于 {@link CrmCustomerDO}

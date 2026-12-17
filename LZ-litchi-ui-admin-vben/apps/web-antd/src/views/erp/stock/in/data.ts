@@ -306,7 +306,6 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: $t('erp.stockIn.field.totalCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {

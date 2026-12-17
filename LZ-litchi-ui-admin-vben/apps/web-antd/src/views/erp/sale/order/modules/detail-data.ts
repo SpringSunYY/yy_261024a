@@ -1,5 +1,6 @@
 import type { TableColumnsType } from 'ant-design-vue';
 
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
@@ -9,6 +10,86 @@ import { formatDateTime, formateToYuan } from '@vben/utils';
 import I18nDictTag from '#/components/i18n/i18n-dict-tag/i18n-dict-tag.vue';
 import { $t } from '#/locales';
 import { DICT_TYPE } from '#/utils';
+
+/** CRM 合同详情 - 关联销售订单表格列的配置 */
+export function useContractSaleOrderColumns(): VxeTableGridOptions['columns'] {
+  return [
+    {
+      field: 'no',
+      title: $t('erp.saleOrder.field.no'),
+      width: 200,
+      fixed: 'left',
+    },
+    {
+      field: 'productNames',
+      title: $t('erp.saleOrder.field.productNames'),
+      showOverflow: 'tooltip',
+      minWidth: 120,
+    },
+    {
+      field: 'customerName',
+      title: $t('erp.saleOrder.field.customerIdName'),
+      minWidth: 120,
+    },
+    {
+      field: 'orderTime',
+      title: $t('erp.saleOrder.field.orderTime'),
+      width: 160,
+      formatter: 'formatDate',
+    },
+    {
+      field: 'creatorName',
+      title: $t('erp.saleOrder.field.creatorName'),
+      minWidth: 120,
+    },
+    {
+      field: 'totalCount',
+      title: $t('erp.saleOrder.field.totalCount'),
+      formatter: 'formatAmount3',
+      minWidth: 120,
+    },
+    {
+      field: 'outCount',
+      title: $t('erp.saleOrder.field.outCount'),
+      formatter: 'formatAmount3',
+      minWidth: 120,
+    },
+    {
+      field: 'returnCount',
+      title: $t('erp.saleOrder.field.returnCount'),
+      formatter: 'formatAmount3',
+      minWidth: 120,
+    },
+    {
+      field: 'totalProductPrice',
+      title: $t('erp.saleOrder.field.amountTotal'),
+      formatter: 'formatToYuan',
+      minWidth: 120,
+    },
+    {
+      field: 'totalPrice',
+      title: $t('erp.saleOrder.field.taxAmountTotal2'),
+      formatter: 'formatToYuan',
+      minWidth: 120,
+    },
+    {
+      field: 'depositPrice',
+      title: $t('erp.saleOrder.field.depositPrice'),
+      formatter: 'formatToYuan',
+      minWidth: 120,
+    },
+    {
+      field: 'status',
+      title: $t('erp.saleOrder.field.auditStatus'),
+      minWidth: 120,
+      cellRender: {
+        name: 'CellI18nDict',
+        // 合同与销售订单一体化，订单的审核状态即合同的审批状态
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
+      },
+    },
+  ];
+}
 
 /** 详情基本信息的配置 */
 export function useDetailBaseSchema(): DescriptionItemSchema[] {

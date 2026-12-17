@@ -25,14 +25,11 @@
       "paidPrice": "已付金额",
       "purchaseInNo": "入库单号",
       "purchaseReturnNo": "退货单号",
-      "payableNo": "应付单号",
-      "payableType": "应付类型",
       "bizType": "业务类型",
       "orderNo": "关联订单",
       "inTime": "入库时间",
       "returnTime": "退货时间",
-      "seq": "序号",
-      "verificationRemark": "系统说明"
+      "seq": "序号"
     },
     "action": {
       "batchDelete": "批量删除付款单"
@@ -57,8 +54,6 @@
       "unpaidPrice": "未付金额",
       "unRefundPrice": "未退金额",
       "shouldPayPrice": "应付金额",
-      "totalPayablePrice": "应付总额",
-      "actualPayablePrice": "实际应付金额",
       "shouldReturnPrice": "应退金额",
       "refundedPrice": "已退金额",
       "selectPurchaseIn": "选择采购入库单",
@@ -102,15 +97,13 @@
       "saleOutNo": "出库单号",
       "saleReturnNo": "退货单号",
       "receivableNo": "应收单号",
-      "receivableType": "应收类型",
       "bizType": "业务类型",
       "orderNo": "关联订单",
       "outTime": "出库时间",
       "returnTime": "退货时间",
       "receiptStatus": "收款状态",
       "refundStatus": "退款状态",
-      "seq": "序号",
-      "verificationRemark": "系统说明"
+      "seq": "序号"
     },
     "action": {
       "batchDelete": "批量删除收款单"
@@ -134,8 +127,6 @@
       "total": "合计：",
       "unreceiptPrice": "未收金额",
       "unRefundPrice": "未退金额",
-      "totalReceivablePrice": "应收总额",
-      "actualReceivablePrice": "实际应收金额",
       "shouldReturnPrice": "应退金额",
       "refundedPrice": "已退金额",
       "selectSaleOut": "选择销售出库单",
@@ -190,7 +181,6 @@
       "bizTime": "单据时间",
       "fileUrl": "附件",
       "remark": "备注",
-      "verificationRemark": "系统说明",
       "createTime": "创建时间"
     },
     "action": {
@@ -223,6 +213,7 @@
     "list": "应收单列表",
     "docTitle": "【财务】应付单、应收单",
     "field": {
+      "seq": "序号",
       "id": "编号",
       "no": "应收单号",
       "receiptId": "收款单号",
@@ -248,7 +239,6 @@
       "bizTime": "单据时间",
       "fileUrl": "附件",
       "remark": "备注",
-      "verificationRemark": "系统说明",
       "createTime": "创建时间"
     },
     "action": {

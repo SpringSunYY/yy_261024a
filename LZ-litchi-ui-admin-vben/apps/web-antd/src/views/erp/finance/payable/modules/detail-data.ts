@@ -48,7 +48,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     },
     {
       field: 'actualPrice',
-      label: $t('erp.payment.message.actualPayablePrice'),
+      label: $t('erp.financePayable.field.actualPrice'),
       content: (row) => formateToYuan(row?.actualPrice, $t) as string,
     },
     {
@@ -104,6 +104,14 @@ export function useFinancePayableDetailInfoColumns(): TableColumnsType {
       dataIndex: 'no',
       key: 'no',
       align: 'center',
+    },
+    {
+      title: $t('erp.financePayable.field.bizType'),
+      dataIndex: 'bizType',
+      key: 'bizType',
+      align: 'center',
+      customRender: ({ value }: { value: number }) =>
+        h(I18nDictTag, { type: DICT_TYPE.ERP_FINANCE_PAYABLE_BIZ_TYPE, value }),
     },
     {
       title: $t('erp.financePayable.field.bizNo'),
@@ -162,6 +170,13 @@ export function useFinancePayableDetailInfoColumns(): TableColumnsType {
       customRender: ({ value }: { value: number }) =>
         h(I18nDictTag, { type: DICT_TYPE.COMMON_AUDIT_STATUS, value }),
       align: 'center',
+    },
+    {
+      title: $t('erp.financePayable.field.actualPriceRemark'),
+      dataIndex: 'actualPriceRemark',
+      key: 'actualPriceRemark',
+      align: 'center',
+      ellipsis: true,
     },
   ];
 }

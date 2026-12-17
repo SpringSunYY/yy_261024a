@@ -6,6 +6,9 @@ import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import com.lz.framework.common.util.collection.CollectionUtils;
 import com.lz.framework.security.core.util.SecurityFrameworkUtils;
+import com.lz.module.crm.dal.dataobject.business.CrmBusinessDO;
+import com.lz.module.crm.dal.dataobject.contact.CrmContactDO;
+import com.lz.module.crm.dal.dataobject.customer.CrmCustomerDO;
 import com.lz.module.crm.dal.dataobject.permission.CrmPermissionDO;
 import com.lz.module.crm.enums.CrmPermissionConstants;
 import com.lz.module.crm.enums.common.CrmBizTypeEnum;
@@ -36,6 +39,66 @@ public class CrmPermissionUtils {
     public static boolean isCrmAdmin() {
         PermissionApi permissionApi = SpringUtil.getBean(PermissionApi.class);
         return permissionApi.hasAnyPermissions(SecurityFrameworkUtils.getLoginUserId(), CrmPermissionConstants.BUSINESS_ADMIN);
+    }
+
+    /**
+     * 构造客户下拉选择器权限条件：
+     * 业务管理员可查看全部；普通用户可查看自己负责的，以及自己在客户团队中拥有写权限的客户。
+     */
+    public static <T extends MPJLambdaWrapper<?>> void appendCustomerSelectPermissionCondition(
+            T query, Long userId) {
+        if (isCrmAdmin()) {
+            return;
+        }
+        query.leftJoin(CrmPermissionDO.class, on -> on
+                .eq(CrmPermissionDO::getBizType, CrmBizTypeEnum.CRM_CUSTOMER.getType())
+                .eq(CrmPermissionDO::getBizId, CrmCustomerDO::getId)
+                .eq(CrmPermissionDO::getUserId, userId)
+                .eq(CrmPermissionDO::getLevel, CrmPermissionLevelEnum.WRITE.getLevel()));
+        query.and(w -> w
+                .eq(CrmCustomerDO::getOwnerUserId, userId)
+                .or()
+                .isNotNull(CrmPermissionDO::getId));
+    }
+
+    /**
+     * 构造商机下拉选择器权限条件：
+     * 业务管理员可查看全部；普通用户可查看自己负责的，以及自己在关联客户团队中拥有写权限的商机。
+     */
+    public static <T extends MPJLambdaWrapper<?>> void appendBusinessSelectPermissionCondition(
+            T query, Long userId) {
+        if (isCrmAdmin()) {
+            return;
+        }
+        query.leftJoin(CrmPermissionDO.class, on -> on
+                .eq(CrmPermissionDO::getBizType, CrmBizTypeEnum.CRM_CUSTOMER.getType())
+                .eq(CrmPermissionDO::getBizId, CrmBusinessDO::getCustomerId)
+                .eq(CrmPermissionDO::getUserId, userId)
+                .eq(CrmPermissionDO::getLevel, CrmPermissionLevelEnum.WRITE.getLevel()));
+        query.and(w -> w
+                .eq(CrmBusinessDO::getOwnerUserId, userId)
+                .or()
+                .isNotNull(CrmPermissionDO::getId));
+    }
+
+    /**
+     * 构造联系人下拉选择器权限条件：
+     * 业务管理员可查看全部；普通用户可查看自己负责的，以及自己在关联客户团队中拥有写权限的联系人。
+     */
+    public static <T extends MPJLambdaWrapper<?>> void appendContactSelectPermissionCondition(
+            T query, Long userId) {
+        if (isCrmAdmin()) {
+            return;
+        }
+        query.leftJoin(CrmPermissionDO.class, on -> on
+                .eq(CrmPermissionDO::getBizType, CrmBizTypeEnum.CRM_CUSTOMER.getType())
+                .eq(CrmPermissionDO::getBizId, CrmContactDO::getCustomerId)
+                .eq(CrmPermissionDO::getUserId, userId)
+                .eq(CrmPermissionDO::getLevel, CrmPermissionLevelEnum.WRITE.getLevel()));
+        query.and(w -> w
+                .eq(CrmContactDO::getOwnerUserId, userId)
+                .or()
+                .isNotNull(CrmPermissionDO::getId));
     }
 
     /**

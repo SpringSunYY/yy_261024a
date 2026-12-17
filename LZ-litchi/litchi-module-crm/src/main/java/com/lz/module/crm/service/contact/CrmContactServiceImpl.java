@@ -312,6 +312,11 @@ public class CrmContactServiceImpl implements CrmContactService {
     }
 
     @Override
+    public PageResult<CrmContactDO> getContactSimplePage(CrmContactPageReqVO pageReqVO, Long userId) {
+        return contactMapper.selectSimplePageForSelect(pageReqVO, userId);
+    }
+
+    @Override
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#pageVO.customerId", level = CrmPermissionLevelEnum.READ)
     public PageResult<CrmContactDO> getContactPageByCustomerId(CrmContactPageReqVO pageVO) {
         return contactMapper.selectPageByCustomerId(pageVO);

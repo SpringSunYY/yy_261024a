@@ -237,7 +237,8 @@ public class CrmCustomerController {
     public CommonResult<List<CrmCustomerRespVO>> getCustomerSimpleList() {
         CrmCustomerPageReqVO reqVO = new CrmCustomerPageReqVO();
         reqVO.setPageSize(PAGE_SIZE_NONE); // 不分页
-        List<CrmCustomerDO> list = customerService.getCustomerPage(reqVO, getLoginUserId()).getList();
+        List<CrmCustomerDO> list = customerService
+                .getCustomerSimplePage(reqVO, getLoginUserId()).getList();
         return success(convertList(list, customer -> // 只返回 id、name 精简字段
                 new CrmCustomerRespVO().setId(customer.getId()).setName(customer.getName())));
     }
@@ -247,7 +248,7 @@ public class CrmCustomerController {
             description = "支持按客户名称模糊搜索、按负责人筛选，主要用于前端的选择器")
     @PreAuthorize("@ss.hasPermission('crm:customer:query')")
     public CommonResult<PageResult<CrmCustomerRespVO>> getCustomerSimplePage(@Valid CrmCustomerPageReqVO pageVO) {
-        PageResult<CrmCustomerDO> pageResult = customerService.getCustomerPage(pageVO, getLoginUserId());
+        PageResult<CrmCustomerDO> pageResult = customerService.getCustomerSimplePage(pageVO, getLoginUserId());
         // 1. 拼接负责人名称
         Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(
                 convertSet(pageResult.getList(), CrmCustomerDO::getOwnerUserId));

@@ -386,6 +386,11 @@ public class CrmBusinessServiceImpl implements CrmBusinessService {
     }
 
     @Override
+    public PageResult<CrmBusinessDO> getBusinessSimplePage(CrmBusinessPageReqVO pageReqVO, Long userId) {
+        return businessMapper.selectSimplePageForSelect(pageReqVO, userId);
+    }
+
+    @Override
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#pageReqVO.customerId", level = CrmPermissionLevelEnum.READ)
     public PageResult<CrmBusinessDO> getBusinessPageByCustomerId(CrmBusinessPageReqVO pageReqVO) {
         return businessMapper.selectPageByCustomerId(pageReqVO);

@@ -122,13 +122,11 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'count',
       title: $t('erp.stockRecord.field.count'),
       width: 120,
-      formatter: 'formatAmount3',
     },
     {
       field: 'totalCount',
       title: $t('erp.stockRecord.field.stockCount'),
       width: 100,
-      formatter: 'formatAmount3',
     },
     {
       field: 'creatorName',

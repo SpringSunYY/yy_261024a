@@ -56,6 +56,19 @@ public interface CrmCustomerMapper extends BaseMapperX<CrmCustomerDO> {
                 .set(CrmCustomerDO::getPool, pool));
     }
 
+    default PageResult<CrmCustomerDO> selectSimplePageForSelect(CrmCustomerPageReqVO pageReqVO, Long userId) {
+        MPJLambdaWrapperX<CrmCustomerDO> query = new MPJLambdaWrapperX<>();
+        // 下拉选择器专用权限：业务管理员全部；普通用户为自己负责或拥有写权限的客户
+        CrmPermissionUtils.appendCustomerSelectPermissionCondition(query, userId);
+        // 排除公海客户；非空场景按传入条件过滤，避免误放公海数据
+        query.eqIfPresent(CrmCustomerDO::getId, pageReqVO.getId())
+                .likeIfPresent(CrmCustomerDO::getName, pageReqVO.getName())
+                .eqIfPresent(CrmCustomerDO::getOwnerUserId, pageReqVO.getOwnerUserId())
+                .eqIfPresent(CrmCustomerDO::getMobile, pageReqVO.getMobile())
+                .orderByDesc(CrmCustomerDO::getId);
+        return selectJoinPage(pageReqVO, CrmCustomerDO.class, query);
+    }
+
     default PageResult<CrmCustomerDO> selectPage(CrmCustomerPageReqVO pageReqVO, Long ownerUserId) {
         MPJLambdaWrapperX<CrmCustomerDO> query = new MPJLambdaWrapperX<>();
         // 拼接数据权限的查询条件

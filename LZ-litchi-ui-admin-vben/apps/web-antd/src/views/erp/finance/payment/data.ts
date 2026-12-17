@@ -214,7 +214,7 @@ export function useFormItemColumns(
     },
     {
       field: 'no',
-      title: $t('erp.payment.field.payableNo'),
+      title: $t('erp.payment.field.no'),
       minWidth: 180,
     },
     {
@@ -232,33 +232,33 @@ export function useFormItemColumns(
       minWidth: 160,
     },
     {
-      field: 'bizTotalPrice',
-      title: $t('erp.payment.message.totalPayablePrice'),
+      field: 'totalPrice',
+      title: $t('erp.financePayable.field.totalPrice'),
       minWidth: 110,
       formatter: 'formatToYuan',
     },
     {
       field: 'actualPrice',
-      title: $t('erp.payment.message.actualPayablePrice'),
+      title: $t('erp.financePayable.field.actualPrice'),
       minWidth: 110,
       formatter: 'formatToYuan',
     },
     {
       field: 'totalPrice',
-      title: $t('erp.payment.message.shouldPayPrice'),
+      title: $t('erp.financePayable.field.totalPrice'),
       minWidth: 100,
       fixed: 'right',
       slots: { default: 'totalPrice' },
     },
     {
       field: 'remark',
-      title: $t('erp.payment.field.remark'),
+      title: $t('erp.financePayable.field.remark'),
       minWidth: 150,
       slots: { default: 'remark' },
     },
     {
-      field: 'verificationRemark',
-      title: $t('erp.payment.field.verificationRemark'),
+      field: 'actualPriceRemark',
+      title: $t('erp.financePayable.field.actualPriceRemark'),
       minWidth: 180,
     },
     {
@@ -454,70 +454,11 @@ export function usePayableGridFormSchema(): VbenFormSchema[] {
   return [
     {
       fieldName: 'no',
-      label: $t('erp.payment.field.payableNo'),
+      label: $t('erp.financePayable.field.no'),
       component: 'Input',
       componentProps: {
-        placeholder: $t('ui.placeholder.input', [
-          $t('erp.payment.field.payableNo'),
-        ]),
+        placeholder: $t('ui.placeholder.input', [$t('erp.payment.field.no')]),
         allowClear: true,
-      },
-    },
-  ];
-}
-
-/** 应付单选择列表的字段 */
-export function usePayableGridColumns(): VxeTableGridOptions['columns'] {
-  return [
-    {
-      type: 'checkbox',
-      width: 50,
-      fixed: 'left',
-    },
-    {
-      field: 'no',
-      title: $t('erp.payment.field.payableNo'),
-      width: 180,
-      fixed: 'left',
-    },
-    {
-      field: 'supplierName',
-      title: $t('erp.payment.field.supplierIdName'),
-      minWidth: 120,
-    },
-    {
-      field: 'bizNo',
-      title: $t('erp.financePayable.field.bizNo'),
-      minWidth: 160,
-    },
-    {
-      field: 'paymentPrice',
-      title: $t('erp.payment.message.totalPayablePrice'),
-      formatter: 'formatToYuan',
-      minWidth: 120,
-    },
-    {
-      field: 'actualPrice',
-      title: $t('erp.payment.message.actualPayablePrice'),
-      formatter: 'formatToYuan',
-      minWidth: 120,
-    },
-    {
-      field: 'type',
-      title: $t('erp.payment.field.payableType'),
-      minWidth: 100,
-      cellRender: {
-        name: 'CellI18nDict',
-        props: { type: DICT_TYPE.ERP_FINANCE_TYPE },
-      },
-    },
-    {
-      field: 'status',
-      title: $t('erp.payment.field.status'),
-      minWidth: 100,
-      cellRender: {
-        name: 'CellI18nDict',
-        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
       },
     },
   ];

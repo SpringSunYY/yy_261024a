@@ -2,7 +2,7 @@
 import type { CrmCustomerApi } from '#/api/crm/customer';
 import type { SystemOperateLogApi } from '#/api/system/operate-log';
 
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
@@ -13,8 +13,6 @@ import {
   useVbenModelDrawer,
 } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
-import { useUserStore } from '@vben/stores';
-
 import { Button, Card, message, Tabs } from 'ant-design-vue';
 
 import {
@@ -25,18 +23,10 @@ import {
   updateCustomerDealStatus,
 } from '#/api/crm/customer';
 import { getOperateLogPage } from '#/api/crm/operateLog';
-import {
-  BizTypeEnum,
-  getPermissionList,
-  PermissionLevelEnum,
-} from '#/api/crm/permission';
+import { BizTypeEnum } from '#/api/crm/permission';
 import { useDescription } from '#/components/description';
 import { AsyncOperateLog } from '#/components/operate-log';
 import { $t } from '#/locales';
-import {
-  CrmOwnerRecordBizType,
-  CrmPermissionCode,
-} from '#/utils/constants/crm';
 import { BusinessDetailsList } from '#/views/crm/business';
 import { ContactDetailsList } from '#/views/crm/contact';
 import { ContractDetailsList } from '#/views/crm/contract';
@@ -48,6 +38,8 @@ import {
 import { FollowUp } from '#/views/crm/followup';
 import { OwnerRecordDetailsList } from '#/views/crm/ownerRecord';
 import { PermissionList, TransferForm } from '#/views/crm/permission';
+import { CrmOwnerRecordBizType } from '#/utils/constants/crm';
+import { useCrmDetailPermission } from '#/utils/crmPermissionUtils';
 
 import { useDetailSchema } from './detail-data';
 
@@ -63,40 +55,8 @@ const customer = ref<CrmCustomerApi.Customer>({} as CrmCustomerApi.Customer);
 const customerLogList = ref<SystemOperateLogApi.OperateLog[]>([]);
 
 const { hasAccessByCodes } = useAccess();
-const userStore = useUserStore();
-const validateOwnerUser = ref(false);
-const validateWrite = ref(false);
-const validatePoolSelf = computed(() => {
-  const owner = customer.value.ownerUserId;
-  return (
-    owner !== undefined &&
-    owner !== null &&
-    owner === userStore.userInfo?.id &&
-    hasAccessByCodes(['crm:customer:pool:self'])
-  );
-});
-
-/** 拉取权限列表，刷新负责人/读写状态（供顶部编辑、转移等按钮判断） */
-async function refreshPermissionState() {
-  // 业务管理员按负责人处理，即使没有团队成员记录也可以操作
-  const canWrite = hasAccessByCodes([CrmPermissionCode.BUSINESS_ADMIN]);
-  try {
-    const list = await getPermissionList({
-      bizId: customerId.value,
-      bizType: BizTypeEnum.CRM_CUSTOMER,
-    });
-    const mine = list.find((item) => item.userId === userStore.userInfo?.id);
-    validateOwnerUser.value =
-      canWrite || mine?.level === PermissionLevelEnum.OWNER;
-    validateWrite.value =
-      validateOwnerUser.value ||
-      canWrite ||
-      mine?.level === PermissionLevelEnum.WRITE;
-  } catch {
-    validateOwnerUser.value = canWrite;
-    validateWrite.value = canWrite;
-  }
-}
+const { validateOwnerUser, validateWrite, refreshPermissionState } =
+  useCrmDetailPermission(customerId, BizTypeEnum.CRM_CUSTOMER);
 
 const [Description] = useDescription({
   componentProps: {
@@ -282,10 +242,7 @@ onMounted(() => {
           {{ $t('crm.customer.action.lock') }}
         </Button>
         <Button
-          v-if="
-            customer.pool &&
-            (hasAccessByCodes(['crm:customer:pool:all']) || validatePoolSelf)
-          "
+          v-if="customer.pool && validateWrite"
           type="primary"
           @click="handleReceive"
           v-access:code="['crm:customer:receive']"
@@ -293,10 +250,7 @@ onMounted(() => {
           {{ $t('crm.customer.action.receive') }}
         </Button>
         <Button
-          v-if="
-            customer.pool &&
-            (hasAccessByCodes(['crm:customer:pool:all']) || validatePoolSelf)
-          "
+          v-if="customer.pool && validateWrite"
           type="primary"
           @click="handleDistributeForm"
           v-access:code="['crm:customer:distribute']"

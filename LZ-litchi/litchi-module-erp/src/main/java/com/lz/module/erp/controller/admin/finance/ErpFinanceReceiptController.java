@@ -18,7 +18,6 @@ import com.lz.module.erp.dal.dataobject.finance.ErpAccountDO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptDO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceivableDO;
 import com.lz.module.erp.service.finance.ErpAccountService;
-import com.lz.module.erp.service.finance.ErpFinanceDepositUtil;
 import com.lz.module.erp.service.finance.ErpFinanceReceiptService;
 import com.lz.module.system.api.user.AdminUserApi;
 import com.lz.module.system.api.user.dto.AdminUserRespDTO;
@@ -181,7 +180,7 @@ public class ErpFinanceReceiptController {
             // 本次收款金额 = 实际应收金额（用户在明细行不可修改）
             vo.setTotalPrice(receivable.getActualPrice());
             // actualPriceRemark：系统自动生成的说明（定金抵扣说明）
-            vo.setVerificationRemark(receivable.getActualPriceRemark());
+            vo.setActualPriceRemark(receivable.getActualPriceRemark());
             // remark：应收单自己备注（用户填写的）
             vo.setRemark(receivable.getRemark());
             vo.setType(receivable.getType());

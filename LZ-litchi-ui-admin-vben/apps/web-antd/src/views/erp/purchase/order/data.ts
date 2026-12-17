@@ -429,19 +429,16 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: $t('erp.purchaseOrder.field.totalCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {
       field: 'inCount',
       title: $t('erp.purchaseOrder.field.inCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {
       field: 'returnCount',
       title: $t('erp.purchaseOrder.field.returnCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {

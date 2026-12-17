@@ -350,7 +350,7 @@ export function useGridColumns(): VxeTableGridOptions<FinanceReceivableApi.Finan
     /** 实际应收金额（应收金额 - 已抵扣定金） */
     {
       field: 'actualPrice',
-      title: $t('erp.receipt.message.actualReceivablePrice'),
+      title: $t('erp.financeReceivable.actualPrice'),
       minWidth: 120,
       formatter: 'formatToYuan',
     },
@@ -417,10 +417,149 @@ export function useGridColumns(): VxeTableGridOptions<FinanceReceivableApi.Finan
       },
     },
     {
+      field: 'productPriceRemark',
+      title: $t('erp.financeReceivable.field.productPriceRemark'),
+      minWidth: 120,
+    },
+    {
       title: $t('common.operation'),
       width: 200,
       fixed: 'right',
       slots: { default: 'actions' },
+    },
+  ];
+}
+
+/** 应收单选择列表的字段 */
+export function useReceivableGridColumns(): VxeTableGridOptions['columns'] {
+  return [
+    {
+      type: 'checkbox',
+      width: 50,
+      fixed: 'left',
+    },
+    {
+      field: 'no',
+      title: $t('erp.financeReceivable.field.no'),
+      width: 180,
+      fixed: 'left',
+    },
+    {
+      field: 'bizType',
+      title: $t('erp.financeReceivable.field.bizType'),
+      minWidth: 80,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.ERP_FINANCE_RECEIVABLE_BIZ_TYPE },
+      },
+    },
+    {
+      field: 'customerName',
+      title: $t('erp.financeReceivable.field.customerName'),
+      minWidth: 120,
+    },
+    {
+      field: 'bizNo',
+      title: $t('erp.financeReceivable.field.bizNo'),
+      minWidth: 160,
+    },
+    {
+      field: 'receiptPrice',
+      title: $t('erp.financeReceivable.field.receiptPrice'),
+      formatter: 'formatToYuan',
+      minWidth: 120,
+    },
+    {
+      field: 'actualPrice',
+      title: $t('erp.financeReceivable.field.actualPrice'),
+      formatter: 'formatToYuan',
+      minWidth: 120,
+    },
+    {
+      field: 'type',
+      title: $t('erp.financeReceivable.field.type'),
+      minWidth: 100,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.ERP_FINANCE_TYPE },
+      },
+    },
+    {
+      field: 'status',
+      title: $t('erp.financeReceivable.field.status'),
+      minWidth: 100,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
+      },
+    },
+    {
+      field: 'actualPriceRemark',
+      title: $t('erp.financeReceivable.field.actualPriceRemark'),
+      minWidth: 100,
+    },
+  ];
+}
+
+/** 表单的明细表格列（应收单） */
+export function useFormReceivableItemColumns(
+  disabled: boolean,
+): VxeTableGridOptions['columns'] {
+  return [
+    {
+      type: 'seq',
+      title: $t('erp.financeReceivable.field.seq'),
+      minWidth: 50,
+      fixed: 'left',
+    },
+    {
+      field: 'no',
+      title: $t('erp.financeReceivable.field.no'),
+      minWidth: 180,
+    },
+    {
+      field: 'bizType',
+      title: $t('erp.financeReceivable.field.bizType'),
+      minWidth: 120,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.ERP_FINANCE_RECEIVABLE_BIZ_TYPE },
+      },
+    },
+    {
+      field: 'bizNo',
+      title: $t('erp.financeReceivable.field.bizNo'),
+      minWidth: 160,
+    },
+    {
+      field: 'receiptPrice',
+      title: $t('erp.financeReceivable.field.receiptPrice'),
+      minWidth: 110,
+      formatter: 'formatToYuan',
+    },
+    {
+      field: 'actualPrice',
+      title: $t('erp.financeReceivable.field.actualPrice'),
+      minWidth: 110,
+      formatter: 'formatToYuan',
+    },
+    {
+      field: 'remark',
+      title: $t('erp.financeReceivable.field.remark'),
+      minWidth: 150,
+      slots: { default: 'remark' },
+    },
+    {
+      field: 'actualPriceRemark',
+      title: $t('erp.financeReceivable.field.actualPriceRemark'),
+      minWidth: 180,
+    },
+    {
+      title: $t('common.operation'),
+      width: 50,
+      fixed: 'right',
+      slots: { default: 'actions' },
+      visible: !disabled,
     },
   ];
 }

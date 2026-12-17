@@ -8,7 +8,6 @@ import com.lz.framework.common.pojo.CommonResult;
 import com.lz.framework.security.config.SecurityProperties;
 import com.lz.framework.security.core.util.SecurityFrameworkUtils;
 import com.lz.framework.tenant.core.aop.TenantIgnore;
-import com.lz.module.crm.enums.CrmPermissionConstants;
 import com.lz.module.system.controller.admin.auth.vo.*;
 import com.lz.module.system.convert.auth.AuthConvert;
 import com.lz.module.system.dal.dataobject.permission.MenuDO;
@@ -104,7 +103,6 @@ public class AuthController {
         Set<Long> roleIds = permissionService.getUserRoleIdListByUserId(getLoginUserId());
         if (CollUtil.isEmpty(roleIds)) {
             AuthPermissionInfoRespVO result = AuthConvert.INSTANCE.convert(user, Collections.emptyList(), Collections.emptyList());
-            appendCrmBusinessAdminPermission(result);
             return success(result);
         }
         List<RoleDO> roles = roleService.getRoleList(roleIds);
@@ -117,19 +115,9 @@ public class AuthController {
 
         // 2. 拼接结果返回
         AuthPermissionInfoRespVO result = AuthConvert.INSTANCE.convert(user, roles, menuList);
-        appendCrmBusinessAdminPermission(result);
         return success(result);
     }
 
-    /**
-     * 兼容历史数据：crm:business:admin 未登记菜单，但后端已按该权限码授权时，显式下发给前端。
-     */
-    private void appendCrmBusinessAdminPermission(AuthPermissionInfoRespVO result) {
-        if (result != null && result.getPermissions() != null
-                && permissionService.hasAnyPermissions(getLoginUserId(), CrmPermissionConstants.BUSINESS_ADMIN)) {
-            result.getPermissions().add(CrmPermissionConstants.BUSINESS_ADMIN);
-        }
-    }
 
     @PostMapping("/register")
     @PermitAll

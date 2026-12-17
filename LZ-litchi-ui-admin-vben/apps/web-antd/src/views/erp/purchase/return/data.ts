@@ -233,7 +233,6 @@ export function useFormItemColumns(
       field: 'stockCount',
       title: $t('erp.purchaseReturn.field.stock'),
       minWidth: 80,
-      formatter: 'formatAmount3',
     },
     {
       field: 'productBarCode',
@@ -254,7 +253,6 @@ export function useFormItemColumns(
     {
       field: 'inCount',
       title: $t('erp.purchaseReturn.field.inCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.inCount !== undefined,
@@ -262,7 +260,6 @@ export function useFormItemColumns(
     {
       field: 'returnCount',
       title: $t('erp.purchaseReturn.field.returnCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.returnCount !== undefined,
@@ -494,7 +491,6 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: $t('erp.purchaseReturn.field.totalCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {
@@ -614,19 +610,16 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: $t('erp.purchaseReturn.field.totalCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {
       field: 'inCount',
       title: $t('erp.purchaseReturn.field.inCount2'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {
       field: 'returnCount',
       title: $t('erp.purchaseReturn.field.returnCount2'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {

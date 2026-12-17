@@ -341,7 +341,7 @@ export function useGridColumns(): VxeTableGridOptions<FinancePayableApi.FinanceP
     /** 实际应付金额（应付金额 - 已抵扣定金） */
     {
       field: 'actualPrice',
-      title: $t('erp.payment.message.actualPayablePrice'),
+      title: $t('erp.financePayable.field.actualPrice'),
       minWidth: 120,
       formatter: 'formatToYuan',
     },
@@ -412,6 +412,77 @@ export function useGridColumns(): VxeTableGridOptions<FinancePayableApi.FinanceP
       width: 200,
       fixed: 'right',
       slots: { default: 'actions' },
+    },
+  ];
+}
+
+/** 应付单选择列表的字段 */
+export function usePayableGridColumns(): VxeTableGridOptions['columns'] {
+  return [
+    {
+      type: 'checkbox',
+      width: 50,
+      fixed: 'left',
+    },
+    {
+      field: 'no',
+      title: $t('erp.financePayable.field.no'),
+      width: 180,
+      fixed: 'left',
+    },
+    {
+      field: 'supplierName',
+      title: $t('erp.financePayable.field.supplierName'),
+      minWidth: 120,
+    },
+    {
+      field: 'bizType',
+      title: $t('erp.financePayable.field.bizType'),
+      minWidth: 120,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.ERP_FINANCE_PAYABLE_BIZ_TYPE },
+      },
+    },
+    {
+      field: 'bizNo',
+      title: $t('erp.financePayable.field.bizNo'),
+      minWidth: 160,
+    },
+    {
+      field: 'paymentPrice',
+      title: $t('erp.financePayable.field.paymentPrice'),
+      formatter: 'formatToYuan',
+      minWidth: 120,
+    },
+    {
+      field: 'actualPrice',
+      title: $t('erp.financePayable.field.actualPrice'),
+      formatter: 'formatToYuan',
+      minWidth: 120,
+    },
+    {
+      field: 'type',
+      title: $t('erp.financePayable.field.type'),
+      minWidth: 100,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.ERP_FINANCE_TYPE },
+      },
+    },
+    {
+      field: 'status',
+      title: $t('erp.financePayable.field.status'),
+      minWidth: 100,
+      cellRender: {
+        name: 'CellI18nDict',
+        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
+      },
+    },
+    {
+      field: 'actualPriceRemark',
+      title: $t('erp.financePayable.field.actualPriceRemark'),
+      minWidth: 180,
     },
   ];
 }

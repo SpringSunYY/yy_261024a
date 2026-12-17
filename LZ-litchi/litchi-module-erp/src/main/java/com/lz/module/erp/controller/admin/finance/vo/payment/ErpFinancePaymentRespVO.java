@@ -1,6 +1,5 @@
 package com.lz.module.erp.controller.admin.finance.vo.payment;
 
-import com.lz.framework.common.validation.i18n.I18nNotNull;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.lz.framework.excel.core.annotations.ExcelI18n;
@@ -125,7 +124,7 @@ public class ErpFinancePaymentRespVO {
         private BigDecimal actualPrice;
 
         @Schema(description = "实际应付金额说明（系统自动生成）", example = "随便")
-        private String verificationRemark;
+        private String actualPriceRemark;
 
         @Schema(description = "备注", example = "随便")
         private String remark;

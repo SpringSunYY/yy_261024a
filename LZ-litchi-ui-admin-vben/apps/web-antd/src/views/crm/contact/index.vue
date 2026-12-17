@@ -27,7 +27,9 @@ import Form from './modules/form.vue';
 const { push } = useRouter();
 const { hasAccessByCodes } = useAccess();
 const sceneType = ref<string>(CrmSceneType.OWNER);
-const hasBusinessAdmin = computed(() => hasAccessByCodes([CrmPermissionCode.BUSINESS_ADMIN]));
+const hasBusinessAdmin = computed(() =>
+  hasAccessByCodes([CrmPermissionCode.BUSINESS_ADMIN]),
+);
 
 const exportFileName = $t('crm.contact.contact');
 
@@ -43,7 +45,10 @@ function onRefresh() {
 
 /** 导出表格 */
 async function handleExport() {
-  const data = await exportContact({ ...(await gridApi.formApi.getValues()), sceneType: sceneType.value });
+  const data = await exportContact({
+    ...(await gridApi.formApi.getValues()),
+    sceneType: sceneType.value,
+  });
   downloadFileFromBlobPart({ fileName: `${exportFileName}.xls`, source: data });
 }
 

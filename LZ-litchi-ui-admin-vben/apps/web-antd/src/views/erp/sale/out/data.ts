@@ -132,7 +132,7 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'items',
-      label: $t('erp.saleOut.field.oderItems'),
+      label: $t('erp.saleOut.field.items'),
       component: 'Input',
       formItemClass: 'col-span-3',
     },
@@ -519,7 +519,6 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: $t('erp.saleOut.field.totalCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {
@@ -637,13 +636,11 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: $t('erp.saleOrder.field.totalCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {
       field: 'outCount',
       title: $t('erp.saleOrder.field.outCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
     },
     {

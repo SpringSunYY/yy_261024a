@@ -9,9 +9,10 @@ import { message, Modal } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getFinancePayableVerificationList } from '#/api/erp/finance/payable';
 import { $t } from '#/locales';
+import { usePayableGridColumns } from '#/views/erp/finance/payable/data';
 
 import { resetFormAndQuery } from '../../components/grid-query';
-import { usePayableGridColumns, usePayableGridFormSchema } from '../data';
+import { usePayableGridFormSchema } from '../data';
 
 const emit = defineEmits<{
   success: [rows: FinancePayableApi.FinancePayable[]];

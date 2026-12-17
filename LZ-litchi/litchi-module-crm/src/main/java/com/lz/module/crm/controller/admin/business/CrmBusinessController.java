@@ -133,7 +133,7 @@ public class CrmBusinessController {
     public CommonResult<List<CrmBusinessRespVO>> getSimpleContactList() {
         CrmBusinessPageReqVO reqVO = new CrmBusinessPageReqVO();
         reqVO.setPageSize(PAGE_SIZE_NONE); // 不分页
-        PageResult<CrmBusinessDO> pageResult = businessService.getBusinessPage(reqVO, getLoginUserId());
+        PageResult<CrmBusinessDO> pageResult = businessService.getBusinessSimplePage(reqVO, getLoginUserId());
         return success(convertList(pageResult.getList(), business -> // 只返回 id、name 字段
                 new CrmBusinessRespVO().setId(business.getId()).setName(business.getName())
                         .setCustomerId(business.getCustomerId())));
@@ -144,7 +144,7 @@ public class CrmBusinessController {
             description = "支持按商机名称模糊搜索、按负责人/客户筛选，主要用于前端的选择器")
     @PreAuthorize("@ss.hasPermission('crm:business:query')")
     public CommonResult<PageResult<CrmBusinessRespVO>> getBusinessSimplePage(@Valid CrmBusinessPageReqVO pageVO) {
-        PageResult<CrmBusinessDO> pageResult = businessService.getBusinessPage(pageVO, getLoginUserId());
+        PageResult<CrmBusinessDO> pageResult = businessService.getBusinessSimplePage(pageVO, getLoginUserId());
         return success(new PageResult<>(convertList(pageResult.getList(), business ->
                 new CrmBusinessRespVO().setId(business.getId()).setName(business.getName())
                         .setCustomerId(business.getCustomerId())

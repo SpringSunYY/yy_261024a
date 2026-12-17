@@ -12,7 +12,7 @@ export namespace ErpFinancePaymentApi {
     bizTotalPrice?: number; // 应付单的应付金额（账单口径）
     totalPrice: number; // 本次付款金额 = 实际应付金额（不可修改）
     actualPrice?: number; // 实际应付金额（应付金额 - 已抵扣定金）
-    verificationRemark?: string; // 实际应付金额说明（系统自动生成，如定金抵扣说明）
+    actualPriceRemark?: string; // 实际应付金额说明（系统自动生成，如定金抵扣说明）
     remark?: string; // 应付单自己备注（用户填写的）
     type?: number; // 应付类型
     paymentPrice?: number; // 应付金额（账单口径）

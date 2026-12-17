@@ -138,6 +138,13 @@ public interface CrmBusinessService {
     PageResult<CrmBusinessDO> getBusinessPage(CrmBusinessPageReqVO pageReqVO, Long userId);
 
     /**
+     * 获得商机分页（下拉选择器专用）
+     *
+     * <p>业务管理员可查询全部商机；普通用户仅可查询自己负责或拥有写权限的商机。
+     */
+    PageResult<CrmBusinessDO> getBusinessSimplePage(CrmBusinessPageReqVO pageReqVO, Long userId);
+
+    /**
      * 获得商机分页，基于指定客户
      *
      * 数据权限：基于 {@link CrmCustomerDO} 读取

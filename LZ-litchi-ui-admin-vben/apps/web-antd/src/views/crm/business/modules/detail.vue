@@ -8,21 +8,16 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAccess } from '@vben/access';
 import { Page, useVbenModal } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
-import { useUserStore } from '@vben/stores';
 
 import { Button, Card, Tabs } from 'ant-design-vue';
 
 import { getBusiness } from '#/api/crm/business';
 import { getOperateLogPage } from '#/api/crm/operateLog';
-import {
-  BizTypeEnum,
-  getPermissionList,
-  PermissionLevelEnum,
-} from '#/api/crm/permission';
+import { BizTypeEnum } from '#/api/crm/permission';
 import { useDescription } from '#/components/description';
 import { AsyncOperateLog } from '#/components/operate-log';
 import { $t } from '#/locales';
-import { CrmOwnerRecordBizType, CrmPermissionCode } from '#/utils/constants/crm';
+import { CrmOwnerRecordBizType } from '#/utils/constants/crm';
 import {
   BusinessDetailsInfo,
   BusinessForm,
@@ -34,6 +29,7 @@ import { FollowUp } from '#/views/crm/followup';
 import { OwnerRecordDetailsList } from '#/views/crm/ownerRecord';
 import { PermissionList, TransferForm } from '#/views/crm/permission';
 import { ProductDetailsList } from '#/views/crm/product';
+import { useCrmDetailPermission } from '#/utils/crmPermissionUtils';
 
 import { useDetailSchema } from './detail-data';
 
@@ -49,32 +45,8 @@ const business = ref<CrmBusinessApi.Business>({} as CrmBusinessApi.Business);
 const businessLogList = ref<SystemOperateLogApi.OperateLog[]>([]);
 
 const { hasAccessByCodes } = useAccess();
-const userStore = useUserStore();
-// 负责人/读写校验：由当前页直接拉取权限列表得出，不依赖团队成员 Tab 是否已渲染
-const validateOwnerUser = ref(false);
-const validateWrite = ref(false);
-
-/** 拉取权限列表，刷新负责人/读写状态（供顶部编辑、转移等按钮判断） */
-async function refreshPermissionState() {
-  // 业务管理员按负责人处理，即使没有团队成员记录也可以操作
-  const canWrite = hasAccessByCodes([CrmPermissionCode.BUSINESS_ADMIN]);
-  try {
-    const list = await getPermissionList({
-      bizId: businessId.value,
-      bizType: BizTypeEnum.CRM_BUSINESS,
-    });
-    const mine = list.find((item) => item.userId === userStore.userInfo?.id);
-    validateOwnerUser.value =
-      canWrite || mine?.level === PermissionLevelEnum.OWNER;
-    validateWrite.value =
-      validateOwnerUser.value ||
-      canWrite ||
-      mine?.level === PermissionLevelEnum.WRITE;
-  } catch {
-    validateOwnerUser.value = canWrite;
-    validateWrite.value = canWrite;
-  }
-}
+const { validateOwnerUser, validateWrite, refreshPermissionState } =
+  useCrmDetailPermission(businessId, BizTypeEnum.CRM_BUSINESS);
 
 const [Description] = useDescription({
   componentProps: {
