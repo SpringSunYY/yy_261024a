@@ -15,7 +15,7 @@ import type { ErpPurchaseOrderApi } from '#/api/erp/purchase/order';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { Spin, Table } from 'ant-design-vue';
+import { Divider, Spin, Table } from 'ant-design-vue';
 
 import { getPurchaseOrderDetailInfo } from '#/api/erp/purchase/order';
 import { useDescription } from '#/components/description';
@@ -87,7 +87,7 @@ const [BaseDescription] = useDescription({
   componentProps: {
     title: $t('erp.purchaseOrder.purchaseOrder'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useDetailBaseSchema(),
 });
@@ -119,6 +119,7 @@ const returnPayableList = computed(() =>
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
+        <Divider />
         <div class="mb-2 mt-4 font-medium">
           {{ $t('erp.purchaseOrder.field.items') }}
         </div>
@@ -132,6 +133,7 @@ const returnPayableList = computed(() =>
         />
 
         <template v-if="inList.length > 0">
+          <Divider />
           <div class="mb-2 mt-6 font-medium">
             {{ $t('erp.purchaseIn.purchaseIn') }}
           </div>
@@ -145,6 +147,7 @@ const returnPayableList = computed(() =>
           />
         </template>
 
+        <Divider />
         <template v-if="returnList.length > 0">
           <div class="mb-2 mt-6 font-medium">
             {{ $t('erp.purchaseReturn.purchaseReturn') }}
@@ -158,7 +161,6 @@ const returnPayableList = computed(() =>
             row-key="id"
           />
         </template>
-
         <div
           v-if="
             payableList.length > 0 ||

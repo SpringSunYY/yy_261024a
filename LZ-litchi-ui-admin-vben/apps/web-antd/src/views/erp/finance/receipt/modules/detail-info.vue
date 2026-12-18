@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { TableColumnsType } from 'ant-design-vue';
+import {Divider, type TableColumnsType} from 'ant-design-vue';
 
 /**
  * 财务收款单 - 详情
@@ -90,7 +90,7 @@ const [BaseDescription] = useDescription({
   componentProps: {
     title: $t('erp.receipt.receipt'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useDetailBaseSchema(),
 });
@@ -116,6 +116,7 @@ const itemColumns: TableColumnsType = useFinanceReceivableDetailInfoColumns();
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
+        <Divider />
         <template v-if="receivables.length > 0">
           <div class="mb-2 mt-4 font-medium">
             {{ $t('erp.receipt.field.receivables') }}

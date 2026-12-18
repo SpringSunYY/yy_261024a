@@ -16,7 +16,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { Spin, Table } from 'ant-design-vue';
+import { Divider, Spin, Table } from 'ant-design-vue';
 
 import { getStockOut } from '#/api/erp/stock/out';
 import { useDescription } from '#/components/description';
@@ -87,7 +87,7 @@ const [BaseDescription] = useDescription({
   componentProps: {
     title: $t('erp.stockOut.stockOut'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useDetailBaseSchema(),
 });
@@ -113,6 +113,7 @@ const itemColumns: TableColumnsType = useDetailItemColumns();
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
+        <Divider />
         <template v-if="items.length > 0">
           <div class="mb-2 mt-4 font-medium">
             {{ $t('erp.stockOut.field.items') }}

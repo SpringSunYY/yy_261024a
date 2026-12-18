@@ -244,7 +244,7 @@ export function useFormItemColumns(
     },
     {
       field: 'totalProductPrice',
-      title: $t('erp.saleOrder.field.productAmount'),
+      title: $t('erp.saleOrder.field.totalProductPrice'),
       minWidth: 120,
       fixed: 'right',
       formatter: 'formatToYuan',
@@ -265,7 +265,7 @@ export function useFormItemColumns(
     },
     {
       field: 'totalPrice',
-      title: $t('erp.saleOrder.field.taxAmountTotal'),
+      title: $t('erp.saleOrder.field.totalPrice'),
       minWidth: 120,
       fixed: 'right',
       formatter: 'formatToYuan',
@@ -476,13 +476,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'totalProductPrice',
-      title: $t('erp.saleOrder.field.amountTotal'),
+      title: $t('erp.saleOrder.field.totalProductPrice'),
       formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
-      title: $t('erp.saleOrder.field.taxAmountTotal2'),
+      title: $t('erp.saleOrder.field.totalPrice'),
       formatter: 'formatToYuan',
       minWidth: 120,
     },

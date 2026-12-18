@@ -27,12 +27,12 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     },
     {
       field: 'totalProductPrice',
-      label: $t('erp.saleOut.field.productAmount'),
+      label: $t('erp.saleOut.field.totalProductPrice'),
       content: (row) => formateToYuan(row?.totalProductPrice, $t) as string,
     },
     {
       field: 'totalTaxPrice',
-      label: $t('erp.saleOut.field.taxPrice'),
+      label: $t('erp.saleOut.field.totalTaxPrice'),
       content: (row) => formateToYuan(row?.totalTaxPrice, $t) as string,
     },
     {
@@ -73,11 +73,12 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
           type: DICT_TYPE.COMMON_AUDIT_STATUS,
           value: row?.status,
         }),
+      span: 3,
     },
     {
       field: 'remark',
       label: $t('erp.saleOut.field.remark'),
-      span: 1,
+      span: 3,
     },
   ];
 }

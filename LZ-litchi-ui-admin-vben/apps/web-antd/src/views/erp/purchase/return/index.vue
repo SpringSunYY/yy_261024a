@@ -366,7 +366,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               auth: ['erp:purchase-return:update-status'],
               popConfirm: {
-                title: $t('erp.purchaseRenturn.message.confirmAntiAudit', [
+                title: $t('erp.purchaseReturn.message.confirmAntiAudit', [
                   $t('crm.contract.action.antiAudit'),
                   row.no,
                 ]),

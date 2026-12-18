@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { TableColumnsType } from 'ant-design-vue';
+import {Divider, type TableColumnsType} from 'ant-design-vue';
 
 /**
  * 销售退货单 - 详情
@@ -96,7 +96,7 @@ const [BaseDescription] = useDescription({
   componentProps: {
     title: $t('erp.saleReturn.saleReturn'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useDetailBaseSchema(),
 });
@@ -125,6 +125,7 @@ const receivableColumns: TableColumnsType = useDetailReceivableColumns();
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
+        <Divider />
         <div class="mb-2 mt-4 font-medium">
           {{ $t('erp.saleReturn.field.items') }}
         </div>

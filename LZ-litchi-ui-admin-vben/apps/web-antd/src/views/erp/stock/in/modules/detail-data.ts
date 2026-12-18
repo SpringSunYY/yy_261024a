@@ -27,7 +27,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     },
     {
       field: 'totalPrice',
-      label: $t('erp.stockIn.field.totalAmount'),
+      label: $t('erp.stockIn.field.totalPrice'),
       content: (row) => formateToYuan(row?.totalPrice, $t),
     },
     {
@@ -38,11 +38,12 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
           type: DICT_TYPE.COMMON_AUDIT_STATUS,
           value: row?.status,
         }),
+      span: 3,
     },
     {
       field: 'remark',
       label: $t('erp.stockIn.field.remark'),
-      span: 1,
+      span: 3,
     },
   ];
 }

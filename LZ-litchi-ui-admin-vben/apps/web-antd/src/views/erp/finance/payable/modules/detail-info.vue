@@ -1,4 +1,12 @@
 <script lang="ts" setup>
+import type { TableColumnsType } from 'ant-design-vue';
+
+import type { FinancePayableApi } from '#/api/erp/finance/payable';
+
+import { computed, ref, watch } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+
 /**
  * 应付单 - 详情
  *
@@ -8,14 +16,7 @@
  * 1. BPM 工作流「业务表单」的表单查看路由：通过 id 属性传入应付单编号，直接内联渲染
  * 2. 列表页「查看详情」弹窗：通过弹窗数据 { id } 传入应付单编号，弹窗内渲染
  */
-import type { TableColumnsType } from 'ant-design-vue';
-
-import type { FinancePayableApi } from '#/api/erp/finance/payable';
-
-import { computed, ref, watch } from 'vue';
-
-import { useVbenModal } from '@vben/common-ui';
-
+import { Divider } from 'ant-design-vue';
 import { Spin, Table } from 'ant-design-vue';
 
 import { getFinancePayableDetailInfo } from '#/api/erp/finance/payable';
@@ -92,7 +93,7 @@ const [BaseDescription] = useDescription({
   componentProps: {
     title: $t('erp.financePayable.financePayable'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useDetailBaseSchema(),
 });
@@ -102,7 +103,7 @@ const [OrderDescription] = useDescription({
   componentProps: {
     title: $t('erp.purchaseOrder.purchaseOrder'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useDetailOrderSchema(),
 });
@@ -128,10 +129,8 @@ const orderItemColumns: TableColumnsType = useDetailOrderItemColumns();
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
+        <Divider />
         <template v-if="order?.id">
-          <div class="mb-2 mt-6 font-medium">
-            {{ $t('erp.purchaseOrder.purchaseOrder') }}
-          </div>
           <OrderDescription :data="order" />
           <div class="mb-2 mt-4 font-medium">
             {{ $t('erp.purchaseOrder.field.items') }}

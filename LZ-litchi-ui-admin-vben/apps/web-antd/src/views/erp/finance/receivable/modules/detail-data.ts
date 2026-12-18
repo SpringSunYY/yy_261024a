@@ -91,17 +91,17 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       field: 'createTime',
       label: $t('erp.financeReceivable.field.createTime'),
       content: (row) => formatDateTime(row?.createTime) as string,
-      span: 4,
+      span: 3,
     },
     {
       field: 'remark',
       label: $t('erp.financeReceivable.field.remark'),
-      span: 4,
+      span: 3,
     },
     {
       field: 'actualPriceRemark',
       label: $t('erp.financeReceivable.field.actualPriceRemark'),
-      span: 4,
+      span: 3,
     },
   ];
 }

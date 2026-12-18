@@ -277,6 +277,13 @@ function onChangeSceneType(key: number | string) {
                 row.auditStatus === CommonAuditStatusEnum.DRAFT ||
                 row.auditStatus === CommonAuditStatusEnum.REJECT,
             },
+            {
+              label: $t('common.detail'),
+              type: 'link',
+              icon: ACTION_ICON.VIEW,
+              auth: ['crm:contract:query'],
+              onClick: handleDetail.bind(null, row),
+            },
           ]"
           :drop-down-actions="[
             {
@@ -307,12 +314,6 @@ function onChangeSceneType(key: number | string) {
                 confirm: handleAntiAudit.bind(null, row),
               },
               ifShow: row.auditStatus === CommonAuditStatusEnum.APPROVE,
-            },
-            {
-              label: $t('common.detail'),
-              type: 'link',
-              auth: ['crm:contract:query'],
-              onClick: handleDetail.bind(null, row),
             },
             {
               label: $t('common.delete'),

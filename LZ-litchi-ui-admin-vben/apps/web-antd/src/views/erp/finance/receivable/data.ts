@@ -350,7 +350,7 @@ export function useGridColumns(): VxeTableGridOptions<FinanceReceivableApi.Finan
     /** 实际应收金额（应收金额 - 已抵扣定金） */
     {
       field: 'actualPrice',
-      title: $t('erp.financeReceivable.actualPrice'),
+      title: $t('erp.financeReceivable.field.actualPrice'),
       minWidth: 120,
       formatter: 'formatToYuan',
     },
@@ -418,7 +418,7 @@ export function useGridColumns(): VxeTableGridOptions<FinanceReceivableApi.Finan
     },
     {
       field: 'productPriceRemark',
-      title: $t('erp.financeReceivable.field.productPriceRemark'),
+      title: $t('erp.financeReceivable.field.remark'),
       minWidth: 120,
     },
     {

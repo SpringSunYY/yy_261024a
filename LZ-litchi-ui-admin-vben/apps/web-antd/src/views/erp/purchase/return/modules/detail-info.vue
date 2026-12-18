@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { TableColumnsType } from 'ant-design-vue';
+import {Divider, type TableColumnsType} from 'ant-design-vue';
 
 /**
  * 采购退货单 - 详情
@@ -97,7 +97,7 @@ const [BaseDescription] = useDescription({
   componentProps: {
     title: $t('erp.purchaseReturn.purchaseReturn'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useDetailBaseSchema(),
 });
@@ -126,6 +126,7 @@ const payableColumns: TableColumnsType = useDetailPayableColumns();
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
+        <Divider />
         <div class="mb-2 mt-4 font-medium">
           {{ $t('erp.purchaseReturn.field.items') }}
         </div>
@@ -139,6 +140,7 @@ const payableColumns: TableColumnsType = useDetailPayableColumns();
         />
 
         <template v-if="payableList.length > 0">
+          <Divider />
           <div class="mb-2 mt-6 font-medium">
             {{ $t('erp.financePayable.financePayable') }}
           </div>

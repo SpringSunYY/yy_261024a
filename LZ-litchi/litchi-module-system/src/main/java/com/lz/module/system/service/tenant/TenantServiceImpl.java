@@ -546,6 +546,9 @@ public class TenantServiceImpl implements TenantService {
     //为什么这里不关闭租户，因为这里的@TenantJob已经遍历所有的租户了，
     // 所以不需要关闭租户来一个一个查询
     public String autoUpdateTenantPackageSubscribeStatus() {
+        if (isSystemTenant()){
+            return "系统租户，不执行自动更新";
+        }
         //1、先处理结束的套餐，套餐类型为套餐、结束时间在当前时间之前的，更新为已结束
         int updateCountEnd = tenantPackageSubscribeMapper.updateTenantPackageSubscribeStatusToEnd();
         log.info("[autoUpdateTenantPackageSubscribeStatus][更新套餐订阅为结束，结果为: {}]", updateCountEnd);

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { TableColumnsType } from 'ant-design-vue';
+import {Divider, type TableColumnsType} from 'ant-design-vue';
 
 /**
  * ERP 销售订单 - 详情
@@ -129,7 +129,7 @@ const [BaseDescription] = useDescription({
   componentProps: {
     title: $t('erp.saleOrder.saleOrder'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useDetailBaseSchema(),
 });
@@ -139,7 +139,7 @@ const [ContractDescription] = useDescription({
   componentProps: {
     title: $t('crm.contract.contract'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useContractBaseSchema(),
 });
@@ -179,7 +179,9 @@ const returnReceivableList = computed(() =>
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
+        <Divider />
         <ContractDescription v-if="contractData?.id" :data="contractData" />
+        <Divider />
         <div class="mb-2 mt-4 font-medium">
           {{ $t('erp.saleOrder.field.items') }}
         </div>

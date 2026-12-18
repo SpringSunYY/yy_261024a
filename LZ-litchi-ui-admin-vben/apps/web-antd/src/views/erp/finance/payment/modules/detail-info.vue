@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { TableColumnsType } from 'ant-design-vue';
+import {Divider, type TableColumnsType} from 'ant-design-vue';
 
 /**
  * 财务付款单 - 详情
@@ -90,7 +90,7 @@ const [BaseDescription] = useDescription({
   componentProps: {
     title: $t('erp.payment.payment'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useDetailBaseSchema(),
 });
@@ -116,6 +116,7 @@ const itemColumns: TableColumnsType = useFinancePayableDetailInfoColumns();
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
+        <Divider />
         <template v-if="payables.length > 0">
           <div class="mb-2 mt-4 font-medium">
             {{ $t('erp.payment.field.payables') }}

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { TableColumnsType } from 'ant-design-vue';
+import {Divider, type TableColumnsType} from 'ant-design-vue';
 
 /**
  * 其它入库单 - 详情
@@ -87,7 +87,7 @@ const [BaseDescription] = useDescription({
   componentProps: {
     title: $t('erp.stockIn.stockIn'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useDetailBaseSchema(),
 });
@@ -113,6 +113,7 @@ const itemColumns: TableColumnsType = useDetailItemColumns();
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
+        <Divider />
         <template v-if="items.length > 0">
           <div class="mb-2 mt-4 font-medium">
             {{ $t('erp.stockIn.field.items') }}

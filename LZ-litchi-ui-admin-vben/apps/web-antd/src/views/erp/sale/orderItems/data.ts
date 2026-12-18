@@ -334,6 +334,7 @@ export function useGridColumns(): VxeTableGridOptions<SaleOrderItemsApi.SaleOrde
       title: $t('erp.saleOrderItems.field.count'),
       minWidth: 120,
       sortable: true,
+      fixed: 'right',
     },
     /** 备注 */
     {

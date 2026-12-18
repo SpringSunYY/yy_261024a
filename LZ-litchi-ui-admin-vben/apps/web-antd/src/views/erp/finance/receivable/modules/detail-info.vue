@@ -8,7 +8,7 @@
  * 1. BPM 工作流「业务表单」的表单查看路由：通过 id 属性传入应收单编号，直接内联渲染
  * 2. 列表页「查看详情」弹窗：通过弹窗数据 { id } 传入应收单编号，弹窗内渲染
  */
-import type { TableColumnsType } from 'ant-design-vue';
+import {Divider, type TableColumnsType} from 'ant-design-vue';
 
 import type { FinanceReceivableApi } from '#/api/erp/finance/receivable';
 
@@ -93,7 +93,7 @@ const [BaseDescription] = useDescription({
   componentProps: {
     title: $t('erp.financeReceivable.financeReceivable'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useDetailBaseSchema(),
 });
@@ -103,7 +103,7 @@ const [OrderDescription] = useDescription({
   componentProps: {
     title: $t('erp.saleOrder.saleOrder'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useDetailOrderSchema(),
 });
@@ -129,14 +129,10 @@ const orderItemColumns: TableColumnsType = useDetailOrderItemColumns();
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
+        <Divider />
         <template v-if="order?.id">
-          <div class="mb-2 mt-6 font-medium">
-            {{ $t('erp.saleOrder.saleOrder') }}
-          </div>
           <OrderDescription :data="order" />
-          <div class="mb-2 mt-4 font-medium">
-            {{ $t('erp.saleOrder.field.items') }}
-          </div>
+          <Divider />
           <Table
             :columns="orderItemColumns"
             :data-source="orderItems"

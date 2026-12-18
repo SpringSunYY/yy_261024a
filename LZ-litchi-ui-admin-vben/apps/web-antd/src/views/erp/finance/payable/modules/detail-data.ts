@@ -86,12 +86,12 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     {
       field: 'remark',
       label: $t('erp.financePayable.field.remark'),
-      span: 4,
+      span: 3,
     },
     {
       field: 'actualPriceRemark',
       label: $t('erp.financePayable.field.actualPriceRemark'),
-      span: 4,
+      span: 3,
     },
   ];
 }

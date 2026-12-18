@@ -163,7 +163,7 @@ export function useContractDetailListColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'totalPrice',
-      title: $t('erp.saleOrder.field.taxAmountTotal'),
+      title: $t('erp.saleOrder.field.totalPrice'),
       formatter: 'formatToYuan',
     },
   ];

@@ -374,7 +374,7 @@ export function useProductEditTableColumns(
     },
     {
       field: 'totalProductPrice',
-      title: $t('erp.saleOrder.field.productAmount'),
+      title: $t('erp.saleOrder.field.totalProductPrice'),
       minWidth: 120,
       fixed: 'right',
       formatter: 'formatToYuan',
@@ -395,7 +395,7 @@ export function useProductEditTableColumns(
     },
     {
       field: 'totalPrice',
-      title: $t('erp.saleOrder.field.taxAmountTotal'),
+      title: $t('erp.saleOrder.field.totalPrice'),
       minWidth: 120,
       fixed: 'right',
       formatter: 'formatToYuan',

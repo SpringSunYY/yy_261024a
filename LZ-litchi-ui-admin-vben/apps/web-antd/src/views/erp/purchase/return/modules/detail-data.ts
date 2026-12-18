@@ -30,7 +30,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     },
     {
       field: 'totalTaxPrice',
-      label: $t('erp.purchaseReturn.field.taxPrice'),
+      label: $t('erp.purchaseReturn.field.totalTaxPrice'),
       content: (row) => formateToYuan(row?.totalTaxPrice, $t) as string,
     },
     {
@@ -75,7 +75,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     {
       field: 'remark',
       label: $t('erp.purchaseReturn.field.remark'),
-      span: 1,
+      span: 3,
     },
   ];
 }

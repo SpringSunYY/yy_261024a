@@ -16,13 +16,13 @@ import { computed, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { Spin, Table } from 'ant-design-vue';
+import { Divider, Spin, Table } from 'ant-design-vue';
 
 import { getSaleOutDetailInfo } from '#/api/erp/sale/out';
 import { useDescription } from '#/components/description';
 import { $t } from '#/locales';
-
 import { useFinanceReceivableDetailInfoColumns as useDetailReceivableColumns } from '#/views/erp/finance/receivable/modules/detail-data';
+
 import { useDetailBaseSchema, useDetailItemColumns } from './detail-data';
 
 const props = defineProps<{
@@ -96,7 +96,7 @@ const [BaseDescription] = useDescription({
   componentProps: {
     title: $t('erp.saleOut.saleOut'),
     bordered: false,
-    column: 4,
+    column: 3,
   },
   schema: useDetailBaseSchema(),
 });
@@ -125,6 +125,7 @@ const receivableColumns: TableColumnsType = useDetailReceivableColumns();
     <Spin :spinning="loading">
       <div class="px-6 py-4">
         <BaseDescription :data="data" />
+        <Divider />
         <div class="mb-2 mt-4 font-medium">
           {{ $t('erp.saleOut.field.items') }}
         </div>
@@ -137,7 +138,7 @@ const receivableColumns: TableColumnsType = useDetailReceivableColumns();
           row-key="id"
         />
 
-        <template v-if="receivableList.length">
+        <template v-if="receivableList.length > 0">
           <div class="mb-2 mt-6 font-medium">
             {{ $t('erp.financeReceivable.financeReceivable') }}
           </div>

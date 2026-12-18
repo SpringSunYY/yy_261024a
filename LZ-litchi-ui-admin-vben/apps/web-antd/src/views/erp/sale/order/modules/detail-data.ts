@@ -62,13 +62,13 @@ export function useContractSaleOrderColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'totalProductPrice',
-      title: $t('erp.saleOrder.field.amountTotal'),
+      title: $t('erp.saleOrder.field.totalProductPrice'),
       formatter: 'formatToYuan',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
-      title: $t('erp.saleOrder.field.taxAmountTotal2'),
+      title: $t('erp.saleOrder.field.totalPrice'),
       formatter: 'formatToYuan',
       minWidth: 120,
     },
@@ -108,7 +108,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     },
     {
       field: 'totalProductPrice',
-      label: $t('erp.saleOrder.field.productAmount'),
+      label: $t('erp.saleOrder.field.totalProductPrice'),
       content: (row) => formateToYuan(row?.totalProductPrice, $t),
     },
     {
@@ -153,7 +153,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     {
       field: 'remark',
       label: $t('erp.saleOrder.field.remark'),
-      span: 4,
+      span: 3,
     },
   ];
 }

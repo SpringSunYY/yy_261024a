@@ -53,7 +53,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     {
       field: 'remark',
       label: $t('erp.receipt.field.remark'),
-      span: 2,
+      span: 3,
     },
   ];
 }
