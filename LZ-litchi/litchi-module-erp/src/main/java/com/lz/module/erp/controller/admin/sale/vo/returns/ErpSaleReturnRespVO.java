@@ -54,6 +54,9 @@ public class ErpSaleReturnRespVO {
     @Schema(description = "退货员编号", example = "1888")
     private Long saleUserId;
 
+    @Schema(description = "退货员名称", example = "李四")
+    private String saleUserName;
+
     @Schema(description = "退货时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("退货时间")
     @ExcelI18n(i18nKey = "erp.saleReturn.field.returnTime")

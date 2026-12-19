@@ -62,12 +62,12 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'supplierId',
-      label: $t('erp.purchaseReturn.field.supplierIdName'),
+      label: $t('erp.purchaseReturn.field.supplierName'),
       component: 'ApiSelect',
       componentProps: {
         disabled: true,
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.purchaseReturn.field.supplierIdName'),
+          $t('erp.purchaseReturn.field.supplierName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -178,11 +178,11 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'accountId',
-      label: $t('erp.purchaseReturn.field.accountIdName'),
+      label: $t('erp.purchaseReturn.field.accountName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.purchaseReturn.field.accountIdName'),
+          $t('erp.purchaseReturn.field.accountName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -219,7 +219,7 @@ export function useFormItemColumns(
     },
     {
       field: 'warehouseId',
-      title: $t('erp.purchaseReturn.field.warehouseIdName'),
+      title: $t('erp.purchaseReturn.field.warehouseName'),
       minWidth: 200,
       slots: { default: 'warehouseId' },
     },
@@ -332,11 +332,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'productId',
-      label: $t('erp.purchaseReturn.field.productIdName'),
+      label: $t('erp.purchaseReturn.field.productName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.purchaseReturn.field.productIdName'),
+          $t('erp.purchaseReturn.field.productName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -356,11 +356,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'supplierId',
-      label: $t('erp.purchaseReturn.field.supplierIdName'),
+      label: $t('erp.purchaseReturn.field.supplierName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.purchaseReturn.field.supplierIdName'),
+          $t('erp.purchaseReturn.field.supplierName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -371,11 +371,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'warehouseId',
-      label: $t('erp.purchaseReturn.field.warehouseIdName'),
+      label: $t('erp.purchaseReturn.field.warehouseName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.purchaseReturn.field.warehouseIdName'),
+          $t('erp.purchaseReturn.field.warehouseName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -468,13 +468,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'productNames',
-      title: $t('erp.purchaseReturn.field.productIdName'),
+      title: $t('erp.purchaseReturn.field.productName'),
       showOverflow: 'tooltip',
       minWidth: 120,
     },
     {
       field: 'supplierName',
-      title: $t('erp.purchaseReturn.field.supplierIdName'),
+      title: $t('erp.purchaseReturn.field.supplierName'),
       minWidth: 120,
     },
     {
@@ -546,11 +546,11 @@ export function useOrderGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'productId',
-      label: $t('erp.purchaseReturn.field.productIdName'),
+      label: $t('erp.purchaseReturn.field.productName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.purchaseReturn.field.productIdName'),
+          $t('erp.purchaseReturn.field.productName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -587,13 +587,13 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'productNames',
-      title: $t('erp.purchaseReturn.field.productIdName'),
+      title: $t('erp.purchaseReturn.field.productName'),
       showOverflow: 'tooltip',
       minWidth: 120,
     },
     {
       field: 'supplierName',
-      title: $t('erp.purchaseReturn.field.supplierIdName'),
+      title: $t('erp.purchaseReturn.field.supplierName'),
       minWidth: 120,
     },
     {

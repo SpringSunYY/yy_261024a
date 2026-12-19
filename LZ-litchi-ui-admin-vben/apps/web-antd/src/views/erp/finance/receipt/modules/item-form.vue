@@ -95,8 +95,8 @@ watch(
           exist.no = item.no ?? exist.no;
           exist.bizNo = item.bizNo ?? exist.bizNo;
           exist.remark = item.remark;
-          exist.verificationRemark =
-            item.verificationRemark ?? exist.verificationRemark;
+          exist.actualPriceRemark =
+            item.actualPriceRemark ?? exist.actualPriceRemark;
         }
       });
       return;
@@ -167,8 +167,8 @@ async function handleAddReceivable(
       exist.no = row.no ?? exist.no;
       exist.bizType = row.bizType ?? exist.bizType;
       exist.bizNo = row.bizNo ?? exist.bizNo;
-      exist.verificationRemark =
-        row.actualPriceRemark ?? exist.verificationRemark;
+      exist.actualPriceRemark =
+        row.actualPriceRemark ?? exist.actualPriceRemark;
       return;
     }
     tableData.value.push({
@@ -184,7 +184,7 @@ async function handleAddReceivable(
       totalPrice: row.actualPrice ?? 0,
       remark: undefined,
       // 系统自动生成的说明（定金抵扣说明），只读展示
-      verificationRemark: row.actualPriceRemark,
+      actualPriceRemark: row.actualPriceRemark,
     });
   });
   // 注意：此处必须显式刷新表格，否则 VxeGrid 不会感知到行数变化
@@ -217,10 +217,10 @@ function handleRowChange(row: any) {
 
 /** 表单校验 */
 function validate() {
-  // 检查是否有明细
-  if (tableData.value.length === 0) {
-    throw new Error($t('erp.receipt.message.pleaseAddReceiptDetail'));
-  }
+  // 检查是否有明细当前可以为空
+  // if (tableData.value.length === 0) {
+  //   throw new Error($t('erp.receipt.message.pleaseAddReceiptDetail'));
+  // }
 }
 
 defineExpose({ validate });

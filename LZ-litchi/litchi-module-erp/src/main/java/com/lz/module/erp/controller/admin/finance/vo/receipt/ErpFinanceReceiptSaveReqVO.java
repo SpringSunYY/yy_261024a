@@ -25,12 +25,16 @@ public class ErpFinanceReceiptSaveReqVO {
     private Long financeUserId;
 
     @Schema(description = "客户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "29399")
-    @I18nNotNull(i18nKey = "erp.financeReceipt.back.customerId.notNull", message = "客户编号不能为空")
+//    @I18nNotNull(i18nKey = "erp.financeReceipt.back.customerId.notNull", message = "客户编号不能为空")
     private Long customerId;
 
     @Schema(description = "收款账户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "28989")
     @I18nNotNull(i18nKey = "erp.financeReceipt.back.accountId.notNull", message = "收款账户编号不能为空")
     private Long accountId;
+
+    @Schema(description = "合计金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "13100")
+    @I18nNotNull(i18nKey = "erp.financeReceipt.back.totalPrice.notNull", message = "合计金额不能为空")
+    private BigDecimal totalPrice;
 
     @Schema(description = "优惠金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "11600")
     @I18nNotNull(i18nKey = "erp.financeReceipt.back.discountPrice.notNull", message = "优惠金额不能为空")

@@ -131,13 +131,13 @@ VALUES ('付款单-应付单编号不能为空', 'erp.financePayment.back.payabl
 -- 10. totalPrice - 不能为空
 DELETE FROM infra_i18n_key WHERE message_key = 'erp.financePayment.back.totalPrice.notNull';
 INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款单-应付金额不能为空', 'erp.financePayment.back.totalPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('付款单-合计金额不能为空', 'erp.financePayment.back.totalPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.totalPrice.notNull' AND locale = @LOCALE_EN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款单-应付金额不能为空', 'erp.financePayment.back.totalPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance payment payable total price cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('付款单-合计金额不能为空', 'erp.financePayment.back.totalPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance payment total price cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 DELETE FROM infra_i18n_message WHERE message_key = 'erp.financePayment.back.totalPrice.notNull' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('付款单-应付金额不能为空', 'erp.financePayment.back.totalPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '付款单应付金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('付款单-合计金额不能为空', 'erp.financePayment.back.totalPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '付款单合计金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
 -- =============================================
 -- 错误码文案：付款单
@@ -248,13 +248,13 @@ VALUES ('收款单-应收单编号不能为空', 'erp.financeReceipt.back.receiv
 -- 19. totalPrice - 不能为空
 DELETE FROM infra_i18n_key WHERE message_key = 'erp.financeReceipt.back.totalPrice.notNull';
 INSERT INTO infra_i18n_key (message_name, message_key, is_system, module_type, use_type, order_num, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款单-应收金额不能为空', 'erp.financeReceipt.back.totalPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('收款单-合计金额不能为空', 'erp.financeReceipt.back.totalPrice.notNull', @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, @ORDER_NUM, @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.totalPrice.notNull' AND locale = @LOCALE_EN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款单-应收金额不能为空', 'erp.financeReceipt.back.totalPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance receipt receivable total price cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('收款单-合计金额不能为空', 'erp.financeReceipt.back.totalPrice.notNull', @LOCALE_EN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, 'finance receipt total price cannot be empty', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 DELETE FROM infra_i18n_message WHERE message_key = 'erp.financeReceipt.back.totalPrice.notNull' AND locale = @LOCALE_ZH_CN;
 INSERT INTO infra_i18n_message (message_name, message_key, locale, locale_target, is_system, module_type, use_type, message, remark, creator, create_time, updater, update_time, deleted)
-VALUES ('收款单-应收金额不能为空', 'erp.financeReceipt.back.totalPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '收款单应收金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
+VALUES ('收款单-合计金额不能为空', 'erp.financeReceipt.back.totalPrice.notNull', @LOCALE_ZH_CN, @LOCALE_TARGET_BACKEND, @IS_SYSTEM, @MODULE_TYPE, @USE_TYPE_EXCEPTION, '收款单合计金额不能为空', @REMARK, @CREATOR, NOW(), @CREATOR, NOW(), 0);
 
 -- =============================================
 -- 错误码文案：收款单

@@ -38,6 +38,7 @@ import com.lz.module.erp.service.stock.ErpStockRecordService;
 import com.lz.module.erp.service.stock.ErpStockService;
 import com.lz.module.erp.service.stock.bo.ErpStockRecordCreateReqBO;
 import com.lz.module.system.api.user.AdminUserApi;
+import com.lz.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -434,11 +435,14 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         customerIds.add(saleReturn.getCustomerId());
         customerIds.addAll(convertSet(receivableList, ErpFinanceReceivableDO::getCustomerId));
         Map<Long, CrmCustomerCommonVO> customerMap = crmCustomerApi.getCustomerMap(customerIds);
+        Map<Long, AdminUserRespDTO> userMap = saleReturn.getSaleUserId() == null ? Collections.emptyMap()
+                : adminUserApi.getUserMap(Collections.singleton(saleReturn.getSaleUserId()));
         Map<Long, String> receiptNoMap = financeReceiptService.getFinanceReceiptNoMap(
                 convertSet(receivableList, ErpFinanceReceivableDO::getReceiptId));
         // 5. 组装退货单与应收单
         detailInfo.setSaleReturn(BeanUtils.toBean(saleReturn, ErpSaleReturnRespVO.class, vo -> {
             MapUtils.findAndThen(customerMap, saleReturn.getCustomerId(), c -> vo.setCustomerName(c.getName()));
+            MapUtils.findAndThen(userMap, saleReturn.getSaleUserId(), user -> vo.setSaleUserName(user.getNickname()));
             vo.setItems(BeanUtils.toBean(saleReturnItemList, ErpSaleReturnRespVO.Item.class, item -> {
                 ErpStockDO stock = stockMap.get(item.getProductId() + "_" + item.getWarehouseId());
                 item.setStockCount(stock != null ? stock.getCount() : BigDecimal.ZERO);

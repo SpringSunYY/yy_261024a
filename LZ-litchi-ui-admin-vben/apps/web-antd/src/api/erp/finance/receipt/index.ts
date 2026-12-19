@@ -18,6 +18,7 @@ export namespace ErpFinanceReceiptApi {
     isBind?: number; // 是否绑定收款单
     isVerification?: number; // 是否核销
     status?: number; // 审批状态
+    actualPriceRemark?: string; // 实际应收金额的说明
   }
 
   /** 收款单信息 */

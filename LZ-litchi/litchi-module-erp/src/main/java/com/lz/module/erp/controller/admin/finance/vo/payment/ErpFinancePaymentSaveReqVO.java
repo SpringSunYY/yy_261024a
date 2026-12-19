@@ -1,6 +1,5 @@
 package com.lz.module.erp.controller.admin.finance.vo.payment;
 
-import com.lz.framework.common.validation.i18n.I18nNotEmpty;
 import com.lz.framework.common.validation.i18n.I18nNotNull;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -25,12 +24,16 @@ public class ErpFinancePaymentSaveReqVO {
     private Long financeUserId;
 
     @Schema(description = "供应商编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "29399")
-    @I18nNotNull(i18nKey = "erp.financePayment.back.supplierId.notNull", message = "供应商编号不能为空")
+//    @I18nNotNull(i18nKey = "erp.financePayment.back.supplierId.notNull", message = "供应商编号不能为空")
     private Long supplierId;
 
     @Schema(description = "付款账户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "28989")
     @I18nNotNull(i18nKey = "erp.financePayment.back.accountId.notNull", message = "付款账户编号不能为空")
     private Long accountId;
+
+    @Schema(description = "合计金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "13100")
+    @I18nNotNull(i18nKey = "erp.financePayment.back.totalPrice.notNull", message = "合计金额不能为空")
+    private BigDecimal totalPrice;
 
     @Schema(description = "优惠金额，单位：元", requiredMode = Schema.RequiredMode.REQUIRED, example = "11600")
     @I18nNotNull(i18nKey = "erp.financePayment.back.discountPrice.notNull", message = "优惠金额不能为空")

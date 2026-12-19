@@ -227,7 +227,7 @@ onMounted(async () => {
         class="w-full"
         :placeholder="
           $t('ui.placeholder.select', [
-            $t('erp.stockMove.field.fromWarehouseIdName'),
+            $t('erp.stockMove.field.fromWarehouseName'),
           ])
         "
         show-search
@@ -243,7 +243,7 @@ onMounted(async () => {
         class="w-full"
         :placeholder="
           $t('ui.placeholder.select', [
-            $t('erp.stockMove.field.toWarehouseIdName'),
+            $t('erp.stockMove.field.toWarehouseName'),
           ])
         "
         show-search

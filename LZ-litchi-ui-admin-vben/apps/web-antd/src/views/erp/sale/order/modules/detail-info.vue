@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {Divider, type TableColumnsType} from 'ant-design-vue';
+import type { TableColumnsType } from 'ant-design-vue';
 
 /**
  * ERP 销售订单 - 详情
@@ -20,7 +20,7 @@ import { useRoute } from 'vue-router';
 import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
 
-import { Spin, Table } from 'ant-design-vue';
+import { Divider, Spin, Table } from 'ant-design-vue';
 
 import { getContract } from '#/api/crm/contract';
 import { getSaleOrderDetailInfo } from '#/api/erp/sale/order';

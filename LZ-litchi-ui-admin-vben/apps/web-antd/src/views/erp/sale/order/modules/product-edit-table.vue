@@ -273,7 +273,7 @@ onMounted(async () => {
         :field-names="{ label: 'name', value: 'id' }"
         class="w-full"
         :placeholder="
-          $t('ui.placeholder.select', [$t('erp.saleOrder.field.productIdName')])
+          $t('ui.placeholder.select', [$t('erp.saleOrder.field.productName')])
         "
         show-search
         @change="handleProductChange($event, row)"

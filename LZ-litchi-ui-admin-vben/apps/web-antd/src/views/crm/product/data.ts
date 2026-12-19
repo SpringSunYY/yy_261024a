@@ -131,7 +131,7 @@ export function useContractDetailListColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       field: 'productName',
-      title: $t('erp.saleOrder.field.productIdName'),
+      title: $t('erp.saleOrder.field.productName'),
     },
     {
       field: 'productBarCode',

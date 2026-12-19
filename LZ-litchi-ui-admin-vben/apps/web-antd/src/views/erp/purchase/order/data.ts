@@ -54,12 +54,12 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
       formItemClass: 'col-span-1',
     },
     {
-      label: $t('erp.purchaseOrder.field.supplierIdName'),
+      label: $t('erp.purchaseOrder.field.supplierName'),
       fieldName: 'supplierId',
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.purchaseOrder.field.supplierIdName'),
+          $t('erp.purchaseOrder.field.supplierName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -149,11 +149,11 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'accountId',
-      label: $t('erp.purchaseOrder.field.accountIdName'),
+      label: $t('erp.purchaseOrder.field.accountName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.purchaseOrder.field.accountIdName'),
+          $t('erp.purchaseOrder.field.accountName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -193,7 +193,7 @@ export function useFormItemColumns(
     },
     {
       field: 'productId',
-      title: $t('erp.purchaseOrder.field.productIdName'),
+      title: $t('erp.purchaseOrder.field.productName'),
       minWidth: 200,
       slots: {default: 'productId'},
     },
@@ -297,11 +297,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'productId',
-      label: $t('erp.purchaseOrder.field.productIdName'),
+      label: $t('erp.purchaseOrder.field.productName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.purchaseOrder.field.productIdName'),
+          $t('erp.purchaseOrder.field.productName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -321,11 +321,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'supplierId',
-      label: $t('erp.purchaseOrder.field.supplierIdName'),
+      label: $t('erp.purchaseOrder.field.supplierName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.purchaseOrder.field.supplierIdName'),
+          $t('erp.purchaseOrder.field.supplierName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -423,7 +423,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'productNames',
-      title: $t('erp.purchaseOrder.field.productIdName'),
+      title: $t('erp.purchaseOrder.field.productName'),
       showOverflow: 'tooltip',
       minWidth: 120,
     },
@@ -434,7 +434,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'supplierName',
-      title: $t('erp.purchaseOrder.field.supplierIdName'),
+      title: $t('erp.purchaseOrder.field.supplierName'),
       minWidth: 120,
     },
     {

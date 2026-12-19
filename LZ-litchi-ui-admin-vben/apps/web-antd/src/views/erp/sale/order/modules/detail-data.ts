@@ -28,7 +28,7 @@ export function useContractSaleOrderColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'customerName',
-      title: $t('erp.saleOrder.field.customerIdName'),
+      title: $t('erp.saleOrder.field.customerName'),
       minWidth: 120,
     },
     {
@@ -100,7 +100,11 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       label: $t('erp.saleOrder.field.orderTime'),
       content: (row) => formatDateTime(row?.orderTime) as string,
     },
-    { field: 'customerName', label: $t('erp.saleOrder.field.customerIdName') },
+    { field: 'customerName', label: $t('erp.saleOrder.field.customerName') },
+    {
+      field: 'saleUserName',
+      label: $t('erp.saleOrder.field.saleUserName'),
+    },
     {
       field: 'totalCount',
       label: $t('erp.saleOrder.field.totalCount'),
@@ -169,7 +173,7 @@ export function useDetailItemColumns(): TableColumnsType {
       customRender: ({ index }: { index: number }) => index + 1,
     },
     {
-      title: $t('erp.saleOrder.field.productIdName'),
+      title: $t('erp.saleOrder.field.productName'),
       dataIndex: 'productName',
       key: 'productName',
       align: 'center',
@@ -249,7 +253,7 @@ export function useSaleOrderDetailInfoSummarySchema(): DescriptionItemSchema[] {
       label: $t('erp.saleOrder.field.orderTime'),
       content: (row) => formatDateTime(row?.orderTime) as string,
     },
-    { field: 'customerName', label: $t('erp.saleOrder.field.customerIdName') },
+    { field: 'customerName', label: $t('erp.saleOrder.field.customerName') },
     {
       field: 'totalCount',
       label: $t('erp.saleOrder.field.totalCount'),
@@ -293,7 +297,7 @@ export function useSaleOrderDetailInfoSummaryItemColumns(): TableColumnsType {
       customRender: ({ index }: { index: number }) => index + 1,
     },
     {
-      title: $t('erp.saleOrder.field.productIdName'),
+      title: $t('erp.saleOrder.field.productName'),
       dataIndex: 'productName',
       key: 'productName',
       align: 'center',

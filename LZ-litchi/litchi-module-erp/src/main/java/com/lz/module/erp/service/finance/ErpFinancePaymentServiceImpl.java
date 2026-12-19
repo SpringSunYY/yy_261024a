@@ -1,18 +1,19 @@
 package com.lz.module.erp.service.finance;
 
 import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.framework.common.enums.CommonWhetherEnum;
 import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.module.erp.controller.admin.finance.vo.payment.ErpFinancePaymentPageReqVO;
 import com.lz.module.erp.controller.admin.finance.vo.payment.ErpFinancePaymentSaveReqVO;
-import com.lz.module.erp.dal.dataobject.finance.ErpFinancePaymentDO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinancePayableDO;
+import com.lz.module.erp.dal.dataobject.finance.ErpFinancePaymentDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseInDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseReturnDO;
-import com.lz.module.erp.dal.mysql.finance.ErpFinancePaymentMapper;
 import com.lz.module.erp.dal.mysql.finance.ErpFinancePayableMapper;
+import com.lz.module.erp.dal.mysql.finance.ErpFinancePaymentMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
 import com.lz.module.erp.enums.ErpAuditConstants;
 import com.lz.module.erp.enums.finance.ErpFinancePayableBizTypeEnum;
@@ -22,23 +23,17 @@ import com.lz.module.erp.service.purchase.ErpPurchaseOrderService;
 import com.lz.module.erp.service.purchase.ErpPurchaseReturnService;
 import com.lz.module.erp.service.purchase.ErpSupplierService;
 import com.lz.module.system.api.user.AdminUserApi;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.lz.framework.common.util.collection.CollectionUtils.*;
+import static com.lz.framework.common.util.collection.CollectionUtils.convertList;
+import static com.lz.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.lz.module.erp.enums.ErrorCodeConstants.*;
 
 // TODO YY：记录操作日志
@@ -85,7 +80,9 @@ public class ErpFinancePaymentServiceImpl implements ErpFinancePaymentService {
     @Transactional(rollbackFor = Exception.class)
     public Long createFinancePayment(ErpFinancePaymentSaveReqVO createReqVO) {
         // 1.1 校验供应商
-        supplierService.validateSupplier(createReqVO.getSupplierId());
+        if (createReqVO.getSupplierId() != null) {
+            supplierService.validateSupplier(createReqVO.getSupplierId());
+        }
         // 1.2 校验结算账户
         accountService.validateAccount(createReqVO.getAccountId());
         // 1.3 校验财务人员
@@ -123,7 +120,9 @@ public class ErpFinancePaymentServiceImpl implements ErpFinancePaymentService {
             throw exception(FINANCE_PAYMENT_UPDATE_FAIL_APPROVE, payment.getNo());
         }
         // 1.2 校验供应商
-        supplierService.validateSupplier(updateReqVO.getSupplierId());
+        if (updateReqVO.getSupplierId() != null) {
+            supplierService.validateSupplier(updateReqVO.getSupplierId());
+        }
         // 1.3 校验结算账户
         accountService.validateAccount(updateReqVO.getAccountId());
         // 1.4 校验财务人员
@@ -146,18 +145,23 @@ public class ErpFinancePaymentServiceImpl implements ErpFinancePaymentService {
     /**
      * 计算付款单的合计金额、实际付款金额
      *
-     * <p>合计金额 = 绑定应付单的「实际应付金额」之和；实际付款 = 合计金额 - 优惠金额。
+     * <p>存在应付单时：合计金额 = 绑定应付单的「实际应付金额」之和；实际付款 = 合计金额 - 优惠金额。
+     * <p>不存在应付单时：合计金额使用前端传入的金额；实际付款 = 传入合计金额 - 优惠金额。
      *
      * <p>说明：应付单的「实际应付金额」（{@code actualPrice}）已经是现金口径了。
      * 它在生成应付单时就已经扣除了订单定金抵扣的部分，
      * 所以用户看到的、本次需要付出去的钱，天然就是实际应付金额。
      */
     private void calculateTotalPrice(ErpFinancePaymentDO payment, List<ErpFinancePayableDO> payables) {
-        BigDecimal totalPrice = BigDecimal.ZERO;
-        for (ErpFinancePayableDO payable : payables) {
-            BigDecimal actualPrice = payable.getActualPrice() != null
-                    ? payable.getActualPrice() : BigDecimal.ZERO;
-            totalPrice = totalPrice.add(actualPrice);
+        BigDecimal totalPrice = payment.getTotalPrice() == null
+                ? BigDecimal.ZERO : payment.getTotalPrice();
+        if (CollUtil.isNotEmpty(payables)) {
+            totalPrice = BigDecimal.ZERO;
+            for (ErpFinancePayableDO payable : payables) {
+                BigDecimal actualPrice = payable.getActualPrice() != null
+                        ? payable.getActualPrice() : BigDecimal.ZERO;
+                totalPrice = totalPrice.add(actualPrice);
+            }
         }
         payment.setTotalPrice(totalPrice);
         BigDecimal discountPrice = payment.getDiscountPrice() == null
@@ -269,8 +273,8 @@ public class ErpFinancePaymentServiceImpl implements ErpFinancePaymentService {
      *     <li>应付单的供应商与付款单的供应商相同。</li>
      * </ol>
      *
-     * @param supplierId    供应商编号
-     * @param list          付款单绑定的应付单列表
+     * @param supplierId       供应商编号
+     * @param list             付款单绑定的应付单列表
      * @param currentPaymentId 当前付款单编号，为空表示新增
      * @return 校验通过的应付单列表
      */

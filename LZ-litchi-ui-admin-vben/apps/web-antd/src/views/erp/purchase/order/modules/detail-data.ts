@@ -25,7 +25,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     },
     {
       field: 'supplierName',
-      label: $t('erp.purchaseOrder.field.supplierIdName'),
+      label: $t('erp.purchaseOrder.field.supplierName'),
     },
     {
       field: 'totalCount',
@@ -96,7 +96,7 @@ export function useDetailItemColumns(): TableColumnsType {
       customRender: ({ index }: { index: number }) => index + 1,
     },
     {
-      title: $t('erp.purchaseOrder.field.productIdName'),
+      title: $t('erp.purchaseOrder.field.productName'),
       dataIndex: 'productName',
       key: 'productName',
       align: 'center',
@@ -172,7 +172,7 @@ export function usePurchaseOrderDetailInfoSummarySchema(): DescriptionItemSchema
     },
     {
       field: 'supplierName',
-      label: $t('erp.purchaseOrder.field.supplierIdName'),
+      label: $t('erp.purchaseOrder.field.supplierName'),
     },
     {
       field: 'totalCount',
@@ -217,7 +217,7 @@ export function usePurchaseOrderDetailInfoSummaryItemColumns(): TableColumnsType
       customRender: ({ index }: { index: number }) => index + 1,
     },
     {
-      title: $t('erp.purchaseOrder.field.productIdName'),
+      title: $t('erp.purchaseOrder.field.productName'),
       dataIndex: 'productName',
       key: 'productName',
       align: 'center',

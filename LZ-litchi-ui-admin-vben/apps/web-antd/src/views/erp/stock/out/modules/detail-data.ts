@@ -19,7 +19,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       label: $t('erp.stockOut.field.outTime'),
       content: (row) => formatDateTime(row?.outTime) as string,
     },
-    { field: 'customerName', label: $t('erp.stockOut.field.customerIdName') },
+    { field: 'customerName', label: $t('erp.stockOut.field.customerName') },
     {
       field: 'totalCount',
       label: $t('erp.stockOut.field.totalCount'),

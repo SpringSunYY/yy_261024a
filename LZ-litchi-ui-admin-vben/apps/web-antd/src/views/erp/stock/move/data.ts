@@ -99,19 +99,19 @@ export function useFormItemColumns(
     },
     {
       field: 'fromWarehouseId',
-      title: $t('erp.stockMove.field.fromWarehouseIdName'),
+      title: $t('erp.stockMove.field.fromWarehouseName'),
       minWidth: 150,
       slots: { default: 'fromWarehouseId' },
     },
     {
       field: 'toWarehouseId',
-      title: $t('erp.stockMove.field.toWarehouseIdName'),
+      title: $t('erp.stockMove.field.toWarehouseName'),
       minWidth: 150,
       slots: { default: 'toWarehouseId' },
     },
     {
       field: 'productId',
-      title: $t('erp.stockMove.field.productIdName'),
+      title: $t('erp.stockMove.field.productName'),
       minWidth: 200,
       slots: { default: 'productId' },
     },
@@ -182,11 +182,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'productId',
-      label: $t('erp.stockMove.field.productIdName'),
+      label: $t('erp.stockMove.field.productName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.stockMove.field.productIdName'),
+          $t('erp.stockMove.field.productName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -206,11 +206,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'fromWarehouseId',
-      label: $t('erp.stockMove.field.fromWarehouseIdName'),
+      label: $t('erp.stockMove.field.fromWarehouseName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.stockMove.field.fromWarehouseIdName'),
+          $t('erp.stockMove.field.fromWarehouseName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -221,11 +221,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'toWarehouseId',
-      label: $t('erp.stockMove.field.toWarehouseIdName'),
+      label: $t('erp.stockMove.field.toWarehouseName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.stockMove.field.toWarehouseIdName'),
+          $t('erp.stockMove.field.toWarehouseName'),
         ]),
         allowClear: true,
         showSearch: true,

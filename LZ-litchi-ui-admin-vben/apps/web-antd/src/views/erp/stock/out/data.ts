@@ -44,11 +44,11 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'customerId',
-      label: $t('erp.stockOut.field.customerIdName'),
+      label: $t('erp.stockOut.field.customerName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.stockOut.field.customerIdName'),
+          $t('erp.stockOut.field.customerName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -118,13 +118,13 @@ export function useFormItemColumns(
     },
     {
       field: 'warehouseId',
-      title: $t('erp.stockOut.field.warehouseIdName'),
+      title: $t('erp.stockOut.field.warehouseName'),
       minWidth: 150,
       slots: { default: 'warehouseId' },
     },
     {
       field: 'productId',
-      title: $t('erp.stockOut.field.productIdName'),
+      title: $t('erp.stockOut.field.productName'),
       minWidth: 200,
       slots: { default: 'productId' },
     },
@@ -195,11 +195,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'productId',
-      label: $t('erp.stockOut.field.productIdName'),
+      label: $t('erp.stockOut.field.productName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.stockOut.field.productIdName'),
+          $t('erp.stockOut.field.productName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -221,11 +221,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'customerId',
-      label: $t('erp.stockOut.field.customerIdName'),
+      label: $t('erp.stockOut.field.customerName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.stockOut.field.customerIdName'),
+          $t('erp.stockOut.field.customerName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -238,11 +238,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'warehouseId',
-      label: $t('erp.stockOut.field.warehouseIdName'),
+      label: $t('erp.stockOut.field.warehouseName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.stockOut.field.warehouseIdName'),
+          $t('erp.stockOut.field.warehouseName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -318,7 +318,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'customerName',
-      title: $t('erp.stockOut.field.customerIdName'),
+      title: $t('erp.stockOut.field.customerName'),
       minWidth: 120,
     },
     {

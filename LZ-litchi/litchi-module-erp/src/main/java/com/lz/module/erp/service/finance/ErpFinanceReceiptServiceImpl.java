@@ -1,6 +1,7 @@
 package com.lz.module.erp.service.finance;
 
 import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.lz.framework.common.biz.crm.customer.CrmCustomerCommonApi;
 import com.lz.framework.common.enums.CommonAuditStatusEnum;
 import com.lz.framework.common.enums.CommonWhetherEnum;
@@ -8,12 +9,12 @@ import com.lz.framework.common.pojo.PageResult;
 import com.lz.framework.common.util.object.BeanUtils;
 import com.lz.module.erp.controller.admin.finance.vo.receipt.ErpFinanceReceiptPageReqVO;
 import com.lz.module.erp.controller.admin.finance.vo.receipt.ErpFinanceReceiptSaveReqVO;
-import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceivableDO;
 import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceiptDO;
+import com.lz.module.erp.dal.dataobject.finance.ErpFinanceReceivableDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOutDO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleReturnDO;
-import com.lz.module.erp.dal.mysql.finance.ErpFinanceReceivableMapper;
 import com.lz.module.erp.dal.mysql.finance.ErpFinanceReceiptMapper;
+import com.lz.module.erp.dal.mysql.finance.ErpFinanceReceivableMapper;
 import com.lz.module.erp.dal.redis.no.ErpNoRedisDAO;
 import com.lz.module.erp.enums.ErpAuditConstants;
 import com.lz.module.erp.enums.finance.ErpFinanceReceivableBizTypeEnum;
@@ -22,23 +23,17 @@ import com.lz.module.erp.service.sale.ErpSaleOrderService;
 import com.lz.module.erp.service.sale.ErpSaleOutService;
 import com.lz.module.erp.service.sale.ErpSaleReturnService;
 import com.lz.module.system.api.user.AdminUserApi;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.lz.framework.common.util.collection.CollectionUtils.*;
+import static com.lz.framework.common.util.collection.CollectionUtils.convertList;
+import static com.lz.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.lz.module.erp.enums.ErrorCodeConstants.*;
 
 // TODO YY：记录操作日志
@@ -85,7 +80,9 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
     @Transactional(rollbackFor = Exception.class)
     public Long createFinanceReceipt(ErpFinanceReceiptSaveReqVO createReqVO) {
         // 1.1 校验客户
-        crmCustomerApi.validateCustomer(createReqVO.getCustomerId());
+        if (createReqVO.getCustomerId() != null) {
+            crmCustomerApi.validateCustomer(createReqVO.getCustomerId());
+        }
         // 1.2 校验结算账户
         accountService.validateAccount(createReqVO.getAccountId());
         // 1.3 校验财务人员
@@ -123,7 +120,9 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
             throw exception(FINANCE_RECEIPT_UPDATE_FAIL_APPROVE, receipt.getNo());
         }
         // 1.2 校验客户
-        crmCustomerApi.validateCustomer(updateReqVO.getCustomerId());
+        if (updateReqVO.getCustomerId() != null) {
+            crmCustomerApi.validateCustomer(updateReqVO.getCustomerId());
+        }
         // 1.3 校验结算账户
         accountService.validateAccount(updateReqVO.getAccountId());
         // 1.4 校验财务人员
@@ -148,7 +147,8 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
      *
      * <p>口径：
      * <ul>
-     *     <li>合计金额 = 绑定应收单的「实际应收金额」之和；</li>
+     *     <li>存在应收单时，合计金额 = 绑定应收单的「实际应收金额」之和；</li>
+     *     <li>不存在应收单时，合计金额 = 前端传入的合计金额；</li>
      *     <li>实际收款 = 合计金额 - 优惠金额。</li>
      * </ul>
      *
@@ -157,11 +157,15 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
      * 所以用户看到的、本次需要收到的钱，天然就是实际应收金额。
      */
     private void calculateTotalPrice(ErpFinanceReceiptDO receipt, List<ErpFinanceReceivableDO> receivables) {
-        BigDecimal totalPrice = BigDecimal.ZERO;
-        for (ErpFinanceReceivableDO receivable : receivables) {
-            BigDecimal actualPrice = receivable.getActualPrice() != null
-                    ? receivable.getActualPrice() : BigDecimal.ZERO;
-            totalPrice = totalPrice.add(actualPrice);
+        BigDecimal totalPrice = receipt.getTotalPrice() == null
+                ? BigDecimal.ZERO : receipt.getTotalPrice();
+        if (CollUtil.isNotEmpty(receivables)) {
+            totalPrice = BigDecimal.ZERO;
+            for (ErpFinanceReceivableDO receivable : receivables) {
+                BigDecimal actualPrice = receivable.getActualPrice() != null
+                        ? receivable.getActualPrice() : BigDecimal.ZERO;
+                totalPrice = totalPrice.add(actualPrice);
+            }
         }
         receipt.setTotalPrice(totalPrice);
         BigDecimal discountPrice = receipt.getDiscountPrice() == null
@@ -273,8 +277,8 @@ public class ErpFinanceReceiptServiceImpl implements ErpFinanceReceiptService {
      *     <li>应收单的客户与收款单的客户相同。</li>
      * </ol>
      *
-     * @param customerId 客户编号
-     * @param list       收款单绑定的应收单列表
+     * @param customerId       客户编号
+     * @param list             收款单绑定的应收单列表
      * @param currentReceiptId 当前收款单编号，为空表示新增
      * @return 校验通过的应收单列表
      */

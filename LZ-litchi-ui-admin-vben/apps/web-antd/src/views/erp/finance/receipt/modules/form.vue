@@ -78,10 +78,14 @@ const [Form, formApi] = useVbenForm({
         }
       }
       // 目的：同步到 item-form 组件，触发整体的价格计算
-      if (changedFields.includes('discountPrice')) {
-        formData.value.discountPrice = values.discountPrice;
+      if (
+        changedFields.includes('totalPrice') ||
+        changedFields.includes('discountPrice')
+      ) {
+        formData.value.totalPrice = values.totalPrice ?? 0;
+        formData.value.discountPrice = values.discountPrice ?? 0;
         formData.value.receiptPrice =
-          formData.value.totalPrice - values.discountPrice;
+          formData.value.totalPrice - formData.value.discountPrice;
         formApi.setValues({
           receiptPrice: formData.value.receiptPrice,
         });

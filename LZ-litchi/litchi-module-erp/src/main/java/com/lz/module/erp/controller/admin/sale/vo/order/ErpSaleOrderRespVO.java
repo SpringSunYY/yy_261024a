@@ -82,6 +82,9 @@ public class ErpSaleOrderRespVO {
     @Schema(description = "销售员编号", example = "1888")
     private Long saleUserId;
 
+    @Schema(description = "销售员名称", example = "李四")
+    private String saleUserName;
+
     @Schema(description = "下单时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("下单时间")
     @ExcelI18n(i18nKey = "erp.saleOrder.field.orderTime")

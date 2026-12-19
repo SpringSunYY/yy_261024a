@@ -11,11 +11,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
       fieldName: 'productId',
-      label: $t('erp.stockRecord.field.productIdName'),
+      label: $t('erp.stockRecord.field.productName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.stockRecord.field.productIdName'),
+          $t('erp.stockRecord.field.productName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -26,11 +26,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'warehouseId',
-      label: $t('erp.stockRecord.field.warehouseIdName'),
+      label: $t('erp.stockRecord.field.warehouseName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.stockRecord.field.warehouseIdName'),
+          $t('erp.stockRecord.field.warehouseName'),
         ]),
         allowClear: true,
         showSearch: true,

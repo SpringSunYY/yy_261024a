@@ -21,7 +21,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     },
     {
       field: 'supplierName',
-      label: $t('erp.purchaseReturn.field.supplierIdName'),
+      label: $t('erp.purchaseReturn.field.supplierName'),
     },
     {
       field: 'totalCount',
@@ -178,7 +178,7 @@ export function usePurchaseReturnDetailInfoColumns(): TableColumnsType {
       align: 'center',
     },
     {
-      title: $t('erp.purchaseReturn.field.supplierIdName'),
+      title: $t('erp.purchaseReturn.field.supplierName'),
       dataIndex: 'supplierName',
       key: 'supplierName',
       align: 'center',

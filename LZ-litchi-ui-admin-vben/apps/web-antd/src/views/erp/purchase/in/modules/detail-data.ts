@@ -19,7 +19,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       label: $t('erp.purchaseIn.field.inTime'),
       content: (row) => formatDateTime(row?.inTime) as string,
     },
-    { field: 'supplierName', label: $t('erp.purchaseIn.field.supplierIdName') },
+    { field: 'supplierName', label: $t('erp.purchaseIn.field.supplierName') },
     {
       field: 'totalCount',
       label: $t('erp.purchaseIn.field.totalCount'),
@@ -181,7 +181,7 @@ export function usePurchaseInDetailInfoColumns(): TableColumnsType {
       align: 'center',
     },
     {
-      title: $t('erp.purchaseIn.field.supplierIdName'),
+      title: $t('erp.purchaseIn.field.supplierName'),
       dataIndex: 'supplierName',
       key: 'supplierName',
       align: 'center',

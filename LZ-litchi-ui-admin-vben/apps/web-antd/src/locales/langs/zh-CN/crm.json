@@ -630,7 +630,7 @@
     "field": {
       "id": "分类编号",
       "name": "分类名称",
-      "parentIdName": "上级分类",
+      "parentName": "上级分类",
       "createTime": "创建时间"
     },
     "message": {

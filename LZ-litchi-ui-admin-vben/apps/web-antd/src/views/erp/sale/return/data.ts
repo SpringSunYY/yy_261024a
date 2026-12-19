@@ -64,12 +64,12 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'customerId',
-      label: $t('erp.saleReturn.field.customerIdName'),
+      label: $t('erp.saleReturn.field.customerName'),
       component: 'ApiSelect',
       componentProps: {
         disabled: true,
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.saleReturn.field.customerIdName'),
+          $t('erp.saleReturn.field.customerName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -81,11 +81,11 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'saleUserId',
-      label: $t('erp.saleReturn.field.saleUserIdName'),
+      label: $t('erp.saleReturn.field.saleUserName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.saleReturn.field.saleUserIdName'),
+          $t('erp.saleReturn.field.saleUserName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -196,11 +196,11 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'accountId',
-      label: $t('erp.saleReturn.field.accountIdName'),
+      label: $t('erp.saleReturn.field.accountName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.saleReturn.field.accountIdName'),
+          $t('erp.saleReturn.field.accountName'),
         ]),
         disabled: true,
         allowClear: true,
@@ -238,13 +238,13 @@ export function useFormItemColumns(
     },
     {
       field: 'warehouseId',
-      title: $t('erp.saleReturn.field.warehouseIdName'),
+      title: $t('erp.saleReturn.field.warehouseName'),
       minWidth: 200,
       slots: { default: 'warehouseId' },
     },
     {
       field: 'productId',
-      title: $t('erp.saleReturn.field.productIdName'),
+      title: $t('erp.saleReturn.field.productName'),
       minWidth: 200,
       slots: { default: 'productId' },
     },
@@ -354,11 +354,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'productId',
-      label: $t('erp.saleReturn.field.productIdName'),
+      label: $t('erp.saleReturn.field.productName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.saleReturn.field.productIdName'),
+          $t('erp.saleReturn.field.productName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -378,11 +378,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'customerId',
-      label: $t('erp.saleReturn.field.customerIdName'),
+      label: $t('erp.saleReturn.field.customerName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.saleReturn.field.customerIdName'),
+          $t('erp.saleReturn.field.customerName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -393,11 +393,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'warehouseId',
-      label: $t('erp.saleReturn.field.warehouseIdName'),
+      label: $t('erp.saleReturn.field.warehouseName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.saleReturn.field.warehouseIdName'),
+          $t('erp.saleReturn.field.warehouseName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -496,7 +496,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'customerName',
-      title: $t('erp.saleReturn.field.customerIdName'),
+      title: $t('erp.saleReturn.field.customerName'),
       minWidth: 120,
     },
     {
@@ -566,11 +566,11 @@ export function useOrderGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'productId',
-      label: $t('erp.saleOrder.field.productIdName'),
+      label: $t('erp.saleOrder.field.productName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.saleOrder.field.productIdName'),
+          $t('erp.saleOrder.field.productName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -613,7 +613,7 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'customerName',
-      title: $t('erp.saleOrder.field.customerIdName'),
+      title: $t('erp.saleOrder.field.customerName'),
       minWidth: 120,
     },
     {

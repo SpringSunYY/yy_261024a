@@ -218,7 +218,7 @@ export function useDetailProductColumns(): TableColumnsType {
       customRender: ({ index }: { index: number }) => index + 1,
     },
     {
-      title: $t('erp.saleOrder.field.productIdName'),
+      title: $t('erp.saleOrder.field.productName'),
       dataIndex: 'productName',
       key: 'productName',
       align: 'center',

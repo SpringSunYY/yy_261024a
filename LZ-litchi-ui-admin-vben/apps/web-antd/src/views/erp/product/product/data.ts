@@ -42,7 +42,7 @@ export function useFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'categoryId',
-      label: $t('erp.product.field.categoryIdName'),
+      label: $t('erp.product.field.categoryName'),
       component: 'ApiTreeSelect',
       componentProps: {
         api: async () => {
@@ -53,7 +53,7 @@ export function useFormSchema(): VbenFormSchema[] {
         valueField: 'id',
         childrenField: 'children',
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.product.field.categoryIdName'),
+          $t('erp.product.field.categoryName'),
         ]),
         treeDefaultExpandAll: true,
       },
@@ -61,14 +61,14 @@ export function useFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'unitId',
-      label: $t('erp.product.field.unitIdName'),
+      label: $t('erp.product.field.unitName'),
       component: 'ApiSelect',
       componentProps: {
         api: getProductUnitSimpleList,
         labelField: 'name',
         valueField: 'id',
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.product.field.unitIdName'),
+          $t('erp.product.field.unitName'),
         ]),
       },
       rules: 'required',
@@ -180,7 +180,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'categoryId',
-      label: $t('erp.product.field.categoryIdName'),
+      label: $t('erp.product.field.categoryName'),
       component: 'ApiTreeSelect',
       componentProps: {
         api: async () => {
@@ -191,7 +191,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         valueField: 'id',
         childrenField: 'children',
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.product.field.categoryIdName'),
+          $t('erp.product.field.categoryName'),
         ]),
         treeDefaultExpandAll: true,
       },
@@ -219,12 +219,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'categoryName',
-      title: $t('erp.product.field.categoryIdName'),
+      title: $t('erp.product.field.categoryName'),
       minWidth: 120,
     },
     {
       field: 'unitName',
-      title: $t('erp.product.field.unitIdName'),
+      title: $t('erp.product.field.unitName'),
       minWidth: 100,
     },
     {

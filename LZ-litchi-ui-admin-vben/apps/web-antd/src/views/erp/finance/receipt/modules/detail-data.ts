@@ -17,14 +17,14 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       label: $t('erp.receipt.field.receiptTime'),
       content: (row) => formatDateTime(row?.receiptTime) as string,
     },
-    { field: 'customerName', label: $t('erp.receipt.field.customerIdName') },
+    { field: 'customerName', label: $t('erp.receipt.field.customerName') },
     {
       field: 'accountName',
-      label: $t('erp.receipt.field.accountIdName'),
+      label: $t('erp.receipt.field.accountName'),
     },
     {
       field: 'financeUserName',
-      label: $t('erp.receipt.field.financeUserIdName'),
+      label: $t('erp.receipt.field.financeUserName'),
     },
     {
       field: 'totalPrice',

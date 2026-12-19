@@ -246,7 +246,7 @@ onMounted(async () => {
         :options="warehouseOptions"
         :field-names="{ label: 'name', value: 'id' }"
         :placeholder="
-          $t('ui.placeholder.select', [$t('erp.saleOut.field.warehouseIdName')])
+          $t('ui.placeholder.select', [$t('erp.saleOut.field.warehouseName')])
         "
         :disabled="disabled"
         show-search
@@ -262,7 +262,7 @@ onMounted(async () => {
         :field-names="{ label: 'name', value: 'id' }"
         class="w-full"
         :placeholder="
-          $t('ui.placeholder.select', [$t('erp.saleOut.field.productIdName')])
+          $t('ui.placeholder.select', [$t('erp.saleOut.field.productName')])
         "
         show-search
       />

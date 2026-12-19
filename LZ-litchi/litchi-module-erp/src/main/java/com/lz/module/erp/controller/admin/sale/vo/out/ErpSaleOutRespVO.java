@@ -53,6 +53,9 @@ public class ErpSaleOutRespVO {
     @Schema(description = "出库员编号", example = "1888")
     private Long saleUserId;
 
+    @Schema(description = "销售人员", example = "李四")
+    private String saleUserName;
+
     @Schema(description = "出库时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("出库时间")
     @ExcelI18n(i18nKey = "erp.saleOut.field.outTime")

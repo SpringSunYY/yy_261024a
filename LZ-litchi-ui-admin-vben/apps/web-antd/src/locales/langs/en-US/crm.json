@@ -630,7 +630,7 @@
     "field": {
       "id": "category id",
       "name": "category name",
-      "parentIdName": "parent category",
+      "parentName": "parent category",
       "createTime": "create time"
     },
     "message": {

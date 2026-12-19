@@ -137,7 +137,7 @@ src/locales/langs/
 - `id` - ID
 - `name` - 名称
 - `parentId` - 父级ID
-- `parentIdName` - 父级名称（如：上级地区）
+- `parentName` - 父级名称（如：上级地区）
 - `status` - 状态
 - `level` - 层级
 - `sort` / `sortNum` - 排序
@@ -152,12 +152,12 @@ src/locales/langs/
 ```typescript
 data.unshift({
   id: 0,
-  name: $t('ui.treeRoot', [$t('infra.area.field.parentIdName')]),
+  name: $t('ui.treeRoot', [$t('infra.area.field.parentName')]),
 });
 ```
 
 - `ui.treeRoot` 在 `ui.json` 中定义为 `顶级{0}`；英文模板以 `en-US/ui.json` 中 `treeRoot` 为准（与 **§3.5** 业务全小写可并存，后续若统一可一并改为小写）。
-- 第二个参数传 **`field` 下与「上级」相关的字段文案**（如 `parentId`、`parentIdName`，与表单项 `label` 一致即可）。
+- 第二个参数传 **`field` 下与「上级」相关的字段文案**（如 `parentId`、`parentName`，与表单项 `label` 一致即可）。
 
 ### 4.4 `message` 子层：提示 / 确认类文案
 
@@ -239,7 +239,7 @@ $t('ui.actionTitle.create', [$t('infra.area.area')]);
 // 使用方式
 $t('ui.placeholder.input', ['名称']); // 中文：请输入名称
 $t('ui.placeholder.input', [$t('infra.area.field.name')]); // 支持嵌套
-$t('ui.treeRoot', [$t('infra.area.field.parentIdName')]); // 上级树：根节点显示名
+$t('ui.treeRoot', [$t('infra.area.field.parentName')]); // 上级树：根节点显示名
 ```
 
 ### 5.3 动作按钮
@@ -306,7 +306,7 @@ message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
       "id": "ID",
       "name": "地区名称",
       "parentId": "父级ID",
-      "parentIdName": "上级地区",
+      "parentName": "上级地区",
       "postalCode": "邮政编码",
       "level": "层级",
       "longitude": "经度",
@@ -339,7 +339,7 @@ message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
       "id": "id",
       "name": "area name",
       "parentId": "parent id",
-      "parentIdName": "parent area",
+      "parentName": "parent area",
       "postalCode": "postal code",
       "level": "level",
       "longitude": "longitude",
@@ -384,18 +384,18 @@ import { $t } from '#/locales';
 // 上级 ApiTreeSelect：根节点用 ui.treeRoot + 父级字段 label（勿单独建 topLevelArea）
 {
   fieldName: 'parentId',
-  label: $t('infra.area.field.parentIdName'),
+  label: $t('infra.area.field.parentName'),
   component: 'ApiTreeSelect',
   componentProps: {
     api: async () => {
       const data = await getAreaList({});
       data.unshift({
         id: 0,
-        name: $t('ui.treeRoot', [$t('infra.area.field.parentIdName')]),
+        name: $t('ui.treeRoot', [$t('infra.area.field.parentName')]),
       });
       return handleTree(data);
     },
-    placeholder: $t('ui.placeholder.select', [$t('infra.area.field.parentIdName')]),
+    placeholder: $t('ui.placeholder.select', [$t('infra.area.field.parentName')]),
   },
 }
 

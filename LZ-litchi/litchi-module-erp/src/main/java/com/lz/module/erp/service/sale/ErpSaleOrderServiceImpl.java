@@ -555,6 +555,9 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
 
         Set<Long> userIds = new HashSet<>();
         addCreatorUserId(userIds, saleOrder.getCreator());
+        if (saleOrder.getSaleUserId() != null) {
+            userIds.add(saleOrder.getSaleUserId());
+        }
         saleOutList.forEach(out -> addCreatorUserId(userIds, out.getCreator()));
         saleReturnList.forEach(ret -> addCreatorUserId(userIds, ret.getCreator()));
         Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(userIds);
@@ -576,6 +579,8 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
                     customer -> orderVO.setCustomerName(customer.getName()));
             MapUtils.findAndThen(userMap, parseUserId(saleOrder.getCreator()),
                     user -> orderVO.setCreatorName(user.getNickname()));
+            MapUtils.findAndThen(userMap, saleOrder.getSaleUserId(),
+                    user -> orderVO.setSaleUserName(user.getNickname()));
             orderVO.setItems(BeanUtils.toBean(saleOrderItemList, ErpSaleOrderRespVO.Item.class, item -> {
                 item.setStockCount(stockCountMap.getOrDefault(item.getProductId(), BigDecimal.ZERO));
                 fillProductInfo(productMap, item.getProductId(), item::setProductName,

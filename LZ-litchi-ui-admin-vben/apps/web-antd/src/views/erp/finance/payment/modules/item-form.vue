@@ -217,10 +217,10 @@ const handleRowChange = (row: any) => {
 
 /** 表单校验 */
 const validate = () => {
-  // 检查是否有明细
-  if (tableData.value.length === 0) {
+  // 检查是否有明细当前无需校验
+/*  if (tableData.value.length === 0) {
     throw new Error($t('erp.payment.message.pleaseAddPaymentDetail'));
-  }
+  }*/
 };
 
 defineExpose({ validate });

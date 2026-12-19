@@ -22,7 +22,7 @@ export function useFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'parentId',
-      label: $t('erp.category.field.parentIdName'),
+      label: $t('erp.category.field.parentName'),
       component: 'ApiTreeSelect',
       componentProps: {
         allowClear: true,
@@ -38,7 +38,7 @@ export function useFormSchema(): VbenFormSchema[] {
         valueField: 'id',
         childrenField: 'children',
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.category.field.parentIdName'),
+          $t('erp.category.field.parentName'),
         ]),
         treeDefaultExpandAll: true,
       },

@@ -19,7 +19,7 @@ function useAccountSelectProps() {
     keywordField: 'name',
     allowClear: true,
     placeholder: $t('ui.placeholder.select', [
-      $t('erp.payment.field.accountIdName'),
+      $t('erp.payment.field.accountName'),
     ]),
   };
 }
@@ -34,7 +34,7 @@ function useSupplierSelectProps() {
     keywordField: 'name',
     allowClear: true,
     placeholder: $t('ui.placeholder.select', [
-      $t('erp.payment.field.supplierIdName'),
+      $t('erp.payment.field.supplierName'),
     ]),
   };
 }
@@ -88,7 +88,7 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'supplierId',
-      label: $t('erp.payment.field.supplierIdName'),
+      label: $t('erp.payment.field.supplierName'),
       component: 'SearchSelect',
       componentProps: {
         ...useSupplierSelectProps(),
@@ -97,12 +97,12 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'financeUserId',
-      label: $t('erp.payment.field.financeUserIdName'),
+      label: $t('erp.payment.field.financeUserName'),
       component: 'SearchSelect',
       componentProps: {
         ...useUserSelectProps(
           $t('ui.placeholder.select', [
-            $t('erp.payment.field.financeUserIdName'),
+            $t('erp.payment.field.financeUserName'),
           ]),
         ),
       },
@@ -151,7 +151,7 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     },
     {
       fieldName: 'accountId',
-      label: $t('erp.payment.field.accountIdName'),
+      label: $t('erp.payment.field.accountName'),
       component: 'SearchSelect',
       componentProps: useAccountSelectProps(),
     },
@@ -161,9 +161,8 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
       component: 'InputNumber',
       componentProps: {
         precision: 2,
-        formatter: erpPriceInputFormatter,
-        disabled: true,
       },
+      defaultValue: 0,
     },
     {
       fieldName: 'discountPrice',
@@ -294,7 +293,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'supplierId',
-      label: $t('erp.payment.field.supplierIdName'),
+      label: $t('erp.payment.field.supplierName'),
       component: 'SearchSelect',
       componentProps: {
         ...useSupplierSelectProps(),
@@ -312,19 +311,19 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'financeUserId',
-      label: $t('erp.payment.field.financeUserIdName'),
+      label: $t('erp.payment.field.financeUserName'),
       component: 'SearchSelect',
       componentProps: {
         ...useUserSelectProps(
           $t('ui.placeholder.select', [
-            $t('erp.payment.field.financeUserIdName'),
+            $t('erp.payment.field.financeUserName'),
           ]),
         ),
       },
     },
     {
       fieldName: 'accountId',
-      label: $t('erp.payment.field.accountIdName'),
+      label: $t('erp.payment.field.accountName'),
       component: 'SearchSelect',
       componentProps: {
         ...useAccountSelectProps(),
@@ -383,7 +382,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'supplierName',
-      title: $t('erp.payment.field.supplierIdName'),
+      title: $t('erp.payment.field.supplierName'),
       minWidth: 120,
     },
     {
@@ -399,12 +398,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'financeUserName',
-      title: $t('erp.payment.field.financeUserIdName'),
+      title: $t('erp.payment.field.financeUserName'),
       minWidth: 120,
     },
     {
       field: 'accountName',
-      title: $t('erp.payment.field.accountIdName'),
+      title: $t('erp.payment.field.accountName'),
       minWidth: 120,
     },
     {

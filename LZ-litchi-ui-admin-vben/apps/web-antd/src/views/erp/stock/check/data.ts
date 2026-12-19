@@ -99,13 +99,13 @@ export function useFormItemColumns(
     },
     {
       field: 'warehouseId',
-      title: $t('erp.stockCheck.field.warehouseIdName'),
+      title: $t('erp.stockCheck.field.warehouseName'),
       minWidth: 150,
       slots: { default: 'warehouseId' },
     },
     {
       field: 'productId',
-      title: $t('erp.stockCheck.field.productIdName'),
+      title: $t('erp.stockCheck.field.productName'),
       minWidth: 200,
       slots: { default: 'productId' },
     },
@@ -186,11 +186,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'productId',
-      label: $t('erp.stockCheck.field.productIdName'),
+      label: $t('erp.stockCheck.field.productName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.stockCheck.field.productIdName'),
+          $t('erp.stockCheck.field.productName'),
         ]),
         allowClear: true,
         showSearch: true,
@@ -210,11 +210,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'warehouseId',
-      label: $t('erp.stockCheck.field.warehouseIdName'),
+      label: $t('erp.stockCheck.field.warehouseName'),
       component: 'ApiSelect',
       componentProps: {
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.stockCheck.field.warehouseIdName'),
+          $t('erp.stockCheck.field.warehouseName'),
         ]),
         allowClear: true,
         showSearch: true,

@@ -19,7 +19,11 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       label: $t('erp.saleOut.field.outTime'),
       content: (row) => formatDateTime(row?.outTime) as string,
     },
-    { field: 'customerName', label: $t('erp.saleOut.field.customerIdName') },
+    { field: 'customerName', label: $t('erp.saleOut.field.customerName') },
+    {
+      field: 'saleUserName',
+      label: $t('erp.saleOut.field.saleUserName'),
+    },
     {
       field: 'totalCount',
       label: $t('erp.saleOut.field.totalCount'),
@@ -181,7 +185,7 @@ export function useSaleOutDetailInfoColumns(): TableColumnsType {
       align: 'center',
     },
     {
-      title: $t('erp.saleOut.field.customerIdName'),
+      title: $t('erp.saleOut.field.customerName'),
       dataIndex: 'customerName',
       key: 'customerName',
       align: 'center',

@@ -38,6 +38,7 @@ import com.lz.module.erp.service.stock.ErpStockRecordService;
 import com.lz.module.erp.service.stock.ErpStockService;
 import com.lz.module.erp.service.stock.bo.ErpStockRecordCreateReqBO;
 import com.lz.module.system.api.user.AdminUserApi;
+import com.lz.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -444,11 +445,14 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
         customerIds.add(saleOut.getCustomerId());
         customerIds.addAll(convertSet(receivableList, ErpFinanceReceivableDO::getCustomerId));
         Map<Long, CrmCustomerCommonVO> customerMap = crmCustomerApi.getCustomerMap(customerIds);
+        Map<Long, AdminUserRespDTO> userMap = saleOut.getSaleUserId() == null ? Collections.emptyMap()
+                : adminUserApi.getUserMap(Collections.singleton(saleOut.getSaleUserId()));
         Map<Long, String> receiptNoMap = financeReceiptService.getFinanceReceiptNoMap(
                 convertSet(receivableList, ErpFinanceReceivableDO::getReceiptId));
         // 5. 组装出库单与应收单
         detailInfo.setOut(BeanUtils.toBean(saleOut, ErpSaleOutRespVO.class, vo -> {
             MapUtils.findAndThen(customerMap, saleOut.getCustomerId(), c -> vo.setCustomerName(c.getName()));
+            MapUtils.findAndThen(userMap, saleOut.getSaleUserId(), user -> vo.setSaleUserName(user.getNickname()));
             vo.setItems(BeanUtils.toBean(saleOutItemList, ErpSaleOutRespVO.Item.class, item -> {
                 ErpStockDO stock = stockMap.get(item.getProductId() + "_" + item.getWarehouseId());
                 item.setStockCount(stock != null ? stock.getCount() : BigDecimal.ZERO);

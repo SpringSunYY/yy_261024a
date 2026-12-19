@@ -181,7 +181,7 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
     // ========== 销售订单信息 ==========
     {
       fieldName: 'saleUserId',
-      label: $t('erp.saleOrder.field.saleUserIdName'),
+      label: $t('erp.saleOrder.field.saleUserName'),
       component: 'SearchSelect',
       componentProps: {
         api: (params: any) => getSimpleUserPage(params),
@@ -191,13 +191,13 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
         keywordField: 'nickname',
         allowClear: true,
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.saleOrder.field.saleUserIdName'),
+          $t('erp.saleOrder.field.saleUserName'),
         ]),
       },
     },
     {
       fieldName: 'accountId',
-      label: $t('erp.saleOrder.field.accountIdName'),
+      label: $t('erp.saleOrder.field.accountName'),
       component: 'SearchSelect',
       componentProps: {
         api: (params: any) => getAccountSimplePage(params),
@@ -207,7 +207,7 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
         keywordField: 'name',
         allowClear: true,
         placeholder: $t('ui.placeholder.select', [
-          $t('erp.saleOrder.field.accountIdName'),
+          $t('erp.saleOrder.field.accountName'),
         ]),
       },
     },
@@ -332,7 +332,7 @@ export function useProductEditTableColumns(
     },
     {
       field: 'productId',
-      title: $t('erp.saleOrder.field.productIdName'),
+      title: $t('erp.saleOrder.field.productName'),
       minWidth: 200,
       slots: { default: 'productId' },
     },

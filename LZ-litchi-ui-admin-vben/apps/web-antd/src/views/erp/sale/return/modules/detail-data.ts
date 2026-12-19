@@ -19,7 +19,11 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       label: $t('erp.saleReturn.field.returnTime'),
       content: (row) => formatDateTime(row?.returnTime) as string,
     },
-    { field: 'customerName', label: $t('erp.saleReturn.field.customerIdName') },
+    { field: 'customerName', label: $t('erp.saleReturn.field.customerName') },
+    {
+      field: 'saleUserName',
+      label: $t('erp.saleReturn.field.saleUserName'),
+    },
     {
       field: 'totalCount',
       label: $t('erp.saleReturn.field.totalCount'),
@@ -175,7 +179,7 @@ export function useSaleReturnDetailInfoColumns(): TableColumnsType {
       align: 'center',
     },
     {
-      title: $t('erp.saleReturn.field.customerIdName'),
+      title: $t('erp.saleReturn.field.customerName'),
       dataIndex: 'customerName',
       key: 'customerName',
       align: 'center',

@@ -208,7 +208,7 @@ onMounted(async () => {
         :field-names="{ label: 'name', value: 'id' }"
         :placeholder="
           $t('ui.placeholder.select', [
-            $t('erp.saleReturn.field.warehouseIdName'),
+            $t('erp.saleReturn.field.warehouseName'),
           ])
         "
         :disabled="disabled"
@@ -226,7 +226,7 @@ onMounted(async () => {
         class="w-full"
         :placeholder="
           $t('ui.placeholder.select', [
-            $t('erp.saleReturn.field.productIdName'),
+            $t('erp.saleReturn.field.productName'),
           ])
         "
         show-search

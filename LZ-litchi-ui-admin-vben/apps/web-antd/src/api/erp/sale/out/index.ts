@@ -3,6 +3,29 @@
 import { requestClient } from '#/api/request';
 
 export namespace ErpSaleOutApi {
+  /** 销售出库项 */
+  export interface SaleOutItem {
+    count?: number;
+    seq?: number;
+    id?: number;
+    orderItemId?: number;
+    productBarCode?: string;
+    productId?: number;
+    productName?: string;
+    productPrice?: number;
+    productUnitId?: number;
+    productUnitName?: string;
+    totalProductPrice?: number;
+    totalCount?: number;
+    remark?: string;
+    stockCount?: number;
+    taxPercent?: number;
+    taxPrice?: number;
+    totalPrice?: number;
+    warehouseId?: number;
+    outCount?: number;
+  }
+
   /** 销售出库信息 */
   export interface SaleOut {
     id?: number; // 销售出库编号
@@ -24,28 +47,6 @@ export namespace ErpSaleOutApi {
     receiptPrice?: number; // 已收款金额，单位：元
     fileUrl?: string; // 附件地址
     items?: SaleOutItem[];
-  }
-
-  /** 销售出库项 */
-  export interface SaleOutItem {
-    count?: number;
-    seq: number;
-    id?: number;
-    orderItemId?: number;
-    productBarCode?: string;
-    productId?: number;
-    productName: string;
-    productPrice: number;
-    productUnitId?: number;
-    productUnitName?: string;
-    totalProductPrice?: number;
-    remark: string;
-    stockCount?: number;
-    taxPercent?: number;
-    taxPrice?: number;
-    totalPrice?: number;
-    warehouseId?: number;
-    outCount?: number;
   }
 
   /** 应收单（简化） */
