@@ -46,6 +46,9 @@ public class ErpPurchaseOrderPageReqVO extends PageParam {
     @Schema(description = "采购单编号", example = "XS001")
     private String no;
 
+    @Schema(description = "销售订单号", example = "XS001")
+    private String saleOrderNo;
+
     @Schema(description = "供应商编号", example = "1724")
     private Long supplierId;
 

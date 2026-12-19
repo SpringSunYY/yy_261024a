@@ -46,6 +46,13 @@ public class ErpPurchaseOrderRespVO {
     @ExcelI18n(i18nKey = "erp.purchaseOrder.field.supplierName")
     private String supplierName;
 
+    @Schema(description = "销售订单编号", example = "17386")
+    private Long saleOrderId;
+    @Schema(description = "销售订单号", example = "XS001")
+    @ExcelProperty("销售订单号")
+    @ExcelI18n(i18nKey = "erp.purchaseOrder.field.saleOrderNo")
+    private String saleOrderNo;
+
     @Schema(description = "结算账户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "311.89")
     @ExcelProperty("结算账户编号")
     @ExcelI18n(i18nKey = "erp.purchaseOrder.field.accountId")

@@ -5,6 +5,7 @@ import com.lz.module.erp.dal.dataobject.finance.ErpAccountDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -40,6 +41,20 @@ public class ErpPurchaseOrderDO extends BaseDO {
      * 枚举 {@link com.lz.framework.common.enums.CommonAuditStatusEnum}
      */
     private Integer status;
+
+    /**
+     * 销售订单编号
+     *
+     * 关联 {@link ErpSaleOrderDO#getId()}
+     */
+    private Long saleOrderId;
+    /**
+     * 销售订单号
+     *
+     * 冗余 {@link ErpSaleOrderDO#getNo()}
+     */
+    private String saleOrderNo;
+
     /**
      * 工作流编号
      * <p>

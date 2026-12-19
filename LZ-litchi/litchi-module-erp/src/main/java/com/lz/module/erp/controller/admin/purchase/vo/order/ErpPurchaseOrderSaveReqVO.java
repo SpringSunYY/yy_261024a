@@ -20,6 +20,9 @@ public class ErpPurchaseOrderSaveReqVO {
     @I18nNotNull(i18nKey = "erp.purchaseOrder.back.supplierId.notNull", message = "供应商编号不能为空")
     private Long supplierId;
 
+    @Schema(description = "销售订单编号", example = "17386")
+    private Long saleOrderId;
+
     @Schema(description = "结算账户编号", example = "31189")
     private Long accountId;
 

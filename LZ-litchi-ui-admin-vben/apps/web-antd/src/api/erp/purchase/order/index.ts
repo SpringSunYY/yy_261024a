@@ -28,6 +28,8 @@ export namespace ErpPurchaseOrderApi {
   export interface PurchaseOrder {
     id?: number; // 订单工单编号
     no?: string; // 采购订单号
+    saleOrderId?: number; // 销售订单编号
+    saleOrderNo?: string; // 销售订单号
     supplierId?: number; // 供应商编号
     supplierName?: string; // 供应商名称
     orderTime?: Date | string; // 订单时间

@@ -1,15 +1,15 @@
-import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type {VbenFormSchema} from '#/adapter/form';
+import type {VxeTableGridOptions} from '#/adapter/vxe-table';
 
-import { erpPriceInputFormatter } from '@vben/utils';
+import {erpPriceInputFormatter} from '@vben/utils';
 
-import { z } from '#/adapter/form';
-import { getAccountSimpleList } from '#/api/erp/finance/account';
-import { getProductSimpleList } from '#/api/erp/product/product';
-import { getSupplierSimpleList } from '#/api/erp/purchase/supplier';
-import { getSimpleUserList } from '#/api/system/user';
-import { $t } from '#/locales';
-import { DICT_TYPE, getDictOptions, getRangePickerDefaultProps } from '#/utils';
+import {z} from '#/adapter/form';
+import {getAccountSimpleList} from '#/api/erp/finance/account';
+import {getProductSimpleList} from '#/api/erp/product/product';
+import {getSupplierSimpleList} from '#/api/erp/purchase/supplier';
+import {getSimpleUserList} from '#/api/system/user';
+import {$t} from '#/locales';
+import {DICT_TYPE, getDictOptions, getRangePickerDefaultProps} from '#/utils';
 
 /** 表单的配置项 */
 export function useFormSchema(formType: string): VbenFormSchema[] {
@@ -48,6 +48,12 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
       rules: 'required',
     },
     {
+      fieldName: 'saleOrderNo',
+      label: $t('erp.purchaseOrder.field.saleOrderNo'),
+      component: 'Input',
+      formItemClass: 'col-span-1',
+    },
+    {
       label: $t('erp.purchaseOrder.field.supplierIdName'),
       fieldName: 'supplierId',
       component: 'ApiSelect',
@@ -71,7 +77,7 @@ export function useFormSchema(formType: string): VbenFormSchema[] {
         placeholder: $t('ui.placeholder.input', [
           $t('erp.purchaseOrder.field.remark'),
         ]),
-        autoSize: { minRows: 1, maxRows: 1 },
+        autoSize: {minRows: 1, maxRows: 1},
         disabled: formType === 'detail',
       },
       formItemClass: 'col-span-2',
@@ -189,7 +195,7 @@ export function useFormItemColumns(
       field: 'productId',
       title: $t('erp.purchaseOrder.field.productIdName'),
       minWidth: 200,
-      slots: { default: 'productId' },
+      slots: {default: 'productId'},
     },
     {
       field: 'stockCount',
@@ -210,21 +216,21 @@ export function useFormItemColumns(
       field: 'remark',
       title: $t('erp.purchaseOrder.field.remark'),
       minWidth: 150,
-      slots: { default: 'remark' },
+      slots: {default: 'remark'},
     },
     {
       field: 'count',
       title: $t('erp.purchaseOrder.field.count'),
       minWidth: 120,
       fixed: 'right',
-      slots: { default: 'count' },
+      slots: {default: 'count'},
     },
     {
       field: 'productPrice',
       title: $t('erp.purchaseOrder.field.productPrice'),
       minWidth: 120,
       fixed: 'right',
-      slots: { default: 'productPrice' },
+      slots: {default: 'productPrice'},
     },
     {
       field: 'totalProductPrice',
@@ -238,7 +244,7 @@ export function useFormItemColumns(
       title: $t('erp.purchaseOrder.field.taxPercent'),
       minWidth: 105,
       fixed: 'right',
-      slots: { default: 'taxPercent' },
+      slots: {default: 'taxPercent'},
     },
     {
       field: 'taxPrice',
@@ -258,7 +264,7 @@ export function useFormItemColumns(
       title: $t('common.operation'),
       width: 50,
       fixed: 'right',
-      slots: { default: 'actions' },
+      slots: {default: 'actions'},
       visible: !disabled,
     },
   ];
@@ -274,6 +280,17 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: $t('ui.placeholder.input', [
           $t('erp.purchaseOrder.field.no'),
+        ]),
+        allowClear: true,
+      },
+    },
+    {
+      fieldName: 'saleOrderNo',
+      label: $t('erp.purchaseOrder.field.saleOrderNo'),
+      component: 'Input',
+      componentProps: {
+        placeholder: $t('ui.placeholder.input', [
+          $t('erp.purchaseOrder.field.saleOrderNo'),
         ]),
         allowClear: true,
       },
@@ -361,9 +378,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'I18nSelect',
       componentProps: {
         options: [
-          { label: $t('erp.purchaseIn.message.unpaid'), value: 0 },
-          { label: $t('erp.purchaseIn.message.partialPayment'), value: 1 },
-          { label: $t('erp.purchaseIn.message.paid'), value: 2 },
+          {label: $t('erp.purchaseIn.message.unpaid'), value: 0},
+          {label: $t('erp.purchaseIn.message.partialPayment'), value: 1},
+          {label: $t('erp.purchaseIn.message.paid'), value: 2},
         ],
         placeholder: $t('ui.placeholder.select', [
           $t('erp.purchaseOrder.field.inStatus'),
@@ -377,9 +394,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'I18nSelect',
       componentProps: {
         options: [
-          { label: $t('erp.purchaseReturn.message.unrefunded'), value: 0 },
-          { label: $t('erp.purchaseReturn.message.partialRefund'), value: 1 },
-          { label: $t('erp.purchaseReturn.message.refunded'), value: 2 },
+          {label: $t('erp.purchaseReturn.message.unrefunded'), value: 0},
+          {label: $t('erp.purchaseReturn.message.partialRefund'), value: 1},
+          {label: $t('erp.purchaseReturn.message.refunded'), value: 2},
         ],
         placeholder: $t('ui.placeholder.select', [
           $t('erp.purchaseOrder.field.returnStatus'),
@@ -409,6 +426,11 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: $t('erp.purchaseOrder.field.productIdName'),
       showOverflow: 'tooltip',
       minWidth: 120,
+    },
+    {
+      field: 'saleOrderNo',
+      title: $t('erp.purchaseOrder.field.saleOrderNo'),
+      minWidth: 160,
     },
     {
       field: 'supplierName',
@@ -478,14 +500,14 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       fixed: 'right',
       cellRender: {
         name: 'CellI18nDict',
-        props: { type: DICT_TYPE.COMMON_AUDIT_STATUS },
+        props: {type: DICT_TYPE.COMMON_AUDIT_STATUS},
       },
     },
     {
       title: $t('common.operation'),
       width: 260,
       fixed: 'right',
-      slots: { default: 'actions' },
+      slots: {default: 'actions'},
     },
   ];
 }

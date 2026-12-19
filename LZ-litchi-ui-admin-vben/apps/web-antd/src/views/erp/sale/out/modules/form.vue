@@ -111,8 +111,15 @@ function handleUpdateTotalPrice(totalPrice: number) {
 async function handleUpdateOrder(order: ErpSaleOrderApi.SaleOrder) {
   // 以表单当前实际值作为基底，避免覆盖用户已填写的出库时间等字段
   const currentValues = await formApi.getValues();
+  const { items: _oldItems, ...formValues } = currentValues as Record<
+    string,
+    any
+  >;
+  // 分页列表已返回完整明细和库存，出库数量、金额统一由 item-form 处理
+  const items = await itemFormRef.value?.fillFromSaleOrder(order.items ?? []);
+  // 回填完成后再整体赋值，避免 formData.items 先变成空数组触发子表格清空
   formData.value = {
-    ...currentValues,
+    ...formValues,
     orderId: order.id,
     orderNo: order.no!,
     customerId: order.customerId!,
@@ -120,18 +127,9 @@ async function handleUpdateOrder(order: ErpSaleOrderApi.SaleOrder) {
     remark: order.remark!,
     discountPercent: order.discountPercent!,
     fileUrl: order.fileUrl!,
+    items,
   };
-  // 将订单项设置到出库单项
-  order.items!.forEach((item: any) => {
-    item.totalCount = item.count;
-    item.count = item.totalCount - item.outCount;
-    item.orderItemId = item.id;
-    item.id = undefined;
-  });
-  formData.value.items = order.items!.filter(
-    (item) => item.count && item.count > 0,
-  ) as ErpSaleOutApi.SaleOutItem[];
-  formApi.setValues(formData.value, false);
+  await formApi.setValues(formData.value, false);
 }
 
 /** 创建或更新销售出库 */

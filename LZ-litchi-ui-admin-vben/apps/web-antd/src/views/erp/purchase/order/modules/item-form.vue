@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { ErpProductApi } from '#/api/erp/product/product';
 import type { ErpPurchaseOrderApi } from '#/api/erp/purchase/order';
+import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -169,8 +170,28 @@ async function handleProductChange(productId: any, row: any) {
   handleRowChange(row);
 }
 
+/** 计算行金额 */
+function calcRowAmount(row: ErpPurchaseOrderApi.PurchaseOrderItem) {
+  if (row.productPrice && row.count) {
+    row.totalProductPrice = erpPriceMultiply(row.productPrice, row.count) ?? 0;
+    row.taxPrice =
+      erpPriceMultiply(row.totalProductPrice, (row.taxPercent || 0) / 100) ?? 0;
+    row.totalPrice = row.totalProductPrice + row.taxPrice;
+  } else {
+    row.totalProductPrice = 0;
+    row.taxPrice = 0;
+    row.totalPrice = 0;
+  }
+}
+
+/** 初始化行数据 */
+function initRow(row: ErpPurchaseOrderApi.PurchaseOrderItem) {
+  calcRowAmount(row);
+}
+
 /** 处理行数据变更 */
 function handleRowChange(row: any) {
+  calcRowAmount(row);
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index === -1) {
     tableData.value.push(row);
@@ -180,14 +201,45 @@ function handleRowChange(row: any) {
   emit('update:items', [...tableData.value]);
 }
 
-/** 初始化行数据 */
-function initRow(row: ErpPurchaseOrderApi.PurchaseOrderItem) {
-  if (row.productPrice && row.count) {
-    row.totalProductPrice = erpPriceMultiply(row.productPrice, row.count) ?? 0;
-    row.taxPrice =
-      erpPriceMultiply(row.totalProductPrice, (row.taxPercent || 0) / 100) ?? 0;
-    row.totalPrice = row.totalProductPrice + row.taxPrice;
-  }
+/**
+ * 根据销售订单明细回填采购订单产品。
+ * 采购数量 = 销售订单数量 - 已出库数量；
+ * 单价、名称、条码和单位从产品档案读取，库存按产品实时查询。
+ */
+async function fillFromSaleOrder(
+  saleOrderItems: ErpSaleOrderApi.SaleOrderItem[],
+) {
+  // 产品档案可能在组件刚打开时还没加载完成，这里确保拿到最新数据
+  productOptions.value = await getProductSimpleList();
+  const productMap = new Map(
+    productOptions.value.map((item) => [item.id, item]),
+  );
+  const filledItems = await Promise.all(
+    saleOrderItems.map(async (saleItem) => {
+      const count = (saleItem.count ?? 0) - (saleItem.outCount ?? 0);
+      const product = productMap.get(saleItem.productId);
+      const row: ErpPurchaseOrderApi.PurchaseOrderItem = {
+        id: undefined,
+        productId: saleItem.productId,
+        productName: product?.name ?? saleItem.productName,
+        productBarCode: product?.barCode ?? saleItem.productBarCode,
+        productUnitId: product?.unitId ?? saleItem.productUnitId,
+        productUnitName: product?.unitName ?? saleItem.productUnitName,
+        productPrice: product?.purchasePrice ?? 0,
+        count,
+        taxPercent: saleItem.taxPercent,
+        remark: saleItem.remark,
+        stockCount: await getStockCount(saleItem.productId!),
+      };
+      calcRowAmount(row);
+      return row;
+    }),
+  );
+  tableData.value = filledItems.filter((item) => (item.count ?? 0) > 0);
+  await nextTick();
+  await gridApi.grid.reloadData(tableData.value);
+  const items = [...tableData.value];
+  return items;
 }
 
 /** 表单校验 */
@@ -212,6 +264,7 @@ function validate() {
 
 defineExpose({
   validate,
+  fillFromSaleOrder,
 });
 
 /** 初始化 */

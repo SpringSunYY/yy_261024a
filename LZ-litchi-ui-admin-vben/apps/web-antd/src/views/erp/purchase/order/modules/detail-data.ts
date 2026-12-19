@@ -20,6 +20,10 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       content: (row) => formatDateTime(row?.orderTime) as string,
     },
     {
+      field: 'saleOrderNo',
+      label: $t('erp.purchaseOrder.field.saleOrderNo'),
+    },
+    {
       field: 'supplierName',
       label: $t('erp.purchaseOrder.field.supplierIdName'),
     },

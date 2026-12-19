@@ -517,6 +517,7 @@
     "docTitle": "purchase: purchase order, in, return",
     "field": {
       "no": "order no",
+      "saleOrderNo": "related sale order",
       "orderTime": "order time",
       "supplierIdName": "supplier",
       "remark": "remark",
@@ -551,6 +552,9 @@
     },
     "message": {
       "childFormValidateFailed": "child form validation failed",
+      "selectSaleOrder": "please select a sale order",
+      "selectSaleOrderTitle": "sale order list",
+      "saleOrderListTitle": "select related sale order",
       "pleaseSelectProduct": "please select product",
       "productRequired": "row {0}: product cannot be empty",
       "countRequired": "row {0}: product count cannot be empty",

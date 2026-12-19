@@ -516,6 +516,7 @@
     "docTitle": "【采购】采购订单、入库、退货",
     "field": {
       "no": "订单单号",
+      "saleOrderNo": "关联销售订单",
       "orderTime": "订单时间",
       "supplierIdName": "供应商",
       "remark": "备注",
@@ -550,6 +551,9 @@
     },
     "message": {
       "childFormValidateFailed": "子表单验证失败",
+      "selectSaleOrder": "请选择销售订单",
+      "selectSaleOrderTitle": "销售订单列表",
+      "saleOrderListTitle": "选择关联销售订单",
       "pleaseSelectProduct": "请选择产品",
       "productRequired": "第 {0} 行：产品不能为空",
       "countRequired": "第 {0} 行：产品数量不能为空",

@@ -3215,6 +3215,8 @@ CREATE TABLE `erp_purchase_order`  (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '编号',
   `no` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '采购单编号',
   `status` tinyint NOT NULL COMMENT '采购状态',
+  `sale_order_id` bigint NULL DEFAULT NULL COMMENT '销售订单编号，关联 erp_sale_order.id',
+  `sale_order_no` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '销售订单号',
   process_instance_id varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '工作流编号，当前生效的流程实例',
   process_instance_records json NULL DEFAULT NULL COMMENT '审批流程实例历史记录，JSON 数组',
   `supplier_id` bigint NOT NULL COMMENT '供应商编号',
@@ -3244,7 +3246,7 @@ CREATE TABLE `erp_purchase_order`  (
 -- ----------------------------
 -- Records of erp_purchase_order
 -- ----------------------------
-INSERT INTO `erp_purchase_order` VALUES (18, 'CGDD20260520000001', 20, 2, 2, '2026-05-20 23:03:23', 1.000000, 0.990000, 1.000000, 0.000000, 1.000000, 0.010000, 1.000000, '/admin-api/infra/file/database/get/2026/05/20/blue_1779289415388.jpg', 'aaa', 1.000000, 0.000000, '1', '2026-05-20 23:03:51', '1', '2026-05-20 23:19:41', b'0', 1);
+INSERT INTO `erp_purchase_order` VALUES (18, 'CGDD20260520000001', 20, 2, NULL, NULL, 2, '2026-05-20 23:03:23', 1.000000, 0.990000, 1.000000, 0.000000, 1.000000, 0.010000, 1.000000, '/admin-api/infra/file/database/get/2026/05/20/blue_1779289415388.jpg', 'aaa', 1.000000, 0.000000, '1', '2026-05-20 23:03:51', '1', '2026-05-20 23:19:41', b'0', 1);
 
 -- ----------------------------
 -- Table structure for erp_purchase_order_items

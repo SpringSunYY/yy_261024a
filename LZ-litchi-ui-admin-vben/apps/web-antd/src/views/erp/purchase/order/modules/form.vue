@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { ErpPurchaseOrderApi } from '#/api/erp/purchase/order';
+import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
 
 import { computed, ref } from 'vue';
 
@@ -14,10 +15,12 @@ import {
   getPurchaseOrder,
   updatePurchaseOrder,
 } from '#/api/erp/purchase/order';
+import { getSaleOrder } from '#/api/erp/sale/order';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 import PurchaseOrderItemForm from './item-form.vue';
+import SaleOrderSelect from './sale-order-select.vue';
 
 const emit = defineEmits(['success']);
 const formData = ref<ErpPurchaseOrderApi.PurchaseOrder>();
@@ -55,8 +58,9 @@ const [Form, formApi] = useVbenForm({
 
 /** 更新采购订单项 */
 function handleUpdateItems(items: ErpPurchaseOrderApi.PurchaseOrderItem[]) {
-  formData.value =
-    formModalDrawerApi.getData<ErpPurchaseOrderApi.PurchaseOrder>();
+  if (!formData.value) {
+    formData.value = {} as ErpPurchaseOrderApi.PurchaseOrder;
+  }
   formData.value.items = items;
   formApi.setValues({
     items,
@@ -75,6 +79,30 @@ function handleUpdateTotalPrice(totalPrice: number) {
   formApi.setValues({
     totalPrice,
   });
+}
+
+/** 选择销售订单 */
+async function handleUpdateOrder(saleOrder: ErpSaleOrderApi.SaleOrder) {
+  if (!saleOrder.id) {
+    return;
+  }
+  // 分页列表不含库存，需要重新查询完整订单明细后交给 item-form 计算
+  const order = await getSaleOrder(saleOrder.id);
+  // 以表单当前实际值作为基底，避免覆盖用户已填写的订单时间、供应商等字段
+  const currentValues = await formApi.getValues();
+  const { items: _oldItems, ...formValues } = currentValues as Record<
+    string,
+    any
+  >;
+  // 采购单价、库存、数量和金额统一由 item-form 处理
+  const items = await itemFormRef.value?.fillFromSaleOrder(order?.items ?? []);
+  formData.value = {
+    ...formValues,
+    saleOrderId: order?.id,
+    saleOrderNo: order?.no,
+    items,
+  };
+  await formApi.setValues(formData.value, false);
 }
 
 /** 创建或更新采购订单 */
@@ -169,6 +197,13 @@ const [FormModalDrawer, formModalDrawerApi] = useVbenModelDrawer({
           @update:items="handleUpdateItems"
           @update:discount-price="handleUpdateDiscountPrice"
           @update:total-price="handleUpdateTotalPrice"
+        />
+      </template>
+      <template #saleOrderNo>
+        <SaleOrderSelect
+          :sale-order-no="formData?.saleOrderNo"
+          :disabled="formType === 'detail'"
+          @update:order="handleUpdateOrder"
         />
       </template>
     </Form>

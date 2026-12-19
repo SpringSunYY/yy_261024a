@@ -27,6 +27,7 @@ import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseOrderItemDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseReturnDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpPurchaseReturnItemDO;
 import com.lz.module.erp.dal.dataobject.purchase.ErpSupplierDO;
+import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderDO;
 import com.lz.module.erp.dal.dataobject.stock.ErpStockDO;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseInItemMapper;
 import com.lz.module.erp.dal.mysql.purchase.ErpPurchaseInMapper;
@@ -44,6 +45,7 @@ import com.lz.module.erp.service.finance.ErpFinancePayableService;
 import com.lz.module.erp.service.finance.ErpFinancePaymentService;
 import com.lz.module.erp.service.product.ErpProductService;
 import com.lz.module.erp.service.purchase.ErpSupplierService;
+import com.lz.module.erp.service.sale.ErpSaleOrderService;
 import com.lz.module.erp.service.stock.ErpStockService;
 import com.lz.module.system.api.user.AdminUserApi;
 import com.lz.module.system.api.user.dto.AdminUserRespDTO;
@@ -104,6 +106,8 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
     @Resource
     private ErpSupplierService supplierService;
     @Resource
+    private ErpSaleOrderService saleOrderService;
+    @Resource
     private ErpAccountService accountService;
     @Resource
     private ErpPurchaseInItemMapper purchaseInItemMapper;
@@ -120,15 +124,17 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createPurchaseOrder(ErpPurchaseOrderSaveReqVO createReqVO) {
-        // 1.1 校验订单项的有效性
+        // 1.1 校验销售订单（可选）
+        ErpSaleOrderDO saleOrder = validateSaleOrder(createReqVO.getSaleOrderId());
+        // 1.2 校验订单项的有效性
         List<ErpPurchaseOrderItemDO> purchaseOrderItems = validatePurchaseOrderItems(createReqVO.getItems());
-        // 1.2 校验供应商
+        // 1.3 校验供应商
         supplierService.validateSupplier(createReqVO.getSupplierId());
-        // 1.3 校验结算账户
+        // 1.4 校验结算账户
         if (createReqVO.getAccountId() != null) {
             accountService.validateAccount(createReqVO.getAccountId());
         }
-        // 1.4 生成订单号，并校验唯一性
+        // 1.5 生成订单号，并校验唯一性
         String no = noRedisDAO.generate(ErpNoRedisDAO.PURCHASE_ORDER_NO_PREFIX);
         if (purchaseOrderMapper.selectByNo(no) != null) {
             throw exception(PURCHASE_ORDER_NO_EXISTS);
@@ -136,7 +142,9 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
 
         // 2.1 插入订单
         ErpPurchaseOrderDO purchaseOrder = BeanUtils.toBean(createReqVO, ErpPurchaseOrderDO.class, in -> in
-                .setNo(no).setStatus(CommonAuditStatusEnum.DRAFT.getStatus()));
+                .setNo(no).setStatus(CommonAuditStatusEnum.DRAFT.getStatus())
+                .setSaleOrderId(createReqVO.getSaleOrderId())
+                .setSaleOrderNo(saleOrder == null ? null : saleOrder.getNo()));
         calculateTotalPrice(purchaseOrder, purchaseOrderItems);
         purchaseOrderMapper.insert(purchaseOrder);
         // 2.2 插入订单项
@@ -153,17 +161,21 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
         if (CommonAuditStatusEnum.APPROVE.getStatus().equals(purchaseOrder.getStatus())) {
             throw exception(PURCHASE_ORDER_UPDATE_FAIL_APPROVE, purchaseOrder.getNo());
         }
-        // 1.2 校验供应商
+        // 1.2 校验销售订单（可选）
+        ErpSaleOrderDO saleOrder = validateSaleOrder(updateReqVO.getSaleOrderId());
+        // 1.3 校验供应商
         supplierService.validateSupplier(updateReqVO.getSupplierId());
-        // 1.3 校验结算账户
+        // 1.4 校验结算账户
         if (updateReqVO.getAccountId() != null) {
             accountService.validateAccount(updateReqVO.getAccountId());
         }
-        // 1.4 校验订单项的有效性
+        // 1.5 校验订单项的有效性
         List<ErpPurchaseOrderItemDO> purchaseOrderItems = validatePurchaseOrderItems(updateReqVO.getItems());
 
         // 2.1 更新订单
-        ErpPurchaseOrderDO updateObj = BeanUtils.toBean(updateReqVO, ErpPurchaseOrderDO.class);
+        ErpPurchaseOrderDO updateObj = BeanUtils.toBean(updateReqVO, ErpPurchaseOrderDO.class)
+                .setSaleOrderId(updateReqVO.getSaleOrderId())
+                .setSaleOrderNo(saleOrder == null ? null : saleOrder.getNo());
         calculateTotalPrice(updateObj, purchaseOrderItems);
         purchaseOrderMapper.updateById(updateObj);
         // 2.2 更新订单项
@@ -286,6 +298,13 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
         if (!approve) {
             financePayableService.deleteByPurchaseOrder(id);
         }
+    }
+
+    private ErpSaleOrderDO validateSaleOrder(Long saleOrderId) {
+        if (saleOrderId == null) {
+            return null;
+        }
+        return saleOrderService.validateSaleOrder(saleOrderId);
     }
 
     private List<ErpPurchaseOrderItemDO> validatePurchaseOrderItems(List<ErpPurchaseOrderSaveReqVO.Item> list) {

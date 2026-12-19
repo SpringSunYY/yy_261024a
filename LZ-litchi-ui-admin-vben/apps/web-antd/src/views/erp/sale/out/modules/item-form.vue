@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
 import type { ErpSaleOutApi } from '#/api/erp/sale/out';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
@@ -150,8 +151,23 @@ async function handleWarehouseChange(row: ErpSaleOutApi.SaleOutItem) {
   handleRowChange(row);
 }
 
+/** 计算行金额 */
+function calcRowAmount(row: ErpSaleOutApi.SaleOutItem) {
+  if (row.productPrice && row.count) {
+    row.totalProductPrice = erpPriceMultiply(row.productPrice, row.count) ?? 0;
+    row.taxPrice =
+      erpPriceMultiply(row.totalProductPrice, (row.taxPercent || 0) / 100) ?? 0;
+    row.totalPrice = row.totalProductPrice + row.taxPrice;
+  } else {
+    row.totalProductPrice = 0;
+    row.taxPrice = 0;
+    row.totalPrice = 0;
+  }
+}
+
 /** 处理行数据变更 */
 function handleRowChange(row: any) {
+  calcRowAmount(row);
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index === -1) {
     tableData.value.push(row);
@@ -161,14 +177,38 @@ function handleRowChange(row: any) {
   emit('update:items', [...tableData.value]);
 }
 
+/**
+ * 根据销售订单明细回填销售出库项。
+ * 出库数量 = 销售订单数量 - 已出库数量，只保留仍有剩余数量的产品。
+ */
+async function fillFromSaleOrder(
+  saleOrderItems: ErpSaleOrderApi.SaleOrderItem[],
+) {
+  const items = saleOrderItems.map((item): ErpSaleOutApi.SaleOutItem => {
+    const row: ErpSaleOutApi.SaleOutItem = {
+      ...item,
+      seq: Date.now() + Math.random(),
+      totalCount: item.count,
+      count: (item.count ?? 0) - (item.outCount ?? 0),
+      orderItemId: item.id,
+      id: undefined,
+    };
+    calcRowAmount(row);
+    return row;
+  });
+  tableData.value = items.filter((item) => (item.count ?? 0) > 0);
+  await nextTick();
+  await gridApi.grid.reloadData(tableData.value);
+  // 原数量、已出库数量是动态列，回填后需要同步刷新列配置
+  const columns = useFormItemColumns(tableData.value, props.disabled);
+  await gridApi.grid.reloadColumn(columns || []);
+  const filledItems = [...tableData.value];
+  return filledItems;
+}
+
 /** 初始化行数据 */
 function initRow(row: ErpSaleOutApi.SaleOutItem) {
-  if (row.productPrice && row.count) {
-    row.totalProductPrice = erpPriceMultiply(row.productPrice, row.count) ?? 0;
-    row.taxPrice =
-      erpPriceMultiply(row.totalProductPrice, (row.taxPercent || 0) / 100) ?? 0;
-    row.totalPrice = row.totalProductPrice + row.taxPrice;
-  }
+  calcRowAmount(row);
 }
 
 /** 表单校验 */
@@ -188,6 +228,7 @@ function validate() {
 
 defineExpose({
   validate,
+  fillFromSaleOrder,
 });
 
 /** 初始化 */
