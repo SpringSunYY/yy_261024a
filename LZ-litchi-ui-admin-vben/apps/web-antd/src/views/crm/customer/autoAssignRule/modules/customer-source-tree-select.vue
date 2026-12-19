@@ -47,17 +47,27 @@ const [Drawer, drawerApi] = useVbenDrawer({
     if (!isOpen) {
       return;
     }
-    // 每次打开都重新加载，保证来源数据是最新的
-    treeData.value = [];
+    // 先回填，再加载树数据：避免清空后等待接口期间 watch(selectedIds)
+    // 把“全选”状态提前改成 false，或把用户已有勾选覆盖掉
+    selectedIds.value = normalizeIds(props.value);
     await loadTree();
-    // 回填已选中的来源
-    selectedIds.value = [...props.value];
+    // 树数据更新后，VbenTree 内部的 watchEffect 还没执行；
+    // 等它把节点拍平、建立 id -> node 映射后再写一次，保证首次打开即可勾选
+    await nextTick();
+    selectedIds.value = normalizeIds(props.value);
     await nextTick();
     // 默认全部展开
     treeRef.value?.expandAll();
     isExpanded.value = true;
   },
 });
+
+/** 把外部传入的编号统一转成数字，避免字符串 / 数字类型不一致导致勾选失败 */
+function normalizeIds(ids?: (number | string | null | undefined)[]) {
+  return (ids ?? [])
+    .map((id) => Number(id))
+    .filter((id) => Number.isFinite(id));
+}
 
 /** 是否加载中 */
 const loading = ref(false);
@@ -155,7 +165,7 @@ watch(selectedIds, (ids) => {
 watch(
   () => props.value,
   (value) => {
-    const ids = (value ?? []).map(Number);
+    const ids = normalizeIds(value);
     // 与当前勾选一致则无需处理，避免打断用户正在进行的勾选操作
     if (
       ids.length === selectedIds.value.length &&

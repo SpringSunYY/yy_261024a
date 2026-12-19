@@ -138,7 +138,7 @@ public class CrmFollowUpRecordServiceImpl implements CrmFollowUpRecordService {
      */
     private void handleCustomerFollowUpFail(CrmFollowUpRecordDO record) {
         // 1. 本次联系成功，不触发处理
-        if (!CommonWhetherEnum.WHETHER_1.getStatus().equals(record.getIsSuccess())) {
+        if (CommonWhetherEnum.WHETHER_1.getStatus().equals(record.getIsSuccess())) {
             return;
         }
         // 2. 统计总的连续联系不上的次数：从最近联系的记录往前数，直到遇到一条联系成功的记录
@@ -171,7 +171,7 @@ public class CrmFollowUpRecordServiceImpl implements CrmFollowUpRecordService {
         int consecutiveFailCount = 0;
         for (CrmFollowUpRecordDO item : recordList) {
             // 遇到一条联系成功的记录，停止统计
-            if (!CommonWhetherEnum.WHETHER_1.getStatus().equals(item.getIsSuccess())) {
+            if (CommonWhetherEnum.WHETHER_1.getStatus().equals(item.getIsSuccess())) {
                 break;
             }
             consecutiveFailCount++;
