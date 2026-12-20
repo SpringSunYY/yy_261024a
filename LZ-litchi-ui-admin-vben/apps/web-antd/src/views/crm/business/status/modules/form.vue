@@ -23,8 +23,8 @@ const emit = defineEmits(['success']);
 const formData = ref<CrmBusinessStatusApi.BusinessStatus>();
 const getTitle = computed(() => {
   return formData.value?.id
-    ? $t('ui.actionTitle.edit', [$t('crm.business.businessStatus')])
-    : $t('ui.actionTitle.create', [$t('crm.business.businessStatus')]);
+    ? $t('ui.actionTitle.edit', [$t('crm.businessStatus.businessStatus')])
+    : $t('ui.actionTitle.create', [$t('crm.businessStatus.businessStatus')]);
 });
 
 const [Form, formApi] = useVbenForm({

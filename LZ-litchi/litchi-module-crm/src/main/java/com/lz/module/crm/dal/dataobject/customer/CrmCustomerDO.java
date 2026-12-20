@@ -1,11 +1,11 @@
 package com.lz.module.crm.dal.dataobject.customer;
 
-import com.lz.framework.ip.core.Area;
-import com.lz.framework.mybatis.core.dataobject.BaseDO;
-import com.lz.module.crm.enums.DictTypeConstants;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.lz.framework.ip.core.Area;
+import com.lz.framework.mybatis.core.dataobject.BaseDO;
+import com.lz.module.crm.enums.DictTypeConstants;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -58,7 +58,7 @@ public class CrmCustomerDO extends BaseDO {
 
     /**
      * 负责人的用户编号
-     *
+     * <p>
      * 关联 AdminUserDO 的 id 字段
      */
     private Long ownerUserId;
@@ -79,6 +79,11 @@ public class CrmCustomerDO extends BaseDO {
      * 公海
      */
     private Boolean pool;
+
+    /**
+     * 放入公海时间
+     */
+    private LocalDateTime poolTime;
 
     /**
      * 手机
@@ -102,7 +107,7 @@ public class CrmCustomerDO extends BaseDO {
     private String email;
     /**
      * 所在地
-     *
+     * <p>
      * 关联 {@link Area#getCode()} 字段
      */
     private String areaCode;
@@ -112,13 +117,13 @@ public class CrmCustomerDO extends BaseDO {
     private String detailAddress;
     /**
      * 所属行业
-     *
+     * <p>
      * 对应字典 {@link DictTypeConstants#CRM_CUSTOMER_INDUSTRY}
      */
     private Long industryId;
     /**
      * 客户等级
-     *
+     * <p>
      * 对应字典 {@link DictTypeConstants#CRM_CUSTOMER_LEVEL}
      */
     private Long level;

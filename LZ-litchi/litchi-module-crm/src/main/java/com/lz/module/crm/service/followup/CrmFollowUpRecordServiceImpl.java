@@ -28,6 +28,7 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
@@ -36,6 +37,8 @@ import java.util.List;
 
 import static com.lz.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.lz.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+import static com.lz.module.crm.enums.ErrorCodeConstants.FOLLOW_UP_CONTACT_TIME_AFTER_NOW;
+import static com.lz.module.crm.enums.ErrorCodeConstants.FOLLOW_UP_NEXT_TIME_BEFORE_CONTACT_TIME;
 import static com.lz.module.crm.enums.ErrorCodeConstants.FOLLOW_UP_RECORD_DELETE_DENIED;
 import static com.lz.module.crm.enums.ErrorCodeConstants.FOLLOW_UP_RECORD_NOT_EXISTS;
 
@@ -78,8 +81,11 @@ public class CrmFollowUpRecordServiceImpl implements CrmFollowUpRecordService {
 
     @Override
     @CrmPermission(bizTypeValue = "#createReqVO.bizType", bizId = "#createReqVO.bizId", level = CrmPermissionLevelEnum.WRITE)
+    @Transactional(rollbackFor = Exception.class)
     public Long createFollowUpRecord(CrmFollowUpRecordSaveReqVO createReqVO) {
-        // 0. 校验客户团队写权限（客户负责人 / 读写权限 / CRM 管理员）
+        // 0. 校验跟进时间：联系时间不能晚于当前时间，下次联系时间不能早于联系时间
+        validateFollowUpTime(createReqVO.getContactTime(), createReqVO.getNextTime());
+        // 0.1 校验客户团队写权限（客户负责人 / 读写权限 / CRM 管理员）
         validateFollowUpCustomerWritePermission(createReqVO.getBizType(), createReqVO.getBizId(), getLoginUserId());
         // 1. 创建更进记录
         CrmFollowUpRecordDO record = BeanUtils.toBean(createReqVO, CrmFollowUpRecordDO.class);
@@ -141,10 +147,17 @@ public class CrmFollowUpRecordServiceImpl implements CrmFollowUpRecordService {
         if (CommonWhetherEnum.WHETHER_1.getStatus().equals(record.getIsSuccess())) {
             return;
         }
-        // 2. 统计总的连续联系不上的次数：从最近联系的记录往前数，直到遇到一条联系成功的记录
-        //    最多查询 100 条，避免客户跟进记录过多时性能问题
-        List<CrmFollowUpRecordDO> recordList = crmFollowUpRecordMapper.selectRecentListByBiz(
-                record.getBizType(), record.getBizId(), MAX_CONSECUTIVE_FAIL_COUNT);
+        // 2. 统计总的连续联系不上的次数：有放入公海时间时只查该时间之后的跟进记录，
+        //    没有放入公海时间时查全部；最多查询 100 条，避免客户跟进记录过多时性能问题
+        LocalDateTime poolTime = getCustomerPoolTime(record.getBizId());
+        List<CrmFollowUpRecordDO> recordList;
+        if (poolTime == null) {
+            recordList = crmFollowUpRecordMapper.selectRecentListByBiz(
+                    record.getBizType(), record.getBizId(), MAX_CONSECUTIVE_FAIL_COUNT);
+        } else {
+            recordList = crmFollowUpRecordMapper.selectRecentListByBizAndContactTime(
+                    record.getBizType(), record.getBizId(), poolTime, MAX_CONSECUTIVE_FAIL_COUNT);
+        }
         int totalFailCount = countConsecutiveFail(recordList);
         if (totalFailCount == 0) {
             return;
@@ -154,6 +167,22 @@ public class CrmFollowUpRecordServiceImpl implements CrmFollowUpRecordService {
         int ownerFailCount = countOwnerConsecutiveFail(record.getBizId(), record.getBizType());
         // 4. 交给客户 Service 处理
         customerService.handleCustomerFollowUpFail(record.getBizId(), totalFailCount, ownerFailCount);
+    }
+
+    /**
+     * 获得客户的放入公海时间，用于限定跟进记录查询范围；拿不到客户或时间时返回 null，表示查询全部
+     *
+     * @param customerId 客户编号
+     * @return 放入公海时间
+     */
+    private LocalDateTime getCustomerPoolTime(Long customerId) {
+        try {
+            CrmCustomerDO customer = customerService.getCustomer(customerId);
+            return customer != null ? customer.getPoolTime() : null;
+        } catch (Exception e) {
+            log.warn("[getCustomerPoolTime][获得客户({})失败({})]", customerId, e.getMessage());
+            return null;
+        }
     }
 
     /**
@@ -199,9 +228,7 @@ public class CrmFollowUpRecordServiceImpl implements CrmFollowUpRecordService {
             log.warn("[countOwnerConsecutiveFail][获得客户({})失败({})]", customerId, e.getMessage());
         }
         if (ownerTime == null) {
-            // 拿不到负责人时间时，退化为统计总的连续失败次数
-            return countConsecutiveFail(crmFollowUpRecordMapper.selectRecentListByBiz(
-                    bizType, customerId, MAX_CONSECUTIVE_FAIL_COUNT));
+            return 0;
         }
         // 2. 只统计联系时间在「成为负责人的时间」之后的记录
         List<CrmFollowUpRecordDO> recordList = crmFollowUpRecordMapper.selectRecentListByBizAndContactTime(
@@ -234,6 +261,21 @@ public class CrmFollowUpRecordServiceImpl implements CrmFollowUpRecordService {
             return;
         }
         permissionService.validateCustomerWritePermission(customerId, userId);
+    }
+
+    /**
+     * 校验跟进时间
+     *
+     * @param contactTime 联系时间
+     * @param nextTime    下次联系时间
+     */
+    private void validateFollowUpTime(LocalDateTime contactTime, LocalDateTime nextTime) {
+        if (contactTime != null && contactTime.isAfter(LocalDateTime.now())) {
+            throw exception(FOLLOW_UP_CONTACT_TIME_AFTER_NOW);
+        }
+        if (contactTime != null && nextTime != null && nextTime.isBefore(contactTime)) {
+            throw exception(FOLLOW_UP_NEXT_TIME_BEFORE_CONTACT_TIME);
+        }
     }
 
     @Override

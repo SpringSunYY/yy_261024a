@@ -83,6 +83,9 @@ export const CrmAutoAssignRuleTriggerActions = {
 
   /** 公海分配 */
   TRIGGER_ACTIONS_4: 4,
+
+  /** 用户联系 */
+  TRIGGER_ACTIONS_5: 5,
 } as const;
 
 /**

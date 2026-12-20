@@ -204,7 +204,7 @@ public class CrmContactServiceImpl implements CrmContactService {
         CrmContactDO contact = validateContactExists(reqVO.getId());
 
         // 2.1 数据权限转移
-        permissionService.transferPermission(new CrmPermissionTransferReqBO(userId, CrmBizTypeEnum.CRM_CONTACT.getType(),
+        permissionService.transferPermission(new CrmPermissionTransferReqBO(userId, contact.getOwnerUserId(), CrmBizTypeEnum.CRM_CONTACT.getType(),
                 reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel())
                 .setValidatePermission(validatePermission));
         // 2.2 设置新的负责人

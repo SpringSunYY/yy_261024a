@@ -12,6 +12,7 @@ import com.lz.module.crm.dal.dto.customer.CrmCustomerAssignConditionDto;
 import jakarta.validation.Valid;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * CRM 自动分配规则 Service 接口
@@ -160,23 +161,15 @@ public interface CrmAutoAssignRuleService {
     /**
      * 获得下一个负责人
      *
+     * <p>从规则的当前游标开始查找负责人；如果找到的人是 excludedUserId，则直接继续往后找，
+     * 不会先把被排除的人当作负责人分配出去。被排除的人也没有额度，查找时直接使用下一个员工的额度。
+     *
      * @param triggerAction  触发动作
      * @param condition 具体条件
+     * @param excludedUserId 需要排除的负责人编号；为空表示不排除
      * @return 负责人编号
      */
-    Long getNextOwnerUserId(String triggerAction, CrmCustomerAssignConditionDto condition);
-
-    /**
-     * 获得下一个负责人（不校验触发动作）
-     *
-     * <p>用于「连续联系不上，转交给下一个用户」的场景：该场景由规则的
-     * 「下一个用户额度」驱动，而非用户勾选的触发动作，因此这里跳过触发动作的校验，
-     * 但仍然会校验规则是否启用、适用范围条件是否满足。
-     *
-     * @param condition 具体条件
-     * @return 负责人编号；没有可用的负责人时返回 null
-     */
-    Long getNextOwnerUserIdIgnoreTriggerAction(CrmCustomerAssignConditionDto condition);
+    Long getNextOwnerUserId(String triggerAction, CrmCustomerAssignConditionDto condition, Long excludedUserId);
 
     /**
      * 获得可分配负责人总数
@@ -185,18 +178,33 @@ public interface CrmAutoAssignRuleService {
     Long getAssignableOwnerUserTotal();
 
     /**
-     * 跳过某个员工，将规则的当前分配员工更新为下一个员工
+     * 跳过某个员工，只把规则游标推进到下一个员工
      *
-     * <p>用于自动分配场景下：分配到的员工拥有的客户数已达到上限，需要跳过该员工，
-     * 把规则的当前分配员工更新为下一个员工（按规则人员明细的排序号顺序循环），
-     * 并把该员工（下一个员工）的剩余额度重置为他的完整分配数值。
+     * <p>用于自动分配场景下：分配到的员工拥有的客户数已达到上限，或需要排除当前负责人。
+     * 被跳过的员工并没有实际获得客户，因此只推进游标，不扣减下一个员工的额度；
+     * 下一次分配时才真正扣减该员工的额度。
      *
-     * <p>若被跳过的员工不存在于规则人员明细中，则默认分配给第一个员工。
+     * <p>被跳过的员工存在时，从他在候选列表中的位置继续往后；被跳过的员工不存在（已关闭/已删除）时，
+     * 从规则当前游标位置继续往后。到达列表末尾时从头继续。
      *
      * @param ruleId        规则编号
      * @param rejectedUserId 被跳过的员工编号
      */
     void skipCurrentAssignee(Long ruleId, Long rejectedUserId);
+
+    /**
+     * 跳过某个员工，并按当前分配规则把规则游标推进到下一个员工
+     *
+     * <p>用于自动分配逐个尝试负责人时：被跳过的员工并没有实际获得客户，因此只推进游标，不扣减下一个员工的额度；
+     * 下一次分配时才真正扣减该员工的额度。
+     *
+     * @param ruleId             规则编号
+     * @param rejectedUserId     被跳过的员工编号
+     * @param excludeOwnerUserId 本次分配需要排除的负责人编号；为空表示不排除
+     * @param triedOwnerUserIds 本次已经尝试过的员工编号；为空表示不额外排除
+     */
+    void skipCurrentAssignee(Long ruleId, Long rejectedUserId, Long excludeOwnerUserId,
+                             Set<Long> triedOwnerUserIds);
 
     /**
      * 获得当前的自动分配规则编号

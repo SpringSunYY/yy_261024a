@@ -103,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               ]),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              auth: ['system:post:create'],
+              auth: ['crm:business-status:create'],
               onClick: handleCreate,
             },
           ]"

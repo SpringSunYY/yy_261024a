@@ -426,7 +426,7 @@ public class CrmContractServiceImpl implements CrmContractService {
         CrmContractDO contract = validateContractExists(reqVO.getId());
 
         // 2.1 数据权限转移
-        crmPermissionService.transferPermission(new CrmPermissionTransferReqBO(userId, CrmBizTypeEnum.CRM_CONTRACT.getType(),
+        crmPermissionService.transferPermission(new CrmPermissionTransferReqBO(userId, contract.getOwnerUserId(), CrmBizTypeEnum.CRM_CONTRACT.getType(),
                 reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel())
                 .setValidatePermission(validatePermission));
         // 2.2 设置负责人

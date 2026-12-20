@@ -443,7 +443,8 @@ public class CrmAutoAssignRuleServiceImpl implements CrmAutoAssignRuleService {
 
 
     @Override
-    public Long getNextOwnerUserId(String triggerAction, CrmCustomerAssignConditionDto condition) {
+    public Long getNextOwnerUserId(String triggerAction, CrmCustomerAssignConditionDto condition,
+                                   Long excludedUserId) {
         //首先获得规则
         CrmAutoAssignRuleDO rule = this.getAutoAssignRule();
         //校验规则是否启用
@@ -459,20 +460,7 @@ public class CrmAutoAssignRuleServiceImpl implements CrmAutoAssignRuleService {
                 || !triggerActions.contains(NumberUtil.parseInt(triggerAction, -1))) {
             return null;
         }
-        return doGetNextOwnerUserId(rule, condition);
-    }
-
-    @Override
-    public Long getNextOwnerUserIdIgnoreTriggerAction(CrmCustomerAssignConditionDto condition) {
-        //首先获得规则
-        CrmAutoAssignRuleDO rule = this.getAutoAssignRule();
-        //校验规则是否启用
-        if (rule == null
-                || !Objects.equals(rule.getIsEnabled(), CommonStatusEnum.ENABLE.getStatus())) {
-            return null;
-        }
-        // 不校验触发动作：跳过 getNextOwnerUserId 中的 triggerActions 判断
-        return doGetNextOwnerUserId(rule, condition);
+        return doGetNextOwnerUserId(rule, condition, excludedUserId);
     }
 
     /**
@@ -480,9 +468,11 @@ public class CrmAutoAssignRuleServiceImpl implements CrmAutoAssignRuleService {
      *
      * @param rule      规则
      * @param condition 具体条件
+     * @param excludedUserId 需要排除的负责人编号；为空表示不排除
      * @return 负责人编号；没有可用的负责人时返回 null
      */
-    private Long doGetNextOwnerUserId(CrmAutoAssignRuleDO rule, CrmCustomerAssignConditionDto condition) {
+    private Long doGetNextOwnerUserId(CrmAutoAssignRuleDO rule, CrmCustomerAssignConditionDto condition,
+                                      Long excludedUserId) {
         //判断是否是可以走规则
         boolean canExecute = false;
         //如果是全部条件,就不需要判断
@@ -501,37 +491,32 @@ public class CrmAutoAssignRuleServiceImpl implements CrmAutoAssignRuleService {
         if (CollUtil.isEmpty(userList)) {
             return null;
         }
-        // 【按数量分配】
-        if (isAllocationByQuantity(rule)) {
-            // 当前分配员工在候选列表中的位置
-            int currentIndex = indexOfUser(userList, rule.getCurrentAssigneeId());
-            // 当前分配员工还有剩余额度，就分配给他，额度减 1
-            if (rule.getCurrentRemainQuota() != null && rule.getCurrentRemainQuota() > 0 && currentIndex >= 0) {
-                return updateRuleAssignee(rule.getId(), rule.getCurrentAssigneeId(), rule.getCurrentCursorIndex(),
-                        rule.getCurrentRemainQuota() - 1);
-            }
-            // 当前分配员工的额度已用完（或还没指定分配员工），取下一个员工分配给他
-            // 下一个员工本次已经分配出去一次，所以他的剩余额度 = 分配数值 - 1
-            CrmAutoAssignRuleUserDO nextUser = getNextUser(userList, rule, currentIndex);
+        // 统一分配流程：
+        // 1. currentCursorIndex 指向本次候选员工；currentRemainQuota 表示该员工还剩几次可分配；
+        // 2. 每次调用先确定本次候选员工：当前员工还有额度就用当前员工，否则按循环/随机切换到下一个；
+        // 3. 候选员工必须排除 excludedUserId（如转移/联系失败时的当前负责人）；
+        // 4. 按数量分配使用员工配置的 assignValue；平均分配每人只分一次，额度按 1 处理；
+        // 5. 分配后额度扣减 1，游标停留在本次实际分配的人身上，下一次调用再按剩余额度决定是否切换。
+        int cursorIndex = rule.getCurrentCursorIndex() == null ? 0 : rule.getCurrentCursorIndex();
+        int currentIndex = Math.max(0, cursorIndex - 1) % userList.size();
+        boolean quantityAllocation = isAllocationByQuantity(rule);
+        int quota = quantityAllocation
+                ? (rule.getCurrentRemainQuota() == null ? 0 : rule.getCurrentRemainQuota())
+                : (rule.getCurrentRemainQuota() == null ? 0 : Math.min(1, rule.getCurrentRemainQuota()));
+        CrmAutoAssignRuleUserDO ownerUser = userList.get(currentIndex);
+        // 当前员工没额度或需要排除时，才切换一次；切换时继续排除 excludedUserId
+        if (quota <= 0 || Objects.equals(ownerUser.getUserId(), excludedUserId)) {
+            CrmAutoAssignRuleUserDO nextUser = getNextUser(userList, rule, currentIndex, excludedUserId);
             if (nextUser == null) {
                 return null;
             }
-            return updateRuleAssignee(rule.getId(), nextUser.getUserId(), nextUser.getSortOrder(),
-                    getRemainQuota(nextUser, true));
+            ownerUser = nextUser;
+            quota = quantityAllocation ? getRemainQuota(ownerUser) : 1;
         }
-        // 【平均分配】：先拿「当前分配员工」作为负责人，再把规则推进到下一个员工
-        int currentIndex = indexOfUser(userList, rule.getCurrentAssigneeId());
-        // 当前分配员工不存在时，默认取第一个员工作为负责人
-        int ownerIndex = currentIndex >= 0 ? currentIndex : 0;
-        Long ownerUserId = userList.get(ownerIndex).getUserId();
-        // 推进规则到下一个员工（下一个员工本次还没有被分配，所以额度为他的完整分配数值）
-        CrmAutoAssignRuleUserDO nextUser = getNextUser(userList, rule, ownerIndex);
-        if (nextUser == null) {
-            return ownerUserId;
-        }
-        updateRuleAssignee(rule.getId(), nextUser.getUserId(), nextUser.getSortOrder(),
-                getRemainQuota(nextUser, false));
-        return ownerUserId;
+        int ownerIndex = indexOfUser(userList, ownerUser.getUserId());
+        // 分配一次后扣减额度；游标停留在本次实际分配的人身上，避免同一次调用切换两次
+        int nextQuota = Math.max(0, quota - 1);
+        return updateRuleAssignee(rule.getId(), ownerUser.getUserId(), ownerIndex + 1, nextQuota);
     }
 
     /**
@@ -568,34 +553,56 @@ public class CrmAutoAssignRuleServiceImpl implements CrmAutoAssignRuleService {
      * @param userList    候选员工列表（已过滤掉关闭的用户，按排序号升序）
      * @param rule        规则
      * @param currentIndex 当前分配员工在列表中的位置；为 -1 时表示当前分配员工不存在
+     * @param additionalExcludedUserId 额外需要排除的员工编号；为空表示不额外排除
      * @return 下一个员工；没有候选员工时返回 null
      */
     private CrmAutoAssignRuleUserDO getNextUser(List<CrmAutoAssignRuleUserDO> userList, CrmAutoAssignRuleDO rule,
-                                                 int currentIndex) {
+                                                 int currentIndex, Long additionalExcludedUserId) {
         if (CollUtil.isEmpty(userList)) {
             return null;
         }
-        // 【随机分配】：从候选员工中随机取一个
+        // 只剩一个可分配员工时，没有其它人可切换；这个人如果被排除则不能返回
+        if (userList.size() == 1) {
+            return Objects.equals(userList.get(0).getUserId(), additionalExcludedUserId)
+                    ? null
+                    : userList.get(0);
+        }
+        CrmAutoAssignRuleUserDO currentUser = currentIndex >= 0 && currentIndex < userList.size()
+                ? userList.get(currentIndex)
+                : null;
+        // 【随机分配】：从除当前员工和额外排除员工之外的人里随机取一个
         if (rule.getIsRoundRobin() != null
                 && rule.getIsRoundRobin().equals(CrmAutoAssignRuleIsRoundRobinEnum.IS_ROUND_ROBIN_2.getStatus())) {
-            return userList.get(new Random().nextInt(userList.size()));
+            List<CrmAutoAssignRuleUserDO> candidates = userList.stream()
+                    .filter(user -> currentUser == null || !Objects.equals(user.getUserId(), currentUser.getUserId()))
+                    .filter(user -> additionalExcludedUserId == null
+                            || !Objects.equals(user.getUserId(), additionalExcludedUserId))
+                    .toList();
+            if (CollUtil.isEmpty(candidates)) {
+                return null;
+            }
+            return candidates.get(new Random().nextInt(candidates.size()));
         }
-        // 【循环分配】：取「当前分配员工」的下一个；当前分配员工不存在时，取第一个员工
-        int nextIndex = currentIndex >= 0 ? (currentIndex + 1) % userList.size() : 0;
-        return userList.get(nextIndex);
+        // 【循环分配】：从当前员工之后开始，取第一个不在额外排除名单中的员工
+        for (int i = 1; i <= userList.size(); i++) {
+            int nextIndex = (Math.max(0, currentIndex) + i) % userList.size();
+            CrmAutoAssignRuleUserDO nextUser = userList.get(nextIndex);
+            if (Objects.equals(nextUser.getUserId(), additionalExcludedUserId)) {
+                continue;
+            }
+            return nextUser;
+        }
+        return null;
     }
 
     /**
      * 获得员工分配出去后的剩余额度
      *
-     * @param user       员工
-     * @param allocated  该员工本次是否已经分配出去一次
-     * @return 剩余额度
+     * @param user 员工
+     * @return 员工的完整分配数值
      */
-    private Integer getRemainQuota(CrmAutoAssignRuleUserDO user, boolean allocated) {
-        int assignValue = user.getAssignValue() != null ? user.getAssignValue() : 1;
-        // 已经分配出去一次，额度需要减去这次
-        return allocated ? assignValue - 1 : assignValue;
+    private Integer getRemainQuota(CrmAutoAssignRuleUserDO user) {
+        return user.getAssignValue() != null ? user.getAssignValue() : 1;
     }
 
     /**
@@ -658,6 +665,14 @@ public class CrmAutoAssignRuleServiceImpl implements CrmAutoAssignRuleService {
         return false;
     }
 
+    /**
+     * 是否是随机分配
+     */
+    private boolean isRandomAllocation(CrmAutoAssignRuleDO rule) {
+        return rule.getIsRoundRobin() != null
+                && rule.getIsRoundRobin().equals(CrmAutoAssignRuleIsRoundRobinEnum.IS_ROUND_ROBIN_2.getStatus());
+    }
+
     @Override
     public Long getAutoAssignRuleId() {
         CrmAutoAssignRuleDO rule = this.getAutoAssignRule();
@@ -666,6 +681,12 @@ public class CrmAutoAssignRuleServiceImpl implements CrmAutoAssignRuleService {
 
     @Override
     public void skipCurrentAssignee(Long ruleId, Long rejectedUserId) {
+        skipCurrentAssignee(ruleId, rejectedUserId, null, Collections.emptySet());
+    }
+
+    @Override
+    public void skipCurrentAssignee(Long ruleId, Long rejectedUserId, Long excludeOwnerUserId,
+                                    Set<Long> triedOwnerUserIds) {
         CrmAutoAssignRuleDO rule = autoAssignRuleMapper.selectById(ruleId);
         if (rule == null) {
             return;
@@ -678,15 +699,41 @@ public class CrmAutoAssignRuleServiceImpl implements CrmAutoAssignRuleService {
         if (CollUtil.isEmpty(userList)) {
             return;
         }
-        // 找到被跳过员工在列表中的位置
-        int rejectedIndex = indexOfUser(userList, rejectedUserId);
-        // 跳过该员工，分配给下一个员工；如果该员工不存在，则默认分配给第一个员工
-        int nextIndex = rejectedIndex >= 0 ? (rejectedIndex + 1) % userList.size() : 0;
-        CrmAutoAssignRuleUserDO nextUser = userList.get(nextIndex);
-        // 更新规则的当前分配员工、游标索引，以及该员工的剩余额度（他本次还没有被分配，所以额度为完整的分配数值）
+        Set<Long> triedIds = triedOwnerUserIds == null ? Collections.emptySet() : triedOwnerUserIds;
+        // 被跳过的员工已经到达客户数量上限，额度按 0 处理；本次也不再重复尝试
+        List<CrmAutoAssignRuleUserDO> candidates = userList.stream()
+                .filter(user -> !Objects.equals(user.getUserId(), rejectedUserId))
+                .filter(user -> excludeOwnerUserId == null || !Objects.equals(user.getUserId(), excludeOwnerUserId))
+                .filter(user -> !triedIds.contains(user.getUserId()))
+                .toList();
+        if (CollUtil.isEmpty(candidates)) {
+            return;
+        }
+        CrmAutoAssignRuleUserDO nextUser;
+        if (isRandomAllocation(rule)) {
+            nextUser = candidates.get(new Random().nextInt(candidates.size()));
+        } else {
+            // 循环分配：从被跳过员工之后开始，取第一个可尝试的员工
+            int rejectedIndex = indexOfUser(userList, rejectedUserId);
+            nextUser = null;
+            for (int i = 1; i <= userList.size(); i++) {
+                int nextIndex = (Math.max(0, rejectedIndex) + i) % userList.size();
+                CrmAutoAssignRuleUserDO candidate = userList.get(nextIndex);
+                if (candidates.contains(candidate)) {
+                    nextUser = candidate;
+                    break;
+                }
+            }
+        }
+        if (nextUser == null) {
+            return;
+        }
+        // 游标直接推进到下一个员工，下一次分配必须先尝试这个员工。
+        // 被跳过的员工没有实际分配，因此这里不扣减下一个员工的额度。
+        int nextIndex = indexOfUser(userList, nextUser.getUserId());
         rule.setCurrentAssigneeId(nextUser.getUserId());
-        rule.setCurrentCursorIndex(nextUser.getSortOrder());
-        rule.setCurrentRemainQuota(getRemainQuota(nextUser, false));
+        rule.setCurrentCursorIndex(nextIndex + 1);
+        rule.setCurrentRemainQuota(getRemainQuota(nextUser));
         autoAssignRuleMapper.updateById(rule);
     }
 

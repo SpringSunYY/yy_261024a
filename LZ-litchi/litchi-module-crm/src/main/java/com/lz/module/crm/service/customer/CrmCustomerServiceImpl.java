@@ -109,7 +109,7 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
     @Transactional(rollbackFor = Exception.class)
     @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_CREATE_SUB_TYPE, bizNo = "{{#customer.id}}",
             success = CRM_CUSTOMER_CREATE_SUCCESS)
-    public Long createCustomer(CrmCustomerSaveReqVO createReqVO, Long userId) {
+    public Long createCustomer(CrmCustomerSaveReqVO createReqVO) {
         createReqVO.setId(null);
         // 1.1 校验客户来源
         customerSourceService.validateCustomerSourceExists(createReqVO.getSource(), null);
@@ -171,18 +171,20 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
     }
 
     /**
-     * 解析客户负责人
+     * 解析客户负责人（新增 / 导入 / 转移 / 连续联系不上共用）
      *
      * <p>1. 前端指定了负责人：直接校验其拥有的客户数是否达到上限，达到上限则直接报错，不做自动分配；
      * <p>2. 前端未指定负责人：走自动分配规则获取负责人，并校验其拥有的客户数是否达到上限，
      * 达到上限则跳过该负责人，继续获取下一个负责人，直到找到可用的负责人为止；
      * <p>3. 若所有可分配的负责人均已达到上限（或没有可分配的负责人），则报错「没有可分配的负责人」。
      *
+     * <p>triggerAction 按规则配置的触发动作校验（新增 / 导入 / 转移 / 公海分配 / 用户联系）。
+     *
      * @param ownerUserId        前端指定的负责人编号，为空时走自动分配
      * @param source             客户来源编号
      * @param industryId         所属行业编号
      * @param level              客户等级
-     * @param triggerAction      触发动作（新增 / 导入 / 转移），决定自动分配规则是否命中
+     * @param triggerAction      触发动作（新增 / 导入 / 转移 / 公海分配 / 用户联系）
      * @param excludeOwnerUserId 需要排除的负责人编号，为空表示不排除
      * @return 负责人编号
      */
@@ -195,36 +197,35 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
             return ownerUserId;
         }
         // 2. 前端未指定负责人，走自动分配
-        // 2.1 拿到可分配的负责人总数，作为循环的最大次数
         Long ownerCount = autoAssignRuleService.getAssignableOwnerUserTotal();
         if (ownerCount == null || ownerCount <= 0) {
             throw exception(CUSTOMER_NO_ASSIGNABLE_OWNER);
         }
         CrmCustomerAssignConditionDto condition = new CrmCustomerAssignConditionDto(source, industryId, level);
-        String triggerActionCode = triggerAction.getStatus().toString();
         Long ruleId = autoAssignRuleService.getAutoAssignRuleId();
-        // 2.2 循环获取负责人：每次获取到的负责人都校验上限，达到上限则跳过该负责人，继续获取下一个
+        String triggerActionCode = triggerAction.getStatus().toString();
+        // 用一个 Set 记住本次已经尝试过的负责人，避免随机分配时重复取到同一个人，
+        // 导致没把其他候选人尝试完就直接报错
+        Set<Long> triedOwnerUserIds = new HashSet<>();
         for (int i = 0; i < ownerCount; i++) {
-            Long nextOwnerUserId = autoAssignRuleService.getNextOwnerUserId(triggerActionCode, condition);
-            // 没有可用的负责人（规则未启用 / 不满足触发条件 / 候选人员已耗尽）
+            Long nextOwnerUserId = autoAssignRuleService.getNextOwnerUserId(triggerActionCode, condition,
+                    excludeOwnerUserId);
             if (nextOwnerUserId == null) {
-                break;
-            }
-            // 需要排除的负责人（如转移场景下的当前负责人），跳过他并推进规则
-            if (excludeOwnerUserId != null && Objects.equals(excludeOwnerUserId, nextOwnerUserId)) {
-                log.info("[resolveOwnerUserId][负责人({})为需要排除的负责人，自动分配下一个负责人]", nextOwnerUserId);
-                autoAssignRuleService.skipCurrentAssignee(ruleId, nextOwnerUserId);
                 continue;
             }
-            // 该负责人拥有的客户数未达到上限，直接使用
+            // 本次已经试过的人不再重复校验；继续取下一个候选人
+            if (!triedOwnerUserIds.add(nextOwnerUserId)) {
+                autoAssignRuleService.skipCurrentAssignee(ruleId, nextOwnerUserId, excludeOwnerUserId,
+                        triedOwnerUserIds);
+                continue;
+            }
             if (!isCustomerExceedOwnerLimit(nextOwnerUserId, 1)) {
                 return nextOwnerUserId;
             }
-            // 达到上限，则跳过该负责人，把规则推进到下一个负责人，使下一次获取负责人时取到下一个员工
             log.info("[resolveOwnerUserId][负责人({})拥有的客户数已达到上限，自动分配下一个负责人]", nextOwnerUserId);
-            autoAssignRuleService.skipCurrentAssignee(ruleId, nextOwnerUserId);
+            autoAssignRuleService.skipCurrentAssignee(ruleId, nextOwnerUserId, excludeOwnerUserId,
+                    triedOwnerUserIds);
         }
-        // 3. 所有可分配的负责人都已达到上限
         throw exception(CUSTOMER_NO_ASSIGNABLE_OWNER);
     }
 
@@ -351,8 +352,11 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         if (nextUserQuota == null || nextUserQuota <= 0 || ownerFailCount < nextUserQuota) {
             return;
         }
-        // 5.1 解析下一个负责人：排除当前负责人，避免转给自己
-        Long newOwnerUserId = resolveNextOwnerUserId(customer);
+        // 5.1 解析下一个负责人：排除当前负责人，避免转给自己。
+        //     该动作属于后台自动处理，找不到下一个负责人时只记日志，不能让新增跟进记录接口失败。
+        Long newOwnerUserId = resolveOwnerUserId(null, customer.getSource(), customer.getIndustryId(),
+                customer.getLevel(), CrmAutoAssignRuleTriggerActionsEnum.TRIGGER_ACTIONS_5,
+                customer.getOwnerUserId());
         if (newOwnerUserId == null || Objects.equals(newOwnerUserId, customer.getOwnerUserId())) {
             log.info("[handleCustomerFollowUpFail][客户({})连续({})次联系不上，但未找到可用的下一个负责人]", id,
                     ownerFailCount);
@@ -389,7 +393,7 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
             }
         }
         // 2. 转移数据权限：新负责人成为负责人，老负责人降级或被移除
-        permissionService.transferPermission(new CrmPermissionTransferReqBO(customer.getOwnerUserId(),
+        permissionService.transferPermission(new CrmPermissionTransferReqBO(customer.getOwnerUserId(), customer.getOwnerUserId(),
                 CrmBizTypeEnum.CRM_CUSTOMER.getType(), customer.getId(), newOwnerUserId, oldOwnerPermissionLevel));
         // 3. 转移后重新设置负责人与「成为负责人的时间」
         //    注意：这里必须更新 ownerTime，后续统计「当前负责人任期内连续失败次数」依赖它
@@ -459,48 +463,6 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         }
     }
 
-    /**
-     * 解析「下一个负责人」
-     *
-     * <p>该场景由规则的「下一个用户额度」驱动，不受用户勾选的触发动作限制，
-     * 因此这里调用不校验触发动作的自动分配方法。
-     *
-     * @param customer 客户
-     * @return 下一个负责人编号；没有可用的负责人时返回 null
-     */
-    private Long resolveNextOwnerUserId(CrmCustomerDO customer) {
-        // 1. 拿到可分配的负责人总数，作为循环的最大次数
-        Long ownerCount = autoAssignRuleService.getAssignableOwnerUserTotal();
-        if (ownerCount == null || ownerCount <= 0) {
-            return null;
-        }
-        CrmCustomerAssignConditionDto condition = new CrmCustomerAssignConditionDto(customer.getSource(),
-                customer.getIndustryId(), customer.getLevel());
-        Long ruleId = autoAssignRuleService.getAutoAssignRuleId();
-        // 2. 循环获取负责人：每次获取到的负责人都校验上限，达到上限则跳过该负责人，继续获取下一个
-        for (int i = 0; i < ownerCount; i++) {
-            Long nextOwnerUserId = autoAssignRuleService.getNextOwnerUserIdIgnoreTriggerAction(condition);
-            // 没有可用的负责人（规则未启用 / 不满足适用范围条件 / 候选人员已耗尽）
-            if (nextOwnerUserId == null) {
-                break;
-            }
-            // 需要排除的负责人（当前负责人），跳过他并推进规则
-            if (Objects.equals(customer.getOwnerUserId(), nextOwnerUserId)) {
-                log.info("[resolveNextOwnerUserId][负责人({})为当前负责人，自动分配下一个负责人]", nextOwnerUserId);
-                autoAssignRuleService.skipCurrentAssignee(ruleId, nextOwnerUserId);
-                continue;
-            }
-            // 该负责人拥有的客户数未达到上限，直接使用
-            if (!isCustomerExceedOwnerLimit(nextOwnerUserId, 1)) {
-                return nextOwnerUserId;
-            }
-            // 达到上限，则跳过该负责人，把规则推进到下一个负责人
-            log.info("[resolveNextOwnerUserId][负责人({})拥有的客户数已达到上限，自动分配下一个负责人]", nextOwnerUserId);
-            autoAssignRuleService.skipCurrentAssignee(ruleId, nextOwnerUserId);
-        }
-        return null;
-    }
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_DELETE_SUB_TYPE, bizNo = "{{#id}}",
@@ -540,8 +502,9 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         // 回填新负责人，供后续的权限转移与关联业务转移使用
         reqVO.setNewOwnerUserId(newOwnerUserId);
         // 2.1 数据权限转移
-        permissionService.transferPermission(new CrmPermissionTransferReqBO(userId, CrmBizTypeEnum.CRM_CUSTOMER.getType(),
-                reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()));
+        permissionService.transferPermission(new CrmPermissionTransferReqBO(userId, customer.getOwnerUserId(),
+                CrmBizTypeEnum.CRM_CUSTOMER.getType(), reqVO.getId(), reqVO.getNewOwnerUserId(),
+                reqVO.getOldOwnerPermissionLevel()));
         // 2.2 转移后重新设置负责人
         customerMapper.updateById(new CrmCustomerDO().setId(reqVO.getId())
                 .setOwnerUserId(reqVO.getNewOwnerUserId()).setOwnerTime(LocalDateTime.now()));
@@ -781,12 +744,13 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         validateCustomerExceedOwnerLimit(ownerUserId, customers.size());
 
         // 2. 领取公海数据
+        LocalDateTime now = LocalDateTime.now();
         List<CrmCustomerDO> updateCustomers = new ArrayList<>();
         List<CrmPermissionCreateReqBO> createPermissions = new ArrayList<>();
         customers.forEach(customer -> {
-            // 2.1. 设置负责人，并退出公海（pool = false）
+            // 2.1. 设置负责人，并退出公海（pool = false），同时更新放入公海时间
             updateCustomers.add(new CrmCustomerDO().setId(customer.getId())
-                    .setOwnerUserId(ownerUserId).setOwnerTime(LocalDateTime.now()).setPool(Boolean.FALSE));
+                    .setOwnerUserId(ownerUserId).setOwnerTime(now).setPool(Boolean.FALSE).setPoolTime(now));
             // 2.2. 创建负责人数据权限
             createPermissions.add(new CrmPermissionCreateReqBO().setBizType(CrmBizTypeEnum.CRM_CUSTOMER.getType())
                     .setBizId(customer.getId()).setUserId(ownerUserId).setLevel(CrmPermissionLevelEnum.OWNER.getLevel()));
@@ -849,13 +813,14 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         }
 
         // 3. 更新客户负责人，并退出公海（pool = false）
+        LocalDateTime now = LocalDateTime.now();
         List<CrmCustomerDO> updateCustomers = new ArrayList<>();
         List<CrmPermissionCreateReqBO> createPermissions = new ArrayList<>();
         customers.forEach(customer -> {
             Long newOwnerUserId = customerOwnerMap.get(customer.getId());
-            // 3.1. 设置负责人，并退出公海
+            // 3.1. 设置负责人，并退出公海，同时更新放入公海时间
             updateCustomers.add(new CrmCustomerDO().setId(customer.getId())
-                    .setOwnerUserId(newOwnerUserId).setOwnerTime(LocalDateTime.now()).setPool(Boolean.FALSE));
+                    .setOwnerUserId(newOwnerUserId).setOwnerTime(now).setPool(Boolean.FALSE).setPoolTime(now));
             // 3.2. 创建负责人数据权限
             createPermissions.add(new CrmPermissionCreateReqBO().setBizType(CrmBizTypeEnum.CRM_CUSTOMER.getType())
                     .setBizId(customer.getId()).setUserId(newOwnerUserId).setLevel(CrmPermissionLevelEnum.OWNER.getLevel()));
@@ -911,7 +876,8 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         // 注意：这里只更新 pool 字段，不动 ownerUserId 与 ownerTime；
         //      负责人字段在公海中仅作为「公海管理员」标识，不代表还拥有 CRM 数据权限。
         Long oldOwnerUserId = customer.getOwnerUserId();
-        int updateOwnerUserIncr = customerMapper.updatePoolById(customer.getId(), Boolean.TRUE);
+        LocalDateTime poolTime = LocalDateTime.now();
+        int updateOwnerUserIncr = customerMapper.updatePoolById(customer.getId(), Boolean.TRUE, poolTime);
         if (updateOwnerUserIncr == 0) {
             throw exception(CUSTOMER_UPDATE_OWNER_USER_FAIL);
         }

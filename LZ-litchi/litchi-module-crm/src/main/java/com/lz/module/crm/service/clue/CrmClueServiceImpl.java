@@ -184,8 +184,9 @@ public class CrmClueServiceImpl implements CrmClueService {
         CrmClueDO clue = validateClueExists(reqVO.getId());
 
         // 2.1 数据权限转移
-        crmPermissionService.transferPermission(new CrmPermissionTransferReqBO(userId, CrmBizTypeEnum.CRM_CLUE.getType(),
-                        reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()));
+        crmPermissionService.transferPermission(new CrmPermissionTransferReqBO(userId, clue.getOwnerUserId(),
+                        CrmBizTypeEnum.CRM_CLUE.getType(), reqVO.getId(), reqVO.getNewOwnerUserId(),
+                        reqVO.getOldOwnerPermissionLevel()));
         // 2.2 设置新的负责人
         clueMapper.updateById(new CrmClueDO().setId(reqVO.getId()).setOwnerUserId(reqVO.getNewOwnerUserId()));
 

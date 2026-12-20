@@ -24,10 +24,9 @@ public interface CrmCustomerService {
      * 创建客户
      *
      * @param createReqVO 创建信息
-     * @param userId      用户编号
      * @return 编号
      */
-    Long createCustomer(@Valid CrmCustomerSaveReqVO createReqVO, Long userId);
+    Long createCustomer(@Valid CrmCustomerSaveReqVO createReqVO);
 
     /**
      * 更新客户

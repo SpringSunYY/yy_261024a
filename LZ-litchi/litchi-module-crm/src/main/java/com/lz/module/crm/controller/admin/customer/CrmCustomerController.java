@@ -71,7 +71,7 @@ public class CrmCustomerController {
     @Operation(summary = "创建客户")
     @PreAuthorize("@ss.hasPermission('crm:customer:create')")
     public CommonResult<Long> createCustomer(@Valid @RequestBody CrmCustomerSaveReqVO createReqVO) {
-        return success(customerService.createCustomer(createReqVO, getLoginUserId()));
+        return success(customerService.createCustomer(createReqVO));
     }
 
     @PutMapping("/update")

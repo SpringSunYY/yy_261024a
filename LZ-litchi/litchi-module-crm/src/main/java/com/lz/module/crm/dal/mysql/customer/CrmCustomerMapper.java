@@ -50,10 +50,11 @@ public interface CrmCustomerMapper extends BaseMapperX<CrmCustomerDO> {
      * @param pool  是否为公海数据
      * @return 影响行数
      */
-    default int updatePoolById(Long id, Boolean pool) {
+    default int updatePoolById(Long id, Boolean pool, LocalDateTime poolTime) {
         return update(new LambdaUpdateWrapper<CrmCustomerDO>()
                 .eq(CrmCustomerDO::getId, id)
-                .set(CrmCustomerDO::getPool, pool));
+                .set(CrmCustomerDO::getPool, pool)
+                .set(CrmCustomerDO::getPoolTime, poolTime));
     }
 
     default PageResult<CrmCustomerDO> selectSimplePageForSelect(CrmCustomerPageReqVO pageReqVO, Long userId) {

@@ -338,7 +338,7 @@ public class CrmBusinessServiceImpl implements CrmBusinessService {
         CrmBusinessDO business = validateBusinessExists(reqVO.getId());
 
         // 2.1 数据权限转移
-        permissionService.transferPermission(new CrmPermissionTransferReqBO(userId, CrmBizTypeEnum.CRM_BUSINESS.getType(),
+        permissionService.transferPermission(new CrmPermissionTransferReqBO(userId, business.getOwnerUserId(), CrmBizTypeEnum.CRM_BUSINESS.getType(),
                 reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel())
                 .setValidatePermission(validatePermission));
         // 2.2 设置新的负责人

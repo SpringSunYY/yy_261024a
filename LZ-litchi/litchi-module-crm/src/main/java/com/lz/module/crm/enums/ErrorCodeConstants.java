@@ -106,6 +106,8 @@ public interface ErrorCodeConstants {
     // ========== 跟进记录 1-020-013-000 ==========
     ErrorCode FOLLOW_UP_RECORD_NOT_EXISTS = new ErrorCode(1_020_013_000, "crm.followUpRecord.back.notExists", "跟进记录不存在");
     ErrorCode FOLLOW_UP_RECORD_DELETE_DENIED = new ErrorCode(1_020_013_001, "crm.followUpRecord.back.deleteDenied", "删除跟进记录失败，原因：没有权限");
+    ErrorCode FOLLOW_UP_CONTACT_TIME_AFTER_NOW = new ErrorCode(1_020_013_002, "crm.followUpRecord.back.contactTime.afterNow", "联系时间不能在当前时间之后");
+    ErrorCode FOLLOW_UP_NEXT_TIME_BEFORE_CONTACT_TIME = new ErrorCode(1_020_013_003, "crm.followUpRecord.back.nextTime.beforeContactTime", "下次联系时间不能在联系时间之前");
 
     // ========== 数据统计 1-020-014-000 ==========
 
