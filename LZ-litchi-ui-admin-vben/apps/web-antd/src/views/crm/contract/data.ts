@@ -382,7 +382,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: $t('common.operation'),
       field: 'actions',
       fixed: 'right',
-      width: 130,
+      width: 180,
       slots: { default: 'actions' },
     },
   ];

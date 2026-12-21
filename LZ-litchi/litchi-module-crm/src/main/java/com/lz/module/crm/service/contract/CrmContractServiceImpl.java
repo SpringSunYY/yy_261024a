@@ -28,18 +28,17 @@ import com.lz.module.crm.dal.dataobject.customer.CrmCustomerDO;
 import com.lz.module.crm.dal.mysql.contract.CrmContractMapper;
 import com.lz.module.crm.dal.redis.no.CrmNoRedisDAO;
 import com.lz.module.crm.enums.common.CrmBizTypeEnum;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordActionTypeEnum;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordAssignTypeEnum;
+import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordBizTypeEnum;
 import com.lz.module.crm.enums.permission.CrmPermissionLevelEnum;
 import com.lz.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.lz.module.crm.service.business.CrmBusinessService;
 import com.lz.module.crm.service.clue.CrmClueService;
 import com.lz.module.crm.service.contact.CrmContactService;
 import com.lz.module.crm.service.customer.CrmCustomerService;
-import com.lz.module.crm.service.permission.CrmPermissionService;
-import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordActionTypeEnum;
-import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordAssignTypeEnum;
-import com.lz.module.crm.enums.ownerRecord.CrmOwnerRecordBizTypeEnum;
 import com.lz.module.crm.service.ownerRecord.CrmOwnerRecordService;
-
+import com.lz.module.crm.service.permission.CrmPermissionService;
 import com.lz.module.crm.service.permission.bo.CrmPermissionCreateReqBO;
 import com.lz.module.crm.service.permission.bo.CrmPermissionTransferReqBO;
 import com.lz.module.system.api.user.AdminUserApi;
@@ -309,7 +308,7 @@ public class CrmContractServiceImpl implements CrmContractService {
      * @param signContact 签约人，为 null 时跳过校验
      */
     private void validateRelationConsistency(CrmContractSaveReqVO reqVO, CrmCustomerDO customer,
-                                           CrmBusinessDO business, CrmContactDO signContact) {
+                                             CrmBusinessDO business, CrmContactDO signContact) {
         if (customer == null) {
             return;
         }
@@ -485,7 +484,7 @@ public class CrmContractServiceImpl implements CrmContractService {
 
         // 4. 合同与销售订单共用同一审批：提交后同步销售订单状态为「审批中」
         //    注意：同时把流程实例编号与审批历史同步过去，销售订单自身也保留一份审批记录
-        syncSaleOrderAuditStatus(id, CommonAuditStatusEnum.PROCESS.getStatus(),
+        erpSaleOrderApi.updateSaleOrderAuditStatusByContractId(contract.getId(), CommonAuditStatusEnum.PROCESS.getStatus(),
                 processInstanceId, processInstanceRecords);
 
         // 5. 记录日志
@@ -512,7 +511,7 @@ public class CrmContractServiceImpl implements CrmContractService {
 
         // 3. 同步销售订单的审批状态（合同与销售订单一体化）
         //    注意：反审批不删除审批历史，只把状态回退，因此审批历史原样同步过去
-        syncSaleOrderAuditStatus(id, CommonAuditStatusEnum.DRAFT.getStatus(),
+        erpSaleOrderApi.updateSaleOrderAuditStatusByContractId(contract.getId(), CommonAuditStatusEnum.DRAFT.getStatus(),
                 contract.getProcessInstanceId(), contract.getProcessInstanceRecords());
     }
 
@@ -540,7 +539,8 @@ public class CrmContractServiceImpl implements CrmContractService {
             updateCustomerFirstTransactionTime(contract);
         }
         // 4. 同步销售订单的审批状态（合同与销售订单一体化，订单的审核状态即合同的审批状态）
-        syncSaleOrderAuditStatus(id, auditStatus, contract.getProcessInstanceId(), processInstanceRecords);
+        erpSaleOrderApi.updateSaleOrderAuditStatusByContractId(id, auditStatus,
+                contract.getProcessInstanceId(), processInstanceRecords);
     }
 
     @Override
@@ -558,7 +558,8 @@ public class CrmContractServiceImpl implements CrmContractService {
             updateCustomerFirstTransactionTime(contract);
         }
         // 3. 同步销售订单的审批状态（合同与销售订单一体化，订单的审核状态即合同的审批状态）
-        syncSaleOrderAuditStatus(id, auditStatus, contract.getProcessInstanceId(), processInstanceRecords);
+        erpSaleOrderApi.updateSaleOrderAuditStatusByContractId(id, auditStatus,
+                contract.getProcessInstanceId(), processInstanceRecords);
     }
 
     /**
@@ -612,30 +613,6 @@ public class CrmContractServiceImpl implements CrmContractService {
         return unreceivable.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : unreceivable;
     }
 
-    /**
-     * 同步销售订单的审批状态
-     *
-     * <p>合同与销售订单一体化，销售订单的审核状态即合同的审批状态。
-     *
-     * <p>注意：同时会把审批流程实例编号与审批历史一起同步过去，
-     * 这样销售订单自身也有一份审批记录，可以用于判断「是不是首次审批通过」。
-     *
-     * @param contractId            合同编号
-     * @param auditStatus           审批状态
-     * @param processInstanceId     流程实例编号
-     * @param processInstanceRecords 流程实例历史（JSON 数组）
-     */
-    private void syncSaleOrderAuditStatus(Long contractId, Integer auditStatus,
-                                         String processInstanceId, String processInstanceRecords) {
-        try {
-            erpSaleOrderApi.updateSaleOrderAuditStatusByContractId(contractId, auditStatus,
-                    processInstanceId, processInstanceRecords);
-        } catch (Exception e) {
-            // 注意：销售订单不存在或同步失败时，不影响合同的审批流程
-            log.warn("[syncSaleOrderAuditStatus][contract({}) 同步销售订单审批状态({}) 失败]",
-                    contractId, auditStatus, e);
-        }
-    }
 
     /**
      * 审批通过后，更新客户的初次成交时间
@@ -668,7 +645,7 @@ public class CrmContractServiceImpl implements CrmContractService {
      */
     private CrmCustomerDO getCustomerWithoutPermission(Long customerId) {
         List<CrmCustomerDO> customers = customerService.getCustomerList(singleton(customerId));
-        return CollUtil.isEmpty(customers) ? null : customers.get(0);
+        return CollUtil.isEmpty(customers) ? null : customers.getFirst();
     }
 
     // ======================= 查询相关 =======================

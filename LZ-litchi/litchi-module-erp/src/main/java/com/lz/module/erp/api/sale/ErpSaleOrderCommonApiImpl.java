@@ -5,6 +5,7 @@ import com.lz.framework.common.biz.erp.sale.ErpSaleOrderCommonApi;
 import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderCommonVO;
 import com.lz.framework.common.biz.erp.sale.dto.ErpSaleOrderSaveCommonDTO;
 import com.lz.framework.common.util.object.BeanUtils;
+import com.lz.framework.common.util.object.ObjectUtils;
 import com.lz.module.erp.controller.admin.product.vo.product.ErpProductRespVO;
 import com.lz.module.erp.controller.admin.sale.vo.order.ErpSaleOrderSaveReqVO;
 import com.lz.module.erp.dal.dataobject.sale.ErpSaleOrderItemsDO;
@@ -18,7 +19,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import static com.lz.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.lz.framework.common.util.collection.CollectionUtils.convertSet;
 
 /**
@@ -67,7 +67,7 @@ public class ErpSaleOrderCommonApiImpl implements ErpSaleOrderCommonApi {
             return Collections.emptyList();
         }
         // 1. 找到该合同关联的销售订单
-        ErpSaleOrderCommonVO saleOrder = getSaleOrderByContractId(crmContractId);
+        ErpSaleOrderCommonVO saleOrder = getSaleOrderDetailByContractId(crmContractId);
         if (saleOrder == null) {
             return Collections.emptyList();
         }
@@ -76,7 +76,7 @@ public class ErpSaleOrderCommonApiImpl implements ErpSaleOrderCommonApi {
     }
 
     @Override
-    public ErpSaleOrderCommonVO getSaleOrderByContractId(Long crmContractId) {
+    public ErpSaleOrderCommonVO getSaleOrderDetailByContractId(Long crmContractId) {
         if (crmContractId == null) {
             return null;
         }
@@ -99,37 +99,33 @@ public class ErpSaleOrderCommonApiImpl implements ErpSaleOrderCommonApi {
     }
 
     @Override
-    public List<ErpSaleOrderCommonVO> getSaleOrderListByContractId(Long crmContractId) {
+    public ErpSaleOrderCommonVO getSaleOrderListByContractId(Long crmContractId) {
         if (crmContractId == null) {
-            return Collections.emptyList();
+            return new ErpSaleOrderCommonVO();
         }
-        // 1. 找到该合同关联的销售订单
-        ErpSaleOrderCommonVO saleOrder = getSaleOrderByContractId(crmContractId);
-        if (saleOrder == null) {
-            return Collections.emptyList();
-        }
-        return Collections.singletonList(saleOrder);
+
+        return BeanUtils.toBean(saleOrderService.getSaleOrderByContractId(crmContractId), ErpSaleOrderCommonVO.class);
     }
 
     @Override
     public void validateSaleOrderCanCancelAuditByContractId(Long crmContractId) {
-        List<ErpSaleOrderCommonVO> saleOrderList = getSaleOrderListByContractId(crmContractId);
-        if (CollUtil.isEmpty(saleOrderList)) {
+        ErpSaleOrderCommonVO saleOrder = getSaleOrderListByContractId(crmContractId);
+        if (ObjectUtils.isEmpty(saleOrder)) {
             return;
         }
-        saleOrderService.validateSaleOrderCanCancelAudit(saleOrderList.getFirst().getId());
+        saleOrderService.validateSaleOrderCanCancelAudit(saleOrder.getId());
     }
 
     @Override
     public void updateSaleOrderAuditStatusByContractId(Long crmContractId, Integer auditStatus,
                                                       String processInstanceId, String processInstanceRecords) {
         // 1. 找到该合同关联的销售订单
-        List<ErpSaleOrderCommonVO> saleOrderList = getSaleOrderListByContractId(crmContractId);
-        if (CollUtil.isEmpty(saleOrderList)) {
+        ErpSaleOrderCommonVO saleOrder = getSaleOrderListByContractId(crmContractId);
+        if (ObjectUtils.isEmpty(saleOrder)) {
             return;
         }
         // 2. 同步销售订单的审批状态（合同与销售订单是同一个审批）
-        saleOrderService.updateSaleOrderAuditStatus(saleOrderList.getFirst().getId(), auditStatus,
+        saleOrderService.updateSaleOrderAuditStatus(saleOrder.getId(), auditStatus,
                 processInstanceId, processInstanceRecords);
     }
 
@@ -168,7 +164,4 @@ public class ErpSaleOrderCommonApiImpl implements ErpSaleOrderCommonApi {
         }
         return saveReqVO;
     }
-
-
-
 }

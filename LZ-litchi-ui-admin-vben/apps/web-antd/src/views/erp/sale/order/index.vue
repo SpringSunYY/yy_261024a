@@ -13,15 +13,17 @@ import { downloadFileFromBlobPart, getCurrentTime, isEmpty } from '@vben/utils';
 import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getContract } from '#/api/crm/contract';
+import {
+  cancelContractAudit,
+  getContract,
+  submitContract,
+} from '#/api/crm/contract';
 import { exportSaleOrderItemsBySaleOrder } from '#/api/erp/sale/oderItems';
 import {
-  cancelSaleOrderAudit,
   deleteSaleOrder,
   exportSaleOrder,
   getSaleOrderDetailInfo,
   getSaleOrderPage,
-  submitSaleOrder,
 } from '#/api/erp/sale/order';
 import { PrintTemplateSelect } from '#/components/print/print';
 import { $t } from '#/locales';
@@ -136,7 +138,7 @@ async function handleSubmit(row: ErpSaleOrderApi.SaleOrder) {
     duration: 0,
   });
   try {
-    await submitSaleOrder(row);
+    await submitContract(row.crmContractId!);
     message.success($t('ui.actionMessage.submitAuditSuccess', [row.no]));
     handleRefresh();
   } finally {
@@ -152,7 +154,7 @@ async function handleAntiAudit(row: ErpSaleOrderApi.SaleOrder) {
   });
   try {
     // 反审批：直接走合同反审批，合同侧会校验销售订单是否已出库/退货
-    await cancelSaleOrderAudit(row);
+    await cancelContractAudit(row.crmContractId!);
     message.success($t('ui.actionMessage.antiAuditSuccess', [row.no]));
     handleRefresh();
   } finally {

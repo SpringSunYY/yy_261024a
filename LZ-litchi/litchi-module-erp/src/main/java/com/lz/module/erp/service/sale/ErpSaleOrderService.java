@@ -188,4 +188,5 @@ public interface ErpSaleOrderService {
      */
     PageResult<ErpSaleOrderDO> getSaleOrderPage(ErpSaleOrderPageReqVO pageReqVO);
 
+    ErpSaleOrderDO getSaleOrderByContractId(Long crmContractId);
 }

@@ -74,4 +74,7 @@ public interface ErpSaleOrderMapper extends BaseMapperX<ErpSaleOrderDO> {
         return selectOne(ErpSaleOrderDO::getNo, no);
     }
 
+    default ErpSaleOrderDO selectByContractId(Long crmContractId){
+        return selectOne(ErpSaleOrderDO::getCrmContractId, crmContractId);
+    };
 }

@@ -254,22 +254,20 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void updateSaleOrderAuditStatus(Long id, Integer auditStatus, String processInstanceId,
                                            String processInstanceRecords) {
-        // 1.1 校验存在
-        ErpSaleOrderDO saleOrder = validateSaleOrderExists(id);
-        // 1.2 更新订单状态
+        // 1.1更新订单状态
         //     注意：合同的审批结果由 CRM 侧统一同步过来（合同与销售订单一体化），
         //     这里不再反向回调合同，避免循环调用
         saleOrderMapper.updateById(new ErpSaleOrderDO().setId(id).setStatus(auditStatus));
-        // 1.3 同步发货通知单的审核状态，与订单审核状态保持一致
+        // 1.2 同步发货通知单的审核状态，与订单审核状态保持一致
         saleOrderItemsService.updateSaleOrderItemsStatus(id, auditStatus);
-        // 1.4 同步审批流程实例历史
+        // 1.3 同步审批流程实例历史
         //     注意：销售订单与合同共用同一个审批流程，因此审批历史也需要同步过来
         if (processInstanceRecords != null) {
             saleOrderMapper.updateById(new ErpSaleOrderDO().setId(id)
                     .setProcessInstanceId(processInstanceId)
                     .setProcessInstanceRecords(processInstanceRecords));
         }
-        // 1.5 审批通过后，自动生成「定金」应收单
+        // 1.4 审批通过后，自动生成「定金」应收单
         //     注意：反审批时已经在 updateSaleOrderStatus 里把应收单删除了，
         //          所以这里无条件重新创建即可，不需要判断是不是第一次审批
         //     定金应收单的金额 = 订单上的定金金额。出库单生成的应收单会按出库顺序（FIFO）
@@ -734,6 +732,11 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
     @Override
     public PageResult<ErpSaleOrderDO> getSaleOrderPage(ErpSaleOrderPageReqVO pageReqVO) {
         return saleOrderMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public ErpSaleOrderDO getSaleOrderByContractId(Long crmContractId) {
+        return saleOrderMapper.selectByContractId(crmContractId);
     }
 
 }

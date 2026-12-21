@@ -57,7 +57,7 @@ public interface ErpSaleOrderCommonApi {
      * @param crmContractId CRM 合同编号
      * @return 销售订单；不存在时返回 null
      */
-    ErpSaleOrderCommonVO getSaleOrderByContractId(Long crmContractId);
+    ErpSaleOrderCommonVO getSaleOrderDetailByContractId(Long crmContractId);
 
     /**
      * 获得基于 CRM 合同编号的销售订单列表
@@ -67,7 +67,7 @@ public interface ErpSaleOrderCommonApi {
      * @param crmContractId CRM 合同编号
      * @return 销售订单列表
      */
-    List<ErpSaleOrderCommonVO> getSaleOrderListByContractId(Long crmContractId);
+    ErpSaleOrderCommonVO getSaleOrderListByContractId(Long crmContractId);
 
     /**
      * 校验销售订单是否可以反审批

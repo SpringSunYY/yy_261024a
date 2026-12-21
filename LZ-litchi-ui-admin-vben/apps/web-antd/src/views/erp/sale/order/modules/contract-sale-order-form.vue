@@ -72,7 +72,6 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
   handleValuesChange: (values, changedFields) => {
     // 加载详情/初始化表单时，不触发级联清空
-    console.log('handleValuesChange', isInitializing.value);
     if (isInitializing.value) {
       return;
     }

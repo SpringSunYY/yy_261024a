@@ -63,6 +63,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'sort',
       label: $t('bpm.category.field.sort'),
       component: 'InputNumber',
+      rules: 'required',
       componentProps: {
         min: 0,
         controlsPosition: 'right',

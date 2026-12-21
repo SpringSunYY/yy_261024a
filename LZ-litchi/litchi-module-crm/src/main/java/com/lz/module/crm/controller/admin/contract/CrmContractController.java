@@ -131,7 +131,7 @@ public class CrmContractController {
      * @param contractVO 合同
      */
     private void fillSaleOrderInfo(CrmContractRespVO contractVO) {
-        ErpSaleOrderCommonVO saleOrder = erpSaleOrderApi.getSaleOrderByContractId(contractVO.getId());
+        ErpSaleOrderCommonVO saleOrder = erpSaleOrderApi.getSaleOrderDetailByContractId(contractVO.getId());
         if (saleOrder == null) {
             return;
         }
