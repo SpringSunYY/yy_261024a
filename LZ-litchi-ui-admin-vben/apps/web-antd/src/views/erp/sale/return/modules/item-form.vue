@@ -225,9 +225,7 @@ onMounted(async () => {
         :field-names="{ label: 'name', value: 'id' }"
         class="w-full"
         :placeholder="
-          $t('ui.placeholder.select', [
-            $t('erp.saleReturn.field.productName'),
-          ])
+          $t('ui.placeholder.select', [$t('erp.saleReturn.field.productName')])
         "
         show-search
       />
@@ -237,10 +235,9 @@ onMounted(async () => {
         v-if="!disabled"
         v-model:value="row.count"
         :min="0"
-        :precision="2"
         @change="handleRowChange(row)"
       />
-      <span v-else>{{ erpCountInputFormatter(row.count) || '-' }}</span>
+      <span v-else>{{ row.count || '-' }}</span>
     </template>
     <template #productPrice="{ row }">
       <InputNumber
@@ -295,7 +292,7 @@ onMounted(async () => {
               {{ erpCountInputFormatter(summaries.count) }}
             </span>
             <span>
-              {{ $t('erp.saleReturn.message.amountLabel')}}
+              {{ $t('erp.saleReturn.message.amountLabel') }}
               {{ erpPriceInputFormatter(summaries.totalProductPrice) }}
             </span>
             <span>

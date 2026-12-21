@@ -256,10 +256,9 @@ onMounted(async () => {
         v-if="!disabled"
         v-model:value="row.actualCount"
         :min="0"
-        :precision="3"
         @change="handleActualCountChange($event, row)"
       />
-      <span v-else>{{ erpCountInputFormatter(row.actualCount) || '-' }}</span>
+      <span v-else>{{ row.actualCount || '-' }}</span>
     </template>
     <template #productPrice="{ row }">
       <InputNumber

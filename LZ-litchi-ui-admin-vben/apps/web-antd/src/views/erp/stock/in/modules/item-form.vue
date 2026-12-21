@@ -107,7 +107,6 @@ function handleAdd() {
 
 /** 处理删除 */
 function handleDelete(row: ErpStockInApi.StockInItem) {
-  // TODO YY
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index !== -1) {
     tableData.value.splice(index, 1);
@@ -240,10 +239,9 @@ onMounted(async () => {
         v-if="!disabled"
         v-model:value="row.count"
         :min="0"
-        :precision="3"
         @change="handleRowChange(row)"
       />
-      <span v-else>{{ erpCountInputFormatter(row.count) || '-' }}</span>
+      <span v-else>{{ row.count || '-' }}</span>
     </template>
     <template #productPrice="{ row }">
       <InputNumber

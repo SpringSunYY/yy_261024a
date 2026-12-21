@@ -238,8 +238,7 @@ async function fillFromSaleOrder(
   tableData.value = filledItems.filter((item) => (item.count ?? 0) > 0);
   await nextTick();
   await gridApi.grid.reloadData(tableData.value);
-  const items = [...tableData.value];
-  return items;
+  return [...tableData.value];
 }
 
 /** 表单校验 */
@@ -297,7 +296,7 @@ onMounted(async () => {
         :min="0"
         @change="handleRowChange(row)"
       />
-      <span v-else>{{ erpCountInputFormatter(row.count) || '-' }}</span>
+      <span v-else>{{ row.count || '-' }}</span>
     </template>
     <template #productPrice="{ row }">
       <InputNumber

@@ -254,7 +254,6 @@ export function useFormItemColumns(
       field: 'stockCount',
       title: $t('erp.saleOut.field.stock'),
       minWidth: 80,
-      formatter: 'formatAmount3',
     },
     {
       field: 'productBarCode',
@@ -275,7 +274,6 @@ export function useFormItemColumns(
     {
       field: 'totalCount',
       title: $t('erp.saleOut.field.originalCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.outCount !== undefined,
@@ -283,7 +281,6 @@ export function useFormItemColumns(
     {
       field: 'outCount',
       title: $t('erp.saleOut.field.outCount'),
-      formatter: 'formatAmount3',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.returnCount !== undefined,

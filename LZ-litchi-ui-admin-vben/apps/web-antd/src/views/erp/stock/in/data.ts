@@ -131,7 +131,6 @@ export function useFormItemColumns(
       field: 'stockCount',
       title: $t('erp.stockIn.field.stock'),
       minWidth: 80,
-      formatter: 'formatAmount3',
     },
     {
       field: 'productBarCode',

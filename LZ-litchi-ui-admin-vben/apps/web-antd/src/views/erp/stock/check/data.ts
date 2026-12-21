@@ -113,7 +113,6 @@ export function useFormItemColumns(
       field: 'stockCount',
       title: $t('erp.stockCheck.field.stock'),
       minWidth: 80,
-      formatter: 'formatAmount3',
     },
     {
       field: 'productBarCode',
@@ -137,14 +136,12 @@ export function useFormItemColumns(
       minWidth: 120,
       fixed: 'right',
       slots: { default: 'actualCount' },
-      formatter: 'formatAmount3',
     },
     {
       field: 'count',
       title: $t('erp.stockCheck.field.count'),
       minWidth: 120,
       fixed: 'right',
-      formatter: 'formatAmount3',
     },
     {
       field: 'productPrice',
