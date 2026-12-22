@@ -7,29 +7,23 @@
 
 ```text
 .
-├── Docker-HOWTO.md                 
-├── docker-compose.yml              
+├── Docker-HOWTO.md
+├── docker-compose.yml
 ├── docker.env                      <-- 提供docker-compose环境变量配置
-├── litchi-server
-│   └── Dockerfile
-└── litchi-ui-admin
-    ├── .dockerignore
-    ├── Dockerfile
-    └── nginx.conf                  <-- 提供基础配置，gzip压缩、api转发
+├── sql/mysql/litchi-simp.sql       <-- MySQL 首次启动初始化脚本
+├── ../../litchi-server/Dockerfile  <-- 需先在 LZ-litchi 目录执行 mvn package 生成 litchi-server.jar
+└── ../../../LZ-litchi-ui-admin-vben/scripts/deploy/Dockerfile
 ```
 
 ## 构建 jar 包
 
-```shell
-# 创建maven缓存volume
-docker volume create --name litchi-maven-repo
+在 `LZ-litchi` 目录执行（需要本机已装 JDK 21 + Maven）：
 
-docker run -it --rm --name litchi-maven \
-    -v litchi-maven-repo:/root/.m2 \
-    -v $PWD:/usr/src/mymaven \
-    -w /usr/src/mymaven \
-    maven mvn clean install package '-Dmaven.test.skip=true'
+```shell
+mvn clean package -Dmaven.test.skip=true
 ```
+
+生成 `LZ-litchi/litchi-server/target/litchi-server.jar` 后，`docker-compose.yml` 中的 build context 才能构建后端镜像。
 
 ## 构建启动服务
 

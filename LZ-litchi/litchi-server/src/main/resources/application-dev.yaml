@@ -44,22 +44,23 @@ spring:
       primary: master
       datasource:
         master:
-          url: jdbc:mysql://localhost:3306/litchi?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true # MySQL Connector/J 8.X 连接的示例
-          username: litchi
-          password: litchi
+          url: jdbc:mysql://${DB_HOST:192.168.100.10}:${DB_PORT:3306}/${DB_NAME:yy_261024a}?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true # MySQL Connector/J 8.X 连接的示例
+          username: ${DB_USERNAME:root}
+          password: ${DB_PASSWORD:mysql1234}
         slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
           lazy: true # 开启懒加载，保证启动速度
-          url: jdbc:mysql://127.0.0.1:3306/litchi?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true # MySQL Connector/J 8.X 连接的示例
-          username: root
-          password: 123456
+          url: jdbc:mysql://${SLAVE_DB_HOST:127.0.0.1}:${SLAVE_DB_PORT:3306}/${SLAVE_DB_NAME:litchi}?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true # MySQL Connector/J 8.X 连接的示例
+          username: ${SLAVE_DB_USERNAME:root}
+          password: ${SLAVE_DB_PASSWORD:123456}
 
   # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
   data:
     redis:
-      host: localhost # 地址
-      port: 6379 # 端口
-      database: 1 # 数据库索引
-#    password: 123456 # 密码，建议生产环境开启
+      host: ${REDIS_HOST:192.168.100.10} # 地址
+      port: ${REDIS_PORT:6379} # 端口
+      database: ${REDIS_DATABASE:1} # 数据库索引
+#    username: ${REDIS_USERNAME:} # Redis ACL 用户名；需要鉴权时，直接传 SPRING_DATA_REDIS_USERNAME 环境变量即可
+      password: ${REDIS_PASSWORD:redis1234} # 密码，建议生产环境开启；Redis 无密码时必须把此行注释掉（空字符串会触发 AUTH 失败）
 
 --- #################### 定时任务相关配置 ####################
 
@@ -156,7 +157,7 @@ litchi:
     refund-notify-url: http://yunai.natapp1.cc/admin-api/pay/notify/refund # 支付渠道的【退款】回调地址
     transfer-notify-url: https://yunai.natapp1.cc/admin-api/pay/notify/transfer # 支付渠道的【转账】回调地址
   demo:
-    enabled: true # 是否开启防傻逼演示模式，开启后默认禁止写操作，可通过 @DemoMode 注解细粒度放行
+    enabled: false # 是否开启防傻逼演示模式，开启后默认禁止写操作，可通过 @DemoMode 注解细粒度放行
   tencent-lbs-key: TVDBZ-TDILD-4ON4B-PFDZA-RNLKH-VVF6E # QQ 地图的密钥 https://lbs.qq.com/service/staticV2/staticGuide/staticDoc
 
 justauth:
